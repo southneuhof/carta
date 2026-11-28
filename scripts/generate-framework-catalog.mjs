@@ -538,7 +538,7 @@ function buildLoomCatalog(root) {
   const composites = collectBarrelVueExports(resolve(root, 'packages/loom/src/components/composites/index.ts'))
   const direct = collectBarrelVueExports(resolve(root, 'packages/loom/src/index.ts'))
   const components = new Map([...views, ...core, ...base, ...composites, ...direct].map((item) => [item.name, item]))
-  const highTraffic = ['ListView', 'DetailView', 'Form', 'TableInput', 'DateInput', 'DateRangeInput', 'SelectInput', 'DrawingCanvas', 'Drawer', 'MapView']
+  const highTraffic = ['ListView', 'DetailView', 'Form', 'TableInput', 'DateInput', 'DateRangeInput', 'SelectInput', 'DrawingCanvas', 'MapView']
   const contractLines = highTraffic.flatMap((name) => {
     const { file } = components.get(name)
     const { propDeclaration, typedProps, typedSlots } = extractVueComponent(file)
@@ -629,6 +629,12 @@ function buildLoomCatalog(root) {
     '## Views and core components',
     '',
     renderTable([...views, ...core]),
+    '',
+    '## Material 3 UI controls',
+    '',
+    'Loom re-exports `Button`, `IconButton`, `ButtonGroup`, `SplitButton`, `Card`, `Chip`, `ChipGroup`, `Badge`, `Divider`, `ListItem`, `Dialog`, `Sheet`, `Menu`, `ContextMenu`, `Popover`, `Tooltip`, `M3Tabs`, `Accordion`, `Skeleton`, `TextField`, `Textarea`, `Checkbox`, `RadioGroup`, `Switch`, `Select`, and `Combobox` directly from `@southneuhof/loom-m3`.',
+    '',
+    'Use `StatusChip` for semantic display statuses and Loom `Tabs` for routed navigation.',
     '',
     '## Base and composite components',
     '',

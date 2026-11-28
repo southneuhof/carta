@@ -6,7 +6,7 @@ import { AnimatePresence, MotionConfig, motion, useReducedMotion, type $Transiti
 import { DialogClose, DialogContent, DialogDescription, DialogPortal, DialogRoot, DialogTitle, DialogTrigger } from 'reka-ui'
 import { activeNavigationEntry, visibleNavigation } from '@/manifest'
 import { allowsPermission } from '@/framework/adapters/bundle'
-import Button from '@southneuhof/loom/components/base/Button.vue'
+import { IconButton } from '@southneuhof/loom-m3'
 import Icon from '@southneuhof/loom/components/base/Icon.vue'
 import ProfileSegment from './layouts/ProfileSegment.vue'
 import Logo from '@/assets/corporate/common/Logo.vue'
@@ -83,12 +83,8 @@ watch([() => route.fullPath, wide], () => {
                           <RouterLink
                             v-else
                             :to="entry.to"
-                            class="overlay flex min-h-12 items-center gap-3 rounded-xl px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                            :class="
-                              current?.entry.name === entry.name
-                                ? 'bg-primary-container font-medium text-on-primary-container after:bg-on-primary-container-hover focus-visible:after:bg-on-primary-container-active active:after:bg-on-primary-container-active'
-                                : 'text-on-surface after:bg-on-surface-hover focus-visible:after:bg-on-surface-active active:after:bg-on-surface-active'
-                            "
+                            class="m3-state-layer flex min-h-12 items-center gap-3 rounded-xl px-3 py-2 text-sm outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+                            :class="current?.entry.name === entry.name ? 'bg-primary-container font-medium text-on-primary-container' : 'text-on-surface'"
                             :aria-current="current?.entry.name === entry.name ? (route.name === entry.name ? 'page' : 'location') : undefined"
                             @click="open = false"
                           >
@@ -102,7 +98,7 @@ watch([() => route.fullPath, wide], () => {
                   </div>
                   <div class="window-footer border-t border-outline-variant">
                     <span class="sr-only">Current menu: {{ currentLabel }}</span>
-                    <DialogClose as-child><Button kind="icon" variant="tonal" type="button" ariaLabel="Close navigation" class="h-12 w-12 min-w-12" /></DialogClose>
+                    <DialogClose as-child><IconButton variant="tonal" type="button" ariaLabel="Close navigation" class="h-12 w-12 min-w-12" /></DialogClose>
                   </div>
                 </div>
               </DialogContent>
@@ -114,7 +110,7 @@ watch([() => route.fullPath, wide], () => {
               ><Icon :name="currentIcon" class="shrink-0" /><span>{{ currentLabel }}</span></span
             >
             <DialogTrigger as-child>
-              <Button kind="icon" variant="tonal" type="button" ariaLabel="Open navigation" class="h-12 w-12 min-w-12" />
+              <IconButton variant="tonal" type="button" ariaLabel="Open navigation" class="h-12 w-12 min-w-12" />
             </DialogTrigger>
           </div>
           <span class="navigation-icon text-on-secondary-container" aria-hidden="true">
@@ -131,10 +127,12 @@ watch([() => route.fullPath, wide], () => {
 </template>
 
 <style scoped>
+@reference "../../assets/main.css";
+
 :global(:root) {
   --mobile-navigation-pill-height: 56px;
   --mobile-navigation-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
-  --mobile-navigation-clearance: calc(var(--mobile-navigation-pill-height) + var(--mobile-navigation-bottom) + theme('spacing.2'));
+  --mobile-navigation-clearance: calc(var(--mobile-navigation-pill-height) + var(--mobile-navigation-bottom) + --spacing(2));
 }
 .mobile-navigation {
   --mobile-navigation-width: min(22.5rem, calc(100vw - 2rem));

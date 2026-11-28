@@ -5,10 +5,9 @@ import { clearIdentity, refreshIdentity } from '@/framework/identity'
 import Logo from '@/assets/corporate/common/Logo.vue'
 import { resolvePostLoginRoute } from '@/router/navigation'
 import { consumePostLoginRedirect } from '@/utils/post-login-redirect'
-import Card from '@southneuhof/loom/components/base/Card.vue'
+import { Button, Card } from '@southneuhof/loom-m3'
 import Toast from '@southneuhof/loom/components/base/Toast.vue'
-import Button from '@southneuhof/loom/components/base/Button.vue'
-import Spinner from '@southneuhof/loom/components/base/Spinner.vue'
+import Loader from '@southneuhof/loom/components/base/Loader.vue'
 import TextInput from '@southneuhof/loom/components/inputs/TextInput.vue'
 import PasswordInput from '@southneuhof/loom/components/inputs/PasswordInput.vue'
 import { rpc } from '@/framework/rpc'
@@ -79,7 +78,7 @@ async function login() {
 </script>
 
 <template>
-  <Card class="flex flex-col gap-16 p-8">
+  <Card variant="filled" class="bg-surface-container flex flex-col gap-16 p-8">
     <div class="flex flex-row items-center gap-8"><Logo class="w-16" /></div>
     <div class="flex flex-col gap-4">
       <div class="text-lg">Welcome to</div>
@@ -91,7 +90,7 @@ async function login() {
       <div v-if="!loading" class="flex w-full flex-row items-center gap-2">
         <Button :disabled="loading" type="submit" class="mt-6 w-full">Login</Button>
       </div>
-      <Button v-else disabled variant="tonal" class="mt-6 w-full"><Spinner /></Button>
+      <Button v-else disabled variant="tonal" class="mt-6 w-full"><Loader size="sm" class="size-5" /></Button>
     </form>
     <div class="flex w-full items-center justify-center">
       <Toast v-if="loginMessage.message" :type="loginMessage.type">{{ loginMessage.message }}</Toast>

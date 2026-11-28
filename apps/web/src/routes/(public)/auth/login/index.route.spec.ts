@@ -17,10 +17,9 @@ vi.mock('vue-router', () => ({
 }))
 
 vi.mock('@/assets/corporate/common/Logo.vue', () => ({ default: { name: 'Logo' } }))
-vi.mock('@southneuhof/loom/components/base/Card.vue', () => ({ default: { name: 'Card' } }))
+vi.mock('@southneuhof/loom-m3', () => ({ Card: { name: 'Card' }, Button: { name: 'Button' } }))
 vi.mock('@southneuhof/loom/components/base/Toast.vue', () => ({ default: { name: 'Toast' } }))
-vi.mock('@southneuhof/loom/components/base/Button.vue', () => ({ default: { name: 'Button' } }))
-vi.mock('@southneuhof/loom/components/base/Spinner.vue', () => ({ default: { name: 'Spinner' } }))
+vi.mock('@southneuhof/loom/components/base/Loader.vue', () => ({ default: { name: 'Loader' } }))
 vi.mock('@southneuhof/loom/components/inputs/TextInput.vue', () => ({ default: { name: 'TextInput' } }))
 vi.mock('@southneuhof/loom/components/inputs/PasswordInput.vue', () => ({ default: { name: 'PasswordInput' } }))
 
@@ -74,7 +73,7 @@ function mountLogin() {
         Card: visualStub('Card'),
         Toast: visualStub('Toast'),
         Button: buttonStub,
-        Spinner: visualStub('Spinner'),
+        Loader: visualStub('Loader'),
         TextInput: inputStub('TextInput'),
         PasswordInput: inputStub('PasswordInput'),
       },

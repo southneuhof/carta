@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "strict": true,
+    "module": "esnext",
+    "types": ["vite/client"],
+    "paths": {
+      "@southneuhof/loom-m3": ["../../packages/loom-m3/src/index.ts"],
+      "@southneuhof/loom-m3/*": ["../../packages/loom-m3/src/*"]
+    }
+  },
+  "include": ["src/**/*"]
+}

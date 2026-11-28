@@ -14,6 +14,8 @@ test('framework catalogs stay synchronized with Loom and Sprindle source exports
 
   assert.match(loomEntry.content, /`DetailView` \| `[^`]+`/)
   assert.match(loomEntry.content, /`DateInput` \| [^|\n]*`withTimePicker`/)
+  assert.match(loomEntry.content, /`M3Tabs`[^\n]+directly from `@southneuhof\/loom-m3`/)
+  assert.match(loomEntry.content, /\| `StatusChip` \|[^\n]+`interactive`/)
   assert.match(loomEntry.content, /`ChipFilter` \| [^|\n]*`selection`/)
   assert.match(loomEntry.content, /`invalidates`/)
   assert.match(loomEntry.content, /`useCollection<TRecord, TQuery>/)
@@ -25,7 +27,6 @@ test('framework catalogs stay synchronized with Loom and Sprindle source exports
   const contracts = loomEntry.content.split('## High-traffic component contracts')[1]?.split('\n## ')[0]
   assert.ok(contracts)
   assert.match(contracts, /collection: CollectionSlotProps<TRecord, TQuery>/)
-  assert.match(contracts, /trigger: \{ setOpen, disabled \}/)
   assert.match(contracts, /teleport\?: DatepickerTeleportTarget/)
   assert.match(contracts, /mapProvider\?: 'openstreetmap' \| 'google'/)
   assert.match(loomEntry.content, /`defineTable` and `defineDetail`[^\n]+top-level `labels`[^\n]+`sortable` and `read`[^\n]+`format` inside `cell`/)

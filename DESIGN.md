@@ -27,10 +27,10 @@ clear the pill.
   pages that need `backTo` and card toolbar chrome. Omit decorative banners,
   repeated titles, and slogans.
 - **Framing and elevation.** Enclose peer sections below `DetailView` in
-  `Card` (`variant="outlined" color="surfaceContainer"`), and prefer keeping
+  `Card` (`variant="outlined" class="bg-surface-container p-4 gap-4"`), and prefer keeping
   `ListView`'s default outer `Card` around `#collection` card grids. Never nest
   two same-tone outlined cards: step inner cards up to borderless
-  `surface-container-high` (`Card` `color="surfaceContainerHigh"`) or
+  `surface-container-high` (`Card` `variant="filled" class="bg-surface-container-high p-4 gap-4"`) or
   `surface-container-highest`. Inside a list or queue card, use flat `ListItem`
   rows (`divide-y divide-outline-variant`) rather than nested cards.
 - **Hierarchy and secondary content.** Show primary work first and each field
@@ -58,20 +58,20 @@ clear the pill.
 
 - **Header action order.** Keep default `ListView` `+ Create` and compact icon
   row actions. On `DetailView`, automatic `Edit` (`variant="outlined"`) and
-  `Delete` (`variant="outlined" color="error"`) render first, followed by
+  `Delete` (`variant="outlined" tone="error"`) render first, followed by
   `#controls` rightmost, ordered left-to-right from quietest (`variant="text"`
   dialog triggers, secondary `variant="outlined"`) to the **primary
-  `variant="filled"` CTA top-rightmost**. Use Loom `Button` across action bars
+  `variant="filled"` CTA top-rightmost**. Use M3 `Button` across action bars
   and never repeat form footer actions in the page header.
-- **Icons and icon-only controls (`Button` `#icon` / `#trailing-icon`):**
+- **Icons and icon-only controls**
   - Icon-only first: when a familiar icon communicates a utility or secondary
     action clearly on its own (filter, columns, download/export, refresh, view,
-    edit, delete, close), prefer a borderless icon button (`Button kind="icon"
-    variant="standard"` with `aria-label`, stepping to `variant="tonal"` when
-    active). Add text only when the action needs clarification (domain-specific
+    edit, delete, close), use `IconButton variant="standard"` with an accessible name and the
+    icon in its default slot. Use `variant="tonal"` when active. Add text only when the action needs clarification (domain-specific
     verbs, ambiguous workflows, or primary CTAs).
   - Add icon with text: labeled header/toolbar actions, reference dialog or
-    navigation triggers (trailing `arrow-right-up` for navigation), standalone
+    navigation triggers. Use `Button` with `#leading` or `#trailing` for
+    icons. Use a trailing `arrow-right-up` for navigation. Include icons on standalone
     destructive actions outside confirmation footers, and visual-mode `Tabs`
     (`table`, `layout-grid`).
   - Omit icon: routine text commits and dismissals in form or dialog footers,
@@ -88,7 +88,8 @@ clear the pill.
   for short contextual input modals (including editing secondary detail
   sections), `ConfirmationDialog` for yes/no confirmations, `Dialog` for short
   list-triggered utilities and batch previews rather than dedicated routes, and
-  `Form` inside an existing container. Group multi-section forms with `sections`
+  `Form` inside an existing container. Use `Sheet` with `SheetTrigger` and
+  `SheetContent` for an edge panel. Group multi-section forms with `sections`
   and place prerequisite fields before dependent fields. For computed or
   read-only value previews inside forms, prefer a disabled controlled Loom
   input for grid consistency, or plain typography without faux-input box
@@ -96,18 +97,17 @@ clear the pill.
 
 ## Controls and values
 
-Import shared controls from `@southneuhof/loom` and avoid `:deep(...)` or
-descendant CSS overrides. Check [capabilities.md](.agents/skills/web-ui-surfaces/references/capabilities.md)
+Import UI controls from `@southneuhof/loom-m3` and framework components
+from `@southneuhof/loom`. Use component props, slots, and utility classes. Check [capabilities.md](.agents/skills/web-ui-surfaces/references/capabilities.md)
 before building local wrappers. Keep left edges optically aligned.
 
 - **Values.** Keep one empty placeholder (`-`), one chip variant per page,
-  relations as names, states as labelled chips, attachments as previews or named
+  relations as names, states as labelled `StatusChip` components, attachments as previews or named
   links, and dates/hours/currency in one explicit application locale with
   `tabular-nums`.
 - **Material 3 roles.** Primary CTA = `Button` `variant="filled"` (`rounded-full`,
   rightmost). Secondary/record actions = `variant="outlined"` / `variant="tonal"`
-  / `variant="text"`. Filter chips = `ChipFilter` (Loom `Chip`, never full-pill
-  CTA buttons). Queue rows = `ListItem` (`bg-primary-container` when selected).
+  / `variant="text"`. Filter chips = `ChipFilter` with M3 `Chip`. Queue rows = `ListItem` (`bg-primary-container` when selected).
 - **Theme and typography.** Keep clear weight/scale steps, muted metadata
   (`text-on-surface-variant`), restrained borders, and readable contrast in both
   light and dark themes.

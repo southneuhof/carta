@@ -1,6 +1,6 @@
 import { defineComponent, h, type PropType } from 'vue'
 import type { AssetValue, DisplayRendererRegistriesInput } from '@southneuhof/loom'
-import Chip from '@southneuhof/loom/components/base/Chip.vue'
+import StatusChip from '@southneuhof/loom/components/base/StatusChip.vue'
 import ImagePreviewMulti from '@southneuhof/loom/components/base/ImagePreviewMulti.vue'
 import FileComponent from '@southneuhof/loom/components/utils/FileComponent.vue'
 
@@ -19,7 +19,7 @@ const chipRenderer = defineComponent({
   setup(props) {
     return () => {
       const option = props.options[String(props.value)]
-      return h(Chip, { color: option?.color ?? null }, () => option?.label ?? String(props.value ?? '-'))
+      return h(StatusChip, { color: option?.color ?? null }, () => option?.label ?? String(props.value ?? '-'))
     }
   },
 })

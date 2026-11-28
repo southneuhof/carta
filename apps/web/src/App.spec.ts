@@ -33,7 +33,7 @@ describe('App', () => {
       global: {
         plugins: [createPinia()],
         config: { errorHandler: () => undefined },
-        stubs: { RouterView: brokenRoute, Toaster: true, Spinner: true },
+        stubs: { RouterView: brokenRoute, Toaster: true, Loader: true },
       },
     })
     mounted.push(wrapper)
@@ -53,7 +53,7 @@ describe('App', () => {
     const wrapper = mount(App, {
       global: {
         plugins: [createPinia()],
-        stubs: { RouterView: healthyRoute, Toaster: true, Spinner: true },
+        stubs: { RouterView: healthyRoute, Toaster: true, Loader: true },
       },
     })
     mounted.push(wrapper)
@@ -70,7 +70,7 @@ describe('App', () => {
     const wrapper = mount(App, {
       global: {
         plugins: [createPinia()],
-        stubs: { RouterView: healthyRoute, Toaster: true, Spinner: true },
+        stubs: { RouterView: healthyRoute, Toaster: true, Loader: true },
       },
     })
     mounted.push(wrapper)

@@ -6,9 +6,9 @@ import { computed, onMounted, onBeforeUnmount, onErrorCaptured, ref, watch } fro
 import { useColorPreference } from './stores/colorpreference'
 import { Toaster } from 'vue-sonner'
 import config from './config'
-import Button from '@southneuhof/loom/components/base/Button.vue'
+import { Button } from '@southneuhof/loom-m3'
 import Icon from '@southneuhof/loom/components/base/Icon.vue'
-import Spinner from '@southneuhof/loom/components/base/Spinner.vue'
+import Loader from '@southneuhof/loom/components/base/Loader.vue'
 import { reloadPage } from './reload'
 import { errorMessage as getErrorMessage } from './framework/adapters/data/normalize'
 import { identityError, identityStatus } from './framework/identity'
@@ -66,13 +66,13 @@ onBeforeUnmount(() => {
           <div class="flex flex-row items-center gap-2">
             <Button type="button" @click="goBack" variant="text">
               Go Back
-              <template #icon>
+              <template #leading>
                 <Icon name="arrow-left" class="ml-2" />
               </template>
             </Button>
             <Button type="button" @click="reloadPage">
               Reload
-              <template #icon>
+              <template #leading>
                 <Icon name="refresh" class="ml-2" />
               </template>
             </Button>
@@ -83,7 +83,7 @@ onBeforeUnmount(() => {
         <RouterView />
         <template #fallback>
           <div class="flex min-h-[var(--app-content-height)] items-center justify-center">
-            <Spinner />
+            <Loader />
           </div>
         </template>
       </Suspense>

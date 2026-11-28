@@ -1,0 +1,24 @@
+{
+  "name": "@southneuhof/loom-m3-workbench",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@southneuhof/loom-m3": "workspace:*",
+    "reka-ui": "^2.9.8",
+    "vue": "^3.5.39"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-vue": "^6.0.7",
+    "tailwindcss": "^4.3.5",
+    "typescript": "6.0.2",
+    "vite": "^8.1.4",
+    "vue-tsc": "^3.3.11"
+  },
+  "scripts": {
+    "dev": "vite --port 5179",
+    "build": "vue-tsc --noEmit && vite build",
+    "type-check": "vue-tsc --noEmit",
+    "preview": "vite preview --port 5179"
+  }
+}

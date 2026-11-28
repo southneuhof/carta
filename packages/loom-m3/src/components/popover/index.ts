@@ -1,0 +1,11 @@
+export { PopoverRoot as Popover } from 'reka-ui'
+export type { PopoverRootProps as PopoverProps } from 'reka-ui'
+
+export { default as PopoverTrigger } from './PopoverTrigger.vue'
+export type { PopoverTriggerProps } from './PopoverTrigger.vue'
+export { default as PopoverAnchor } from './PopoverAnchor.vue'
+export type { PopoverAnchorProps } from './PopoverAnchor.vue'
+export { default as PopoverContent } from './PopoverContent.vue'
+export type { PopoverContentProps } from './PopoverContent.vue'
+export { default as PopoverClose } from './PopoverClose.vue'
+export type { PopoverCloseProps } from './PopoverClose.vue'

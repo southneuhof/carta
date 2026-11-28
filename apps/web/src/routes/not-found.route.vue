@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Button from '@southneuhof/loom/components/base/Button.vue'
+import { Button } from '@southneuhof/loom-m3'
 import Icon from '@southneuhof/loom/components/base/Icon.vue'
 import { RouterLink } from 'vue-router'
 definePage({ path: '/:path(.*)' })
@@ -11,10 +11,10 @@ definePage({ path: '/:path(.*)' })
       <p class="text-sm font-semibold uppercase tracking-wide text-muted">404</p>
       <h1 class="text-3xl font-semibold">Page Not Found</h1>
       <p class="text-muted">The page you’re looking for doesn’t exist or may have moved.</p>
-      <RouterLink to="/">
-        <Button>
+      <RouterLink v-slot="{ href, navigate }" to="/" custom>
+        <Button as="a" v-bind="{ href }" @click="navigate">
           Return to the home page
-          <template #icon>
+          <template #leading>
             <Icon name="home" class="ml-2" />
           </template>
         </Button>

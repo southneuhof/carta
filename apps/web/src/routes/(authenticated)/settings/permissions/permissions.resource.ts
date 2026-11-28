@@ -12,7 +12,7 @@ const permissionsTable = defineTable({
   columns: {
     permissionCode: { sortable: true },
     name: { sortable: true },
-    description: { class: 'line-clamp-3 overflow-ellipsis' },
+    description: { class: 'line-clamp-3 text-ellipsis' },
     active: appDisplayPresets.active,
   },
 })

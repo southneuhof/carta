@@ -2,7 +2,7 @@
 import { computed, inject, unref } from 'vue'
 import { RouterView, useRoute, useRouter, viewDepthKey } from 'vue-router'
 import type { RouteNamedMap } from 'vue-router/auto-routes'
-import Spinner from '@southneuhof/loom/components/base/Spinner.vue'
+import Loader from '@southneuhof/loom/components/base/Loader.vue'
 import { keyManager } from '@/stores/keyManager'
 
 const route = useRoute()
@@ -37,7 +37,7 @@ const routeViewKey = computed(() => {
           <component :is="Component" />
           <template #fallback>
             <div class="flex items-center justify-center">
-              <Spinner />
+              <Loader />
             </div>
           </template>
         </Suspense>

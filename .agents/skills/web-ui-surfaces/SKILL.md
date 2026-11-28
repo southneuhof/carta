@@ -35,10 +35,15 @@ reading it front-to-back.
    - Directory: `<ListView v-bind="resource.list()" title="...">`.
    - Detail: `<DetailView v-bind="resource.detail({ id })">` using `#title`, `#description`, `#controls` (rightmost), and `#body`, with one `defineDetail` map (`sections` for groups) and automatic Edit/Delete actions on standard CRUD details.
    - Forms (including drawer and public forms): `<Form v-bind="form" />` with `defineForm({ schema, fields, submit })`.
-2. **Reuse `@southneuhof/loom` directly.** Check [capabilities.md](references/capabilities.md)
-   and search [CATALOG.md](../../../packages/loom/CATALOG.md) before writing local
-   wrappers. Rely on Loom props, slots, and defaults rather than `:deep(...)` or
-   descendant CSS overrides.
+2. **Use the canonical UI controls.** Import pure UI controls from
+   `@southneuhof/loom-m3` and framework components from `@southneuhof/loom`.
+   Use `IconButton` for icon-only actions, `Button tone="error"` for
+   destructive actions, and `Sheet` with `SheetContent` for an edge panel.
+   Use `Card variant="outlined" class="bg-surface-container p-4 gap-4"` when
+   a card needs a surface and padding. Use Loom `StatusChip` for semantic
+   display statuses. Check [capabilities.md](references/capabilities.md) and
+   [CATALOG.md](../../../packages/loom/CATALOG.md) before writing local
+   wrappers. Use component props, slots, and utility classes.
 3. **Follow [DESIGN.md](../../../DESIGN.md) for layout, emphasis, icons, and filters.**
    Gate custom actions with `command.can` and server `allowedOperations`.
 

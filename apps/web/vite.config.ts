@@ -1,13 +1,29 @@
 import { fileURLToPath, URL } from 'node:url'
 
-import { defineConfig, loadEnv } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import tailwindcss from '@tailwindcss/vite'
 import VueRouter from 'vue-router/vite'
 import { schemaBoundaryPlugin } from './scripts/schema-boundary.mjs'
 import { fileRouteOptions } from './src/router/file-routing/options'
 import { navigation } from './src/manifest/navigation'
 
-// https://vitejs.dev/config/
+const legacyLoomColors: Plugin = {
+  name: 'carta:legacy-loom-colors',
+  enforce: 'pre',
+  transform: {
+    filter: { id: /\/packages\/loom\/src\/.*\.vue$/ },
+    handler(source) {
+      const code = source.replace(/rgb\((var\(--md-sys-color-[\w-]+\))(?:\s*\/\s*(\d*\.?\d+)(%)?)?\)/g, (_match, color: string, opacity?: string, percent?: string) => {
+        if (opacity === undefined) return color
+        const weight = percent ? `${opacity}%` : `calc(${opacity} * 100%)`
+        return `color-mix(in srgb, ${color} ${weight}, transparent)`
+      })
+      if (code !== source) return { code, map: null }
+    },
+  },
+}
+
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const rawPort = env.WEB_PORT
@@ -24,6 +40,9 @@ export default defineConfig(({ command, mode }) => {
     server: {
       port: validPort,
       strictPort: true,
+      headers: {
+        'Cache-Control': 'no-store',
+      },
     },
     preview: {
       port: validPort,
@@ -31,6 +50,8 @@ export default defineConfig(({ command, mode }) => {
     },
     plugins: [
       schemaBoundary,
+      tailwindcss(),
+      legacyLoomColors,
       VueRouter(fileRouteOptions(navigation)),
       vue({
         script: {
@@ -44,7 +65,6 @@ export default defineConfig(({ command, mode }) => {
         'vue-router',
         'pinia',
         'reka-ui',
-        'vaul-vue',
         'zod',
         'zod/v4',
         'date-fns',
@@ -77,6 +97,14 @@ export default defineConfig(({ command, mode }) => {
         {
           find: /^@southneuhof\/loom\//,
           replacement: fileURLToPath(new URL('../../packages/loom/src/', import.meta.url)),
+        },
+        {
+          find: /^@southneuhof\/loom-m3$/,
+          replacement: fileURLToPath(new URL('../../packages/loom-m3/src/index.ts', import.meta.url)),
+        },
+        {
+          find: /^@southneuhof\/loom-m3\//,
+          replacement: fileURLToPath(new URL('../../packages/loom-m3/src/', import.meta.url)),
         },
         {
           find: /^@southneuhof\/sdk$/,

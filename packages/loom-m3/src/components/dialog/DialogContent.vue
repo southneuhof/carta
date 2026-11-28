@@ -1,0 +1,86 @@
+<script lang="ts">
+import type { ClassValue } from '../../lib/cn'
+
+export interface DialogContentProps {
+  variant?: 'basic' | 'fullscreen'
+  closeOnOutsideClick?: boolean
+  closeOnEscape?: boolean
+  showClose?: boolean
+  class?: ClassValue
+}
+</script>
+
+<script setup lang="ts">
+import { DialogContent as Content, DialogOverlay, DialogPortal } from 'reka-ui'
+import { mergeProps } from 'vue'
+import { cn } from '../../lib/cn'
+import DialogClose from './DialogClose.vue'
+
+defineOptions({ inheritAttrs: false })
+
+const props = withDefaults(defineProps<DialogContentProps>(), {
+  variant: 'basic',
+  closeOnOutsideClick: true,
+  closeOnEscape: true,
+  showClose: false,
+})
+
+const layouts = {
+  basic: 'fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2 flex w-[calc(100vw-3rem)] min-w-70 max-w-140 max-h-[calc(100dvh-3rem)] flex-col gap-4 overflow-auto rounded-m3-xl bg-surface-container-high p-6 text-on-surface shadow-elevation-3 outline-none pointer-events-auto m3-dialog-motion',
+  fullscreen: 'fixed inset-0 z-50 flex h-dvh w-screen flex-col overflow-auto rounded-m3-none bg-surface text-on-surface outline-none',
+}
+
+function syncMotionGeometry(event: AnimationEvent) {
+  const { currentTarget: panel, target, animationName } = event
+  if (!(panel instanceof HTMLElement) || target !== panel) return
+  if (animationName !== 'm3-dialog-slide-in' && animationName !== 'm3-dialog-slide-out') return
+
+  const { borderRadius, zIndex } = getComputedStyle(panel)
+  panel.style.setProperty('--m3-dialog-reveal-radius', borderRadius)
+  panel.parentElement?.style.setProperty('--m3-dialog-shadow-layer', zIndex)
+}
+
+function onOutside(event: Event) {
+  if (!props.closeOnOutsideClick) event.preventDefault()
+}
+
+function onEscape(event: KeyboardEvent) {
+  if (!props.closeOnEscape) event.preventDefault()
+}
+</script>
+
+<template>
+  <DialogPortal>
+    <DialogOverlay
+      data-slot="dialog-overlay"
+      :class="cn('fixed inset-0 z-50 bg-scrim/32', variant === 'basic' && 'm3-scrim-motion')"
+    />
+    <div class="m3-dialog-shadow contents">
+      <Content
+        v-bind="mergeProps($attrs, { onAnimationstart: syncMotionGeometry })"
+        data-slot="dialog-content"
+        :data-variant="variant"
+        :class="cn(layouts[variant], props.class)"
+        @pointer-down-outside="onOutside"
+        @interact-outside="onOutside"
+        @escape-key-down="onEscape"
+      >
+        <div v-if="$slots.icon" data-slot="dialog-icon" class="mx-auto inline-flex size-6 items-center justify-center text-secondary [&>svg]:size-6">
+          <slot name="icon" />
+        </div>
+        <slot />
+        <DialogClose
+          v-if="showClose"
+          v-bind="{ 'aria-label': 'Close' }"
+          class="absolute right-4 top-4 inline-flex size-10 items-center justify-center rounded-full text-on-surface-variant m3-state-layer m3-focus-ring m3-touch-target cursor-pointer"
+        >
+          <slot name="close-icon">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="size-6">
+              <path d="m12 13.4l-4.9 4.9q-.275.275-.7.275t-.7-.275t-.275-.7t.275-.7l4.9-4.9l-4.9-4.9q-.275-.275-.275-.7t.275-.7t.7-.275t.7.275l4.9 4.9l4.9-4.9q.275-.275.7-.275t.7.275t.275.7t-.275.7L13.4 12l4.9 4.9q.275.275.275.7t-.275.7t-.7.275t-.7-.275z" />
+            </svg>
+          </slot>
+        </DialogClose>
+      </Content>
+    </div>
+  </DialogPortal>
+</template>

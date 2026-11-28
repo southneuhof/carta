@@ -42,6 +42,12 @@
       "@southneuhof/loom/*": [
         "./../../packages/loom/src/*"
       ],
+      "@southneuhof/loom-m3": [
+        "./../../packages/loom-m3/src/index.ts"
+      ],
+      "@southneuhof/loom-m3/*": [
+        "./../../packages/loom-m3/src/*"
+      ],
       "@southneuhof/utilities": [
         "./../../packages/utilities/src/index.ts"
       ],
@@ -56,6 +62,7 @@
   },
   "vueCompilerOptions": {
     "strictTemplates": true,
+    "dataAttributes": ["data-*"],
     "checkUnknownProps": true,
     "checkUnknownEvents": false,
     "checkUnknownDirectives": false,

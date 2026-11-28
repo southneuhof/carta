@@ -12,7 +12,7 @@ const roleAssignmentsTable = defineTable({
   columns: {
     roleCode: {},
     name: {},
-    description: { class: 'line-clamp-3 overflow-ellipsis' },
+    description: { class: 'line-clamp-3 text-ellipsis' },
     active: appDisplayPresets.active,
   },
 })
