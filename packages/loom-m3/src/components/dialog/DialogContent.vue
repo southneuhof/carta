@@ -3,6 +3,7 @@ import type { ClassValue } from '../../lib/cn'
 
 export interface DialogContentProps {
   variant?: 'basic' | 'fullscreen'
+  teleport?: boolean | string | HTMLElement
   closeOnOutsideClick?: boolean
   closeOnEscape?: boolean
   showClose?: boolean
@@ -20,6 +21,7 @@ defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(defineProps<DialogContentProps>(), {
   variant: 'basic',
+  teleport: true,
   closeOnOutsideClick: true,
   closeOnEscape: true,
   showClose: false,
@@ -50,7 +52,7 @@ function onEscape(event: KeyboardEvent) {
 </script>
 
 <template>
-  <DialogPortal>
+  <DialogPortal :disabled="teleport === false" :to="typeof teleport === 'boolean' ? undefined : teleport">
     <DialogOverlay
       data-slot="dialog-overlay"
       :class="cn('fixed inset-0 z-50 bg-scrim/32', variant === 'basic' && 'm3-scrim-motion')"

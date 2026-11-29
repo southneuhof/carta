@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 
 const registry = new URL('../public/r/', import.meta.url)
 const workspace = await realpath(fileURLToPath(new URL('../../../', import.meta.url)))
-const components = ['button', 'split-button', 'dialog', 'text-field', 'select', 'date-picker']
+const components = ['button', 'split-button', 'dialog', 'text-field', 'select', 'date-picker', 'time-picker']
 const pnpm = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm'
 
 function run(command, args, cwd) {
@@ -135,11 +135,12 @@ createApp(App).mount('#app')
 
 const app = `<script setup lang="ts">
 import { Button } from '@/components/button'
-import { DatePicker } from '@/components/date-picker'
+import { DatePicker, DateRangePicker } from '@/components/date-picker'
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/dialog'
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/select'
 import { SplitButton, SplitButtonMenuItem } from '@/components/split-button'
 import { TextField } from '@/components/text-field'
+import { TimePicker, TimePickerDialog } from '@/components/time-picker'
 </script>
 
 <template>
@@ -164,7 +165,12 @@ import { TextField } from '@/components/text-field'
         <SelectItem value="blue">Blue</SelectItem>
       </SelectContent>
     </Select>
-    <DatePicker label="Start date" />
+    <DatePicker label="Start date" mode="docked" />
+    <DateRangePicker label="Date range" mode="modal-input" />
+    <TimePicker mode="scroll" />
+    <TimePickerDialog>
+      <template #trigger><DialogTrigger>Choose time</DialogTrigger></template>
+    </TimePickerDialog>
   </main>
 </template>
 `

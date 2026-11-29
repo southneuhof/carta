@@ -13,10 +13,10 @@ import { ToggleGroupItem } from 'reka-ui'
 import { computed, inject, useId } from 'vue'
 import { actionBase, actionIcon, actionSizes, disabledAction, labelSizes } from '../../lib/action-classes'
 import { cn } from '../../lib/cn'
-import { buttonGroupContext } from './context'
+import { buttonGroupContext, type ButtonGroupContext } from './context'
 
 const props = defineProps<ButtonGroupItemProps>()
-const group = inject(buttonGroupContext, {
+const group = inject<ButtonGroupContext>(buttonGroupContext, {
   variant: 'standard',
   size: 'sm',
   type: 'none',

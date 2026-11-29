@@ -1,0 +1,34 @@
+---
+import type { GetStaticPaths } from 'astro'
+import ComponentHeroMedia from '../../components/ComponentHeroMedia.astro'
+import ImplementationDetails from '../../components/ImplementationDetails.astro'
+import DocsArticle from '../../layouts/DocsArticle.astro'
+import { components, referenceHeadings } from '../../lib/catalog'
+import { componentDetailCopy } from '../../lib/component-detail-copy'
+
+export const getStaticPaths = (() => components.filter(({ name }) => name !== 'button').map(component => ({
+  params: { component: component.name },
+  props: { component },
+}))) satisfies GetStaticPaths
+
+const { component } = Astro.props
+const { name, title, implementations } = component
+const detail = componentDetailCopy[name]
+const description = detail?.description ?? component.description
+const examples = implementations.map(implementation => ({
+  implementation,
+  title: implementations.length > 1 ? implementation.label : detail?.exampleTitle ?? 'Example',
+}))
+const headings = examples.flatMap(({ implementation: { id }, title }) => [
+  { depth: 2, slug: id + '-preview', text: title },
+  { depth: 3, slug: id + '-code', text: 'Example code' },
+  ...referenceHeadings(id),
+])
+---
+
+<DocsArticle title={title} description={description} headings={headings} component splitHero={Boolean(detail)}>
+  <ComponentHeroMedia slot="hero-media" name={name} />
+  {examples.map(({ implementation, title }) => (
+    <ImplementationDetails name={name} title={title} implementation={implementation} />
+  ))}
+</DocsArticle>

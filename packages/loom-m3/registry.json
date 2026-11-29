@@ -1344,7 +1344,7 @@
       "name": "date-picker",
       "type": "registry:ui",
       "title": "Date picker",
-      "description": "An inline or modal calendar for selecting a date.",
+      "description": "Inline, docked, and modal pickers for dates and date ranges, with keyboard entry.",
       "dependencies": [
         "reka-ui",
         "@internationalized/date"
@@ -1353,7 +1353,9 @@
         "@loom-m3/theme",
         "@loom-m3/utils",
         "@loom-m3/button",
-        "@loom-m3/dialog"
+        "@loom-m3/dialog",
+        "@loom-m3/text-field",
+        "@loom-m3/icon-button"
       ],
       "files": [
         {
@@ -1362,9 +1364,74 @@
           "target": "src/components/date-picker/DatePicker.vue"
         },
         {
+          "path": "src/components/date-picker/DateRangePicker.vue",
+          "type": "registry:ui",
+          "target": "src/components/date-picker/DateRangePicker.vue"
+        },
+        {
+          "path": "src/components/date-picker/DatePickerControl.vue",
+          "type": "registry:ui",
+          "target": "src/components/date-picker/DatePickerControl.vue"
+        },
+        {
+          "path": "src/components/date-picker/DatePickerCalendar.vue",
+          "type": "registry:ui",
+          "target": "src/components/date-picker/DatePickerCalendar.vue"
+        },
+        {
+          "path": "src/components/date-picker/DatePickerGrid.vue",
+          "type": "registry:ui",
+          "target": "src/components/date-picker/DatePickerGrid.vue"
+        },
+        {
+          "path": "src/components/date-picker/calendar.ts",
+          "type": "registry:file",
+          "target": "src/components/date-picker/calendar.ts"
+        },
+        {
           "path": "src/components/date-picker/index.ts",
           "type": "registry:ui",
           "target": "src/components/date-picker/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "time-picker",
+      "type": "registry:ui",
+      "title": "Time picker",
+      "description": "Dial, keyboard, and scroll time entry with an optional confirming dialog.",
+      "registryDependencies": [
+        "@loom-m3/theme",
+        "@loom-m3/utils",
+        "@loom-m3/button",
+        "@loom-m3/icon-button",
+        "@loom-m3/dialog"
+      ],
+      "files": [
+        {
+          "path": "src/components/time-picker/TimePicker.vue",
+          "type": "registry:ui",
+          "target": "src/components/time-picker/TimePicker.vue"
+        },
+        {
+          "path": "src/components/time-picker/TimePickerDial.vue",
+          "type": "registry:ui",
+          "target": "src/components/time-picker/TimePickerDial.vue"
+        },
+        {
+          "path": "src/components/time-picker/TimePickerWheel.vue",
+          "type": "registry:ui",
+          "target": "src/components/time-picker/TimePickerWheel.vue"
+        },
+        {
+          "path": "src/components/time-picker/TimePickerDialog.vue",
+          "type": "registry:ui",
+          "target": "src/components/time-picker/TimePickerDialog.vue"
+        },
+        {
+          "path": "src/components/time-picker/index.ts",
+          "type": "registry:ui",
+          "target": "src/components/time-picker/index.ts"
         }
       ]
     }

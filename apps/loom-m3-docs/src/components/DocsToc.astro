@@ -1,0 +1,270 @@
+---
+interface Props {
+  title?: string
+  headings: readonly { slug: string; text: string; depth?: number }[]
+}
+
+const { title, headings } = Astro.props
+const Container = title ? 'details' : 'div'
+---
+
+<docs-section-nav
+  class:list={['docs-reading-toc', { 'docs-section-rail': title }]}
+  data-path={title ? Astro.url.pathname : undefined}
+  data-pagefind-ignore
+>
+  <Container open={title ? true : undefined}>
+    {title && <summary class="m3-focus-ring">On this page</summary>}
+    <nav aria-label="On this page">
+      <p class="docs-toc-label" aria-hidden="true">On this page</p>
+      {title && <p class="docs-toc-page-title">{title}</p>}
+      <ul>
+        {headings.map(({ depth, slug, text }) => (
+          <li class:list={{ 'docs-toc-subsection': depth === 3 }}>
+            <a class="m3-focus-ring" href={`#${slug}`}>{text}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </Container>
+</docs-section-nav>
+
+<script>
+  class DocsSectionNav extends HTMLElement {
+    private cleanup?: () => void
+
+    connectedCallback() {
+      const { path } = this.dataset
+      if (!path) return
+      const main = this.closest('main')
+      const article = this.parentElement?.querySelector('article')
+      if (!main || !article) return
+
+      const sections = [...this.querySelectorAll<HTMLAnchorElement>('a')].flatMap(link => {
+        const target = document.getElementById(link.hash.slice(1))
+        return target ? [{ link, target }] : []
+      })
+      const controller = new AbortController()
+      const disclosure = this.querySelector('details')
+      if (disclosure) {
+        const rail = matchMedia('(min-width: 72rem)')
+        const updateDisclosure = () => {
+          delete disclosure.dataset.tocMotion
+          disclosure.open = rail.matches
+        }
+        updateDisclosure()
+        rail.addEventListener('change', updateDisclosure, { signal: controller.signal })
+        disclosure.querySelector('summary')?.addEventListener('click', () => {
+          disclosure.dataset.tocMotion = ''
+        }, { signal: controller.signal })
+      }
+      let frame = 0
+      let restoreFrame = 0
+      let active: HTMLAnchorElement | undefined
+      let overviewScroll = main.scrollTop
+
+      const update = () => {
+        frame = 0
+        const inset = parseFloat(getComputedStyle(main).scrollPaddingBlockStart) || 0
+        const bounds = main.getBoundingClientRect()
+        const edge = bounds.top + inset + 2
+        const atEnd = main.scrollTop > 0 && main.scrollHeight - main.scrollTop - main.clientHeight <= 2
+        const section = atEnd
+          ? sections.find(({ link, target }) => {
+            if (link.hash !== location.hash) return false
+            const top = target.getBoundingClientRect().top
+            return top >= bounds.top && top < bounds.bottom
+          }) ?? sections.at(-1)
+          : sections.findLast(({ target }) => target.getBoundingClientRect().top <= edge)
+        if (active === section?.link) return
+        active?.removeAttribute('aria-current')
+        active = section?.link
+        active?.setAttribute('aria-current', 'location')
+      }
+
+      const schedule = () => {
+        if (!frame) frame = requestAnimationFrame(update)
+      }
+      const resize = new ResizeObserver(schedule)
+      resize.observe(article)
+      resize.observe(main)
+      main.addEventListener('click', event => {
+        if (!location.hash && event.target instanceof Element && event.target.closest('a[href^="#"]')) overviewScroll = main.scrollTop
+      }, { signal: controller.signal })
+      main.addEventListener('scroll', schedule, { passive: true, signal: controller.signal })
+      window.addEventListener('hashchange', schedule, { signal: controller.signal })
+      const restoreLocation = () => {
+        if (location.pathname !== path) return
+        cancelAnimationFrame(restoreFrame)
+        restoreFrame = requestAnimationFrame(() => {
+          const { hash } = location
+          const target = document.getElementById(hash.slice(1))
+          if (target && article.contains(target)) target.scrollIntoView({ behavior: 'instant' })
+          else if (!hash) main.scrollTo({ top: overviewScroll, behavior: 'instant' })
+          schedule()
+        })
+      }
+      window.addEventListener('popstate', restoreLocation, { signal: controller.signal })
+      if (location.hash) restoreLocation()
+      schedule()
+
+      this.cleanup = () => {
+        controller.abort()
+        resize.disconnect()
+        cancelAnimationFrame(frame)
+        cancelAnimationFrame(restoreFrame)
+      }
+    }
+
+    disconnectedCallback() {
+      this.cleanup?.()
+    }
+  }
+
+  customElements.define('docs-section-nav', DocsSectionNav)
+</script>
+
+<style>
+  .docs-reading-toc {
+    display: block;
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: .875rem;
+  }
+
+  .docs-reading-toc p { font-size: 1rem; font-weight: 600; color: var(--md-sys-color-on-surface); }
+  .docs-reading-toc ul { margin-block-start: .375rem; }
+  .docs-reading-toc a { display: block; padding: .125rem .5rem; border-radius: var(--md-sys-shape-corner-small); }
+  .docs-reading-toc a:hover, .docs-reading-toc a:focus-visible { color: var(--md-sys-color-primary); }
+  .docs-toc-subsection { padding-inline-start: .75rem; }
+
+  .docs-section-rail :is(.docs-toc-label, .docs-toc-page-title) { margin: 0 1rem .5rem; }
+
+  .docs-section-rail .docs-toc-label {
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: .6875rem;
+    font-weight: 500;
+    line-height: 1rem;
+  }
+
+  .docs-section-rail .docs-toc-page-title {
+    color: var(--md-sys-color-on-surface);
+    font-size: 1.5rem;
+    font-weight: 475;
+    line-height: 2rem;
+  }
+
+  .docs-section-rail a {
+    padding: .5rem 1rem;
+    border-radius: 1.125rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+  }
+
+  .docs-section-rail a:hover { background-color: color-mix(in srgb, currentColor 8%, transparent); }
+  .docs-section-rail a[aria-current="location"] {
+    background-color: var(--md-sys-color-surface-container-low);
+    color: var(--md-sys-color-on-surface);
+  }
+
+  summary {
+    display: flex;
+    min-block-size: 2.75rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    border-radius: var(--md-sys-shape-corner-medium);
+    padding-inline: 1rem;
+    background: var(--md-sys-color-surface-container-low);
+    color: var(--md-sys-color-on-surface);
+    font-weight: 550;
+    cursor: pointer;
+  }
+
+  summary::after {
+    inline-size: .5rem;
+    block-size: .5rem;
+    margin-inline-end: .25rem;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    rotate: 45deg;
+    translate: 0 -.125rem;
+    content: '';
+  }
+
+  details[open] summary::after { rotate: 225deg; translate: 0 .125rem; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.docs-main):has(.docs-section-rail a:focus) { scroll-behavior: smooth; }
+
+    .docs-section-rail a {
+      transition:
+        background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+        color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+    }
+  }
+
+  @media (width < 72rem) {
+    .docs-reading-toc:not(.docs-section-rail) {
+      border-block-end: 1px solid var(--md-sys-color-outline-variant);
+      padding-block-end: .75rem;
+    }
+
+    .docs-reading-toc:not(.docs-section-rail) ul { display: flex; flex-wrap: wrap; }
+    .docs-section-rail nav > p { display: none; }
+    .docs-section-rail nav { min-block-size: 0; padding-inline: .25rem; }
+    .docs-section-rail a { min-block-size: 2.75rem; padding-block: .625rem; line-height: 1.5rem; }
+  }
+
+  @media (width < 72rem) and (prefers-reduced-motion: no-preference) {
+    details[data-toc-motion] summary::after {
+      transition:
+        rotate var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects),
+        translate var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+    }
+
+    @supports selector(::details-content) {
+      details::details-content {
+        display: grid;
+        grid-template-rows: minmax(0, 0fr);
+        overflow: clip;
+        opacity: 0;
+      }
+
+      details[open]::details-content {
+        grid-template-rows: minmax(0, 1fr);
+        opacity: 1;
+      }
+
+      details[data-toc-motion]::details-content {
+        transition:
+          grid-template-rows var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+          opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+          content-visibility var(--md-sys-motion-spring-fast-effects-duration) allow-discrete;
+      }
+
+      details[data-toc-motion][open]::details-content {
+        transition-duration: var(--md-sys-motion-spring-default-effects-duration);
+        transition-timing-function: var(--md-sys-motion-spring-default-effects);
+      }
+    }
+  }
+
+  @media (width >= 72rem) {
+    .docs-reading-toc {
+      grid-area: 1 / 2;
+      position: sticky;
+      inset-block-start: 0;
+      align-self: start;
+      padding-block-start: 1rem;
+    }
+
+    .docs-section-rail {
+      inset-block-start: calc(5rem - var(--docs-content-padding));
+      max-block-size: calc(100dvh - 11rem);
+      overflow: auto;
+      padding-block-start: 0;
+    }
+
+    summary { display: none; }
+  }
+</style>

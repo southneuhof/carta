@@ -1,0 +1,70 @@
+---
+import { Code } from 'astro-expressive-code/components'
+import { referenceHeadings, type ComponentImplementation } from '../lib/catalog'
+
+interface Props {
+  implementation: ComponentImplementation
+}
+
+const { implementation } = Astro.props
+const { id, install, api } = implementation
+const [installation, reference] = referenceHeadings(id)
+---
+
+<section id={installation.slug} class="docs-implementation-section">
+  <h2>{installation.text}</h2>
+  {install.setup && <p>Follow the <a href={install.setup}>setup instructions</a>, then run this command.</p>}
+  <Code code={install.command} lang="bash" />
+</section>
+
+<section id={reference.slug} class="docs-implementation-section">
+  <h2>{reference.text}</h2>
+  {api.map(({ name, props, slots, dataSlots }) => (
+    <section class="docs-api-component">
+      <h3 id={reference.slug + '-' + name.toLowerCase()} class="docs-api-name"><code>{name}</code></h3>
+      {props.length > 0 && (
+        <table class="docs-table docs-api-props" aria-label={name + ' props and models'}>
+          <thead>
+            <tr><th scope="col">Prop or model</th><th scope="col">Type</th><th scope="col">Required</th></tr>
+          </thead>
+          <tbody>
+            {props.map(({ name, type, optional }) => (
+              <tr>
+                <th scope="row"><code>{name}</code></th>
+                <td><code>{type}</code></td>
+                <td>{optional ? 'No' : 'Yes'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {(slots.length > 0 || dataSlots.length > 0) && (
+        <table class="docs-table" aria-label={name + ' slots'}>
+          <thead><tr><th scope="col">Slot</th><th scope="col">Kind</th></tr></thead>
+          <tbody>
+            {slots.map(slot => <tr><th scope="row"><code>{slot}</code></th><td>Template slot</td></tr>)}
+            {dataSlots.map(slot => <tr><th scope="row"><code>{slot}</code></th><td>Root <code>data-slot</code></td></tr>)}
+          </tbody>
+        </table>
+      )}
+    </section>
+  ))}
+</section>
+
+<style>
+  .docs-implementation-section p { color: var(--md-sys-color-on-surface-variant); }
+  .docs-implementation-section a { color: var(--md-sys-color-primary); text-decoration: underline; text-underline-offset: .18em; }
+  .docs-api-name { font-size: 1.125rem; font-weight: 600; overflow-wrap: anywhere; }
+  .docs-api-component + .docs-api-component { margin-block-start: 1.5rem; }
+  .docs-api-component table {
+    table-layout: fixed;
+    margin-block-start: .75rem;
+    font-size: .875rem;
+  }
+
+  .docs-api-component table + table { margin-block-start: 1.5rem; }
+  .docs-api-component code { font-family: var(--font-mono, ui-monospace, monospace); }
+  .docs-api-props thead th:first-child { inline-size: 30%; }
+  .docs-api-props thead th:last-child { inline-size: clamp(5.5rem, 8vw, 9rem); white-space: nowrap; }
+  .docs-api-component td code { white-space: pre-wrap; }
+</style>

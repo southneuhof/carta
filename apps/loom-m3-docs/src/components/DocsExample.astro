@@ -1,0 +1,182 @@
+---
+import { Code } from 'astro-expressive-code/components'
+
+interface Props {
+  codeId: string
+  source: { code: string; language: string }
+}
+
+const { codeId, source } = Astro.props
+const preview = source.code.split('\n').slice(0, 4).join('\n')
+---
+
+<div class="docs-example">
+  <div class="docs-example-demo"><slot /></div>
+  <div class="docs-example-source" data-pagefind-ignore>
+    <div class="docs-example-peek" aria-hidden="true" inert>
+      <Code code={preview} lang={source.language} showLineNumbers />
+    </div>
+    <details id={codeId} data-example-code>
+      <summary>
+        <span class="docs-example-toggle m3-state-layer">
+          <span class="docs-example-view">View code</span>
+          <span class="docs-example-hide">Hide code</span>
+        </span>
+      </summary>
+      <div class="docs-example-code">
+        <Code code={source.code} lang={source.language} showLineNumbers />
+      </div>
+    </details>
+  </div>
+</div>
+
+<script>
+  function openLinkedCode(hash: string) {
+    const details = document.getElementById(hash.slice(1))
+    if (details instanceof HTMLDetailsElement && details.matches('[data-example-code]')) details.open = true
+  }
+
+  const openCurrentCode = () => openLinkedCode(location.hash)
+  openCurrentCode()
+  document.addEventListener('astro:page-load', openCurrentCode)
+  window.addEventListener('hashchange', openCurrentCode)
+  document.addEventListener('click', event => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    const link = event.target instanceof Element && event.target.closest('a[href^="#"]')
+    if (link instanceof HTMLAnchorElement) openLinkedCode(link.hash)
+  })
+  document.addEventListener('toggle', event => {
+    const details = event.target
+    if (!(details instanceof HTMLDetailsElement) || details.open || !details.matches('[data-example-code]')) return
+    if (details.id === location.hash.slice(1)) {
+      history.replaceState(history.state, '', location.pathname + location.search)
+    }
+  }, true)
+</script>
+
+<style>
+  .docs-example {
+    min-inline-size: 0;
+    overflow: clip;
+    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: var(--md-sys-shape-corner-extra-large);
+    background: var(--md-sys-color-surface);
+    line-height: 1.5;
+  }
+
+  .docs-example-demo { padding: clamp(1.25rem, 3vw, 2rem); }
+  .docs-example-demo :global(astro-island) { display: block; }
+
+  .docs-example-source {
+    --docs-code-peek-size: 6rem;
+    --docs-code-toggle-size: 2.5rem;
+    --docs-code-toggle-inset: .75rem;
+    --docs-code-fade-size: calc(var(--docs-code-toggle-size) + var(--docs-code-toggle-inset) + .25rem);
+    --docs-code-surface: var(--md-sys-color-surface-container-low);
+    --docs-code-close-duration: var(--md-sys-motion-spring-fast-effects-duration);
+    position: relative;
+    isolation: isolate;
+    min-block-size: var(--docs-code-peek-size);
+    border-block-start: 1px solid var(--md-sys-color-outline-variant);
+    background: var(--docs-code-surface);
+  }
+
+  .docs-example-peek {
+    position: absolute;
+    inset: 0 0 auto;
+    block-size: var(--docs-code-peek-size);
+    overflow: clip;
+    pointer-events: none;
+  }
+
+  .docs-example-source:has(> details[open]) .docs-example-peek { visibility: hidden; }
+  .docs-example-peek :global(.copy) { display: none; }
+
+  .docs-example-source::after {
+    position: absolute;
+    z-index: 1;
+    inset: auto 0 0;
+    block-size: var(--docs-code-fade-size);
+    background: linear-gradient(transparent, var(--docs-code-surface));
+    pointer-events: none;
+    content: '';
+  }
+
+  .docs-example-source summary {
+    position: absolute;
+    z-index: 2;
+    inset-inline: 0;
+    inset-block-end: var(--docs-code-toggle-inset);
+    inline-size: max-content;
+    margin-inline: auto;
+    display: block;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .docs-example-source summary::-webkit-details-marker { display: none; }
+  .docs-example-source summary:focus-visible { outline: none; }
+
+  .docs-example-toggle {
+    display: inline-grid;
+    min-block-size: var(--docs-code-toggle-size);
+    place-items: center;
+    padding-inline: 1rem;
+    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-on-surface);
+    font-size: .875rem;
+    font-weight: 500;
+  }
+
+  summary:focus-visible .docs-example-toggle {
+    outline: 2px solid var(--md-sys-color-primary);
+    outline-offset: 2px;
+  }
+
+  .docs-example-toggle > span { grid-area: 1 / 1; }
+  details[open] .docs-example-view, details:not([open]) .docs-example-hide { visibility: hidden; }
+
+  .docs-example-code { min-block-size: 0; min-inline-size: 0; overflow: hidden; }
+
+  .docs-example-source :global(.expressive-code .frame pre) {
+    max-block-size: min(30rem, 55dvh);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .docs-example-code :global(.expressive-code pre > code) {
+    align-self: start;
+    padding-block-end: 0;
+  }
+  .docs-example-code :global(.expressive-code pre > code::after) {
+    display: block;
+    block-size: var(--docs-code-fade-size);
+    content: '';
+  }
+  .docs-example-code :global(.expressive-code pre::-webkit-scrollbar:horizontal) { height: 0; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports selector(::details-content) {
+      .docs-example-source:has(> details:not([open])) .docs-example-peek {
+        transition: visibility 0s var(--docs-code-close-duration);
+      }
+
+      .docs-example-source details::details-content {
+        display: grid;
+        grid-template-rows: minmax(var(--docs-code-peek-size), 0fr);
+        overflow: clip;
+        transition:
+          grid-template-rows var(--docs-code-close-duration) var(--md-sys-motion-spring-fast-effects),
+          content-visibility var(--docs-code-close-duration) allow-discrete;
+      }
+
+      .docs-example-source details[open]::details-content {
+        grid-template-rows: minmax(var(--docs-code-peek-size), 1fr);
+        transition-duration: var(--md-sys-motion-spring-default-effects-duration);
+        transition-timing-function: var(--md-sys-motion-spring-default-effects);
+      }
+    }
+  }
+</style>

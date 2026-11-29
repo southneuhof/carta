@@ -1,2 +1,5 @@
 export { default as DatePicker } from './DatePicker.vue'
 export type { DatePickerProps } from './DatePicker.vue'
+export { default as DateRangePicker } from './DateRangePicker.vue'
+export type { DateRangePickerProps } from './DateRangePicker.vue'
+export type { DatePickerMode, DatePickerRange } from './calendar'

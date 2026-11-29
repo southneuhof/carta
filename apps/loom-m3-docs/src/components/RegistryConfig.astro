@@ -1,0 +1,22 @@
+---
+import { Code } from 'astro-expressive-code/components'
+
+const code = JSON.stringify({ registries: { '@loom-m3': 'https://loom-m3.example/r/{name}.json' } }, null, 2)
+---
+
+<div id="loom-registry-config"><Code code={code} lang="json" /></div>
+
+<script>
+  function updateRegistryOrigin() {
+    const config = document.getElementById('loom-registry-config')
+    const replaceOrigin = (value: string) => value.replace('https://loom-m3.example', window.location.origin)
+    for (const span of config?.querySelectorAll('code span') ?? []) {
+      if (span.childElementCount === 0 && span.textContent) span.textContent = replaceOrigin(span.textContent)
+    }
+    const copy = config?.querySelector<HTMLElement>('[data-code]')
+    if (copy?.dataset.code) copy.dataset.code = replaceOrigin(copy.dataset.code)
+  }
+
+  updateRegistryOrigin()
+  document.addEventListener('astro:page-load', updateRegistryOrigin)
+</script>

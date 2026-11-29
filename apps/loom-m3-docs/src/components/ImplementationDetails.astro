@@ -1,0 +1,23 @@
+---
+import type { ComponentImplementation } from '../lib/catalog'
+import DocsExample from './DocsExample.astro'
+import ImplementationReference from './ImplementationReference.astro'
+
+interface Props {
+  name: string
+  title: string
+  implementation: ComponentImplementation
+}
+
+const { name, title, implementation } = Astro.props
+const { id, source, Preview } = implementation
+---
+
+<section id={id + '-preview'} class="docs-implementation-section">
+  <h2>{title}</h2>
+  <DocsExample codeId={id + '-code'} source={source}>
+    <slot><Preview demo={name} /></slot>
+  </DocsExample>
+</section>
+
+<ImplementationReference implementation={implementation} />

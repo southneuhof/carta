@@ -1,0 +1,66 @@
+---
+import ButtonDemo from '../../../../loom-m3-workbench/src/demos/button.vue'
+import ImplementationDetails from '../../components/ImplementationDetails.astro'
+import DocsArticle from '../../layouts/DocsArticle.astro'
+import { components, referenceHeadings } from '../../lib/catalog'
+
+const component = components.find(({ name }) => name === 'button')
+const implementation = component?.implementations.find(({ id }) => id === 'vue-reka')
+if (!component || !implementation) throw new Error('Missing Button documentation')
+
+const { id } = implementation
+const previewTitle = 'Variants and sizes'
+const headings = [
+  { slug: id + '-preview', text: previewTitle, depth: 2 },
+  { slug: id + '-code', text: 'Example code', depth: 3 },
+  ...referenceHeadings(id),
+]
+---
+
+<DocsArticle
+  title={component.title}
+  description="Use buttons to start an action or toggle a setting."
+  headings={headings}
+  overviewId="button-overview"
+  component
+  pagination={false}
+>
+  <div slot="hero-media" class="button-hero-examples">
+    <span class="docs-action docs-action-filled button-hero-primary">Create</span>
+    <div class="button-hero-examples-secondary">
+      <span class="docs-action docs-action-tonal button-hero-square">Edit</span>
+      <span class="docs-action docs-action-outline">Cancel</span>
+    </div>
+  </div>
+  <ImplementationDetails name={component.name} title={previewTitle} implementation={implementation}>
+    <ButtonDemo client:load />
+  </ImplementationDetails>
+</DocsArticle>
+
+<style>
+
+.button-hero-examples {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: clamp(0.625rem, 2vw, 1.375rem);
+  padding: clamp(1rem, 4vw, 3rem);
+  background: radial-gradient(ellipse at 28% 22%, var(--md-sys-color-surface-container-lowest), transparent 66%);
+}
+
+.button-hero-examples-secondary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.625rem;
+}
+.button-hero-primary { min-block-size: 8.5rem; padding-inline: 4rem; font-size: 2rem; }
+.button-hero-square { border-radius: var(--md-sys-shape-corner-medium); }
+.button-hero-examples-secondary .docs-action { min-block-size: 3.5rem; padding-inline: 1.5rem; font-size: 1rem; }
+
+@container (width <= 680px) {
+  .button-hero-primary { min-block-size: 5.5rem; padding-inline: 2.5rem; font-size: 1.5rem; }
+  .button-hero-examples-secondary .docs-action { min-block-size: 2.5rem; padding-inline: 1rem; font-size: .875rem; }
+}
+
+</style>

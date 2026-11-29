@@ -172,7 +172,9 @@ function rootSlots(nodes) {
         if (markers.length) return [...markers, ...rootSlots(node.children).slice(0, 1)]
       }
     }
-    if (node.tag === 'template' || /^[A-Z]/.test(node.tag)) return rootSlots(node.children)
+    if (node.tag === 'template' || /^[A-Z]/.test(node.tag) || attribute(node, 'class')?.split(/\s+/).includes('contents')) {
+      return rootSlots(node.children)
+    }
     return []
   })
 }
@@ -267,7 +269,7 @@ A question mark marks an optional model or prop. A source link to \`index.ts\` i
 `
 
 const documented = new Set()
-const rows = groups.flatMap((group) => {
+const reference = groups.map((group) => {
   const entries = group.files.flatMap(({ path }) => {
     if (path.endsWith('/index.ts')) return reexports(path)
     if (!path.endsWith('.vue')) return []
@@ -275,14 +277,28 @@ const rows = groups.flatMap((group) => {
     return [{ name: basename(path, '.vue'), path, ...describeComponent(path) }]
   })
   assert(entries.length, `${group.name} has no components`)
-  return entries.map(({ name, path, props, slots, roots }) =>
-    `| \`@loom-m3/${group.name}\` | \`${name}\` | ${codeList(props)} | ${codeList(slots)} | ${codeList(roots)} | [${basename(path)}](${path}) |`,
-  )
+  return { item: group.name, components: entries }
 })
 assert.deepEqual([...documented].sort(), files, 'The registry must cover every component')
 
+const rows = reference.flatMap(({ item, components }) =>
+  components.map(({ name, path, props, slots, roots }) =>
+    `| \`@loom-m3/${item}\` | \`${name}\` | ${codeList(props)} | ${codeList(slots)} | ${codeList(roots)} | [${basename(path)}](${path}) |`,
+  ),
+)
 const output = header + rows.join('\n') + '\n'
-if (process.argv.includes('--check')) {
+if (process.argv.includes('--json')) {
+  const api = reference.map(({ item, components }, index) => {
+    const exports = groups[index].files
+      .filter(({ path }) => path.endsWith('/index.ts'))
+      .flatMap(({ path }) => {
+        const source = program.getSourceFile(join(root, path))
+        return checker.getExportsOfModule(checker.getSymbolAtLocation(source)).map(symbol => symbol.getName())
+      })
+    return { item, components: components.filter(({ name }) => exports.includes(name)) }
+  })
+  process.stdout.write(JSON.stringify(api))
+} else if (process.argv.includes('--check')) {
   let current
   try {
     current = read('CATALOG.md')

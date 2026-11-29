@@ -1,0 +1,27 @@
+---
+import { componentGroups, docsLinks } from '../lib/component-groups'
+
+const path = Astro.url.pathname.replace(/\/?$/, '/')
+---
+
+<nav aria-label="Main navigation" class="docs-navigation">
+  {docsLinks.map(({ href, title, icon }) => (
+    <a href={href} aria-current={path === href ? 'page' : undefined} class="docs-nav-link m3-state-layer m3-focus-ring">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icon} /></svg>
+      <span>{title}</span>
+    </a>
+  ))}
+  {componentGroups.map(group => (
+    <details class="docs-nav-group" open={group.components.some(({ name }) => path === `/components/${name}/`)}>
+      <summary class="docs-nav-link m3-state-layer m3-focus-ring">
+        <span>{group.title}</span>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+      </summary>
+      <ul>
+        {group.components.map(({ name, title }) => (
+          <li><a href={`/components/${name}/`} aria-current={path === `/components/${name}/` ? 'page' : undefined} class="docs-nav-link m3-state-layer m3-focus-ring">{title}</a></li>
+        ))}
+      </ul>
+    </details>
+  ))}
+</nav>

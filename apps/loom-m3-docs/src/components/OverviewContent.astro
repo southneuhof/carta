@@ -1,0 +1,26 @@
+<div class="overview">
+  <p class="overview-tagline">Material 3 Expressive components for the web. Try the Vue implementation and install the components you need.</p>
+  <div class="overview-actions">
+    <a class="docs-action docs-action-filled m3-state-layer m3-focus-ring" href="/installation/">Get started <span aria-hidden="true">→</span></a>
+    <a class="docs-action docs-action-outline m3-state-layer m3-focus-ring" href="/components/">Browse components</a>
+  </div>
+  <div class="overview-links">
+    <a href="/theming/" class="overview-card m3-state-layer m3-focus-ring">
+      <strong>Theming</strong>
+      <span>Use the default palettes or set your own Material color roles.</span>
+    </a>
+    <a href="/components/date-picker/" class="overview-card m3-state-layer m3-focus-ring">
+      <strong>Date picker</strong>
+      <span>Try the inline, docked, modal, and date range pickers.</span>
+    </a>
+  </div>
+</div>
+
+<style>
+  .overview { display: grid; gap: 1.5rem; }
+  .overview-tagline { max-inline-size: 44ch; font-size: 1.25rem; }
+  .overview-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+  .overview-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: 1rem; }
+  .overview-card { display: grid; gap: .25rem; padding: 1.25rem; border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--md-sys-shape-corner-medium); }
+  .overview-card span { color: var(--md-sys-color-on-surface-variant); }
+</style>
