@@ -26,7 +26,7 @@ const props = withDefaults(defineProps<DialogContentProps>(), {
 })
 
 const layouts = {
-  basic: 'fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2 flex w-[calc(100vw-3rem)] min-w-70 max-w-140 max-h-[calc(100dvh-3rem)] flex-col gap-4 overflow-auto rounded-m3-xl bg-surface-container-high p-6 text-on-surface shadow-elevation-3 outline-none pointer-events-auto m3-dialog-motion',
+  basic: 'fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2 flex w-[calc(100vw-3rem)] min-w-70 max-w-140 max-h-[calc(100dvh-3rem)] flex-col gap-4 overflow-auto rounded-m3-xl bg-surface-container-high p-(--m3-dialog-inset) text-on-surface shadow-elevation-3 outline-none pointer-events-auto m3-dialog-motion',
   fullscreen: 'fixed inset-0 z-50 flex h-dvh w-screen flex-col overflow-auto rounded-m3-none bg-surface text-on-surface outline-none',
 }
 
@@ -60,6 +60,7 @@ function onEscape(event: KeyboardEvent) {
         v-bind="mergeProps($attrs, { onAnimationstart: syncMotionGeometry })"
         data-slot="dialog-content"
         :data-variant="variant"
+        :data-show-close="showClose || undefined"
         :class="cn(layouts[variant], props.class)"
         @pointer-down-outside="onOutside"
         @interact-outside="onOutside"
@@ -72,7 +73,8 @@ function onEscape(event: KeyboardEvent) {
         <DialogClose
           v-if="showClose"
           v-bind="{ 'aria-label': 'Close' }"
-          class="absolute right-4 top-4 inline-flex size-10 items-center justify-center rounded-full text-on-surface-variant m3-state-layer m3-focus-ring m3-touch-target cursor-pointer"
+          data-dialog-dismiss
+          class="order-first inline-flex shrink-0 self-end items-center justify-center rounded-full text-on-surface-variant m3-state-layer m3-focus-ring m3-touch-target cursor-pointer"
         >
           <slot name="close-icon">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="size-6">
@@ -84,3 +86,31 @@ function onEscape(event: KeyboardEvent) {
     </div>
   </DialogPortal>
 </template>
+
+<style scoped>
+[data-variant='basic'] {
+  --m3-dialog-inset: calc(var(--spacing) * 6);
+}
+
+[data-show-close] {
+  --m3-dialog-close-size: calc(var(--spacing) * 10);
+  --m3-dialog-close-inset: calc(var(--spacing) * 4);
+  --m3-dialog-header-clearance: calc(var(--m3-dialog-close-size) + var(--m3-dialog-close-inset) - var(--m3-dialog-inset, 0px));
+}
+
+[data-show-close] > :deep([data-dialog-dismiss]) {
+  inline-size: var(--m3-dialog-close-size);
+  block-size: var(--m3-dialog-close-size);
+}
+
+[data-show-close] > :deep([data-slot='dialog-header']:not(.sr-only)) {
+  min-block-size: var(--m3-dialog-header-clearance);
+  padding-inline-end: calc(var(--m3-dialog-header-clearance) + var(--spacing) * 2);
+}
+
+[data-show-close]:has(> [data-slot='dialog-header']:not(.sr-only)) > :deep([data-dialog-dismiss]) {
+  position: absolute;
+  inset-block-start: var(--m3-dialog-close-inset);
+  inset-inline-end: var(--m3-dialog-close-inset);
+}
+</style>

@@ -58,16 +58,20 @@ const hasLabel = computed(() => Boolean(props.label || slots.default))
         data-slot="switch-thumb"
         v-bind="{ 'aria-hidden': true }"
         :data-icon="showIcons || Boolean($slots['thumb-off-icon'])"
-        class="switch-thumb grid shrink-0 place-items-center bg-outline text-surface-container-highest data-[state=checked]:bg-on-primary data-[state=checked]:text-on-primary-container data-[disabled]:bg-on-surface/38 data-[disabled]:data-[state=checked]:bg-surface"
+        class="switch-thumb group/switch-thumb relative grid size-[28px] shrink-0 place-items-center text-surface-container-highest data-[state=checked]:text-on-primary-container"
       >
-        <span v-if="modelValue && (showIcons || $slots['thumb-on-icon'])" data-slot="switch-thumb-on-icon" class="inline-flex [&>svg]:size-4">
+        <span
+          data-slot="switch-thumb-shape"
+          class="switch-thumb-shape absolute inset-0 rounded-full bg-outline group-data-[state=checked]/switch-thumb:bg-on-primary group-data-[disabled]/switch-thumb:bg-on-surface/38 group-data-[disabled]/switch-thumb:group-data-[state=checked]/switch-thumb:bg-surface"
+        />
+        <span v-if="modelValue && (showIcons || $slots['thumb-on-icon'])" data-slot="switch-thumb-on-icon" class="relative inline-flex [&>svg]:size-4">
           <slot name="thumb-on-icon">
             <svg data-slot="switch-check" viewBox="0 -960 960 960" width="16" height="16" fill="currentColor">
               <path data-slot="switch-check-glyph" d="m382-354 339-339q12-12 28-12t28 12q12 12 12 28.5T777-636L410-268q-12 12-28 12t-28-12L182-440q-12-12-11.5-28.5T183-497q12-12 28.5-12t28.5 12l142 143Z" />
             </svg>
           </slot>
         </span>
-        <span v-else-if="!modelValue && (showIcons || $slots['thumb-off-icon'])" data-slot="switch-thumb-off-icon" class="inline-flex [&>svg]:size-4">
+        <span v-else-if="!modelValue && (showIcons || $slots['thumb-off-icon'])" data-slot="switch-thumb-off-icon" class="relative inline-flex [&>svg]:size-4">
           <slot name="thumb-off-icon">
             <svg data-slot="switch-close" viewBox="0 -960 960 960" width="16" height="16" fill="currentColor">
               <path data-slot="switch-close-glyph" d="M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z" />
@@ -84,41 +88,35 @@ const hasLabel = computed(() => Boolean(props.label || slots.default))
 
 <style scoped>
 .switch-thumb {
-  --switch-thumb-size: 16px;
-  --switch-thumb-offset: 6px;
+  --switch-thumb-scale: calc(4 / 7);
+  --switch-thumb-offset: 0px;
   --switch-motion: var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
   --switch-effects: var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
 
-  width: var(--switch-thumb-size);
-  height: var(--switch-thumb-size);
-  border-radius: calc(min(var(--switch-thumb-size), var(--switch-thumb-size)) / 2);
   translate: var(--switch-thumb-offset);
   transition:
-    width var(--switch-motion),
-    height var(--switch-motion),
-    border-radius var(--switch-motion),
     translate var(--switch-motion),
-    background-color var(--switch-effects),
     color var(--switch-effects);
 }
 
-.switch-thumb[data-icon='true'] {
-  --switch-thumb-size: 24px;
-  --switch-thumb-offset: 2px;
+.switch-thumb-shape {
+  scale: var(--switch-thumb-scale);
+  transition:
+    scale var(--switch-motion),
+    background-color var(--switch-effects);
+}
+
+.switch-thumb[data-icon='true'],
+.switch-thumb[data-state='checked'] {
+  --switch-thumb-scale: calc(6 / 7);
 }
 
 .switch-thumb[data-state='checked'] {
-  --switch-thumb-size: 24px;
-  --switch-thumb-offset: 22px;
+  --switch-thumb-offset: 20px;
 }
 
 [data-slot='switch']:enabled:active .switch-thumb {
-  --switch-thumb-size: 28px;
-  --switch-thumb-offset: 0px;
-}
-
-[data-slot='switch']:enabled:active .switch-thumb[data-state='checked'] {
-  --switch-thumb-offset: 20px;
+  --switch-thumb-scale: 1;
 }
 
 [data-slot='switch']:dir(rtl) .switch-thumb {

@@ -2,7 +2,7 @@
 import { computed, inject, unref } from 'vue'
 import { RouterView, useRoute, useRouter, viewDepthKey } from 'vue-router'
 import type { RouteNamedMap } from 'vue-router/auto-routes'
-import Loader from '@southneuhof/loom/components/base/Loader.vue'
+import LoadingState from '@southneuhof/loom/components/base/LoadingState.vue'
 import { keyManager } from '@/stores/keyManager'
 
 const route = useRoute()
@@ -36,9 +36,7 @@ const routeViewKey = computed(() => {
         <Suspense :timeout="0">
           <component :is="Component" />
           <template #fallback>
-            <div class="flex items-center justify-center">
-              <Loader />
-            </div>
+            <LoadingState />
           </template>
         </Suspense>
         <slot name="after" />

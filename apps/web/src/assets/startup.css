@@ -1,0 +1,12 @@
+@import "@southneuhof/loom-m3/components/loading-indicator/loading-indicator.css";
+@import "./themes/light.css";
+@import "./themes/dark.css";
+
+[data-app-loading] {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--md-sys-color-primary);
+  background: var(--md-sys-color-surface-container-low);
+}

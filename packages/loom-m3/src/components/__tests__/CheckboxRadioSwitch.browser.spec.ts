@@ -87,25 +87,31 @@ it('morphs the switch thumb during a real pointer press and changes its icon on 
 
   const plain = page.getByRole('switch', { name: 'Silent mode' })
   const sync = page.getByRole('switch', { name: 'Sync' })
-  const thumb = sync.locator('[data-slot="switch-thumb"]')
-  await expect.element(plain.locator('[data-slot="switch-thumb"]')).toHaveStyle({ width: '16px' })
+  const thumb = sync.locator('[data-slot="switch-thumb-shape"]')
+  const plainThumb = plain.locator('[data-slot="switch-thumb-shape"]')
+  const shapeBounds = (shape: Element, control: Element) => {
+    const bounds = shape.getBoundingClientRect()
+    return {
+      width: Math.round(bounds.width),
+      height: Math.round(bounds.height),
+      inset: Math.round(bounds.left - control.getBoundingClientRect().left),
+    }
+  }
+  await expect.poll(() => shapeBounds(plainThumb.element(), plain.element())).toEqual({ width: 16, height: 16, inset: 8 })
   await expect.element(sync).toHaveAttribute('aria-checked', 'false')
-  await expect.element(thumb).toHaveStyle({ width: '24px', height: '24px', borderRadius: '12px', translate: '2px' })
+  await expect.poll(() => shapeBounds(thumb.element(), sync.element())).toEqual({ width: 24, height: 24, inset: 4 })
   await expect.element(sync.locator('[data-slot="switch-close"]')).toBeVisible()
 
   const click = Promise.resolve(sync.click({ delay: 900 }))
   try {
-    await expect.poll(() => {
-      const { width, height, borderRadius, translate } = getComputedStyle(thumb.element())
-      return { width, height, borderRadius, translate }
-    }, { interval: 20 }).toEqual({ width: '28px', height: '28px', borderRadius: '14px', translate: '0px' })
+    await expect.poll(() => shapeBounds(thumb.element(), sync.element()), { interval: 20 }).toEqual({ width: 28, height: 28, inset: 2 })
   } finally {
     await click
   }
 
   await expect.element(sync).toHaveAttribute('aria-checked', 'true')
   await expect.element(sync.locator('[data-slot="switch-check"]')).toBeVisible()
-  await expect.element(thumb).toHaveStyle({ width: '24px', height: '24px', borderRadius: '12px', translate: '22px' })
+  await expect.poll(() => shapeBounds(thumb.element(), sync.element())).toEqual({ width: 24, height: 24, inset: 24 })
   await sync.click()
   await expect.element(sync).toHaveAttribute('aria-checked', 'false')
 })

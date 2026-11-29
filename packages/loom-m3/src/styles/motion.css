@@ -61,13 +61,20 @@
 
   .m3-dialog-shadow:has(> .m3-dialog-motion.shadow-elevation-3) {
     position: fixed;
-    inset: 0;
+    inset-inline: 0;
+    inset-block-start: 50%;
     z-index: var(--m3-dialog-shadow-layer, 50);
-    display: block;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    translate: 0 -50%;
     pointer-events: none;
     filter: var(--md-sys-elevation-filter-3);
 
     > .m3-dialog-motion {
+      position: relative;
+      inset: auto;
+      translate: none;
       --tw-shadow: var(--md-sys-elevation-level-0);
     }
   }
@@ -106,7 +113,7 @@
         m3-menu-expand var(--md-sys-motion-overlay-enter-duration) var(--md-sys-motion-overlay-enter-easing),
         m3-overlay-fade-in var(--md-sys-motion-overlay-enter-duration) var(--md-sys-motion-overlay-surface-enter-easing);
 
-      :where(& [role^='menuitem'], & [role='option']) {
+      :where(& [style*='--m3-menu-item-position']) {
         --m3-menu-item-delay: calc(
           (var(--md-sys-motion-overlay-enter-duration) - var(--m3-menu-item-enter-duration)) * var(--m3-menu-item-position, 0)
         );
@@ -121,7 +128,7 @@
         m3-menu-collapse var(--md-sys-motion-overlay-exit-duration) var(--md-sys-motion-overlay-exit-easing) forwards,
         m3-overlay-fade-out var(--md-sys-motion-overlay-exit-duration) var(--md-sys-motion-overlay-surface-exit-easing) forwards;
 
-      :where(& [role^='menuitem'], & [role='option']) {
+      :where(& [style*='--m3-menu-item-position']) {
         --m3-menu-item-delay: calc(
           var(--m3-menu-item-exit-delay) +
           (var(--md-sys-motion-overlay-exit-duration) - var(--m3-menu-item-exit-delay) - var(--m3-menu-item-exit-duration)) * var(--m3-menu-item-position, 0)

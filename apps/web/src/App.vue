@@ -8,7 +8,7 @@ import { Toaster } from 'vue-sonner'
 import config from './config'
 import { Button } from '@southneuhof/loom-m3'
 import Icon from '@southneuhof/loom/components/base/Icon.vue'
-import Loader from '@southneuhof/loom/components/base/Loader.vue'
+import LoadingState from '@southneuhof/loom/components/base/LoadingState.vue'
 import { reloadPage } from './reload'
 import { errorMessage as getErrorMessage } from './framework/adapters/data/normalize'
 import { identityError, identityStatus } from './framework/identity'
@@ -82,9 +82,7 @@ onBeforeUnmount(() => {
       <Suspense v-else :timeout="0">
         <RouterView />
         <template #fallback>
-          <div class="flex min-h-[var(--app-content-height)] items-center justify-center">
-            <Loader />
-          </div>
+          <LoadingState class="min-h-[var(--app-content-height)]" />
         </template>
       </Suspense>
     </div>

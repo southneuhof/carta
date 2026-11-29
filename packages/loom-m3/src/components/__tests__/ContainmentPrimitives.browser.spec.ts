@@ -1,9 +1,35 @@
 import { expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { h } from 'vue'
-import { Badge, Card, Divider, ListItem, Skeleton } from '@southneuhof/loom-m3'
+import { Badge, Button, Card, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Divider, ListItem, Skeleton } from '@southneuhof/loom-m3'
 import type { CardProps, ListItemProps, SkeletonProps } from '@southneuhof/loom-m3'
 import { mount } from './mount'
+
+it('keeps dialog content evenly inset and clears the close button on narrow panels', async () => {
+  mount(() => h(Dialog, { defaultOpen: true }, () =>
+    h(DialogContent, { showClose: true, style: { width: '280px' } }, () => [
+      h(DialogHeader, () => [
+        h(DialogTitle, () => 'Discard your unsaved changes before continuing?'),
+        h(DialogDescription, () => 'Your changes will be lost.'),
+      ]),
+      h('p', 'Review your changes before leaving.'),
+      h(DialogFooter, { 'data-testid': 'dialog-actions' }, () => h(Button, () => 'Discard changes')),
+    ]),
+  ))
+
+  const dialog = page.getByRole('dialog')
+  const title = dialog.getByRole('heading')
+  const close = dialog.getByRole('button', { name: 'Close' })
+  await expect.element(close).toBeVisible()
+  expect(title.element().getBoundingClientRect().right).toBeLessThan(close.element().getBoundingClientRect().left)
+
+  const panel = dialog.element().getBoundingClientRect()
+  for (const content of [dialog.getByText('Review your changes before leaving.'), dialog.getByTestId('dialog-actions')]) {
+    const bounds = content.element().getBoundingClientRect()
+    expect(bounds.left - panel.left).toBeCloseTo(24)
+    expect(panel.right - bounds.right).toBeCloseTo(24)
+  }
+})
 
 it('applies the distinct card surfaces and exposes header and footer slots', async () => {
   const cards = [

@@ -76,7 +76,7 @@ const sheetSides = ['left', 'right', 'bottom'] as const
             <Button variant="tonal" class="capitalize">{{ variant }} dialog</Button>
           </DialogTrigger>
           <DialogContent :variant="variant" show-close :class="variant === 'fullscreen' && 'gap-4 p-6'">
-            <DialogHeader class="pe-12">
+            <DialogHeader>
               <DialogTitle>{{ variant === 'basic' ? 'Review changes' : 'Project settings' }}</DialogTitle>
               <DialogDescription>
                 {{ variant === 'basic' ? 'Your draft has changes ready for review.' : 'Manage settings for this project.' }}

@@ -31,19 +31,10 @@ const menuContentSlots = [
 
 export function setMenuItemMotionPositions(event: AnimationEvent) {
   const { currentTarget: menu, target, animationName } = event
-  if (!(menu instanceof HTMLElement)) return
+  if (!(menu instanceof HTMLElement) || target !== menu) return
 
   const closing = animationName === 'm3-menu-collapse'
-  if (target === menu) {
-    if (!closing && animationName !== 'm3-menu-expand') return
-  } else if (
-    animationName !== 'm3-overlay-fade-in'
-    || menu.dataset.state !== 'open'
-    || !(target instanceof HTMLElement)
-    || !target.matches('[role="option"]')
-    || target.closest(menuContentSlots) !== menu
-    || target.style.getPropertyValue('--m3-menu-item-position')
-  ) return
+  if (!closing && animationName !== 'm3-menu-expand') return
 
   const opensUp = menu.dataset.side === 'top'
   const reverse = closing ? !opensUp : opensUp
