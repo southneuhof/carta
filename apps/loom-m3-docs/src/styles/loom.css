@@ -28,3 +28,12 @@
   --md-ref-typeface-brand: "Google Sans Flex", ui-sans-serif, system-ui, sans-serif;
   --md-ref-typeface-plain: var(--md-ref-typeface-brand);
 }
+
+@font-face {
+  font-family: "Playwrite PL";
+  src: url("../assets/playwrite-pl-loom.woff2") format("woff2");
+  font-display: swap;
+  font-style: normal;
+  font-weight: 400;
+  unicode-range: U+004C, U+006D, U+006F;
+}

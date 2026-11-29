@@ -1,5 +1,6 @@
 ---
 import DocsNavigation from '../components/DocsNavigation.astro'
+import LoomWordmark from '../components/LoomWordmark.astro'
 import '../styles/layout.css'
 
 interface Props {
@@ -17,7 +18,7 @@ const production = import.meta.env.PROD
   <a class="docs-skip m3-focus-ring" href="#content">Skip to content</a>
   <div class="docs-shell">
     <aside class="docs-sidebar">
-      <a class="docs-brand m3-focus-ring" href="/">Loom M3</a>
+      <a class="docs-brand m3-focus-ring" href="/"><LoomWordmark />{' '}<span>M3</span></a>
       <DocsNavigation />
     </aside>
     <header class="docs-toolbar">
@@ -46,7 +47,7 @@ const production = import.meta.env.PROD
   </div>
   <dialog id="docs-mobile-navigation" class="docs-mobile-nav" aria-label="Documentation navigation">
     <div class="docs-mobile-nav-header">
-      <a class="docs-brand m3-focus-ring" href="/">Loom M3</a>
+      <a class="docs-brand m3-focus-ring" href="/"><LoomWordmark />{' '}<span>M3</span></a>
       <form method="dialog">
         <button type="submit" class="docs-icon-button m3-state-layer m3-focus-ring" aria-label="Close navigation" autofocus>
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>

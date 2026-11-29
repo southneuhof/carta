@@ -111,6 +111,7 @@
 .docs-brand {
   display: flex;
   align-items: center;
+  gap: .35em;
   min-block-size: 3.5rem;
   padding-inline: 1.25rem;
   font-size: .875rem;
