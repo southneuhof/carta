@@ -1,5 +1,28 @@
 export type MotionKey = readonly [time: number, value: number]
 
+export function periodicSpline<T>({ duration, knots, controls }: {
+  duration: number
+  knots: readonly number[]
+  controls: readonly T[]
+}) {
+  if (knots.length < 5 || knots.length !== controls.length || knots[0] !== 0 || knots[knots.length - 1] >= duration) {
+    throw new Error('A periodic spline needs at least five matching knots and controls in one cycle.')
+  }
+
+  return {
+    start: knots[knots.length - 4] - duration,
+    end: knots[4] + duration,
+    knots: [
+      ...knots.slice(-3).map(time => time - duration),
+      ...knots,
+      ...knots.slice(0, 4).map(time => time + duration),
+    ],
+    first: controls[controls.length - 2],
+    last: controls[4],
+    controls: [...controls.slice(-1), ...controls, ...controls.slice(0, 4)],
+  }
+}
+
 export function splineTrack(
   [startTime, startValue]: MotionKey,
   [endTime, endValue]: MotionKey,

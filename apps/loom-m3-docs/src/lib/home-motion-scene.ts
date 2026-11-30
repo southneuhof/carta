@@ -1,8 +1,8 @@
+import { homeSceneSize } from './home-montage'
 import { homeTiles } from './home-motion-art'
 import { outlineLanding, outlineMorph, outlinePath, outlineTrack } from './motion-outlines'
 import { splineTrack } from './motion-track'
 
-export const homeSceneSize = { width: 960, height: 540 }
 const tileDuration = 2
 const leftWidth = 500
 const leftHeight = 510

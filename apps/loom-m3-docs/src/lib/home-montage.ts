@@ -1,28 +1,27 @@
 import { gsap } from 'gsap'
-import { createHomeScene, homeSceneDuration, homeSceneSize } from './home-motion-scene'
-import { createMergeStudy, mergeStudyDuration } from './motion-studies'
 import { createYellowWave, yellowWaveDuration } from './yellow-wave'
 
 type Playback = 'play' | 'pause' | 'still'
 
-const scenes = {
-  tiles: { create: createHomeScene, duration: homeSceneDuration },
-  yellow: { create: createYellowWave, duration: yellowWaveDuration },
-  merge: import.meta.env.DEV ? { create: createMergeStudy, duration: mergeStudyDuration } : undefined,
+export const homeSceneSize = { width: 960, height: 540 }
+
+export interface HomeMotionScene {
+  create: (context: CanvasRenderingContext2D) => (time: number) => void
+  duration: number
+  fit: 'cover' | 'contain-bottom' | 'stretch'
 }
 
-export type HomeScene = keyof typeof scenes
+const yellow: HomeMotionScene = { create: createYellowWave, duration: yellowWaveDuration, fit: 'stretch' }
 
-export function createHomeLoop({ canvas, scene, onTime }: {
+export function createHomeLoop({ canvas, scene = yellow, onTime }: {
   canvas: HTMLCanvasElement
-  scene: HomeScene
+  scene?: HomeMotionScene
   onTime?: (time: number) => void
 }) {
-  const definition = scenes[scene]
   const context = canvas.getContext('2d', { alpha: false })
-  if (!definition || !context) return
+  if (!context) return
 
-  const { create, duration } = definition
+  const { create, duration, fit } = scene
   const drawScene = create(context)
   const playhead = { time: 0 }
   let lastTime = -1
@@ -41,9 +40,16 @@ export function createHomeLoop({ canvas, scene, onTime }: {
     const { width, height } = homeSceneSize
     const scaleX = canvas.width / width
     const scaleY = canvas.height / height
-    const cover = Math.max(scaleX, scaleY)
-    if (scene === 'yellow') context.setTransform(scaleX, 0, 0, scaleY, 0, 0)
-    else context.setTransform(cover, 0, 0, cover, (canvas.width - width * cover) / 2, (canvas.height - height * cover) / 2)
+    if (fit === 'stretch') {
+      context.setTransform(scaleX, 0, 0, scaleY, 0, 0)
+    } else {
+      const bottomAligned = fit === 'contain-bottom'
+      const scale = bottomAligned ? Math.min(scaleX, scaleY) : Math.max(scaleX, scaleY)
+      const offsetX = (canvas.width - width * scale) / 2
+      const verticalSpace = canvas.height - height * scale
+      const offsetY = bottomAligned ? verticalSpace : verticalSpace / 2
+      context.setTransform(scale, 0, 0, scale, offsetX, offsetY)
+    }
     lastTime = -1
     draw()
   }

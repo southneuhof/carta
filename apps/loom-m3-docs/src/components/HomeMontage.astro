@@ -1,5 +1,6 @@
 ---
 import Button from '@southneuhof/loom-m3-astro/Button.astro'
+import { homeMotionOptions } from '../lib/home-motion-options'
 import LoomWordmark from './LoomWordmark.astro'
 
 interface Props {
@@ -20,24 +21,27 @@ const { description } = Astro.props
     </div>
     <a href="/theming/" class="home-theming m3-focus-ring">Theming</a>
   </div>
-  <div class="home-controls">
-    <select class="home-scene m3-focus-ring" aria-label="Motion graphic" hidden>
-      <option value="tiles">Shape tiles</option>
-      <option value="yellow">Yellow wave</option>
-    </select>
-    <Button class="home-playback" variant="tonal" type="button" hidden>Pause motion</Button>
-  </div>
   {import.meta.env.DEV && (
-    <div class="home-scrubber" hidden>
-      <label>Time <input type="range" min="0" step="0.001" value="0" /></label>
-      <output>0.00 s</output>
-    </div>
+    <>
+      <div class="home-controls" hidden>
+        <select class="home-scene m3-focus-ring" aria-label="Motion graphic" hidden>
+          {homeMotionOptions.map(({ id, label }) => <option value={id}>{label}</option>)}
+        </select>
+        <Button class="home-playback" variant="tonal" type="button" hidden>Pause motion</Button>
+      </div>
+      <div class="home-scrubber" hidden>
+        <label>Time <input type="range" min="0" step="0.001" value="0" /></label>
+        <output>0.00 s</output>
+      </div>
+    </>
   )}
 </home-montage>
 
 <script>
-  import type { HomeScene, createHomeLoop } from '../lib/home-montage'
+  import { defaultHomeMotion, parseHomeMotionOption, type HomeMotionOption } from '../lib/home-motion-options'
+  import type { createHomeLoop } from '../lib/home-montage'
 
+  type HomeScene = HomeMotionOption | 'merge'
   type HomeLoop = NonNullable<ReturnType<typeof createHomeLoop>>
 
   let userPaused = false
@@ -47,24 +51,30 @@ const { description } = Astro.props
 
     connectedCallback() {
       const canvas = this.querySelector('canvas')
-      const button = this.querySelector<HTMLButtonElement>('.home-playback')
-      const select = this.querySelector('select')
-      if (!canvas || !button || !select) return
+      if (!canvas) return
 
       const controller = new AbortController()
       const { signal } = controller
       const motion = matchMedia('(prefers-reduced-motion: no-preference)')
-      const scrubber = this.querySelector<HTMLElement>('.home-scrubber')
+      const query = new URLSearchParams(location.search)
+      const mode = import.meta.env.DEV ? query.get('motion') : null
+      const authoring = mode === 'edit' || mode === 'merge'
+
+      // Keep archived scenes and controls hidden until a developer opens motion authoring mode.
+      const controls = authoring ? this.querySelector<HTMLElement>('.home-controls') : null
+      const select = controls?.querySelector('select')
+      const button = controls?.querySelector<HTMLButtonElement>('.home-playback')
+      const scrubber = authoring ? this.querySelector<HTMLElement>('.home-scrubber') : null
       const range = scrubber?.querySelector('input')
       const readout = scrubber?.querySelector('output')
-      const query = new URLSearchParams(location.search)
-      const mode = query.get('motion')
-      const mergeStudy = import.meta.env.DEV && mode === 'merge'
-      let scene: HomeScene = mergeStudy ? 'merge' : query.get('scene') === 'yellow' ? 'yellow' : 'tiles'
-      select.hidden = mergeStudy
-      if (!mergeStudy) select.value = scene
+      let scene: HomeScene = mode === 'merge' ? 'merge' : mode === 'edit' ? parseHomeMotionOption(query.get('scene')) : defaultHomeMotion
+      if (controls) controls.hidden = false
+      if (select && scene !== 'merge') {
+        select.hidden = false
+        select.value = scene
+      }
 
-      const onTime = range && readout && (mode === 'edit' || mergeStudy)
+      const onTime = range && readout
         ? (time: number) => {
             range.valueAsNumber = time
             readout.value = `${time.toFixed(2)} s`
@@ -73,33 +83,44 @@ const { description } = Astro.props
       let visible = false
       let requested = false
       let createLoop: typeof createHomeLoop | undefined
+      let archive: typeof import('../lib/home-motion-archive') | undefined
       let active: { scene: HomeScene; loop: HomeLoop } | undefined
 
       const updatePlayback = () => {
-        const canPlay = motion.matches && visible && !document.hidden
-        if ((canPlay || scene === 'yellow') && !requested) {
+        const onScreen = visible && !document.hidden
+        const canPlay = motion.matches && onScreen
+        if (onScreen && (canPlay || authoring) && !requested) {
           requested = true
-          void import('../lib/home-montage').then(({ createHomeLoop }) => {
+          void Promise.all([
+            import('../lib/home-montage'),
+            import.meta.env.DEV && authoring ? import('../lib/home-motion-archive') : undefined,
+          ]).then(([player, scenes]) => {
             if (signal.aborted) return
-            createLoop = createHomeLoop
+            createLoop = player.createHomeLoop
+            archive = scenes
             updatePlayback()
           }).catch(() => {
-            select.disabled = true
+            if (select) select.disabled = true
           })
         }
 
-        if (createLoop && scene !== active?.scene && (canPlay || scene === 'yellow' || active)) {
+        if (createLoop && scene !== active?.scene) {
           active?.loop.dispose()
-          const loop = createLoop({ canvas, scene, onTime })
+          const definition = scene === defaultHomeMotion ? undefined : archive?.archivedScenes[scene]
+          const loop = createLoop({ canvas, scene: definition, onTime })
           active = loop ? { scene, loop } : undefined
+          if (loop) this.dataset.scene = scene
           if (range && loop) range.max = String(loop.duration)
-          select.disabled = !loop
+          if (select) select.disabled = !loop
         }
         const loop = active?.loop
-        button.hidden = !loop || !motion.matches
-        if (scrubber) scrubber.hidden = !onTime || button.hidden
-        button.textContent = userPaused ? 'Play motion' : 'Pause motion'
-        if (motion.matches) loop?.setPlayback(canPlay && !userPaused ? 'play' : 'pause')
+        const showControls = Boolean(loop && motion.matches)
+        if (scrubber) scrubber.hidden = !showControls || !onTime
+        if (button) {
+          button.hidden = !showControls
+          button.textContent = userPaused ? 'Play motion' : 'Pause motion'
+        }
+        if (motion.matches) loop?.setPlayback(canPlay && !(authoring && userPaused) ? 'play' : 'pause')
         else loop?.setPlayback('still')
       }
 
@@ -110,15 +131,15 @@ const { description } = Astro.props
       observer.observe(this)
       document.addEventListener('visibilitychange', updatePlayback, { signal })
       motion.addEventListener('change', updatePlayback, { signal })
-      select.addEventListener('change', () => {
-        scene = select.value === 'yellow' ? 'yellow' : 'tiles'
+      select?.addEventListener('change', () => {
+        scene = parseHomeMotionOption(select.value)
         const url = new URL(location.href)
-        if (scene === 'yellow') url.searchParams.set('scene', scene)
-        else url.searchParams.delete('scene')
+        if (scene === defaultHomeMotion) url.searchParams.delete('scene')
+        else url.searchParams.set('scene', scene)
         history.replaceState(history.state, '', url)
         updatePlayback()
       }, { signal })
-      button.addEventListener('click', () => {
+      button?.addEventListener('click', () => {
         userPaused = !userPaused
         updatePlayback()
       }, { signal })
@@ -172,6 +193,22 @@ const { description } = Astro.props
     justify-items: center;
     gap: 1rem;
     text-align: center;
+  }
+
+  home-montage[data-scene="sweep"] .home-copy {
+    position: relative;
+    isolation: isolate;
+  }
+
+  home-montage[data-scene="sweep"] .home-copy::before {
+    position: absolute;
+    inset: -1.5rem -2rem;
+    z-index: -1;
+    border-radius: 2rem;
+    background: rgb(255 255 255 / .37);
+    filter: blur(1.5rem);
+    pointer-events: none;
+    content: "";
   }
 
   .home-copy h1 {
@@ -245,6 +282,7 @@ const { description } = Astro.props
     min-inline-size: 8rem;
   }
 
+  .home-controls[hidden],
   .home-scene[hidden],
   .home-playback[hidden] { display: none; }
 
@@ -292,7 +330,7 @@ const { description } = Astro.props
     display: block;
     inline-size: 100%;
     block-size: 100%;
-    background: #a3d3ff url('../assets/home-loop-poster.webp') center / cover no-repeat;
+    background: #ffc103 url('../assets/home-loop-poster.webp') center / 100% 100% no-repeat;
     pointer-events: none;
   }
 

@@ -1,4 +1,4 @@
-import { homeSceneSize } from './home-motion-scene'
+import { homeSceneSize } from './home-montage'
 import { drawMetaballs } from './motion-outlines'
 import { motionTrack } from './motion-track'
 

@@ -19,9 +19,9 @@ Set `LOOM_M3_DOCS_URL` to the public origin when you build for deployment. Publi
 
 ## Author homepage motion
 
-Open `/?motion=edit` on the dev server. Use the Time slider to pause the loop and inspect any pose. Use Play motion to resume from that pose.
+Open `/?motion=edit` on the dev server to show the motion controls. Use the Motion graphic selector to open an archived scene. Use the Time slider to pause the loop and inspect any pose. Use Play motion to resume from that pose.
 
-Edit the outlines and colors in `src/lib/home-motion-art.ts`. Start each outline near the top and list its points clockwise in tile coordinates. The art module fits the points to the shared tile outline. If you pass two outlines directly to `outlineMorph` in `src/lib/motion-outlines.ts`, put corresponding features at the same point index.
+For Shape tiles, edit the outlines and colors in `src/lib/home-motion-art.ts`. Start each outline near the top and list its points clockwise in tile coordinates. The art module fits the points to the shared tile outline. If you pass two outlines directly to `outlineMorph` in `src/lib/motion-outlines.ts`, put corresponding features at the same point index.
 
 Edit the shared movement and morph curves in `src/lib/home-motion-scene.ts`. Each spline has a start and end pose with times in seconds, interior times, and control values. The control values shape the curve between the held poses. The spline keeps acceleration continuous, including where it starts and stops. Keep tile positions, sizes, and outlines equal where their roles change. The canvas clips the complete tiles at the viewport edge.
 
