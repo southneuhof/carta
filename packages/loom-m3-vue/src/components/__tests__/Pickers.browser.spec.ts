@@ -1,4 +1,4 @@
-import { expect, it, vi } from 'vitest'
+import { expect, it, onTestFinished, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { h, ref } from 'vue'
 import { DatePicker, DateRangePicker } from '../date-picker'
@@ -32,6 +32,10 @@ it('selects an inline ISO date and stops keyboard movement at the date bounds', 
 })
 
 it('commits a modal draft on OK and discards a later draft on Cancel', async () => {
+  const { innerWidth, innerHeight } = window
+  onTestFinished(() => page.viewport(innerWidth, innerHeight))
+  await page.viewport(1024, 768)
+
   const value = ref('2025-05-12')
   const update = vi.fn((next: string | undefined) => { if (next) value.value = next })
   mount(() => h(DatePicker, {
@@ -45,6 +49,11 @@ it('commits a modal draft on OK and discards a later draft on Cancel', async () 
   const dialog = page.getByRole('dialog', { name: 'Due date', exact: true })
 
   await trigger.click()
+  await expect.element(dialog).toBeInTheDocument()
+  const panel = dialog.element()
+  expect(getComputedStyle(panel).backgroundColor).toBe('rgba(0, 0, 0, 0)')
+  expect(getComputedStyle(panel).boxShadow).toBe('none')
+  expect(getComputedStyle(panel, '::before').boxShadow).not.toBe('none')
   await day('2025-05-15').click()
   await expect.element(day('2025-05-15')).toHaveAttribute('data-selected', 'true')
   expect(update).not.toHaveBeenCalled()

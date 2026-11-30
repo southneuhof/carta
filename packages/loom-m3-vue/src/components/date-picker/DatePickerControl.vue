@@ -346,13 +346,11 @@ function confirm() {
         :teleport="teleport"
         :variant="fullscreen ? 'fullscreen' : 'basic'"
         :show-close="fullscreen"
-        data-slot="date-picker-surface"
         :data-mode="mode"
-        :data-selection="selection"
         v-bind="{ 'aria-describedby': undefined }"
         :class="cn(
           'min-w-0 gap-3',
-          fullscreen ? 'p-6' : 'w-[calc(100vw-1rem)] sm:w-82',
+          fullscreen ? 'p-6' : 'w-[calc(100vw-1rem)] max-w-[calc(100vw-1rem)] sm:w-82',
           !fullscreen && !isDate && 'sm:w-96',
         )"
       >

@@ -142,41 +142,6 @@
     }
   }
 
-  :where([data-slot="date-picker-surface"][data-mode^="modal"]) {
-    position: var(--m3-dialog-position, fixed);
-    inset: var(--m3-dialog-inset-position, 50% auto auto 50%);
-    translate: var(--m3-dialog-translate, -50% -50%);
-    display: flex;
-    flex-direction: column;
-    max-height: calc(100dvh - 48px);
-    gap: 12px;
-    padding: 24px;
-    overflow: auto;
-    box-shadow: var(--m3-dialog-shadow, var(--md-sys-elevation-level-3));
-  }
-
-  :where([data-slot="date-picker-surface"][data-mode^="modal"][data-selection="range"]) {
-    width: 384px;
-  }
-
-  :where([data-slot="date-picker-surface"][data-variant="fullscreen"]) {
-    position: fixed;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    overflow: auto;
-    width: 100vw;
-    max-width: none;
-    max-height: none;
-    height: 100dvh;
-    padding: 24px;
-    translate: none;
-    border-radius: 0;
-    box-shadow: none;
-    background-color: var(--md-sys-color-surface);
-  }
-
   :where([data-slot="date-picker-trigger"]) {
     display: flex;
     width: 100%;
@@ -331,7 +296,7 @@
     overscroll-behavior: contain;
   }
 
-  :where([data-slot="date-picker-surface"][data-variant="fullscreen"] [data-slot="date-picker-grids"]) {
+  :where([data-slot="dialog-content"][data-mode="modal"][data-variant="fullscreen"] [data-slot="date-picker-grids"]) {
     max-height: calc(100dvh - 192px);
   }
 

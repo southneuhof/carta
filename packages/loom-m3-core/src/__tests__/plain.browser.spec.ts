@@ -331,21 +331,6 @@ it('keeps a plain outlined field transparent inside a filled card', () => {
   expect(style('outlined').backgroundColor).toBe('rgba(0, 0, 0, 0)')
 })
 
-it('lets pointer input reach a modal date picker above its scrim', async () => {
-  mount(`
-    <div data-slot="dialog-overlay" data-open></div>
-    <div class="m3-dialog-motion" data-slot="date-picker-surface" data-mode="modal" data-open role="dialog">
-      <button id="confirm">Confirm date</button>
-    </div>
-  `)
-
-  await expect.poll(() => {
-    const button = element('confirm')
-    const { x, y, width, height } = button.getBoundingClientRect()
-    return document.elementFromPoint(x + width / 2, y + height / 2)
-  }).toBe(element('confirm'))
-})
-
 it('disables overlay motion and loading morphs when reduced motion is enabled', async () => {
   await commands.setReducedMotion(true)
 
