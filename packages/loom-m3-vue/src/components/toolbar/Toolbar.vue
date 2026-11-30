@@ -18,6 +18,8 @@ import { cn } from '@southneuhof/loom-m3-core'
 import { Toolbar as Root } from '@ui-sdk/vue/toolbar'
 import Primitive from '../../lib/Primitive.vue'
 
+defineOptions({ inheritAttrs: false })
+
 const props = withDefaults(defineProps<ToolbarProps>(), {
   variant: 'floating',
   color: 'standard',
@@ -28,18 +30,28 @@ const props = withDefaults(defineProps<ToolbarProps>(), {
 </script>
 
 <template>
-  <Root
-    :orientation="orientation"
-    :loop="loop"
-    data-slot="toolbar"
-    :data-variant="variant"
-    :data-color="color"
-    :class="cn(props.class)"
+  <Primitive
+    :as="$slots.action ? 'div' : 'template'"
+    :data-slot="$slots.action ? 'toolbar-with-fab' : undefined"
+    :data-orientation="$slots.action ? orientation : undefined"
   >
-    <template #render="{ props: part }">
-      <Primitive :as="as" :as-child="asChild" v-bind="part">
-        <slot />
-      </Primitive>
-    </template>
-  </Root>
+    <Root
+      v-bind="$attrs"
+      :orientation="orientation"
+      :loop="loop"
+      data-slot="toolbar"
+      :data-variant="variant"
+      :data-color="color"
+      :class="cn(props.class)"
+    >
+      <template #render="{ props: part }">
+        <Primitive :as="as" :as-child="asChild" v-bind="part">
+          <slot />
+        </Primitive>
+      </template>
+    </Root>
+    <div v-if="$slots.action" data-slot="toolbar-fab">
+      <slot name="action" />
+    </div>
+  </Primitive>
 </template>

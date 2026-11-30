@@ -344,20 +344,29 @@
       },
       {
         "id": "solid-primary",
-        "core": { "file": "packages/loom-m3-core/src/styles/components/actions.css", "match": "\\[data-slot=\"fab\"\\](?:\\[data-color=\"solid-primary\"\\]|\\[data-variant=\"solid\"\\]\\[data-color=\"primary\"\\]|\\[data-color=\"primary\"\\]\\[data-variant=\"solid\"\\])" },
-        "vue": { "file": "packages/loom-m3-vue/src/components/fab/Fab.vue", "match": "(?:\\binterface\\s+FabProps\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:|\\binterface\\s+FabProps\\b[^{]*\\{[^}]*\\bsolid\\??\\s*:|[\"']solid-primary[\"'])" },
+        "core": { "file": "packages/loom-m3-core/src/styles/components/actions.css", "match": "\\[data-slot=\"fab\"\\]\\[data-color=\"solid-primary\"\\]" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/src/components/fab/Fab.vue", "match": "\\bcolor\\?\\s*:\\s*FabColor\\b[\\s\\S]*:data-color=\"color\"" },
+          { "file": "packages/loom-m3-core/src/types.ts", "match": "\\btype FabColor\\s*=\\s*[^\\n]*'solid-primary'" }
+        ],
         "astro": { "file": "packages/loom-m3-astro/components/Fab.astro", "match": "(?:\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:|\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bsolid\\??\\s*:|[\"']solid-primary[\"'])" }
       },
       {
         "id": "solid-secondary",
-        "core": { "file": "packages/loom-m3-core/src/styles/components/actions.css", "match": "\\[data-slot=\"fab\"\\](?:\\[data-color=\"solid-secondary\"\\]|\\[data-variant=\"solid\"\\]\\[data-color=\"secondary\"\\]|\\[data-color=\"secondary\"\\]\\[data-variant=\"solid\"\\])" },
-        "vue": { "file": "packages/loom-m3-vue/src/components/fab/Fab.vue", "match": "(?:\\binterface\\s+FabProps\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:|\\binterface\\s+FabProps\\b[^{]*\\{[^}]*\\bsolid\\??\\s*:|[\"']solid-secondary[\"'])" },
+        "core": { "file": "packages/loom-m3-core/src/styles/components/actions.css", "match": "\\[data-slot=\"fab\"\\]\\[data-color=\"solid-secondary\"\\]" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/src/components/fab/Fab.vue", "match": "\\bcolor\\?\\s*:\\s*FabColor\\b[\\s\\S]*:data-color=\"color\"" },
+          { "file": "packages/loom-m3-core/src/types.ts", "match": "\\btype FabColor\\s*=\\s*[^\\n]*'solid-secondary'" }
+        ],
         "astro": { "file": "packages/loom-m3-astro/components/Fab.astro", "match": "(?:\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:|\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bsolid\\??\\s*:|[\"']solid-secondary[\"'])" }
       },
       {
         "id": "solid-tertiary",
-        "core": { "file": "packages/loom-m3-core/src/styles/components/actions.css", "match": "\\[data-slot=\"fab\"\\](?:\\[data-color=\"solid-tertiary\"\\]|\\[data-variant=\"solid\"\\]\\[data-color=\"tertiary\"\\]|\\[data-color=\"tertiary\"\\]\\[data-variant=\"solid\"\\])" },
-        "vue": { "file": "packages/loom-m3-vue/src/components/fab/Fab.vue", "match": "(?:\\binterface\\s+FabProps\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:|\\binterface\\s+FabProps\\b[^{]*\\{[^}]*\\bsolid\\??\\s*:|[\"']solid-tertiary[\"'])" },
+        "core": { "file": "packages/loom-m3-core/src/styles/components/actions.css", "match": "\\[data-slot=\"fab\"\\]\\[data-color=\"solid-tertiary\"\\]" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/src/components/fab/Fab.vue", "match": "\\bcolor\\?\\s*:\\s*FabColor\\b[\\s\\S]*:data-color=\"color\"" },
+          { "file": "packages/loom-m3-core/src/types.ts", "match": "\\btype FabColor\\s*=\\s*[^\\n]*'solid-tertiary'" }
+        ],
         "astro": { "file": "packages/loom-m3-astro/components/Fab.astro", "match": "(?:\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:|\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bsolid\\??\\s*:|[\"']solid-tertiary[\"'])" }
       }
     ]
@@ -395,7 +404,7 @@
       {
         "id": "segmented",
         "core": { "file": "packages/loom-m3-core/src/styles/components/containment.css", "match": "\\[data-slot=\"list-item\"\\](?:\\[data-variant=\"segmented\"\\]|\\[data-segmented\\])" },
-        "vue": { "file": "packages/loom-m3-vue/src/components/list-item/ListItem.vue", "match": "(?:\\binterface\\s+ListItemProps\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:|\\binterface\\s+ListItemProps\\b[^{]*\\{[^}]*\\bsegmented\\??\\s*:)" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/list-item/ListItem.vue", "match": "\\bvariant\\?\\s*:\\s*'standard'\\s*\\|\\s*'segmented'[\\s\\S]*:data-variant=\"variant\"" },
         "astro": { "file": "packages/loom-m3-astro/components/ListItem.astro", "match": "(?:\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:|\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bsegmented\\??\\s*:)" }
       }
     ]
@@ -453,8 +462,8 @@
       },
       {
         "id": "horizontal-medium",
-        "core": { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "@(?:media|container)\\b[^{}]*\\{(?:(?!\\n  \\})[\\s\\S])*?\\[data-slot=\"navigation-bar-item\"\\][^{}]*\\{[^}]*flex-direction:\\s*row\\b" },
-        "vue": { "file": "packages/loom-m3-vue/src/components/navigation-bar/NavigationBar.vue", "match": "(?:\\binterface\\s+NavigationBarProps\\b[^{]*\\{[^}]*\\bitemLayout\\??\\s*:|\\binterface\\s+NavigationBarProps\\b[^{]*\\{[^}]*\\blayout\\??\\s*:|data-slot=[\"']navigation-bar-item-content[\"'])" },
+        "core": { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "@container m3-navigation-bar \\(min-width: 600px\\)\\s*\\{\\s*:where\\(\\[data-slot=\"navigation-bar\"\\]\\[data-item-layout=\"horizontal-medium\"\\] > \\[data-slot=\"navigation-bar-item\"\\]\\)\\s*\\{[^}]*flex-direction:\\s*row\\b" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/navigation-bar/NavigationBar.vue", "match": "\\bitemLayout\\?\\s*:\\s*'vertical'\\s*\\|\\s*'horizontal-medium'[\\s\\S]*:data-item-layout=\"itemLayout\"" },
         "astro": { "file": "packages/loom-m3-astro/components/NavigationBar.astro", "match": "(?:\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bitemLayout\\??\\s*:|\\binterface\\s+Props\\b[^{]*\\{[^}]*\\blayout\\??\\s*:|data-slot=[\"']navigation-bar-item-content[\"'])" }
       }
     ]
@@ -482,7 +491,7 @@
       {
         "id": "modal-expanded",
         "core": { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "\\[data-slot=\"navigation-rail\"\\](?:\\[data-variant=\"modal-expanded\"\\]|\\[data-modal\\])" },
-        "vue": { "file": "packages/loom-m3-vue/src/components/navigation-rail/NavigationRail.vue", "match": "(?:\\binterface\\s+NavigationRailProps\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:|\\binterface\\s+NavigationRailProps\\b[^{]*\\{[^}]*\\bmodal\\??\\s*:)" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/navigation-rail/NavigationRail.vue", "match": "\\bmodal\\?\\s*:\\s*boolean\\b[\\s\\S]*modal \\? ModalSurface : Primitive[\\s\\S]*:data-modal=\"modal \\|\\| undefined\"" },
         "astro": { "file": "packages/loom-m3-astro/components/NavigationRail.astro", "match": "(?:\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:|\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bmodal\\??\\s*:)" }
       },
       {
@@ -535,8 +544,8 @@
       },
       {
         "id": "circular-wavy",
-        "core": { "file": "packages/loom-m3-core/src/styles/components/communication.css", "match": "\\[data-slot=\"circular-progress\"\\]\\[data-wavy\\]" },
-        "vue": { "file": "packages/loom-m3-vue/src/components/progress/CircularProgress.vue", "match": "\\binterface\\s+CircularProgressProps\\b[^{]*\\{[^}]*\\bwavy\\??\\s*:" },
+        "core": { "file": "packages/loom-m3-core/src/styles/components/communication.css", "match": "\\[data-slot=\"circular-progress\"\\]\\[data-wavy\\]\\) \\[data-slot=\"circular-progress-wave-ring\"\\][\\s\\S]*d:\\s*path\\(" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/progress/CircularProgress.vue", "match": "\\bwavy\\?\\s*:\\s*boolean\\b[\\s\\S]*:data-wavy=\"wavy \\|\\| undefined\"[\\s\\S]*data-slot=\"circular-progress-wave-ring\"" },
         "astro": { "file": "packages/loom-m3-astro/components/CircularProgress.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bwavy\\??\\s*:" }
       }
     ]
@@ -667,43 +676,58 @@
       {
         "id": "centered",
         "core": { "file": "packages/loom-m3-core/src/styles/components/selection.css", "match": "\\[data-slot=\"slider\"\\](?:\\[data-centered\\]|\\[data-variant=\"centered\"\\])" },
-        "vue": { "file": "packages/loom-m3-vue/src/components/slider/Slider.vue", "match": "(?:\\binterface\\s+SliderProps\\b[^{]*\\{[^}]*\\bcentered\\??\\s*:|\\binterface\\s+SliderProps\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:)" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/slider/Slider.vue", "match": "\\bcentered\\?\\s*:\\s*boolean\\b[\\s\\S]*:data-centered=\"centeredTrack \\|\\| undefined\"" },
         "astro": { "file": "packages/loom-m3-astro/components/Slider.astro", "match": "(?:\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bcentered\\??\\s*:|\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:)" }
       },
       {
         "id": "size-xs",
         "core": { "file": "packages/loom-m3-core/src/styles/components/selection.css", "match": "\\[data-slot=\"slider\"\\]\\[data-size=\"xs\"\\]" },
-        "vue": { "file": "packages/loom-m3-vue/src/components/slider/Slider.vue", "match": "\\binterface\\s+SliderProps\\b[^{]*\\{[^}]*\\bsize\\??\\s*:" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/src/components/slider/Slider.vue", "match": "\\bsize\\?\\s*:\\s*ActionSize\\b[\\s\\S]*:data-size=\"size\"" },
+          { "file": "packages/loom-m3-core/src/types.ts", "match": "\\btype ActionSize\\s*=\\s*[^\\n]*'xs'" }
+        ],
         "astro": { "file": "packages/loom-m3-astro/components/Slider.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bsize\\??\\s*:" }
       },
       {
         "id": "size-sm",
         "core": { "file": "packages/loom-m3-core/src/styles/components/selection.css", "match": "\\[data-slot=\"slider\"\\]\\[data-size=\"sm\"\\]" },
-        "vue": { "file": "packages/loom-m3-vue/src/components/slider/Slider.vue", "match": "\\binterface\\s+SliderProps\\b[^{]*\\{[^}]*\\bsize\\??\\s*:" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/src/components/slider/Slider.vue", "match": "\\bsize\\?\\s*:\\s*ActionSize\\b[\\s\\S]*:data-size=\"size\"" },
+          { "file": "packages/loom-m3-core/src/types.ts", "match": "\\btype ActionSize\\s*=\\s*[^\\n]*'sm'" }
+        ],
         "astro": { "file": "packages/loom-m3-astro/components/Slider.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bsize\\??\\s*:" }
       },
       {
         "id": "size-md",
         "core": { "file": "packages/loom-m3-core/src/styles/components/selection.css", "match": "\\[data-slot=\"slider\"\\]\\[data-size=\"md\"\\]" },
-        "vue": { "file": "packages/loom-m3-vue/src/components/slider/Slider.vue", "match": "\\binterface\\s+SliderProps\\b[^{]*\\{[^}]*\\bsize\\??\\s*:" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/src/components/slider/Slider.vue", "match": "\\bsize\\?\\s*:\\s*ActionSize\\b[\\s\\S]*:data-size=\"size\"" },
+          { "file": "packages/loom-m3-core/src/types.ts", "match": "\\btype ActionSize\\s*=\\s*[^\\n]*'md'" }
+        ],
         "astro": { "file": "packages/loom-m3-astro/components/Slider.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bsize\\??\\s*:" }
       },
       {
         "id": "size-lg",
         "core": { "file": "packages/loom-m3-core/src/styles/components/selection.css", "match": "\\[data-slot=\"slider\"\\]\\[data-size=\"lg\"\\]" },
-        "vue": { "file": "packages/loom-m3-vue/src/components/slider/Slider.vue", "match": "\\binterface\\s+SliderProps\\b[^{]*\\{[^}]*\\bsize\\??\\s*:" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/src/components/slider/Slider.vue", "match": "\\bsize\\?\\s*:\\s*ActionSize\\b[\\s\\S]*:data-size=\"size\"" },
+          { "file": "packages/loom-m3-core/src/types.ts", "match": "\\btype ActionSize\\s*=\\s*[^\\n]*'lg'" }
+        ],
         "astro": { "file": "packages/loom-m3-astro/components/Slider.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bsize\\??\\s*:" }
       },
       {
         "id": "size-xl",
         "core": { "file": "packages/loom-m3-core/src/styles/components/selection.css", "match": "\\[data-slot=\"slider\"\\]\\[data-size=\"xl\"\\]" },
-        "vue": { "file": "packages/loom-m3-vue/src/components/slider/Slider.vue", "match": "\\binterface\\s+SliderProps\\b[^{]*\\{[^}]*\\bsize\\??\\s*:" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/src/components/slider/Slider.vue", "match": "\\bsize\\?\\s*:\\s*ActionSize\\b[\\s\\S]*:data-size=\"size\"" },
+          { "file": "packages/loom-m3-core/src/types.ts", "match": "\\btype ActionSize\\s*=\\s*[^\\n]*'xl'" }
+        ],
         "astro": { "file": "packages/loom-m3-astro/components/Slider.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bsize\\??\\s*:" }
       },
       {
         "id": "inset-icon",
         "core": { "file": "packages/loom-m3-core/src/styles/components/selection.css", "match": "\\[data-slot=\"slider-inset-icon\"\\]" },
-        "vue": { "file": "packages/loom-m3-vue/src/components/slider/Slider.vue", "match": "(?:\\binterface\\s+SliderProps\\b[^{]*\\{[^}]*\\binsetIcon\\??\\s*:|\\bname=[\"']inset-icon[\"'])" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/slider/Slider.vue", "match": "data-slot=\"slider-inset-icon\"[^>]*>\\s*<slot name=\"inset-icon\"" },
         "astro": { "file": "packages/loom-m3-astro/components/Slider.astro", "match": "(?:\\binterface\\s+Props\\b[^{]*\\{[^}]*\\binsetIcon\\??\\s*:|\\bname=[\"']inset-icon[\"'])" }
       }
     ]
@@ -782,7 +806,7 @@
       {
         "id": "scrollable",
         "core": { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "\\[data-slot=\"tabs-list\"\\](?:\\[data-scrollable\\]|\\[data-mode=\"scrollable\"\\])" },
-        "vue": { "file": "packages/loom-m3-vue/src/components/tabs/TabsList.vue", "match": "(?:\\binterface\\s+TabsListProps\\b[^{]*\\{[^}]*\\bscrollable\\??\\s*:|\\binterface\\s+TabsListProps\\b[^{]*\\{[^}]*\\bmode\\??\\s*:)" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/tabs/TabsList.vue", "match": "\\bscrollable\\?\\s*:\\s*boolean\\b[\\s\\S]*:data-scrollable=\"scrollable \\|\\| undefined\"" },
         "astro": { "file": "packages/loom-m3-astro/components/TabsList.astro", "match": "(?:\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bscrollable\\??\\s*:|\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bmode\\??\\s*:)" }
       }
     ]
@@ -862,7 +886,7 @@
       {
         "id": "with-fab",
         "core": { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "(?:\\[data-slot=\"toolbar-fab\"\\]|\\[data-slot=\"toolbar\"\\]\\[data-with-fab\\])" },
-        "vue": { "file": "packages/loom-m3-vue/src/components/toolbar/Toolbar.vue", "match": "(?:\\binterface\\s+ToolbarProps\\b[^{]*\\{[^}]*\\bwithFab\\??\\s*:|\\bname=[\"']fab[\"'])" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/toolbar/Toolbar.vue", "match": "data-slot=\"toolbar-fab\"[^>]*>\\s*<slot name=\"action\"" },
         "astro": { "file": "packages/loom-m3-astro/components/Toolbar.astro", "match": "(?:\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bwithFab\\??\\s*:|\\bname=[\"']fab[\"'])" }
       }
     ]

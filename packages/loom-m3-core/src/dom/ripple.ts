@@ -85,7 +85,9 @@ function findTarget(element: Element | undefined): Target | undefined {
   const entry = rippleHosts[slot]
   if (!entry) return
   const [, surfaceSlot, bounds] = entry
-  const surface = surfaceSlot === 'self' || host.matches(expandedRail)
+  const horizontalBarItem = slot === 'navigation-bar-item' && host.ownerDocument.defaultView
+    ?.getComputedStyle(host).getPropertyValue('--m3-navigation-bar-ripple-self').trim() === '1'
+  const surface = surfaceSlot === 'self' || host.matches(expandedRail) || horizontalBarItem
     ? host
     : host.querySelector(`[data-slot="${surfaceSlot}"]`)
   if (surface) return { host, surface, bounds }

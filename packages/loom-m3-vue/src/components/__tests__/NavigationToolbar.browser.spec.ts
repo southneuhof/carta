@@ -1,6 +1,8 @@
+import { Button } from '../button'
+import { Fab } from '../fab'
 import { NavigationBar, NavigationBarItem } from '../navigation-bar'
 import { NavigationRail, NavigationRailItem } from '../navigation-rail'
-import { Toolbar } from '../toolbar'
+import { Toolbar, ToolbarButton } from '../toolbar'
 import { expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { h, ref } from 'vue'
@@ -17,6 +19,25 @@ it('renders a floating toolbar and gives the docked vibrant toolbar a full-width
   await expect.element(floating).toHaveStyle({ display: 'inline-flex', borderRadius: '32px' })
   await expect.element(docked).toHaveStyle({ width: '320px', minHeight: '64px', borderTopWidth: '1px' })
   expect(getComputedStyle(docked.element()).backgroundColor).not.toBe(getComputedStyle(floating.element()).backgroundColor)
+})
+
+it('keeps the toolbar buttons in arrow order and reaches the FAB with Tab', async () => {
+  mount(() => h(Toolbar, { 'aria-label': 'File actions' }, {
+    default: () => [
+      h(ToolbarButton, { asChild: true }, () => h(Button, () => 'Sort')),
+      h(ToolbarButton, { asChild: true }, () => h(Button, () => 'Filter')),
+    ],
+    action: () => h(Fab, { ariaLabel: 'Add file' }),
+  }))
+
+  const toolbar = page.getByRole('toolbar', { name: 'File actions' })
+  const fab = page.getByRole('button', { name: 'Add file' })
+  await userEvent.tab()
+  await expect.element(toolbar.getByRole('button', { name: 'Sort' })).toHaveFocus()
+  await userEvent.keyboard('{ArrowRight}')
+  await expect.element(toolbar.getByRole('button', { name: 'Filter' })).toHaveFocus()
+  await userEvent.tab()
+  await expect.element(fab).toHaveFocus()
 })
 
 it('expands the navigation rail from 96px to 240px and moves the active highlight to the row', async () => {
@@ -42,6 +63,62 @@ it('expands the navigation rail from 96px to 240px and moves the active highligh
   await expect.poll(() => getComputedStyle(rail.element()).width).toBe('240px')
   await expect.element(active).toHaveStyle({ height: '56px', borderRadius: '28px', backgroundColor: highlight })
   await expect.element(rail.getByRole('button', { name: 'Files' })).not.toHaveAttribute('aria-current')
+})
+
+it('contains focus in the expanded modal rail and returns it to the trigger on Escape', async () => {
+  const expanded = ref(false)
+  mount(() => h('div', [
+    h(NavigationRail, {
+      modal: true,
+      expanded: expanded.value,
+      'onUpdate:expanded': value => { expanded.value = value },
+      ariaLabel: 'Project navigation',
+    }, {
+      trigger: () => h(Button, () => 'Open navigation'),
+      default: () => [
+        h(NavigationRailItem, { active: true }, () => 'Overview'),
+        h(NavigationRailItem, {}, () => 'Files'),
+      ],
+    }),
+    h('button', 'Outside the rail'),
+  ]))
+
+  const trigger = page.getByRole('button', { name: 'Open navigation' })
+  const dialog = page.getByRole('dialog', { name: 'Project navigation' })
+  await userEvent.tab()
+  await expect.element(trigger).toHaveFocus()
+  await userEvent.keyboard('{Enter}')
+  await expect.element(dialog).toBeVisible()
+  expect(expanded.value).toBe(true)
+  const rail = dialog.getByRole('navigation', { name: 'Project navigation' })
+  const overview = rail.getByRole('button', { name: 'Overview' })
+  const files = rail.getByRole('button', { name: 'Files' })
+  await expect.element(overview).toHaveFocus()
+  await userEvent.tab({ shift: true })
+  await expect.element(files).toHaveFocus()
+  await userEvent.tab()
+  await expect.element(overview).toHaveFocus()
+  await userEvent.keyboard('{Escape}')
+  await expect.element(dialog).not.toBeInTheDocument()
+  await expect.element(trigger).toHaveFocus()
+  expect(expanded.value).toBe(false)
+})
+
+it('changes only the adaptive navigation bar to horizontal items when the bar is wide enough', async () => {
+  const width = ref(360)
+  mount(() => h('div', { style: { width: `${width.value}px` } }, [
+    h(NavigationBar, { itemLayout: 'horizontal-medium', ariaLabel: 'Adaptive' }, () =>
+      h(NavigationBarItem, { active: true }, () => 'Files')),
+    h(NavigationBar, { ariaLabel: 'Default' }, () =>
+      h(NavigationBarItem, { active: true }, () => 'Files')),
+  ]))
+
+  const adaptive = page.getByRole('navigation', { name: 'Adaptive' }).getByRole('button', { name: 'Files' })
+  const standard = page.getByRole('navigation', { name: 'Default' }).getByRole('button', { name: 'Files' })
+  await expect.element(adaptive).toHaveStyle({ flexDirection: 'column' })
+  width.value = 640
+  await expect.element(adaptive).toHaveStyle({ flexDirection: 'row', backgroundColor: 'rgb(232, 222, 248)' })
+  await expect.element(standard).toHaveStyle({ flexDirection: 'column' })
 })
 
 it('highlights only the active destination on the navigation bar', async () => {

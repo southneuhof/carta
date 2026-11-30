@@ -956,6 +956,7 @@
   }
 
   :where(
+    [data-slot="fab"][data-color="solid-primary"],
     [data-slot="fab-menu"] > [data-slot="fab-menu-trigger"]:is([data-open], [data-state="open"], [aria-expanded="true"]):not([data-closed], [data-ending-style], [data-state="closed"]),
     [data-slot="fab-menu-trigger"]:is([data-open], [data-state="open"], [aria-expanded="true"]):not([data-closed], [data-ending-style], [data-state="closed"])
   ) {
@@ -972,6 +973,7 @@
   }
 
   :where(
+    [data-slot="fab"][data-color="solid-secondary"],
     [data-slot="fab-menu"][data-color="secondary"] > [data-slot="fab-menu-trigger"]:is([data-open], [data-state="open"], [aria-expanded="true"]):not([data-closed], [data-ending-style], [data-state="closed"]),
     [data-slot="fab-menu-trigger"][data-color="secondary"]:is([data-open], [data-state="open"], [aria-expanded="true"]):not([data-closed], [data-ending-style], [data-state="closed"])
   ) {
@@ -988,6 +990,7 @@
   }
 
   :where(
+    [data-slot="fab"][data-color="solid-tertiary"],
     [data-slot="fab-menu"][data-color="tertiary"] > [data-slot="fab-menu-trigger"]:is([data-open], [data-state="open"], [aria-expanded="true"]):not([data-closed], [data-ending-style], [data-state="closed"]),
     [data-slot="fab-menu-trigger"][data-color="tertiary"]:is([data-open], [data-state="open"], [aria-expanded="true"]):not([data-closed], [data-ending-style], [data-state="closed"])
   ) {

@@ -10,6 +10,13 @@ const periods = [
   { name: 'Week', detail: 'Activity for the last seven days.' },
   { name: 'Month', detail: 'Activity for the last thirty days.' },
 ]
+const activityTabs = [
+  { name: 'All activity', detail: 'Recent changes across this project.' },
+  { name: 'Assignments', detail: 'Tasks assigned to project members.' },
+  { name: 'Approvals', detail: 'Changes that need a decision.' },
+  { name: 'Release notes', detail: 'Changes included in recent releases.' },
+  { name: 'Archived items', detail: 'Items moved out of the active project.' },
+]
 </script>
 
 <template>
@@ -26,6 +33,17 @@ const periods = [
           </TabsTrigger>
         </TabsList>
         <TabsContent v-for="tab in destinations" :key="tab.name" :value="tab.name" class="p-4 m3-body-medium">
+          {{ tab.detail }}
+        </TabsContent>
+      </Tabs>
+    </div>
+    <div class="min-w-0 max-w-sm">
+      <h4 class="m3-title-medium mb-3">Scrollable</h4>
+      <Tabs variant="secondary" default-value="All activity" class="overflow-hidden rounded-m3-md border border-outline-variant">
+        <TabsList scrollable aria-label="Project activity">
+          <TabsTrigger v-for="tab in activityTabs" :key="tab.name" :value="tab.name">{{ tab.name }}</TabsTrigger>
+        </TabsList>
+        <TabsContent v-for="tab in activityTabs" :key="tab.name" :value="tab.name" class="p-4 m3-body-medium">
           {{ tab.detail }}
         </TabsContent>
       </Tabs>

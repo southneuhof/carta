@@ -40,6 +40,28 @@ it('switches tabs by click and ArrowRight and moves the indicator under the sele
   await expect.element(page.getByRole('tabpanel', { name: 'Shared with me' })).toBeVisible()
 })
 
+it('brings an offscreen tab into view when the keyboard moves focus to it', async () => {
+  const labels = ['All files', 'Recently opened files', 'Shared with me', 'Archived documents']
+  mount(() => h('div', { class: 'w-48' }, h(Tabs, { defaultValue: 0, activationMode: 'manual' }, () => [
+    h(TabsList, { scrollable: true }, () => labels.map((label, value) => h(TabsTrigger, { value }, () => label))),
+    ...labels.map((label, value) => h(TabsContent, { value }, () => label)),
+  ])))
+
+  const list = page.getByRole('tablist')
+  const all = page.getByRole('tab', { name: 'All files' })
+  const archived = page.getByRole('tab', { name: 'Archived documents' })
+  const right = list.element().getBoundingClientRect().right
+  expect(archived.element().getBoundingClientRect().left).toBeGreaterThan(right)
+  await userEvent.tab()
+  await expect.element(all).toHaveFocus()
+  await userEvent.keyboard('{End}')
+  await expect.element(archived).toHaveFocus()
+  await expect.poll(() => archived.element().getBoundingClientRect().right).toBeLessThanOrEqual(right)
+  await expect.element(all).toHaveAttribute('aria-selected', 'true')
+  await userEvent.keyboard('{Enter}')
+  await expect.element(page.getByRole('tabpanel', { name: 'Archived documents' })).toBeVisible()
+})
+
 it('expands one accordion item at a time and rotates the chevron until collapse', async () => {
   mount(() => h(Accordion, () => [
     h(AccordionItem, { value: 'downloads' }, () => [

@@ -520,14 +520,45 @@
     display: flex;
     align-items: center;
     width: 100%;
-    height: 48px;
+    height: max(48px, calc(var(--m3-slider-handle-length, 44px) + 4px));
     touch-action: none;
     user-select: none;
   }
 
+  :where([data-slot="slider"][data-size="xs"]) {
+    --m3-slider-track-size: 16px;
+  }
+
+  :where([data-slot="slider"][data-size="sm"]) {
+    --m3-slider-track-size: 24px;
+  }
+
+  :where([data-slot="slider"][data-size="md"]) {
+    --m3-slider-track-size: 40px;
+    --m3-slider-track-radius: var(--md-sys-shape-corner-medium);
+    --m3-slider-icon-size: 24px;
+    --m3-slider-icon-inset: 6px;
+  }
+
+  :where([data-slot="slider"][data-size="lg"]) {
+    --m3-slider-track-size: 56px;
+    --m3-slider-track-radius: var(--md-sys-shape-corner-large);
+    --m3-slider-handle-length: 68px;
+    --m3-slider-icon-size: 24px;
+    --m3-slider-icon-inset: 6px;
+  }
+
+  :where([data-slot="slider"][data-size="xl"]) {
+    --m3-slider-track-size: 96px;
+    --m3-slider-track-radius: var(--md-sys-shape-corner-extra-large);
+    --m3-slider-handle-length: 108px;
+    --m3-slider-icon-size: 32px;
+    --m3-slider-icon-inset: 8px;
+  }
+
   :where([data-slot="slider"][data-orientation="vertical"]) {
     flex-direction: column;
-    width: 48px;
+    width: max(48px, calc(var(--m3-slider-handle-length, 44px) + 4px));
     height: 144px;
   }
 
@@ -537,16 +568,16 @@
 
   :where([data-slot="slider-track"]) {
     position: relative;
-    height: 16px;
+    height: var(--m3-slider-track-size, 16px);
     flex-grow: 1;
     overflow: hidden;
-    border-radius: var(--md-sys-shape-corner-small);
+    border-radius: var(--m3-slider-track-radius, var(--md-sys-shape-corner-small));
     background-color: var(--md-sys-color-secondary-container);
   }
 
   :where([data-slot="slider"][data-orientation="vertical"] [data-slot="slider-track"]) {
     height: auto;
-    width: 16px;
+    width: var(--m3-slider-track-size, 16px);
   }
 
   :where([data-slot="slider-track"] [data-slot="slider-range"]) {
@@ -558,6 +589,59 @@
   :where([data-slot="slider"][data-orientation="vertical"] [data-slot="slider-track"] [data-slot="slider-range"]) {
     height: auto;
     width: 100%;
+  }
+
+  :where([data-slot="slider"][data-centered] [data-slot="slider-range"]) {
+    --m3-slider-active-start: min(50%, var(--slider-indicator-size));
+    --m3-slider-active-size: max(calc(var(--slider-indicator-size) - 50%), calc(50% - var(--slider-indicator-size)));
+    inset-inline-start: var(--m3-slider-active-start);
+    width: var(--m3-slider-active-size);
+  }
+
+  :where([data-slot="slider"][data-centered][data-orientation="vertical"] [data-slot="slider-range"]) {
+    inset-inline-start: 0;
+    bottom: var(--m3-slider-active-start);
+    width: 100%;
+    height: var(--m3-slider-active-size);
+  }
+
+  :where([data-slot="slider"]:is([data-size="md"], [data-size="lg"], [data-size="xl"]) [data-slot="slider-range"][data-inset-icon]) {
+    container: m3-slider-range / size;
+  }
+
+  :where([data-slot="slider-inset-icon"]) {
+    position: absolute;
+    display: none;
+    place-items: center;
+    inset-inline-start: var(--m3-slider-icon-inset);
+    inset-block-start: 50%;
+    width: var(--m3-slider-icon-size);
+    aspect-ratio: 1;
+    translate: 0 -50%;
+    color: var(--md-sys-color-on-primary);
+    pointer-events: none;
+  }
+
+  :where([data-slot="slider-inset-icon"] > svg) {
+    width: 100%;
+    height: 100%;
+  }
+
+  :where([data-slot="slider"][data-orientation="vertical"] [data-slot="slider-inset-icon"]) {
+    inset: auto auto var(--m3-slider-icon-inset) 50%;
+    translate: -50% 0;
+  }
+
+  @container m3-slider-range (min-width: 48px) {
+    :where([data-slot="slider"][data-orientation="horizontal"] [data-slot="slider-inset-icon"]) {
+      display: grid;
+    }
+  }
+
+  @container m3-slider-range (min-height: 48px) {
+    :where([data-slot="slider"][data-orientation="vertical"] [data-slot="slider-inset-icon"]) {
+      display: grid;
+    }
   }
 
   :where([data-slot="slider-stop"]) {
@@ -586,7 +670,7 @@
   }
 
   :where([data-slot="slider-thumb"]) {
-    --handle-length: 44px;
+    --handle-length: var(--m3-slider-handle-length, 44px);
     --handle-thickness: 4px;
     width: var(--handle-thickness);
     height: var(--handle-length);

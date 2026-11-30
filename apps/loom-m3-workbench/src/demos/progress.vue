@@ -18,6 +18,10 @@ import { CircularProgress, LinearProgress } from '@southneuhof/loom-m3-vue/compo
         <CircularProgress :model-value="65" ariaLabel="Circular determinate" />
         <CircularProgress ariaLabel="Circular indeterminate" />
       </div>
+      <div class="flex flex-wrap items-center gap-5">
+        <CircularProgress :model-value="65" wavy ariaLabel="Circular wavy determinate" />
+        <CircularProgress wavy ariaLabel="Circular wavy indeterminate" />
+      </div>
     </div>
   </div>
 </template>

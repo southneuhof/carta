@@ -57,6 +57,7 @@
   :where(
     [data-slot="navigation-rail"][data-expanded]:not([data-expanded="false"]) [data-slot="navigation-rail-item"],
     [data-slot="navigation-rail-item"][data-expanded]:not([data-expanded="false"]),
+    [data-slot="navigation-bar"][data-item-layout="horizontal-medium"] > [data-slot="navigation-bar-item"],
     [data-slot="navigation-rail-item-indicator"],
     [data-slot="navigation-bar-item-indicator"]
   ) {
@@ -111,6 +112,17 @@
     overflow-x: auto;
     border-bottom: 1px solid var(--md-sys-color-outline-variant);
     background-color: var(--md-sys-color-surface);
+  }
+
+  :where([data-slot="tabs-list"][data-scrollable]) {
+    max-inline-size: 100%;
+    overscroll-behavior-inline: contain;
+    padding-inline: 8px;
+    scroll-padding-inline: 8px;
+  }
+
+  :where([data-slot="tabs-list"][data-scrollable] :is([data-slot="tabs-trigger"], [data-slot="tabs-tab"]):focus-visible) {
+    outline-offset: -3px;
   }
 
   :where(
@@ -253,6 +265,22 @@
     color: var(--md-sys-color-on-primary-container);
   }
 
+  :where([data-slot="toolbar-with-fab"]) {
+    display: inline-flex;
+    align-items: center;
+    max-inline-size: 100%;
+    gap: 8px;
+  }
+
+  :where([data-slot="toolbar-with-fab"][data-orientation="vertical"]) {
+    flex-direction: column;
+  }
+
+  :where([data-slot="toolbar-fab"]) {
+    display: flex;
+    flex-shrink: 0;
+  }
+
   :where([data-slot="navigation-rail"]) {
     box-sizing: border-box;
     display: flex;
@@ -268,6 +296,26 @@
 
   :where([data-slot="navigation-rail"][data-expanded]:not([data-expanded="false"])) {
     width: 240px;
+  }
+
+  :where([data-slot="dialog-content"][data-variant="navigation-rail"]) {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 50;
+    display: flex;
+    max-inline-size: calc(100% - 48px);
+    outline: none;
+  }
+
+  :where([data-slot="navigation-rail"][data-modal]) {
+    max-inline-size: 100%;
+    overflow-y: auto;
+    border: 0;
+    border-start-end-radius: var(--md-sys-shape-corner-large);
+    border-end-end-radius: var(--md-sys-shape-corner-large);
+    background-color: var(--md-sys-color-surface-container-low);
+    box-shadow: var(--md-sys-elevation-level-1);
   }
 
   :where([data-slot="navigation-rail-header"], [data-slot="navigation-rail-footer"]) {
@@ -437,6 +485,48 @@
   :where([data-slot="navigation-bar-item-indicator"]) {
     width: 64px;
     max-width: 100%;
+  }
+
+  :where([data-slot="navigation-bar"][data-item-layout="horizontal-medium"]) {
+    container: m3-navigation-bar / inline-size;
+  }
+
+  :where([data-slot="navigation-bar"][data-item-layout="horizontal-medium"] > [data-slot="navigation-bar-item"])::before {
+    content: var(--m3-navigation-bar-item-state-content, none);
+  }
+
+  @container m3-navigation-bar (min-width: 600px) {
+    :where([data-slot="navigation-bar"][data-item-layout="horizontal-medium"] > [data-slot="navigation-bar-item"]) {
+      --m3-navigation-bar-ripple-self: 1;
+      --m3-navigation-bar-item-state-content: '';
+      flex-direction: row;
+      height: 56px;
+      gap: 8px;
+      padding-inline: 16px;
+      font-size: 14px;
+    }
+
+    :where([data-slot="navigation-bar"][data-item-layout="horizontal-medium"] > [data-slot="navigation-bar-item"]:is(
+      [data-active]:not([data-active="false"]),
+      [data-selected]:not([data-selected="false"]),
+      [data-state="active"],
+      [aria-current]:not([aria-current="false"]),
+      [aria-selected="true"]
+    )) {
+      background-color: var(--md-sys-color-secondary-container);
+      color: var(--md-sys-color-on-secondary-container);
+    }
+
+    :where([data-slot="navigation-bar"][data-item-layout="horizontal-medium"] > [data-slot="navigation-bar-item"] [data-slot="navigation-bar-item-indicator"]) {
+      width: 24px;
+      height: 24px;
+      color: inherit;
+      background: transparent;
+    }
+
+    :where([data-slot="navigation-bar"][data-item-layout="horizontal-medium"] > [data-slot="navigation-bar-item"] [data-slot="navigation-bar-item-indicator"])::before {
+      content: none;
+    }
   }
 
   :where(:is(:is([data-slot="tabs-trigger"], [data-slot="tabs-tab"]), [data-slot="navigation-rail-item"], [data-slot="navigation-bar-item"]):is(:disabled, [data-disabled]:not([data-disabled="false"]), [aria-disabled="true"])) {

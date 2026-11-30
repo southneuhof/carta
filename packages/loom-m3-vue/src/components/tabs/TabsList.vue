@@ -4,6 +4,7 @@ import type { Component } from 'vue'
 
 export interface TabsListProps {
   loop?: boolean
+  scrollable?: boolean
   as?: string | Component
   class?: ClassValue
 }
@@ -22,12 +23,20 @@ const context = inject(tabsContext)
 if (context) watchEffect(() => { context.loop.value = props.loop })
 
 function listAttributes(part: Record<string, unknown>, orientation: string): Record<string, unknown> {
-  return { ...part, 'aria-orientation': orientation }
+  return { ...part, 'aria-orientation': orientation, onFocusin: props.scrollable ? revealTab : undefined }
+}
+
+function revealTab(event: FocusEvent) {
+  if (!(event.target instanceof Element)) return
+  const tab = event.target.closest('[role="tab"]')
+  if (tab?.closest('[role="tablist"]') === event.currentTarget) {
+    tab.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }
 }
 </script>
 
 <template>
-  <Root data-slot="tabs-list" :class="cn(props.class)">
+  <Root data-slot="tabs-list" :data-scrollable="scrollable || undefined" :class="cn(props.class)">
     <template #render="{ props: part, state }">
       <Primitive :as="as" v-bind="listAttributes(part, state.orientation)">
         <slot />

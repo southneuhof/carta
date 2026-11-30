@@ -61,6 +61,33 @@
     animation: m3-circular-spin 1.2s linear var(--m3-ambient-animation-iterations, infinite);
   }
 
+  :where([data-slot="circular-progress"][data-wavy]) [data-slot="circular-progress-wave-ring"] {
+    x: calc(var(--m3-circular-progress-stroke, 4px) / 2);
+    y: calc(var(--m3-circular-progress-stroke, 4px) / 2);
+    width: max(0px, 100% - var(--m3-circular-progress-stroke, 4px));
+    height: max(0px, 100% - var(--m3-circular-progress-stroke, 4px));
+    overflow: visible;
+    transform-origin: center;
+
+    :where([data-slot="circular-progress-track"]) {
+      cx: 22px;
+      cy: 22px;
+      r: 19.5px;
+      transform-origin: center;
+      rotate: -90deg;
+    }
+
+    :where([data-slot="circular-progress-indicator"]) {
+      d: path("M22 0.25 C24.85 0.25 26.52 5.2 28.6 6.06 C30.69 6.93 35.37 4.61 37.38 6.62 C39.39 8.63 37.07 13.31 37.94 15.4 C38.8 17.48 43.75 19.15 43.75 22 C43.75 24.85 38.8 26.52 37.94 28.6 C37.07 30.69 39.39 35.37 37.38 37.38 C35.37 39.39 30.69 37.07 28.6 37.94 C26.52 38.8 24.85 43.75 22 43.75 C19.15 43.75 17.48 38.8 15.4 37.94 C13.31 37.07 8.63 39.39 6.62 37.38 C4.61 35.37 6.93 30.69 6.06 28.6 C5.2 26.52 0.25 24.85 0.25 22 C0.25 19.15 5.2 17.48 6.06 15.4 C6.93 13.31 4.61 8.63 6.62 6.62 C8.63 4.61 13.31 6.93 15.4 6.06 C17.48 5.2 19.15 0.25 22 0.25 Z");
+      rotate: none;
+      animation: none;
+    }
+  }
+
+  :where([data-slot="circular-progress"][data-state="indeterminate"] [data-slot="circular-progress-wave-ring"]) {
+    animation: m3-circular-spin 1.2s linear var(--m3-ambient-animation-iterations, infinite);
+  }
+
   @keyframes m3-circular-spin {
     to { transform: rotate(1turn); }
   }
@@ -154,6 +181,7 @@
   @media (prefers-reduced-motion: reduce) {
     :where(
       [data-slot="circular-progress"]:is([data-state="indeterminate"], [data-indeterminate]:not([data-indeterminate="false"])) [data-slot="circular-progress-indicator"],
+      [data-slot="circular-progress"][data-state="indeterminate"] [data-slot="circular-progress-wave-ring"],
       [data-slot="linear-progress"]:is([data-state="indeterminate"], [data-indeterminate]:not([data-indeterminate="false"])) [data-slot="linear-progress-indicator"],
       [data-slot="linear-progress-indicator"]:is([data-state="indeterminate"], [data-indeterminate]:not([data-indeterminate="false"])),
       [data-slot="linear-progress-wave"]

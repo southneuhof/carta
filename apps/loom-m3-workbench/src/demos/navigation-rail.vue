@@ -25,5 +25,17 @@ const destinations = [
         {{ item.name }}
       </NavigationRailItem>
     </NavigationRail>
+    <NavigationRail modal ariaLabel="Project navigation">
+      <template #trigger>
+        <Button variant="tonal">Open navigation</Button>
+      </template>
+      <template #header="{ close }">
+        <Button variant="text" @click="close">Close navigation</Button>
+      </template>
+      <NavigationRailItem v-for="item in destinations" :key="item.name" :active="destination === item.name" @click="destination = item.name">
+        <template #icon><svg viewBox="0 0 24 24" fill="currentColor"><path :d="item.icon" /></svg></template>
+        {{ item.name }}
+      </NavigationRailItem>
+    </NavigationRail>
   </div>
 </template>

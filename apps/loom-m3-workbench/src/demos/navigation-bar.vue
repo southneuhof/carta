@@ -10,7 +10,7 @@ const destinations = [
 </script>
 
 <template>
-  <NavigationBar ariaLabel="Project destinations">
+  <NavigationBar item-layout="horizontal-medium" ariaLabel="Project destinations">
     <NavigationBarItem v-for="item in destinations" :key="item.name" :active="destination === item.name" @click="destination = item.name">
       <template #icon><svg viewBox="0 0 24 24" fill="currentColor"><path :d="item.icon" /></svg></template>
       {{ item.name }}

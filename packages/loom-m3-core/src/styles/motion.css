@@ -223,11 +223,11 @@
       }
     }
 
-    :where([data-slot="sheet-content"]) {
+    :where([data-slot="sheet-content"], [data-slot="dialog-content"][data-variant="navigation-rail"]) {
       --m3-overlay-slide: translateX(-100%);
     }
 
-    :where([data-slot="sheet-content"][data-side="right"]) {
+    :where([data-slot="sheet-content"][data-side="right"], [data-slot="dialog-content"][data-variant="navigation-rail"]:dir(rtl)) {
       --m3-overlay-slide: translateX(100%);
     }
 

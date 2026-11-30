@@ -4,6 +4,7 @@ import type { ClassValue, ListItemLines } from '@southneuhof/loom-m3-core'
 
 export interface ListItemProps {
   lines?: ListItemLines
+  variant?: 'standard' | 'segmented'
   interactive?: boolean
   selected?: boolean
   disabled?: boolean
@@ -18,7 +19,7 @@ import Primitive from '../../lib/Primitive.vue'
 import { cn } from '@southneuhof/loom-m3-core'
 import { useRipple } from '../../lib/useRipple'
 
-const props = withDefaults(defineProps<ListItemProps>(), { lines: 1, interactive: false, selected: false, disabled: false, as: 'div' })
+const props = withDefaults(defineProps<ListItemProps>(), { lines: 1, variant: 'standard', interactive: false, selected: false, disabled: false, as: 'div' })
 
 useRipple()
 </script>
@@ -33,6 +34,7 @@ useRipple()
     }"
     data-slot="list-item"
     :data-lines="lines"
+    :data-variant="variant"
     :data-selected="selected ? '' : undefined"
     :data-disabled="disabled ? '' : undefined"
     :data-interactive="interactive ? '' : undefined"

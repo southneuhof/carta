@@ -1330,14 +1330,15 @@
       "name": "navigation-rail",
       "type": "registry:ui",
       "title": "Navigation rail",
-      "description": "A vertical navigation surface with collapsed and expanded layouts.",
+      "description": "A vertical navigation surface with collapsed, expanded, and modal expanded layouts.",
       "dependencies": [
         "@southneuhof/loom-m3-core@0.1.0",
         "@ui-sdk/vue@0.1.0-beta.19"
       ],
       "registryDependencies": [
         "@loom-m3/theme",
-        "@loom-m3/utils"
+        "@loom-m3/utils",
+        "@loom-m3/dialog"
       ],
       "files": [
         {
