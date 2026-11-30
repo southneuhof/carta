@@ -1,0 +1,4 @@
+[data-loom-search-bar][data-slot="search-bar-input"]:placeholder-shown
+  + [data-loom-search-bar][data-slot="search-bar-clear"] {
+  display: none;
+}

@@ -1,0 +1,64 @@
+import { type ReactNode } from 'react'
+import type { DatePickerMode } from '@southneuhof/loom-m3-core'
+import { DatePickerControl } from './DatePickerControl'
+import { type HTMLAttributes } from '../lib/parts'
+export interface DatePickerProps extends HTMLAttributes<
+  'div',
+  | 'modelValue'
+  | 'defaultValue'
+  | 'onValueChange'
+  | 'mode'
+  | 'label'
+  | 'placeholder'
+  | 'displayValue'
+  | 'minValue'
+  | 'maxValue'
+  | 'locale'
+  | 'disabled'
+  | 'error'
+  | 'supportingText'
+  | 'errorText'
+  | 'name'
+  | 'required'
+  | 'confirmDocked'
+  | 'calendarIcon'
+  | 'prevIcon'
+  | 'nextIcon'
+> {
+  modelValue?: string | null
+  defaultValue?: string
+  onValueChange?: (value: string | null) => void
+  mode?: DatePickerMode
+  label?: string
+  placeholder?: string
+  displayValue?: string
+  minValue?: string
+  maxValue?: string
+  locale?: string
+  disabled?: boolean
+  error?: boolean
+  supportingText?: string
+  errorText?: string
+  name?: string
+  required?: boolean
+  confirmDocked?: boolean
+
+  calendarIcon?: ReactNode
+  prevIcon?: ReactNode
+  nextIcon?: ReactNode
+}
+
+export function DatePicker({ calendarIcon, prevIcon, nextIcon, onValueChange, ...props }: DatePickerProps) {
+  return (
+    <DatePickerControl
+      {...props}
+      selection="date"
+      onValueChange={onValueChange && (value => {
+        if (value === null || typeof value === 'string') onValueChange(value)
+      })}
+      calendarIcon={calendarIcon}
+      prevIcon={prevIcon}
+      nextIcon={nextIcon}
+    />
+  )
+}

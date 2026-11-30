@@ -20,3 +20,5 @@ class SheetContent extends HTMLElement {
 }
 
 if (!customElements.get('loom-sheet-content')) customElements.define('loom-sheet-content', SheetContent)
+
+export {}

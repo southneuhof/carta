@@ -1,0 +1,6 @@
+[data-loom-switch][data-slot="switch"][aria-checked="true"]
+  [data-loom-switch][data-slot="switch-thumb-off-icon"],
+[data-loom-switch][data-slot="switch"]:not([aria-checked="true"])
+  [data-loom-switch][data-slot="switch-thumb-on-icon"] {
+  display: none;
+}

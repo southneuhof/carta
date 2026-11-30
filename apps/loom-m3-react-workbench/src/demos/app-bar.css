@@ -1,0 +1,31 @@
+.app-bar-sample {
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-large);
+}
+
+.app-bar-sample-scroll {
+  block-size: 17rem;
+  overflow: auto;
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-surface);
+}
+
+.app-bar-sample:not(.app-bar-sample-scroll) > [data-slot="app-bar"] {
+  border-radius: inherit;
+}
+
+.trail-stops,
+.trail-results {
+  display: grid;
+  padding: 8px 16px;
+}
+
+.trail-stops li,
+.trail-results li {
+  padding: 16px;
+  border-block-end: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.trail-stops li {
+  min-block-size: 6rem;
+}

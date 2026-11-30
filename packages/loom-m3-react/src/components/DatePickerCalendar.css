@@ -1,0 +1,12 @@
+.date-grid[data-loom-date-picker-calendar] [role="row"] {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  justify-items: center;
+}
+ui-calendar-day[data-loom-date-picker-calendar][data-outside] {
+  opacity: 0.38;
+}
+ui-calendar-day[data-loom-date-picker-calendar][data-slot="date-picker-cell"][data-selected] {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}

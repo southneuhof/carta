@@ -5,3 +5,5 @@ document.addEventListener('focusin', event => {
     tab.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   }
 })
+
+export {}

@@ -5,6 +5,14 @@ class FabMenu extends HTMLElement {
   #trigger?: HTMLButtonElement
   #list?: HTMLElement
 
+  get open() {
+    return openMenus.has(this)
+  }
+
+  set open(value: boolean) {
+    this.#setOpen(value)
+  }
+
   connectedCallback() {
     this.#trigger = this.querySelector<HTMLButtonElement>(':scope > button[data-slot="fab-menu-trigger"]') ?? undefined
     this.#list = this.querySelector<HTMLElement>(':scope > [data-slot="fab-menu-list"]') ?? undefined
@@ -12,7 +20,7 @@ class FabMenu extends HTMLElement {
 
     this.#events = new AbortController()
     const { signal } = this.#events
-    this.#trigger?.addEventListener('click', () => this.#setOpen(!openMenus.has(this)), { signal })
+    this.#trigger?.addEventListener('click', () => this.#setOpen(!this.open, true), { signal })
     this.addEventListener('keydown', event => {
       if (event.key !== 'Escape' || !openMenus.has(this)) return
       event.preventDefault()
@@ -33,12 +41,13 @@ class FabMenu extends HTMLElement {
   }
 
   close(restoreFocus = false) {
-    this.#setOpen(false)
+    this.#setOpen(false, true)
     if (restoreFocus) this.#trigger?.focus()
   }
 
-  #setOpen(open: boolean) {
+  #setOpen(open: boolean, notify = false) {
     if (!this.#list || !this.#trigger) return
+    const changed = this.open !== open
     if (open) openMenus.add(this)
     else openMenus.delete(this)
 
@@ -47,6 +56,7 @@ class FabMenu extends HTMLElement {
     this.#trigger.setAttribute('aria-expanded', String(open))
     this.#trigger.setAttribute('aria-label', (open ? this.dataset.closeLabel : this.#list.getAttribute('aria-label')) ?? '')
     this.#list.hidden = !open
+    if (notify && changed) this.dispatchEvent(new CustomEvent('openchange', { detail: { value: open } }))
   }
 }
 
@@ -58,3 +68,5 @@ document.addEventListener('click', event => {
     if (!path.includes(menu)) menu.close()
   }
 }, true)
+
+export {}

@@ -1,5 +1,15 @@
 class ButtonGroup extends HTMLElement {
   #events?: AbortController
+  #read?: () => string | string[] | null
+  #apply?: (value?: Set<string>) => void
+
+  get value() {
+    return this.#read?.() ?? null
+  }
+
+  set value(value: string | string[] | null) {
+    this.#apply?.(new Set(Array.isArray(value) ? value : value === null ? [] : [value]))
+  }
 
   connectedCallback() {
     const selection = this.dataset.selection
@@ -19,15 +29,21 @@ class ButtonGroup extends HTMLElement {
     const setTabStop = (item?: HTMLButtonElement) => {
       for (const button of items()) button.tabIndex = button === item ? 0 : -1
     }
-    const initialValue = this.dataset.value ? new Set<string>(JSON.parse(this.dataset.value)) : undefined
-    let hasSelection = false
-    for (const item of items()) {
-      const selected: boolean = (initialValue?.has(selectionValue(item)) ?? (item.dataset.selected === 'true')) &&
-        (selection === 'multiple' || !hasSelection)
-      setSelected(item, selected)
-      hasSelection ||= selected
+    this.#apply = value => {
+      let hasSelection = false
+      for (const item of items()) {
+        const selected: boolean = (value?.has(selectionValue(item)) ?? (item.dataset.selected === 'true')) &&
+          (selection === 'multiple' || !hasSelection)
+        setSelected(item, selected)
+        hasSelection ||= selected
+      }
+      setTabStop(enabled().find(item => item.dataset.selected === 'true') ?? enabled()[0])
     }
-    setTabStop(enabled().find(item => item.dataset.selected === 'true') ?? enabled()[0])
+    this.#read = () => {
+      const values = items().filter(item => item.dataset.selected === 'true').map(selectionValue)
+      return selection === 'multiple' ? values : values[0] ?? null
+    }
+    this.#apply(this.dataset.value ? new Set<string>(JSON.parse(this.dataset.value)) : undefined)
 
     this.addEventListener('click', event => {
       if (event.defaultPrevented || !(event.target instanceof Element)) return
@@ -40,8 +56,7 @@ class ButtonGroup extends HTMLElement {
         setSelected(item, selected)
       }
       setTabStop(item)
-      const values = items().filter(button => button.dataset.selected === 'true').map(selectionValue)
-      this.dispatchEvent(new CustomEvent('valuechange', { bubbles: true, detail: { value: selection === 'multiple' ? values : values[0] } }))
+      this.dispatchEvent(new CustomEvent('valuechange', { bubbles: true, detail: { value: this.value ?? undefined } }))
     }, { signal })
 
     this.addEventListener('keydown', event => {
@@ -64,7 +79,11 @@ class ButtonGroup extends HTMLElement {
 
   disconnectedCallback() {
     this.#events?.abort()
+    this.#read = undefined
+    this.#apply = undefined
   }
 }
 
 if (!customElements.get('loom-button-group')) customElements.define('loom-button-group', ButtonGroup)
+
+export {}

@@ -36,3 +36,5 @@ class SdkSlots extends HTMLElement {
 }
 
 if (!customElements.get('loom-sdk-slots')) customElements.define('loom-sdk-slots', SdkSlots)
+
+export {}

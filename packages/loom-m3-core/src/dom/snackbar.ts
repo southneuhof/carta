@@ -20,7 +20,7 @@ class Snackbar extends HTMLElement {
   #schedule() {
     window.clearTimeout(this.#timer)
     const duration = Number(this.dataset.duration)
-    if (!this.hidden && duration > 0) this.#timer = window.setTimeout(() => { this.hidden = true }, duration)
+    if (!this.hidden && duration > 0) this.#timer = window.setTimeout(() => this.#dismiss('close'), duration)
   }
 
   #handleClick = (event: MouseEvent) => {
@@ -29,9 +29,15 @@ class Snackbar extends HTMLElement {
     if (button?.parentElement !== this || button.disabled) return
     const type = button.dataset.slot
     if (type !== 'snackbar-action' && type !== 'snackbar-close') return
+    this.#dismiss(type === 'snackbar-action' ? 'action' : 'close')
+  }
+
+  #dismiss(event: 'action' | 'close') {
     this.hidden = true
-    this.dispatchEvent(new CustomEvent(type === 'snackbar-action' ? 'action' : 'close', { bubbles: true }))
+    this.dispatchEvent(new CustomEvent(event, { bubbles: true }))
   }
 }
 
 if (!customElements.get('loom-snackbar')) customElements.define('loom-snackbar', Snackbar)
+
+export {}

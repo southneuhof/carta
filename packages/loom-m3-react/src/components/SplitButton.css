@@ -1,0 +1,13 @@
+ui-menu-trigger[data-loom-split-button],
+[data-loom-split-button][data-slot="split-button"]
+  > span[data-loom-split-button] {
+  display: contents;
+}
+[data-loom-split-button][data-slot="split-button"][data-size="lg"]
+  [data-loom-split-button][data-loom-slot="split-button-trailing"] {
+  --m3-btn-width: 72px;
+}
+[data-loom-split-button][data-slot="split-button"][data-size="xl"]
+  [data-loom-split-button][data-loom-slot="split-button-trailing"] {
+  --m3-btn-width: 88px;
+}
