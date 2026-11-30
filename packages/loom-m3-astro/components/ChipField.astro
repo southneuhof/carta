@@ -1,0 +1,21 @@
+---
+import type { ActionAttributes } from './action-attributes'
+
+interface Props extends Pick<ActionAttributes, 'class' | 'disabled' | 'aria-disabled'> {
+  removable?: boolean
+}
+
+const { removable, disabled, 'aria-disabled': ariaDisabled, class: className } = Astro.props
+---
+{removable ? (
+  <loom-removable-chip data-slot="chip-field" class={className}>
+    <slot />
+    <button type="button" data-slot="chip-remove" aria-label="Remove" disabled={disabled} aria-disabled={ariaDisabled}>
+      <slot name="remove-icon" />
+    </button>
+  </loom-removable-chip>
+) : <slot />}
+
+<script>
+  import './removable-chip'
+</script>

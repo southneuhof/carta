@@ -2,18 +2,29 @@
 import type { HTMLAttributes } from 'astro/types'
 interface Props extends HTMLAttributes<'div'> {
   checked?: boolean
+  showIcons?: boolean
   name?: string
   value?: string
   disabled?: boolean
   required?: boolean
 }
 
-const { checked, ...attributes } = Astro.props
+const { checked, showIcons, ...attributes } = Astro.props
 ---
 
 <ui-switch {...attributes} data-slot="switch" checked={checked?.toString()} aria-checked={checked ?? false} role="switch">
-  <ui-switch-thumb data-slot="switch-thumb" aria-hidden="true">
+  <ui-switch-thumb data-slot="switch-thumb" aria-hidden="true" data-icon={String(Boolean(showIcons || Astro.slots.has('thumb-off-icon')))}>
     <span data-slot="switch-thumb-shape"></span>
+    {(showIcons || Astro.slots.has('thumb-on-icon')) && (
+      <span data-slot="switch-thumb-on-icon">
+        <slot name="thumb-on-icon"><svg data-slot="switch-check" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4 10-10" /></svg></slot>
+      </span>
+    )}
+    {(showIcons || Astro.slots.has('thumb-off-icon')) && (
+      <span data-slot="switch-thumb-off-icon">
+        <slot name="thumb-off-icon"><svg data-slot="switch-close" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 6 12 12M18 6 6 18" /></svg></slot>
+      </span>
+    )}
   </ui-switch-thumb>
 </ui-switch>
 
@@ -21,3 +32,10 @@ const { checked, ...attributes } = Astro.props
   import './ripple'
   import '@ui-sdk/web/switch'
 </script>
+
+<style>
+  [data-slot="switch"][aria-checked="true"] [data-slot="switch-thumb-off-icon"],
+  [data-slot="switch"]:not([aria-checked="true"]) [data-slot="switch-thumb-on-icon"] {
+    display: none;
+  }
+</style>

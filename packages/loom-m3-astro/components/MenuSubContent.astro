@@ -1,0 +1,14 @@
+---
+import './sdk-slots.css'
+import type { ComponentProps } from 'astro/types'
+import MenuContent from './MenuContent.astro'
+
+type Props = Omit<ComponentProps<typeof MenuContent>, 'sub'>
+---
+<loom-sdk-slots>
+  <MenuContent data-slot="menu-sub-content" sideOffset={2} {...Astro.props} sub><slot /></MenuContent>
+</loom-sdk-slots>
+
+<script>
+  import './sdk-slots'
+</script>

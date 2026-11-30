@@ -1,0 +1,16 @@
+---
+import './sdk-slots.css'
+import type { ComponentProps } from 'astro/types'
+import Menu from './Menu.astro'
+
+interface Props extends ComponentProps<typeof Menu> {}
+
+const { ...attributes } = Astro.props
+---
+<loom-sdk-slots>
+  <Menu {...attributes} data-slot="context-menu"><slot /></Menu>
+</loom-sdk-slots>
+
+<script>
+  import './sdk-slots'
+</script>

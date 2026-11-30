@@ -1,22 +1,40 @@
 ---
 import type { HTMLAttributes } from 'astro/types'
-import type { ActionSize, ButtonGroupVariant, Orientation } from '@southneuhof/loom-m3-core'
+import type { ActionSize, ButtonGroupType, ButtonGroupVariant, Orientation } from '@southneuhof/loom-m3-core'
 
 interface Props extends HTMLAttributes<'div'> {
   variant?: ButtonGroupVariant
   size?: ActionSize
   orientation?: Orientation
+  type?: ButtonGroupType
+  modelValue?: string | string[]
+  disabled?: boolean
 }
 
-const { variant = 'standard', size = 'sm', orientation = 'horizontal', ...attributes } = Astro.props
+const { variant = 'standard', size = 'sm', orientation = 'horizontal', type = 'single', modelValue, disabled, ...attributes } = Astro.props
 ---
-<div
-  role="group"
-  {...attributes}
-  data-slot="button-group"
-  data-variant={variant}
-  data-size={size}
-  data-orientation={orientation}
->
-  <slot />
-</div>
+<fieldset disabled={disabled} class="button-group-field">
+  <loom-button-group
+    role="group"
+    {...attributes}
+    data-slot="button-group"
+    data-variant={variant}
+    data-size={size}
+    data-orientation={orientation}
+    data-selection={type}
+    data-value={modelValue === undefined ? undefined : JSON.stringify(Array.isArray(modelValue) ? modelValue : [modelValue])}
+    data-disabled={disabled ? '' : undefined}
+  >
+    <slot />
+  </loom-button-group>
+</fieldset>
+
+<style>
+  .button-group-field {
+    display: contents;
+  }
+</style>
+
+<script>
+  import './button-group-selection'
+</script>

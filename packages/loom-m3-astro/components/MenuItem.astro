@@ -2,19 +2,21 @@
 import type { HTMLAttributes } from 'astro/types'
 interface Props extends HTMLAttributes<'div'> {
   value?: string
+  textValue?: string
+  'data-slot'?: string
   disabled?: boolean
   destructive?: boolean
   shortcut?: string
   closeOnSelect?: boolean
 }
 
-const { closeOnSelect, ...attributes } = Astro.props
+const { closeOnSelect, textValue, 'data-slot': dataSlot = 'menu-item', ...attributes } = Astro.props
 ---
 
-<ui-menu-item {...attributes} data-slot="menu-item" close-on-select={closeOnSelect?.toString()}>
-  {Astro.slots.has('leading') && <span data-slot="menu-item-leading"><slot name="leading" /></span>}
+<ui-menu-item {...attributes} data-slot={dataSlot} data-loom-slot={dataSlot === 'menu-item' ? undefined : dataSlot} label={textValue} close-on-select={closeOnSelect?.toString()}>
+  {Astro.slots.has('leading') && <span data-slot={`${dataSlot}-leading`}><slot name="leading" /></span>}
   <slot />
-  {Astro.slots.has('trailing') && <span data-slot="menu-item-trailing"><slot name="trailing" /></span>}
+  {Astro.slots.has('trailing') && <span data-slot={`${dataSlot}-trailing`}><slot name="trailing" /></span>}
 </ui-menu-item>
 
 <script>

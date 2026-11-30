@@ -1,0 +1,12 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+interface Props extends HTMLAttributes<'div'> {
+  disabled?: boolean
+}
+
+const { disabled, tabindex = disabled ? undefined : 0, ...attributes } = Astro.props
+---
+<ui-menu-context-trigger {...attributes} disabled={disabled} tabindex={tabindex} data-slot="context-menu-trigger" data-loom-slot="context-menu-trigger" aria-haspopup="menu">
+  <slot />
+</ui-menu-context-trigger>

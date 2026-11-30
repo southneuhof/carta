@@ -1,0 +1,70 @@
+class ButtonGroup extends HTMLElement {
+  #events?: AbortController
+
+  connectedCallback() {
+    const selection = this.dataset.selection
+    if (selection === 'none') return
+
+    this.#events = new AbortController()
+    const { signal } = this.#events
+    const items = () => [...this.querySelectorAll<HTMLButtonElement>('button[data-slot="button-group-item"]')]
+      .filter(item => item.closest('loom-button-group') === this)
+    const enabled = () => items().filter(item => !item.matches(':disabled, [aria-disabled="true"]'))
+    const selectionValue = (item: HTMLButtonElement) => item.dataset.selectionValue ?? item.value
+    const setSelected = (item: HTMLButtonElement, selected: boolean) => {
+      item.setAttribute('aria-pressed', String(selected))
+      item.dataset.selected = String(selected)
+      item.dataset.state = selected ? 'on' : 'off'
+    }
+    const setTabStop = (item?: HTMLButtonElement) => {
+      for (const button of items()) button.tabIndex = button === item ? 0 : -1
+    }
+    const initialValue = this.dataset.value ? new Set<string>(JSON.parse(this.dataset.value)) : undefined
+    let hasSelection = false
+    for (const item of items()) {
+      const selected: boolean = (initialValue?.has(selectionValue(item)) ?? (item.dataset.selected === 'true')) &&
+        (selection === 'multiple' || !hasSelection)
+      setSelected(item, selected)
+      hasSelection ||= selected
+    }
+    setTabStop(enabled().find(item => item.dataset.selected === 'true') ?? enabled()[0])
+
+    this.addEventListener('click', event => {
+      if (event.defaultPrevented || !(event.target instanceof Element)) return
+      const item = event.target.closest('button')
+      if (!item || !enabled().includes(item)) return
+      const selected = item.dataset.selected !== 'true'
+      if (selection === 'single') {
+        for (const button of items()) setSelected(button, button === item && selected)
+      } else {
+        setSelected(item, selected)
+      }
+      setTabStop(item)
+      const values = items().filter(button => button.dataset.selected === 'true').map(selectionValue)
+      this.dispatchEvent(new CustomEvent('valuechange', { bubbles: true, detail: { value: selection === 'multiple' ? values : values[0] } }))
+    }, { signal })
+
+    this.addEventListener('keydown', event => {
+      const buttons = enabled()
+      const index = buttons.findIndex(button => button === event.target)
+      if (index < 0) return
+      const horizontal = this.dataset.orientation !== 'vertical'
+      const rtl = getComputedStyle(this).direction === 'rtl'
+      const previous = horizontal ? (rtl ? 'ArrowRight' : 'ArrowLeft') : 'ArrowUp'
+      const next = horizontal ? (rtl ? 'ArrowLeft' : 'ArrowRight') : 'ArrowDown'
+      const offset = event.key === previous ? -1 : event.key === next ? 1 : 0
+      const target = event.key === 'Home' ? buttons[0] : event.key === 'End' ? buttons.at(-1) :
+        offset ? buttons[(index + offset + buttons.length) % buttons.length] : undefined
+      if (!target) return
+      event.preventDefault()
+      setTabStop(target)
+      target.focus()
+    }, { signal })
+  }
+
+  disconnectedCallback() {
+    this.#events?.abort()
+  }
+}
+
+customElements.define('loom-button-group', ButtonGroup)

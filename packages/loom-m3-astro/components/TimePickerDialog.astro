@@ -1,0 +1,58 @@
+---
+import type { ComponentProps } from 'astro/types'
+import Button from './Button.astro'
+import TimePicker from './TimePicker.astro'
+
+interface Props extends ComponentProps<typeof TimePicker> {
+  open?: boolean
+  cancelLabel?: string
+  confirmLabel?: string
+}
+
+const {
+  open, cancelLabel = 'Cancel', confirmLabel = 'OK', name, form, label = 'Select time',
+  modelValue = typeof Astro.props.value === 'string' ? Astro.props.value : '00:00',
+  id = `m3-time-dialog-${crypto.randomUUID()}`, disabled, value, min, max, required,
+  step = modelValue.length < 8 ? undefined : modelValue.length === 8 ? 1 : 'any',
+  ...attributes
+} = Astro.props
+const fieldId = `${id}-value`
+---
+<loom-time-picker-dialog data-slot="time-picker-dialog" data-default-open={open ? '' : undefined}>
+  <div class="time-picker-trigger" hidden>
+    <slot name="trigger">
+      <Button commandfor={id} command="show-modal" aria-haspopup="dialog" disabled={disabled}>{label}</Button>
+    </slot>
+  </div>
+  <div data-time-committed>
+    <label for={fieldId}>{label}</label>
+    <input id={fieldId} type="time" {name} {form} value={modelValue} {min} {max} {step} {required} {disabled}
+      readonly={attributes.readonly} />
+  </div>
+  <dialog id={id} aria-label={label} data-slot="dialog-content" data-variant="basic" data-picker="time">
+    <TimePicker {...attributes} {modelValue} {label} {disabled} {min} {max} {step} required form="">
+      <Fragment slot="actions">
+        <Button variant="text" commandfor={id} command="close" data-time-cancel>{cancelLabel}</Button>
+        <Button variant="text" data-time-confirm disabled={disabled}>{confirmLabel}</Button>
+      </Fragment>
+    </TimePicker>
+  </dialog>
+</loom-time-picker-dialog>
+
+<style>
+  dialog:not([open]) {
+    display: none;
+  }
+  dialog[open] {
+    inset: 0;
+    margin: auto;
+    width: fit-content;
+  }
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.32);
+  }
+</style>
+
+<script>
+  import './time-picker-dialog'
+</script>

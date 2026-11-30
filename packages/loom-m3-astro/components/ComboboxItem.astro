@@ -1,0 +1,22 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+import ComboboxItemIndicator from './ComboboxItemIndicator.astro'
+
+interface Props extends HTMLAttributes<'div'> {
+  value: string
+  textValue?: string
+  disabled?: boolean
+}
+
+const { textValue, ...attributes } = Astro.props
+---
+<ui-combobox-item {...attributes} data-slot="combobox-item" label={textValue}>
+  <span data-slot="combobox-item-text"><slot /></span>
+  <ComboboxItemIndicator>
+    <slot name="indicator"><svg data-slot="combobox-item-check" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4 10-10" /></svg></slot>
+  </ComboboxItemIndicator>
+</ui-combobox-item>
+
+<script>
+  import './ripple'
+</script>

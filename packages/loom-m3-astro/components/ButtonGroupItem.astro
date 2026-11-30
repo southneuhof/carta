@@ -5,14 +5,16 @@ interface Props extends HTMLAttributes<'button'> {
   selected?: boolean
 }
 
-const { selected, disabled, type = 'button', 'aria-pressed': ariaPressed, ...attributes } = Astro.props
+const { selected, value, disabled, type = 'button', 'aria-pressed': ariaPressed, ...attributes } = Astro.props
 ---
 <button
   {...attributes}
   type={type}
   disabled={disabled}
+  value={value}
   aria-pressed={ariaPressed ?? selected}
   data-slot="button-group-item"
+  data-selection-value={value === undefined ? crypto.randomUUID() : undefined}
   data-disabled={disabled ? '' : undefined}
   data-selected={selected === undefined ? undefined : String(selected)}
 >

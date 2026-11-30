@@ -1,0 +1,40 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+import type { FabMenuColor } from '@southneuhof/loom-m3-core'
+
+interface Props extends HTMLAttributes<'div'> {
+  color?: FabMenuColor
+  ariaLabel?: string
+  closeAriaLabel?: string
+  open?: boolean
+  disabled?: boolean
+}
+
+const { color = 'primary', ariaLabel = 'Actions', closeAriaLabel = 'Close actions', open = false, disabled, ...attributes } = Astro.props
+const listId = `m3-fab-menu-${crypto.randomUUID()}`
+const state = open ? 'open' : 'closed'
+---
+<loom-fab-menu {...attributes} data-slot="fab-menu" data-state={state} data-color={color} data-close-label={closeAriaLabel}>
+  <button type="button" disabled={disabled} data-slot="fab-menu-trigger" data-state={state}
+    aria-label={open ? closeAriaLabel : ariaLabel} aria-expanded={open} aria-controls={listId}>
+    <span data-fab-icon="add" aria-hidden="true">
+      <slot name="icon"><svg data-slot="fab-menu-add" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5v14" /></svg></slot>
+    </span>
+    <span data-fab-icon="close" aria-hidden="true">
+      <slot name="close-icon"><svg data-slot="fab-menu-close" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 6 12 12M18 6 6 18" /></svg></slot>
+    </span>
+  </button>
+  <div id={listId} role="group" aria-label={ariaLabel} data-slot="fab-menu-list" hidden={!open}><slot /></div>
+</loom-fab-menu>
+
+<style>
+  [data-state="open"] > [data-fab-icon="add"],
+  [data-state="closed"] > [data-fab-icon="close"] {
+    display: none;
+  }
+</style>
+
+<script>
+  import './fab-menu'
+  import './ripple'
+</script>

@@ -1,7 +1,7 @@
 ---
 import './hidden.css'
 import type { HTMLAttributes } from 'astro/types'
-import type { Alignment, MenuSurface, Side } from '@southneuhof/loom-m3-core/types'
+import type { Alignment, MenuLayout, MenuSurface, Side } from '@southneuhof/loom-m3-core/types'
 
 interface Props extends HTMLAttributes<'div'> {
   side?: Side
@@ -9,18 +9,28 @@ interface Props extends HTMLAttributes<'div'> {
   sideOffset?: number
   alignOffset?: number
   surface?: MenuSurface
+  layout?: MenuLayout
+  vibrant?: boolean
+  sub?: boolean
+  'data-slot'?: string
 }
 
-const { sideOffset = 4, alignOffset, class: className, style, surface = 'standard', ...attributes } = Astro.props
+const {
+  sub, 'data-slot': dataSlot = sub ? 'menu-sub-content' : 'menu-content',
+  sideOffset = 4, alignOffset, class: className, style, layout = 'standard', vibrant,
+  surface = vibrant ? (layout === 'grouped' ? 'grouped-vibrant' : 'vibrant') : layout,
+  ...attributes
+} = Astro.props
+const Tag = sub ? 'ui-menu-sub-content' : 'ui-menu-content'
 ---
 
-<ui-menu-content {...attributes} data-slot="menu-content" side-offset={sideOffset} align-offset={alignOffset} data-surface={surface} class="m3-menu-motion" data-menu-shadow hidden>
+<Tag {...attributes} data-slot={dataSlot} data-loom-slot={dataSlot === 'menu-content' ? undefined : dataSlot} side-offset={sideOffset} align-offset={alignOffset} data-surface={surface} class="m3-menu-motion" data-menu-shadow hidden>
   <div data-menu-reveal>
     <loom-menu-viewport data-slot="menu-viewport" data-menu-surface class={className} style={style}>
       <slot />
     </loom-menu-viewport>
   </div>
-</ui-menu-content>
+</Tag>
 
 <script>
   import './menu-motion'

@@ -3,12 +3,13 @@ import type { HTMLAttributes } from 'astro/types'
 interface Props extends HTMLAttributes<'div'> {
   value: string
   disabled?: boolean
+  error?: boolean
 }
 
-const { ...attributes } = Astro.props
+const { error, 'aria-invalid': ariaInvalid, ...attributes } = Astro.props
 ---
 
-<ui-radio {...attributes} data-slot="radio-group-item">
+<ui-radio {...attributes} data-slot="radio-group-item" data-invalid={error ? '' : undefined} aria-invalid={error || ariaInvalid}>
   <span data-slot="radio-group-ring" aria-hidden="true">
     <span data-slot="radio-group-indicator"></span>
   </span>

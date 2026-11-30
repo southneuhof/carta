@@ -1,0 +1,10 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+interface Props extends HTMLAttributes<'div'> {}
+
+const { ...attributes } = Astro.props
+---
+
+<ui-menu-group {...attributes} data-slot="context-menu-group" data-loom-slot="context-menu-group">
+  <slot />
+</ui-menu-group>

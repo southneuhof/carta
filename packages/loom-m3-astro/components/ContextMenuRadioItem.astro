@@ -1,0 +1,21 @@
+---
+import type { ComponentProps } from 'astro/types'
+import MenuItem from './MenuItem.astro'
+
+interface Props extends Omit<ComponentProps<typeof MenuItem>, 'data-slot'> {
+  value: string
+}
+
+const { closeOnSelect = true, textValue, ...attributes } = Astro.props
+---
+<ui-menu-radio-item {...attributes} data-slot="context-menu-radio-item" data-loom-slot="context-menu-radio-item" label={textValue}
+  close-on-select={closeOnSelect?.toString()}>
+  {Astro.slots.has('leading') && <span data-slot="context-menu-radio-item-leading"><slot name="leading" /></span>}
+  <slot />
+  {Astro.slots.has('trailing') && <span data-slot="context-menu-radio-item-trailing"><slot name="trailing" /></span>}
+  <ui-menu-item-indicator data-slot="context-menu-radio-item-indicator" data-loom-slot="context-menu-radio-item-indicator" aria-hidden="true"><slot name="indicator">✓</slot></ui-menu-item-indicator>
+</ui-menu-radio-item>
+
+<script>
+  import './ripple'
+</script>

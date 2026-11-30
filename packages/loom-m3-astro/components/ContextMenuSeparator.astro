@@ -1,0 +1,8 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+interface Props extends HTMLAttributes<'div'> {}
+
+const { ...attributes } = Astro.props
+---
+
+<ui-menu-separator {...attributes} data-slot="context-menu-separator" data-loom-slot="context-menu-separator"></ui-menu-separator>

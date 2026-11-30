@@ -1,0 +1,52 @@
+---
+import './sdk-slots.css'
+import type { HTMLAttributes } from 'astro/types'
+
+interface Props extends HTMLAttributes<'div'> {
+  modelValue?: string | string[] | null
+  defaultValue?: string | string[] | null
+  open?: boolean
+  multiple?: boolean
+  disabled?: boolean
+  name?: string
+  required?: boolean
+  ignoreFilter?: boolean
+  openOnFocus?: boolean
+  openOnClick?: boolean
+  resetSearchTermOnBlur?: boolean
+  resetSearchTermOnSelect?: boolean
+  resetModelValueOnClear?: boolean
+}
+
+const {
+  modelValue, defaultValue = modelValue, open, ignoreFilter, openOnFocus, openOnClick,
+  resetSearchTermOnBlur, resetSearchTermOnSelect, resetModelValueOnClear, ...attributes
+} = Astro.props
+---
+<loom-sdk-slots>
+  <loom-combobox-behavior
+    data-open-on-focus={openOnFocus ? '' : undefined}
+    data-open-on-click={openOnClick ? '' : undefined}
+    data-preserve-query-on-blur={resetSearchTermOnBlur === false ? '' : undefined}
+    data-preserve-query-on-select={resetSearchTermOnSelect === false ? '' : undefined}
+    data-reset-value-on-clear={resetModelValueOnClear ? '' : undefined}
+  >
+    <ui-combobox {...attributes} data-slot="combobox" default-open={open}
+      default-value={Array.isArray(defaultValue) ? defaultValue.join(', ') : defaultValue}
+      filter={ignoreFilter ? 'false' : undefined}>
+      <slot />
+    </ui-combobox>
+  </loom-combobox-behavior>
+</loom-sdk-slots>
+
+<style>
+  loom-combobox-behavior {
+    display: contents;
+  }
+</style>
+
+<script>
+  import './sdk-slots'
+  import '@ui-sdk/web/combobox'
+  import './combobox-behavior'
+</script>

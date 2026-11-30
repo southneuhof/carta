@@ -1,0 +1,20 @@
+---
+import '../fixture.css'
+import { SplitButtonMenuItem } from '@southneuhof/loom-m3-astro'
+import SplitButton from '@southneuhof/loom-m3-astro/SplitButton'
+---
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8" /><title>Split button</title></head>
+  <body><main>
+<SplitButton size="lg" menuAriaLabel="Print options">
+  Print
+  <Fragment slot="menu">
+    <SplitButtonMenuItem disabled>Unavailable</SplitButtonMenuItem>
+    <SplitButtonMenuItem value="pdf">Save PDF</SplitButtonMenuItem>
+  </Fragment>
+</SplitButton>
+<SplitButton href="/static/" menuEnabled={false}>Back to static components</SplitButton>
+<SplitButton disabled menuAriaLabel="Disabled options">Disabled print</SplitButton>
+  </main></body>
+</html>

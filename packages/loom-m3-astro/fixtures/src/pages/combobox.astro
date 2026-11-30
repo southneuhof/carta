@@ -1,0 +1,46 @@
+---
+import '../fixture.css'
+import { Combobox, ComboboxAnchor, ComboboxInput, ComboboxCancel, ComboboxContent, ComboboxItem, ComboboxEmpty, ComboboxTrigger } from '@southneuhof/loom-m3-astro'
+---
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8" /><title>Combobox</title></head>
+  <body><main>
+<form id="fruit">
+  <Combobox name="fruit" resetModelValueOnClear>
+    <ComboboxAnchor id="fruit-anchor" style="width: 250px">
+      <ComboboxInput ariaLabel="Fruit" />
+      <ComboboxCancel aria-label="Clear selection" />
+      <ComboboxTrigger />
+    </ComboboxAnchor>
+    <ComboboxContent anchor="#fruit-anchor">
+      <ComboboxEmpty>No fruit found</ComboboxEmpty>
+      <ComboboxItem value="apple">Apple</ComboboxItem>
+      <ComboboxItem value="apricot" disabled>Apricot</ComboboxItem>
+      <ComboboxItem value="banana">Banana</ComboboxItem>
+    </ComboboxContent>
+  </Combobox>
+</form>
+<Combobox disabled><ComboboxAnchor><ComboboxInput ariaLabel="Disabled fruit" /></ComboboxAnchor></Combobox>
+<form id="fruit-default">
+  <Combobox name="fruit">
+    <ComboboxAnchor id="fruit-default-anchor" style="width: 250px">
+      <ComboboxInput ariaLabel="Favorite fruit" />
+      <ComboboxCancel />
+    </ComboboxAnchor>
+    <ComboboxContent anchor="#fruit-default-anchor">
+      <ComboboxItem value="apple">Apple</ComboboxItem>
+      <ComboboxItem value="banana">Banana</ComboboxItem>
+    </ComboboxContent>
+  </Combobox>
+</form>
+<Combobox id="fruit-search" resetSearchTermOnBlur={false}>
+  <ComboboxAnchor id="fruit-search-anchor" style="width: 250px">
+    <ComboboxInput ariaLabel="Find fruit" />
+  </ComboboxAnchor>
+  <ComboboxContent anchor="#fruit-search-anchor">
+    <ComboboxItem value="banana">Banana</ComboboxItem>
+  </ComboboxContent>
+</Combobox>
+  </main></body>
+</html>

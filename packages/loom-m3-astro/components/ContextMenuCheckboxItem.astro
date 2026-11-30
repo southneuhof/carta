@@ -1,0 +1,21 @@
+---
+import type { ComponentProps } from 'astro/types'
+import MenuItem from './MenuItem.astro'
+
+interface Props extends Omit<ComponentProps<typeof MenuItem>, 'data-slot'> {
+  modelValue?: boolean | 'indeterminate'
+}
+
+const { modelValue, closeOnSelect = true, textValue, ...attributes } = Astro.props
+---
+<ui-menu-checkbox-item {...attributes} data-slot="context-menu-checkbox-item" data-loom-slot="context-menu-checkbox-item" label={textValue}
+  default-checked={modelValue === 'indeterminate' ? 'mixed' : modelValue?.toString()} close-on-select={closeOnSelect?.toString()}>
+  {Astro.slots.has('leading') && <span data-slot="context-menu-checkbox-item-leading"><slot name="leading" /></span>}
+  <slot />
+  {Astro.slots.has('trailing') && <span data-slot="context-menu-checkbox-item-trailing"><slot name="trailing" /></span>}
+  <ui-menu-item-indicator data-slot="context-menu-checkbox-item-indicator" data-loom-slot="context-menu-checkbox-item-indicator" aria-hidden="true"><slot name="indicator">✓</slot></ui-menu-item-indicator>
+</ui-menu-checkbox-item>
+
+<script>
+  import './ripple'
+</script>

@@ -1,0 +1,10 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+interface Props extends HTMLAttributes<'button'> {}
+
+const { disabled, ...attributes } = Astro.props
+---
+<ui-dialog-trigger disabled={disabled}>
+  <button {...attributes} type="button" disabled={disabled} data-slot="sheet-trigger" data-loom-slot="sheet-trigger"><slot /></button>
+</ui-dialog-trigger>

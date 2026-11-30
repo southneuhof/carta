@@ -1,0 +1,54 @@
+---
+import './sdk-slots.css'
+interface Props {
+  modelValue?: string | [string, string]
+  min?: string
+  max?: string
+  locale: string
+  disabled?: boolean
+  range?: boolean
+}
+
+const { modelValue, min, max, locale, disabled, range } = Astro.props
+---
+<loom-sdk-slots>
+  <div data-slot="date-picker-calendar">
+    <ui-calendar {min} {max} {locale} {disabled} mode={range ? 'range' : 'single'}
+      default-value={Array.isArray(modelValue) ? modelValue.join(',') : modelValue}>
+      <div data-slot="date-picker-calendar-header">
+        <ui-calendar-previous><button type="button" data-slot="date-picker-prev" data-loom-slot="date-picker-prev"><slot name="prev-icon">‹</slot></button></ui-calendar-previous>
+        <ui-calendar-heading data-slot="date-picker-heading" data-loom-slot="date-picker-heading"></ui-calendar-heading>
+        <ui-calendar-next><button type="button" data-slot="date-picker-next" data-loom-slot="date-picker-next"><slot name="next-icon">›</slot></button></ui-calendar-next>
+      </div>
+      <ui-calendar-grid class="date-grid" data-slot="date-picker-grid" data-loom-slot="date-picker-grid">
+        <ui-calendar-weekdays data-slot="date-picker-grid-head" data-loom-slot="date-picker-grid-head">
+          <template><ui-calendar-weekday data-slot="date-picker-weekday" data-loom-slot="date-picker-weekday"></ui-calendar-weekday></template>
+        </ui-calendar-weekdays>
+        <ui-calendar-weeks data-slot="date-picker-grid-body" data-loom-slot="date-picker-grid-body">
+          <template><ui-calendar-day data-slot="date-picker-cell" data-loom-slot="date-picker-cell"></ui-calendar-day></template>
+        </ui-calendar-weeks>
+      </ui-calendar-grid>
+    </ui-calendar>
+  </div>
+</loom-sdk-slots>
+
+<style>
+  .date-grid :global([role="row"]) {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    justify-items: center;
+  }
+  ui-calendar-day[data-outside] {
+    opacity: 0.38;
+  }
+  ui-calendar-day[data-slot="date-picker-cell"][data-selected] {
+    background: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+  }
+</style>
+
+<script>
+  import './sdk-slots'
+  import '@ui-sdk/web/calendar'
+  import './ripple'
+</script>

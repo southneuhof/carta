@@ -1,0 +1,103 @@
+---
+import './sdk-slots.css'
+import type { HTMLAttributes } from 'astro/types'
+import type { Orientation } from '@southneuhof/loom-m3-core'
+
+interface Props extends HTMLAttributes<'div'> {
+  min?: number
+  max?: number
+  step?: number
+  modelValue?: number[]
+  name?: string
+  disabled?: boolean
+  showStops?: boolean
+  showValueIndicator?: boolean
+  orientation?: Orientation
+  ariaLabel?: string
+}
+
+const {
+  min = 0, max = 100, step = 1, modelValue = [min], disabled, showStops,
+  showValueIndicator = true, orientation = 'horizontal', ariaLabel, ...attributes
+} = Astro.props
+const values = (modelValue.length ? modelValue : [min]).map(value => Math.max(min, Math.min(max, value)))
+const steps = (max - min) / step
+const stops = showStops && steps > 0 && steps <= 25
+  ? Array.from({ length: Math.floor(steps + 1e-10) + 1 }, (_, index) => ({
+    value: min + index * step,
+    offset: `calc(2px + (100% - 4px) * ${Math.min(1, index / steps)})`,
+  }))
+  : []
+const start = values.length > 1 ? Math.min(...values) : min
+const end = Math.max(...values)
+const percent = (value: number) => max > min ? (value - min) / (max - min) * 100 : 0
+const horizontal = orientation === 'horizontal'
+---
+<loom-sdk-slots>
+  <loom-slider-display>
+    <ui-slider {...attributes} data-slot="slider" min={min} max={max} step={step} default-value={values.join('/')}
+      orientation={orientation} data-orientation={orientation} disabled={disabled} data-disabled={disabled ? '' : undefined}>
+      <ui-slider-control as-child>
+        <div class="slider-control">
+          <ui-slider-track data-slot="slider-track">
+            <ui-slider-indicator data-slot="slider-range" data-loom-slot="slider-range"
+              style={{ '--slider-indicator-start': `${percent(start)}%`, '--slider-indicator-size': `${percent(end) - percent(start)}%` }}
+            ></ui-slider-indicator>
+            {stops.map(({ value, offset }) => (
+              <span data-slot="slider-stop" data-value={value} aria-hidden="true"
+                data-active={value >= start && value <= end ? '' : undefined}
+                style={horizontal ? { insetInlineStart: offset } : { bottom: offset }}></span>
+            ))}
+          </ui-slider-track>
+          {values.map((value, index) => (
+            <ui-slider-thumb data-slot="slider-thumb" index={index}
+              aria-label={ariaLabel && values.length > 1 ? `${ariaLabel} ${index + 1}` : ariaLabel}
+              data-disabled={disabled ? '' : undefined} style={{ '--slider-thumb-position': `${percent(value)}%` }}>
+              {showValueIndicator && <span data-slot="slider-value-indicator" aria-hidden="true">{value}</span>}
+            </ui-slider-thumb>
+          ))}
+        </div>
+      </ui-slider-control>
+    </ui-slider>
+  </loom-slider-display>
+</loom-sdk-slots>
+
+<style>
+  loom-slider-display {
+    display: contents;
+  }
+  ui-slider-control, .slider-control {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    height: 100%;
+  }
+  [data-slot="slider-range"] {
+    inset-inline-start: var(--slider-indicator-start);
+    inline-size: var(--slider-indicator-size);
+  }
+  [data-orientation="vertical"] [data-slot="slider-range"] {
+    inset-inline-start: 0;
+    inset-block-end: var(--slider-indicator-start);
+    inline-size: 100%;
+    block-size: var(--slider-indicator-size);
+  }
+  [data-slot="slider-thumb"] {
+    position: absolute;
+    inset-inline-start: var(--slider-thumb-position);
+    margin-inline-start: calc(var(--handle-thickness) / -2);
+  }
+  [data-orientation="vertical"] [data-slot="slider-thumb"] {
+    inset-inline-start: auto;
+    inset-block-end: var(--slider-thumb-position);
+    margin-inline-start: 0;
+    margin-block-end: calc(var(--handle-thickness) / -2);
+  }
+</style>
+
+<script>
+  import './sdk-slots'
+  import '@ui-sdk/web/slider'
+  import './slider-display'
+  import './ripple'
+</script>

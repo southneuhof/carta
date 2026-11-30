@@ -5,12 +5,16 @@ class MenuViewport extends HTMLElement {
   #cleanup?: () => void
 
   connectedCallback() {
-    const surface = this.closest<HTMLElement>('ui-menu-content, ui-select-content')
+    const surface = this.closest<HTMLElement>('ui-menu-content, ui-menu-sub-content, ui-select-content, ui-combobox-content')
     if (!surface) return
 
     surface.addEventListener('transitionstart', setMenuItemMotionPositions)
     const select = surface.localName === 'ui-select-content' ? surface.closest('ui-select') : null
-    const trigger = select?.querySelector<HTMLElement>(':scope > ui-select-trigger > button') ?? null
+    const combobox = surface.localName === 'ui-combobox-content' && surface.dataset.matchWidth !== 'false'
+      ? surface.closest('ui-combobox')
+      : null
+    const trigger = select?.querySelector<HTMLElement>(':scope > ui-select-trigger > button') ??
+      combobox?.querySelector<HTMLElement>('[data-slot="combobox-anchor"], input[data-slot="combobox-input"]') ?? null
     const stopWidthSync = syncTriggerWidth(trigger, surface)
 
     this.#cleanup = () => {

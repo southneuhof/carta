@@ -1,0 +1,10 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+interface Props extends HTMLAttributes<'span'> {
+  forceMount?: boolean
+}
+
+const { forceMount, ...attributes } = Astro.props
+---
+<ui-combobox-item-indicator {...attributes} data-slot="combobox-item-indicator" aria-hidden="true" keep-mounted={forceMount}><slot /></ui-combobox-item-indicator>

@@ -9,6 +9,7 @@ interface Props extends ActionAttributes {
   shape?: ActionShape
   tone?: ActionTone
   width?: IconButtonWidth
+  toggle?: boolean
   selected?: boolean
   ariaLabel?: string
 }
@@ -21,6 +22,7 @@ const {
   shape = 'round',
   tone = 'default',
   width = 'default',
+  toggle,
   selected,
   disabled,
   type = 'button',
@@ -40,7 +42,7 @@ const {
   role={role ?? (Tag === 'a' && disabled ? 'link' : undefined)}
   aria-label={ariaLabelAttribute ?? ariaLabel}
   aria-disabled={ariaDisabled ?? (Tag !== 'button' && disabled ? true : undefined)}
-  aria-pressed={ariaPressed ?? (Tag === 'button' ? selected : undefined)}
+  aria-pressed={toggle && Tag === 'button' ? (selected ?? false) : ariaPressed ?? (Tag === 'button' ? selected : undefined)}
   data-slot="icon-button"
   data-variant={variant}
   data-size={size}
@@ -48,11 +50,25 @@ const {
   data-tone={tone}
   data-width={width}
   data-disabled={disabled ? '' : undefined}
-  data-selected={selected === undefined ? undefined : String(selected)}
+  data-toggle={toggle && Tag === 'button' ? '' : undefined}
+  data-selected={toggle ? String(selected ?? false) : selected === undefined ? undefined : String(selected)}
 >
-  <span data-slot="icon-button-icon" aria-hidden="true"><slot /></span>
+  {toggle && Astro.slots.has('selected') ? (
+    <>
+      <span data-slot="icon-button-icon" data-action-default aria-hidden="true"><slot /></span>
+      <span data-slot="icon-button-icon" data-action-selected aria-hidden="true"><slot name="selected" /></span>
+    </>
+  ) : <span data-slot="icon-button-icon" aria-hidden="true"><slot /></span>}
 </Tag>
 
 <script>
   import './ripple'
+  import './action-toggle'
 </script>
+
+<style>
+  [data-selected="true"] > [data-action-default],
+  [data-selected="false"] > [data-action-selected] {
+    display: none;
+  }
+</style>

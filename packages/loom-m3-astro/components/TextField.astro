@@ -11,6 +11,8 @@ interface Props extends HTMLAttributes<'input'> {
   prefix?: string
   suffix?: string
   inputClass?: string
+  showCounter?: boolean
+  maxLength?: number
 }
 
 const {
@@ -25,16 +27,20 @@ const {
   id = `m3-field-${crypto.randomUUID()}`,
   class: className,
   inputClass,
+  showCounter,
+  maxLength = Astro.props.maxlength,
   placeholder,
   'aria-invalid': ariaInvalid,
   'aria-describedby': ariaDescribedBy,
   ...attributes
 } = Astro.props
+const hasCounter = showCounter && maxLength !== undefined
+const Wrapper = hasCounter ? 'loom-text-field-counter' : 'div'
 const supporting = errorText || supportingText
 const supportingId = supporting ? `${id}-supporting` : undefined
 const describedBy = [ariaDescribedBy, supportingId].filter(Boolean).join(' ') || undefined
 ---
-<div class={className} data-slot="text-field" data-variant={variant} data-floated={placeholder ? '' : undefined}>
+<Wrapper class={className} data-slot="text-field" data-variant={variant} data-floated={placeholder ? '' : undefined}>
   <div data-slot="text-field-container">
     {variant === 'outlined' ? (
       <fieldset data-slot="text-field-outline" aria-hidden="true"><legend>{label}</legend></fieldset>
@@ -47,6 +53,7 @@ const describedBy = [ariaDescribedBy, supportingId].filter(Boolean).join(' ') ||
         {...attributes}
         id={id}
         type={type}
+        maxlength={maxLength}
         placeholder={placeholder || (label ? ' ' : undefined)}
         class={inputClass}
         data-slot="text-field-input"
@@ -57,9 +64,14 @@ const describedBy = [ariaDescribedBy, supportingId].filter(Boolean).join(' ') ||
     </div>
     {Astro.slots.has('trailing') && <span data-slot="text-field-trailing"><slot name="trailing" /></span>}
   </div>
-  {supporting && (
+  {(supporting || hasCounter) && (
     <div data-slot="text-field-supporting-row">
-      <span id={supportingId} data-slot="text-field-supporting">{supporting}</span>
+      {supporting && <span id={supportingId} data-slot="text-field-supporting">{supporting}</span>}
+      {hasCounter && <span data-slot="text-field-counter">{String(attributes.value ?? '').length} / {maxLength}</span>}
     </div>
   )}
-</div>
+</Wrapper>
+
+<script>
+  import './text-field-counter'
+</script>

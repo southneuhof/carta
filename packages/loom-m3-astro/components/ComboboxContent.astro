@@ -1,0 +1,34 @@
+---
+import './hidden.css'
+import type { HTMLAttributes } from 'astro/types'
+import type { Alignment, MenuLayout, Side } from '@southneuhof/loom-m3-core'
+
+interface Props extends HTMLAttributes<'div'> {
+  layout?: MenuLayout
+  vibrant?: boolean
+  matchWidth?: boolean
+  side?: Side
+  align?: Alignment
+  sideOffset?: number
+  alignOffset?: number
+  anchor?: string
+}
+
+const {
+  layout = 'standard', vibrant, matchWidth = true, sideOffset = 4,
+  alignOffset, class: className, style, ...attributes
+} = Astro.props
+const surface = vibrant ? (layout === 'grouped' ? 'grouped-vibrant' : 'vibrant') : layout
+---
+<ui-combobox-content {...attributes} data-slot="combobox-content" class="m3-menu-motion" side-offset={sideOffset} align-offset={alignOffset}
+  data-surface={surface} data-match-width={String(matchWidth)} data-menu-shadow hidden>
+  <div data-menu-reveal>
+    <loom-menu-viewport data-menu-surface class={className} style={style}>
+      <ui-combobox-list data-slot="combobox-viewport" data-loom-slot="combobox-viewport"><slot /></ui-combobox-list>
+    </loom-menu-viewport>
+  </div>
+</ui-combobox-content>
+
+<script>
+  import './menu-motion'
+</script>

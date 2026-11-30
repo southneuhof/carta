@@ -2,13 +2,16 @@
 import type { HTMLAttributes } from 'astro/types'
 interface Props extends HTMLAttributes<'div'> {
   defaultOpen?: boolean
+  open?: boolean
+  modal?: boolean
+  'data-slot'?: string
   loop?: boolean
 }
 
-const { defaultOpen, loop, ...attributes } = Astro.props
+const { defaultOpen, open, modal, loop, 'data-slot': dataSlot = 'menu', ...attributes } = Astro.props
 ---
 
-<ui-menu {...attributes} data-slot="menu" default-open={defaultOpen} loop={loop?.toString()}>
+<ui-menu {...attributes} data-slot={dataSlot} data-loom-slot={dataSlot === 'menu' ? undefined : dataSlot} default-open={open ?? defaultOpen} modal={modal?.toString()} loop={loop?.toString()}>
   <slot />
 </ui-menu>
 

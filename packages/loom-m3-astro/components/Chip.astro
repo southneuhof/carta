@@ -1,12 +1,14 @@
 ---
 import type { ChipVariant } from '@southneuhof/loom-m3-core'
 import type { ActionAttributes } from './action-attributes'
+import ChipField from './ChipField.astro'
 
 interface Props extends ActionAttributes {
   as?: 'button' | 'span' | 'a'
   variant?: ChipVariant
   selected?: boolean
   elevated?: boolean
+  removable?: boolean
 }
 
 const {
@@ -15,6 +17,8 @@ const {
   variant = 'assist',
   selected,
   elevated,
+  removable,
+  class: className,
   disabled,
   type = 'button',
   'aria-disabled': ariaDisabled,
@@ -24,32 +28,40 @@ const {
 } = Astro.props
 const showCheck = variant === 'filter' && selected
 ---
-<Tag
-  {...attributes}
-  href={Tag === 'a' && !disabled ? href : undefined}
-  type={Tag === 'button' ? type : undefined}
-  disabled={Tag === 'button' && disabled}
-  role={role ?? (Tag === 'a' && disabled ? 'link' : undefined)}
-  aria-disabled={ariaDisabled ?? (Tag !== 'button' && disabled ? true : undefined)}
-  aria-pressed={ariaPressed ?? (Tag === 'button' ? selected : undefined)}
-  data-slot="chip"
-  data-variant={variant}
-  data-selected={selected === undefined ? undefined : String(selected)}
-  data-elevated={elevated ? '' : undefined}
-  data-disabled={disabled ? '' : undefined}
->
-  {showCheck ? (
-    <span data-slot="chip-selected-icon" aria-hidden="true">
-      <slot name="selected-icon">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="m5 12 4 4L19 6" />
-        </svg>
-      </slot>
-    </span>
-  ) : Astro.slots.has('leading') && <span data-slot="chip-leading" aria-hidden="true"><slot name="leading" /></span>}
-  <span data-slot="chip-label"><slot /></span>
-  {Astro.slots.has('trailing') && <span data-slot="chip-trailing" aria-hidden="true"><slot name="trailing" /></span>}
-</Tag>
+<ChipField {removable} class={className} {disabled} aria-disabled={ariaDisabled}>
+  <Tag
+    {...attributes}
+    class={removable ? undefined : className}
+    href={Tag === 'a' && !disabled ? href : undefined}
+    type={Tag === 'button' ? type : undefined}
+    disabled={Tag === 'button' && disabled}
+    role={role ?? (Tag === 'a' && disabled ? 'link' : undefined)}
+    aria-disabled={ariaDisabled ?? (Tag !== 'button' && disabled ? true : undefined)}
+    aria-pressed={ariaPressed ?? (Tag === 'button' ? selected : undefined)}
+    data-slot="chip"
+    data-variant={variant}
+    data-selected={selected === undefined ? undefined : String(selected)}
+    data-elevated={elevated ? '' : undefined}
+    data-disabled={disabled ? '' : undefined}
+  >
+    {showCheck ? (
+      <span data-slot="chip-selected-icon" aria-hidden="true">
+        <slot name="selected-icon">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m5 12 4 4L19 6" />
+          </svg>
+        </slot>
+      </span>
+    ) : Astro.slots.has('leading') && <span data-slot="chip-leading" aria-hidden="true"><slot name="leading" /></span>}
+    <span data-slot="chip-label"><slot /></span>
+    {Astro.slots.has('trailing') && <span data-slot="chip-trailing" aria-hidden="true"><slot name="trailing" /></span>}
+  </Tag>
+  <Fragment slot="remove-icon">
+    <slot name="remove-icon">
+      <svg data-slot="chip-close" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+    </slot>
+  </Fragment>
+</ChipField>
 
 <script>
   import './ripple'

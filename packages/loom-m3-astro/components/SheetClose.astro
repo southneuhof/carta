@@ -1,0 +1,16 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+interface Props extends HTMLAttributes<'button'> {
+  ariaLabel?: string
+}
+
+const { ariaLabel, 'aria-label': ariaLabelAttribute = ariaLabel, ...attributes } = Astro.props
+---
+<ui-dialog-close>
+  <button {...attributes} type="button" data-slot="sheet-close" data-loom-slot="sheet-close" aria-label={ariaLabelAttribute}><slot /></button>
+</ui-dialog-close>
+
+<script>
+  import './ripple'
+</script>

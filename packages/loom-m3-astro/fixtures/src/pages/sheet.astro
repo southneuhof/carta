@@ -1,0 +1,21 @@
+---
+import '../fixture.css'
+import { Sheet, SheetTrigger, SheetContent, SheetTitle, SheetHeader, SheetDescription, SheetClose, SheetFooter } from '@southneuhof/loom-m3-astro'
+---
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8" /><title>Sheet</title></head>
+  <body><main>
+<Sheet>
+  <SheetTrigger>Show details</SheetTrigger>
+  <SheetContent side="bottom" closeOnOutsideClick={false}>
+    <SheetHeader>
+      <SheetTitle>Order details</SheetTitle>
+      <SheetDescription>Shipping options</SheetDescription>
+    </SheetHeader>
+    <SheetFooter><SheetClose>Done</SheetClose></SheetFooter>
+  </SheetContent>
+</Sheet>
+<Sheet><SheetTrigger disabled>Disabled details</SheetTrigger><SheetContent /></Sheet>
+  </main></body>
+</html>

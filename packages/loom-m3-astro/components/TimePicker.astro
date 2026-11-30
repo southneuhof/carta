@@ -1,0 +1,127 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+import type { Orientation, TimePickerMode } from '@southneuhof/loom-m3-core'
+
+interface Props extends HTMLAttributes<'input'> {
+  modelValue?: string
+  disabled?: boolean
+  label?: string
+  locale?: string
+  hourCycle?: 12 | 24
+  mode?: TimePickerMode
+  orientation?: Orientation
+}
+
+const {
+  modelValue = Astro.props.value ?? '00:00', label = 'Time picker', locale, hourCycle, mode = 'dial',
+  orientation = 'vertical', id = `m3-time-${crypto.randomUUID()}`, class: className, value, disabled, ...attributes
+} = Astro.props
+const step = attributes.step ?? (typeof modelValue !== 'string' || modelValue.length < 8 ? undefined : modelValue.length === 8 ? 1 : 'any')
+const errorId = `${id}-error`
+const parts = ['hour', 'minute'] as const
+---
+<loom-time-picker class={className} lang={locale} role="group" aria-label={label}
+  data-slot="time-picker" data-mode={mode} data-time-mode={mode} data-orientation={orientation} data-hour-cycle={hourCycle}>
+  <div data-time-native>
+    <label for={id}>{label}</label>
+    <input {...attributes} id={id} type="time" value={modelValue} {step} {disabled} data-slot="time-picker-hour-input" />
+  </div>
+  <div data-slot="time-picker-content" data-time-enhanced hidden>
+    <div data-slot="time-picker-controls">
+      <div data-slot="time-picker-pair" data-time-entry hidden>
+        {parts.map((part, index) => (
+          <Fragment>
+            {index === 1 && <span data-slot="time-picker-separator" aria-hidden="true">:</span>}
+            <input type="text" inputmode="numeric" maxlength="2" autocomplete="off" spellcheck="false"
+              data-slot={`time-picker-${part}-input`} aria-label={index ? 'Minute' : 'Hour'} aria-describedby={errorId}
+              aria-required={Boolean(attributes.required) || undefined} form="" {disabled} readonly={attributes.readonly} />
+          </Fragment>
+        ))}
+      </div>
+      {mode !== 'input' && (
+        <div data-slot="time-picker-pair" data-time-visual hidden>
+          {parts.map((part, index) => (
+            <Fragment>
+              {index === 1 && <span data-slot="time-picker-separator" aria-hidden="true">:</span>}
+              {mode === 'dial' ? (
+                <button type="button" data-slot={`time-picker-${part}`} aria-label={index ? 'Minute' : 'Hour'}
+                  aria-pressed={index === 0} disabled={disabled || attributes.readonly} />
+              ) : (
+                <div data-slot="time-picker-wheel" role="spinbutton" aria-label={index ? 'Minute' : 'Hour'} />
+              )}
+            </Fragment>
+          ))}
+        </div>
+      )}
+      <div data-slot="time-picker-period-group" role="group" aria-label="Day period" hidden>
+        <button type="button" data-slot="time-picker-period" disabled={disabled || attributes.readonly} />
+        <button type="button" data-slot="time-picker-period" disabled={disabled || attributes.readonly} />
+      </div>
+    </div>
+    {mode === 'dial' && (
+      <div data-slot="time-picker-dial" role="slider" hidden>
+        <div data-slot="time-picker-dial-hand" aria-hidden="true">
+          <span data-slot="time-picker-dial-center"></span>
+          <span data-slot="time-picker-dial-arm"></span>
+          <span data-slot="time-picker-dial-indicator"><span data-slot="time-picker-dial-tick"></span></span>
+          <span data-time-dial-labels></span>
+        </div>
+      </div>
+    )}
+  </div>
+  <p id={errorId} data-slot="time-picker-input-error" role="status" hidden></p>
+  {mode !== 'input' || Astro.slots.has('actions') ? (
+    <div data-slot={Astro.slots.has('actions') ? 'time-picker-actions' : undefined}>
+      {mode !== 'input' && (
+        <button type="button" data-slot="time-picker-mode-toggle" {disabled} hidden>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path data-time-icon="keyboard" d="M3 5h18v14H3zM7 9h.01M11 9h.01M15 9h.01M19 9h.01M7 12h.01M11 12h.01M15 12h.01M19 12h.01M8 16h8" />
+            <path data-time-icon="dial" d="M12 7v5l3 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0" />
+            <path data-time-icon="scroll" d="M6 8l3-3 3 3M9 5v14m3-3 3 3 3-3m-3 3V5" />
+          </svg>
+        </button>
+      )}
+      <slot name="actions" />
+    </div>
+  ) : null}
+</loom-time-picker>
+
+<style>
+  [hidden] {
+    display: none;
+  }
+  input[type="time"] {
+    box-sizing: border-box;
+    min-height: 56px;
+    height: auto;
+    padding: 8px 12px;
+    font-size: 32px;
+    border: 1px solid var(--md-sys-color-outline);
+  }
+  [data-slot="time-picker-actions"] {
+    display: flex;
+    align-items: center;
+    justify-content: end;
+    gap: 8px;
+  }
+  [data-slot="time-picker-mode-toggle"] {
+    display: inline-grid;
+    width: 40px;
+    height: 40px;
+    margin-inline-end: auto;
+    place-items: center;
+    border-radius: var(--md-sys-shape-corner-full);
+  }
+  [data-slot="time-picker-mode-toggle"][hidden],
+  :not([data-mode="input"]) > [data-time-icon]:not([data-time-icon="keyboard"]),
+  [data-mode="input"][data-visual-mode="dial"] > [data-time-icon]:not([data-time-icon="dial"]),
+  [data-mode="input"][data-visual-mode="scroll"] > [data-time-icon]:not([data-time-icon="scroll"]) {
+    display: none;
+  }
+</style>
+
+<script>
+  import './time-picker'
+  import './ripple'
+</script>

@@ -1,0 +1,15 @@
+---
+import '../fixture.css'
+import { Slider } from '@southneuhof/loom-m3-astro'
+---
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8" /><title>Slider</title></head>
+  <body><main>
+<div style="width: 300px">
+  <Slider ariaLabel="Volume" modelValue={[20]} step={10} showStops />
+  <Slider ariaLabel="Price" modelValue={[20, 70]} step={10} showStops />
+  <Slider ariaLabel="Disabled volume" modelValue={[30]} disabled />
+</div>
+  </main></body>
+</html>

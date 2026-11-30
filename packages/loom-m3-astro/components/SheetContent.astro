@@ -1,0 +1,56 @@
+---
+import './hidden.css'
+import type { HTMLAttributes } from 'astro/types'
+import type { SheetSide } from '@southneuhof/loom-m3-core'
+import SheetClose from './SheetClose.astro'
+
+interface Props extends HTMLAttributes<'div'> {
+  side?: SheetSide
+  showDragHandle?: boolean
+  showClose?: boolean
+  closeOnOutsideClick?: boolean
+  closeOnEscape?: boolean
+  initialFocus?: string
+  finalFocus?: string
+}
+
+const {
+  side = 'right', showDragHandle = side === 'bottom', showClose = side !== 'bottom',
+  closeOnOutsideClick = true, closeOnEscape = true, initialFocus, finalFocus, ...attributes
+} = Astro.props
+---
+<ui-dialog-backdrop data-slot="sheet-overlay" data-loom-slot="sheet-overlay" class="m3-scrim-motion" hidden></ui-dialog-backdrop>
+<ui-dialog-content {...attributes} data-slot="sheet-content" data-loom-slot="sheet-content" data-side={side} initial-focus={initialFocus} final-focus={finalFocus} hidden>
+  {showDragHandle && <div data-slot="sheet-handle" aria-hidden="true"></div>}
+  <loom-sheet-content data-close-outside={String(closeOnOutsideClick)} data-close-escape={String(closeOnEscape)}>
+    <slot />
+    {showClose && (
+      <SheetClose ariaLabel="Close">
+        <slot name="close-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></slot>
+      </SheetClose>
+    )}
+  </loom-sheet-content>
+</ui-dialog-content>
+
+<style>
+  ui-dialog-content[data-loom-slot="sheet-content"] {
+    position: fixed;
+    inset: 0 auto 0 0;
+    margin: 0;
+    transform: none;
+  }
+  ui-dialog-content[data-side="right"] {
+    inset: 0 0 0 auto;
+  }
+  ui-dialog-content[data-side="bottom"] {
+    inset: auto 0 0;
+    margin-inline: auto;
+  }
+  loom-sheet-content {
+    display: contents;
+  }
+</style>
+
+<script>
+  import './sheet-content'
+</script>

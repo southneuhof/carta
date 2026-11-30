@@ -1,0 +1,29 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+import type { DatePickerMode } from '@southneuhof/loom-m3-core'
+import DatePickerControl from './DatePickerControl.astro'
+import CalendarIcon from './CalendarIcon.astro'
+
+interface Props extends HTMLAttributes<'div'> {
+  modelValue?: string
+  mode?: DatePickerMode
+  label?: string
+  placeholder?: string
+  displayValue?: string
+  minValue?: string
+  maxValue?: string
+  locale?: string
+  disabled?: boolean
+  error?: boolean
+  supportingText?: string
+  errorText?: string
+  name?: string
+  required?: boolean
+  confirmDocked?: boolean
+}
+---
+<DatePickerControl {...Astro.props} selection="date">
+  <Fragment slot="calendar-icon"><slot name="calendar-icon"><CalendarIcon /></slot></Fragment>
+  <Fragment slot="prev-icon"><slot name="prev-icon">‹</slot></Fragment>
+  <Fragment slot="next-icon"><slot name="next-icon">›</slot></Fragment>
+</DatePickerControl>

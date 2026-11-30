@@ -1,5 +1,11 @@
 :where(
   ui-menu-content,
+  ui-menu-sub-content,
+  ui-combobox-content,
+  ui-combobox-empty,
+  ui-combobox-item,
+  ui-combobox-item-indicator,
+  ui-combobox-clear,
   ui-select-content,
   ui-dialog-backdrop,
   ui-dialog-content,

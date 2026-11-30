@@ -5,13 +5,14 @@ interface Props extends HTMLAttributes<'div'> {
   name?: string
   value?: string
   disabled?: boolean
+  error?: boolean
   required?: boolean
 }
 
-const { checked, ...attributes } = Astro.props
+const { checked, error, 'aria-invalid': ariaInvalid, ...attributes } = Astro.props
 ---
 
-<ui-checkbox {...attributes} data-slot="checkbox" checked={checked === 'indeterminate' ? 'mixed' : checked?.toString()} aria-checked={checked === 'indeterminate' ? 'mixed' : checked ?? false} role="checkbox">
+<ui-checkbox {...attributes} data-slot="checkbox" data-invalid={error ? '' : undefined} aria-invalid={error || ariaInvalid} checked={checked === 'indeterminate' ? 'mixed' : checked?.toString()} aria-checked={checked === 'indeterminate' ? 'mixed' : checked ?? false} role="checkbox">
   <span data-slot="checkbox-box" aria-hidden="true">
     <span data-slot="checkbox-indicator">
       <svg data-slot="checkbox-check" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2">
