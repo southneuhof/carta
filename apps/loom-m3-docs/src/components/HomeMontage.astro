@@ -20,7 +20,13 @@ const { description } = Astro.props
     </div>
     <a href="/theming/" class="home-theming m3-focus-ring">Theming</a>
   </div>
-  <Button class="home-playback" variant="tonal" type="button" hidden>Pause motion</Button>
+  <div class="home-controls">
+    <select class="home-scene m3-focus-ring" aria-label="Motion graphic" hidden>
+      <option value="tiles">Shape tiles</option>
+      <option value="yellow">Yellow wave</option>
+    </select>
+    <Button class="home-playback" variant="tonal" type="button" hidden>Pause motion</Button>
+  </div>
   {import.meta.env.DEV && (
     <div class="home-scrubber" hidden>
       <label>Time <input type="range" min="0" step="0.001" value="0" /></label>
@@ -30,6 +36,10 @@ const { description } = Astro.props
 </home-montage>
 
 <script>
+  import type { HomeScene, createHomeLoop } from '../lib/home-montage'
+
+  type HomeLoop = NonNullable<ReturnType<typeof createHomeLoop>>
+
   let userPaused = false
 
   class HomeMontage extends HTMLElement {
@@ -37,8 +47,9 @@ const { description } = Astro.props
 
     connectedCallback() {
       const canvas = this.querySelector('canvas')
-      const button = this.querySelector('button')
-      if (!canvas || !button) return
+      const button = this.querySelector<HTMLButtonElement>('.home-playback')
+      const select = this.querySelector('select')
+      if (!canvas || !button || !select) return
 
       const controller = new AbortController()
       const { signal } = controller
@@ -46,8 +57,14 @@ const { description } = Astro.props
       const scrubber = this.querySelector<HTMLElement>('.home-scrubber')
       const range = scrubber?.querySelector('input')
       const readout = scrubber?.querySelector('output')
-      const mode = new URLSearchParams(location.search).get('motion')
-      const onTime = range && readout && (mode === 'edit' || mode === 'merge')
+      const query = new URLSearchParams(location.search)
+      const mode = query.get('motion')
+      const mergeStudy = import.meta.env.DEV && mode === 'merge'
+      let scene: HomeScene = mergeStudy ? 'merge' : query.get('scene') === 'yellow' ? 'yellow' : 'tiles'
+      select.hidden = mergeStudy
+      if (!mergeStudy) select.value = scene
+
+      const onTime = range && readout && (mode === 'edit' || mergeStudy)
         ? (time: number) => {
             range.valueAsNumber = time
             readout.value = `${time.toFixed(2)} s`
@@ -55,22 +72,30 @@ const { description } = Astro.props
         : undefined
       let visible = false
       let requested = false
-      let loop: ReturnType<typeof import('../lib/home-montage').createHomeLoop>
+      let createLoop: typeof createHomeLoop | undefined
+      let active: { scene: HomeScene; loop: HomeLoop } | undefined
 
       const updatePlayback = () => {
         const canPlay = motion.matches && visible && !document.hidden
-        if (canPlay && !requested) {
+        if ((canPlay || scene === 'yellow') && !requested) {
           requested = true
           void import('../lib/home-montage').then(({ createHomeLoop }) => {
             if (signal.aborted) return
-            loop = createHomeLoop(canvas, onTime, mode === 'merge')
-            if (range && loop) range.max = String(loop.duration)
+            createLoop = createHomeLoop
             updatePlayback()
           }).catch(() => {
-            button.hidden = true
+            select.disabled = true
           })
         }
 
+        if (createLoop && scene !== active?.scene && (canPlay || scene === 'yellow' || active)) {
+          active?.loop.dispose()
+          const loop = createLoop({ canvas, scene, onTime })
+          active = loop ? { scene, loop } : undefined
+          if (range && loop) range.max = String(loop.duration)
+          select.disabled = !loop
+        }
+        const loop = active?.loop
         button.hidden = !loop || !motion.matches
         if (scrubber) scrubber.hidden = !onTime || button.hidden
         button.textContent = userPaused ? 'Play motion' : 'Pause motion'
@@ -85,20 +110,28 @@ const { description } = Astro.props
       observer.observe(this)
       document.addEventListener('visibilitychange', updatePlayback, { signal })
       motion.addEventListener('change', updatePlayback, { signal })
+      select.addEventListener('change', () => {
+        scene = select.value === 'yellow' ? 'yellow' : 'tiles'
+        const url = new URL(location.href)
+        if (scene === 'yellow') url.searchParams.set('scene', scene)
+        else url.searchParams.delete('scene')
+        history.replaceState(history.state, '', url)
+        updatePlayback()
+      }, { signal })
       button.addEventListener('click', () => {
         userPaused = !userPaused
         updatePlayback()
       }, { signal })
       range?.addEventListener('input', () => {
         userPaused = true
-        loop?.seek(range.valueAsNumber)
+        active?.loop.seek(range.valueAsNumber)
         updatePlayback()
       }, { signal })
 
       this.cleanup = () => {
         controller.abort()
         observer.disconnect()
-        loop?.dispose()
+        active?.loop.dispose()
       }
     }
 
@@ -168,6 +201,7 @@ const { description } = Astro.props
   .home-browse { background: var(--home-paper); }
   .home-actions :global([data-slot="button"]):focus-visible,
   .home-theming:focus-visible,
+  .home-scene:focus-visible,
   .home-playback:focus-visible { outline-color: var(--home-ink); }
 
   .home-theming {
@@ -181,15 +215,37 @@ const { description } = Astro.props
   }
 
   .home-theming:hover { text-decoration-thickness: .125rem; }
-  .home-playback {
+  .home-controls {
     position: absolute;
-    inset: auto 1rem 1rem auto;
-    min-inline-size: 8rem;
+    inset: auto 1rem 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+  }
+
+  .home-scene,
+  .home-playback {
     min-block-size: 2.75rem;
     color: var(--md-sys-color-on-surface);
     background: var(--md-sys-color-surface-container-high);
   }
 
+  .home-scene {
+    max-inline-size: 100%;
+    padding-inline: .75rem;
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-full);
+    font: inherit;
+    font-size: .875rem;
+    font-weight: 550;
+  }
+
+  .home-playback {
+    margin-inline-start: auto;
+    min-inline-size: 8rem;
+  }
+
+  .home-scene[hidden],
   .home-playback[hidden] { display: none; }
 
   .home-scrubber {

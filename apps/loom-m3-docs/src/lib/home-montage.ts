@@ -1,16 +1,29 @@
 import { gsap } from 'gsap'
 import { createHomeScene, homeSceneDuration, homeSceneSize } from './home-motion-scene'
 import { createMergeStudy, mergeStudyDuration } from './motion-studies'
+import { createYellowWave, yellowWaveDuration } from './yellow-wave'
 
 type Playback = 'play' | 'pause' | 'still'
 
-export function createHomeLoop(canvas: HTMLCanvasElement, onTime?: (time: number) => void, mergeStudy = false) {
-  const context = canvas.getContext('2d', { alpha: false })
-  if (!context) return
+const scenes = {
+  tiles: { create: createHomeScene, duration: homeSceneDuration },
+  yellow: { create: createYellowWave, duration: yellowWaveDuration },
+  merge: import.meta.env.DEV ? { create: createMergeStudy, duration: mergeStudyDuration } : undefined,
+}
 
-  const isMergeStudy = import.meta.env.DEV && mergeStudy
-  const drawScene = isMergeStudy ? createMergeStudy(context) : createHomeScene(context)
-  const duration = isMergeStudy ? mergeStudyDuration : homeSceneDuration
+export type HomeScene = keyof typeof scenes
+
+export function createHomeLoop({ canvas, scene, onTime }: {
+  canvas: HTMLCanvasElement
+  scene: HomeScene
+  onTime?: (time: number) => void
+}) {
+  const definition = scenes[scene]
+  const context = canvas.getContext('2d', { alpha: false })
+  if (!definition || !context) return
+
+  const { create, duration } = definition
+  const drawScene = create(context)
   const playhead = { time: 0 }
   let lastTime = -1
 
@@ -26,8 +39,11 @@ export function createHomeLoop(canvas: HTMLCanvasElement, onTime?: (time: number
     canvas.width = Math.max(1, Math.round(canvas.clientWidth * resolution))
     canvas.height = Math.max(1, Math.round(canvas.clientHeight * resolution))
     const { width, height } = homeSceneSize
-    const scale = Math.max(canvas.width / width, canvas.height / height)
-    context.setTransform(scale, 0, 0, scale, (canvas.width - width * scale) / 2, (canvas.height - height * scale) / 2)
+    const scaleX = canvas.width / width
+    const scaleY = canvas.height / height
+    const cover = Math.max(scaleX, scaleY)
+    if (scene === 'yellow') context.setTransform(scaleX, 0, 0, scaleY, 0, 0)
+    else context.setTransform(cover, 0, 0, cover, (canvas.width - width * cover) / 2, (canvas.height - height * cover) / 2)
     lastTime = -1
     draw()
   }
