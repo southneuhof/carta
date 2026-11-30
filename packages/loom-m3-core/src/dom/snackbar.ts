@@ -34,4 +34,4 @@ class Snackbar extends HTMLElement {
   }
 }
 
-customElements.define('loom-snackbar', Snackbar)
+if (!customElements.get('loom-snackbar')) customElements.define('loom-snackbar', Snackbar)

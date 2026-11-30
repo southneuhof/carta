@@ -1,5 +1,5 @@
 ---
-import './sdk-slots.css'
+import '@southneuhof/loom-m3-core/styles/sdk-slots.css'
 import type { HTMLAttributes } from 'astro/types'
 
 interface Props extends HTMLAttributes<'div'> {
@@ -19,6 +19,6 @@ const { open, defaultOpen, modal = true, closeOnOutsidePress = true, ...attribut
 </loom-sdk-slots>
 
 <script>
-  import './sdk-slots'
+  import '@southneuhof/loom-m3-core/dom/sdk-slots.ts'
   import '@ui-sdk/web/dialog'
 </script>

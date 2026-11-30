@@ -19,4 +19,4 @@ class SheetContent extends HTMLElement {
   }
 }
 
-customElements.define('loom-sheet-content', SheetContent)
+if (!customElements.get('loom-sheet-content')) customElements.define('loom-sheet-content', SheetContent)

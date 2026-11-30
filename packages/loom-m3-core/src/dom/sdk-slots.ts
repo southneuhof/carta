@@ -35,4 +35,4 @@ class SdkSlots extends HTMLElement {
   }
 }
 
-customElements.define('loom-sdk-slots', SdkSlots)
+if (!customElements.get('loom-sdk-slots')) customElements.define('loom-sdk-slots', SdkSlots)

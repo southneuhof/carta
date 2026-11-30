@@ -1,4 +1,4 @@
-import { TimePicker } from './time-picker'
+import { TimePicker } from './time-picker.ts'
 
 class TimePickerDialog extends HTMLElement {
   #events?: AbortController
@@ -62,4 +62,4 @@ class TimePickerDialog extends HTMLElement {
   }
 }
 
-customElements.define('loom-time-picker-dialog', TimePickerDialog)
+if (!customElements.get('loom-time-picker-dialog')) customElements.define('loom-time-picker-dialog', TimePickerDialog)

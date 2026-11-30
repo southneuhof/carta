@@ -1,5 +1,5 @@
 ---
-import './sdk-slots.css'
+import '@southneuhof/loom-m3-core/styles/sdk-slots.css'
 import type { HTMLAttributes } from 'astro/types'
 
 interface Props extends HTMLAttributes<'div'> {
@@ -22,6 +22,6 @@ const { textValue, 'data-slot': dataSlot = 'menu-sub-trigger', ...attributes } =
 </loom-sdk-slots>
 
 <script>
-  import './sdk-slots'
+  import '@southneuhof/loom-m3-core/dom/sdk-slots.ts'
   import './ripple'
 </script>

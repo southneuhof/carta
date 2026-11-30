@@ -159,4 +159,4 @@ class DatePicker extends HTMLElement {
   }
 }
 
-customElements.define('loom-date-picker', DatePicker)
+if (!customElements.get('loom-date-picker')) customElements.define('loom-date-picker', DatePicker)

@@ -67,4 +67,4 @@ class ButtonGroup extends HTMLElement {
   }
 }
 
-customElements.define('loom-button-group', ButtonGroup)
+if (!customElements.get('loom-button-group')) customElements.define('loom-button-group', ButtonGroup)

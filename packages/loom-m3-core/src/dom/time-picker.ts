@@ -1,4 +1,4 @@
-import type { TimePickerMode } from '@southneuhof/loom-m3-core'
+import type { TimePickerMode } from '../types.ts'
 
 const parts = ['hour', 'minute'] as const
 type Part = typeof parts[number]
@@ -376,4 +376,4 @@ function makeDial(face: HTMLElement, twelve: boolean, number: Intl.NumberFormat,
   }
 }
 
-customElements.define('loom-time-picker', TimePicker)
+if (!customElements.get('loom-time-picker')) customElements.define('loom-time-picker', TimePicker)

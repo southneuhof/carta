@@ -15,4 +15,4 @@ class RemovableChip extends HTMLElement {
   }
 }
 
-customElements.define('loom-removable-chip', RemovableChip)
+if (!customElements.get('loom-removable-chip')) customElements.define('loom-removable-chip', RemovableChip)

@@ -24,4 +24,4 @@ class TextFieldCounter extends HTMLElement {
   }
 }
 
-customElements.define('loom-text-field-counter', TextFieldCounter)
+if (!customElements.get('loom-text-field-counter')) customElements.define('loom-text-field-counter', TextFieldCounter)

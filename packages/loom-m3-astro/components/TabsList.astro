@@ -1,5 +1,5 @@
 ---
-import './tabs.css'
+import '@southneuhof/loom-m3-core/styles/web-tabs.css'
 import type { HTMLAttributes } from 'astro/types'
 interface Props extends HTMLAttributes<'div'> {
   scrollable?: boolean
@@ -14,5 +14,5 @@ const { scrollable, ...attributes } = Astro.props
 </ui-tabs-list>
 
 <script>
-  import './tabs-scroll'
+  import '@southneuhof/loom-m3-core/dom/tabs-scroll.ts'
 </script>

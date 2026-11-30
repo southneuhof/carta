@@ -1,5 +1,5 @@
 ---
-import './sdk-slots.css'
+import '@southneuhof/loom-m3-core/styles/sdk-slots.css'
 import type { HTMLAttributes } from 'astro/types'
 import type { ActionSize, Orientation } from '@southneuhof/loom-m3-core'
 
@@ -117,8 +117,8 @@ const horizontal = orientation === 'horizontal'
 </style>
 
 <script>
-  import './sdk-slots'
+  import '@southneuhof/loom-m3-core/dom/sdk-slots.ts'
   import '@ui-sdk/web/slider'
-  import './slider-display'
+  import '@southneuhof/loom-m3-core/dom/slider-display.ts'
   import './ripple'
 </script>

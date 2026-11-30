@@ -50,7 +50,7 @@ class FabMenu extends HTMLElement {
   }
 }
 
-customElements.define('loom-fab-menu', FabMenu)
+if (!customElements.get('loom-fab-menu')) customElements.define('loom-fab-menu', FabMenu)
 
 document.addEventListener('click', event => {
   const path = event.composedPath()

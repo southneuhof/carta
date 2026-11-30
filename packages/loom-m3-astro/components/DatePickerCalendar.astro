@@ -1,5 +1,5 @@
 ---
-import './sdk-slots.css'
+import '@southneuhof/loom-m3-core/styles/sdk-slots.css'
 interface Props {
   modelValue?: string | [string, string]
   min?: string
@@ -48,7 +48,7 @@ const { modelValue, min, max, locale, disabled, range } = Astro.props
 </style>
 
 <script>
-  import './sdk-slots'
+  import '@southneuhof/loom-m3-core/dom/sdk-slots.ts'
   import '@ui-sdk/web/calendar'
   import './ripple'
 </script>

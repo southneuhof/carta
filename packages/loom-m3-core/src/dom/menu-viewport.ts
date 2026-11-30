@@ -1,5 +1,5 @@
-import { setMenuItemMotionPositions } from '@southneuhof/loom-m3-core/dom/menu-motion.ts'
-import { syncTriggerWidth } from '@southneuhof/loom-m3-core/dom/trigger-width.ts'
+import { setMenuItemMotionPositions } from './menu-motion.ts'
+import { syncTriggerWidth } from './trigger-width.ts'
 
 class MenuViewport extends HTMLElement {
   #cleanup?: () => void

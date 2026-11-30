@@ -42,4 +42,4 @@ class ComboboxBehavior extends HTMLElement {
   }
 }
 
-customElements.define('loom-combobox-behavior', ComboboxBehavior)
+if (!customElements.get('loom-combobox-behavior')) customElements.define('loom-combobox-behavior', ComboboxBehavior)

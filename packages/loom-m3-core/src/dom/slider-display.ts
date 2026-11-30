@@ -39,4 +39,4 @@ class SliderDisplay extends HTMLElement {
   }
 }
 
-customElements.define('loom-slider-display', SliderDisplay)
+if (!customElements.get('loom-slider-display')) customElements.define('loom-slider-display', SliderDisplay)
