@@ -21,6 +21,12 @@ const { description } = Astro.props
     <a href="/theming/" class="home-theming m3-focus-ring">Theming</a>
   </div>
   <Button class="home-playback" variant="tonal" type="button" hidden>Pause motion</Button>
+  {import.meta.env.DEV && (
+    <div class="home-scrubber" hidden>
+      <label>Time <input type="range" min="0" step="0.001" value="0" /></label>
+      <output>0.00 s</output>
+    </div>
+  )}
 </home-montage>
 
 <script>
@@ -37,22 +43,28 @@ const { description } = Astro.props
       const controller = new AbortController()
       const { signal } = controller
       const motion = matchMedia('(prefers-reduced-motion: no-preference)')
+      const scrubber = this.querySelector<HTMLElement>('.home-scrubber')
+      const range = scrubber?.querySelector('input')
+      const readout = scrubber?.querySelector('output')
+      const mode = new URLSearchParams(location.search).get('motion')
+      const onTime = range && readout && (mode === 'edit' || mode === 'merge')
+        ? (time: number) => {
+            range.valueAsNumber = time
+            readout.value = `${time.toFixed(2)} s`
+          }
+        : undefined
       let visible = false
       let requested = false
-      let loop: Awaited<ReturnType<typeof import('../lib/home-montage').createHomeLoop>>
+      let loop: ReturnType<typeof import('../lib/home-montage').createHomeLoop>
 
       const updatePlayback = () => {
         const canPlay = motion.matches && visible && !document.hidden
         if (canPlay && !requested) {
           requested = true
-          void import('../lib/home-montage').then(async ({ createHomeLoop }) => {
+          void import('../lib/home-montage').then(({ createHomeLoop }) => {
             if (signal.aborted) return
-            const loaded = await createHomeLoop(canvas, signal)
-            if (signal.aborted) {
-              loaded?.dispose()
-              return
-            }
-            loop = loaded
+            loop = createHomeLoop(canvas, onTime, mode === 'merge')
+            if (range && loop) range.max = String(loop.duration)
             updatePlayback()
           }).catch(() => {
             button.hidden = true
@@ -60,6 +72,7 @@ const { description } = Astro.props
         }
 
         button.hidden = !loop || !motion.matches
+        if (scrubber) scrubber.hidden = !onTime || button.hidden
         button.textContent = userPaused ? 'Play motion' : 'Pause motion'
         if (motion.matches) loop?.setPlayback(canPlay && !userPaused ? 'play' : 'pause')
         else loop?.setPlayback('still')
@@ -74,6 +87,11 @@ const { description } = Astro.props
       motion.addEventListener('change', updatePlayback, { signal })
       button.addEventListener('click', () => {
         userPaused = !userPaused
+        updatePlayback()
+      }, { signal })
+      range?.addEventListener('input', () => {
+        userPaused = true
+        loop?.seek(range.valueAsNumber)
         updatePlayback()
       }, { signal })
 
@@ -173,6 +191,43 @@ const { description } = Astro.props
   }
 
   .home-playback[hidden] { display: none; }
+
+  .home-scrubber {
+    position: absolute;
+    inset: 1rem 1rem auto;
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    width: min(27rem, calc(100% - 2rem));
+    padding: .5rem .75rem;
+    border-radius: var(--md-sys-shape-corner-medium);
+    background: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-on-surface);
+    font-size: .875rem;
+  }
+
+  .home-scrubber[hidden] { display: none; }
+
+  .home-scrubber label {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    gap: .5rem;
+  }
+
+  .home-scrubber input {
+    flex: 1;
+    min-width: 0;
+    min-height: 1.5rem;
+    accent-color: var(--md-sys-color-primary);
+  }
+
+  .home-scrubber output {
+    min-width: 5ch;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
 
   .home-stage {
     position: absolute;
