@@ -1,0 +1,23 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+import type { NavigationRailAlignment } from '@southneuhof/loom-m3-core'
+
+interface Props extends HTMLAttributes<'nav'> {
+  align?: NavigationRailAlignment
+  expanded?: boolean
+  ariaLabel?: string
+}
+
+const { align = 'top', expanded, ariaLabel = 'Primary navigation', 'aria-label': ariaLabelAttribute, ...attributes } = Astro.props
+---
+<nav
+  {...attributes}
+  aria-label={ariaLabelAttribute ?? ariaLabel}
+  data-slot="navigation-rail"
+  data-align={align}
+  data-expanded={expanded ? '' : undefined}
+>
+  {Astro.slots.has('header') && <div data-slot="navigation-rail-header"><slot name="header" /></div>}
+  <div data-slot="navigation-rail-items"><slot /></div>
+  {Astro.slots.has('footer') && <div data-slot="navigation-rail-footer"><slot name="footer" /></div>}
+</nav>

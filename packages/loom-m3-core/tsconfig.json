@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "strict": true,
+    "module": "esnext",
+    "paths": {},
+    "types": ["node", "vite/client"]
+  },
+  "include": ["src", "vitest.config.ts", "vitest.browser.config.ts"]
+}

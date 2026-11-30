@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Textarea } from '@southneuhof/loom-m3/components/textarea/index.ts'
+import { Textarea } from '@southneuhof/loom-m3-vue/components/textarea/index'
 </script>
 
 <template>

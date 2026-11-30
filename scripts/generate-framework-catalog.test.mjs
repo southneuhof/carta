@@ -14,7 +14,7 @@ test('framework catalogs stay synchronized with Loom and Sprindle source exports
 
   assert.match(loomEntry.content, /`DetailView` \| `[^`]+`/)
   assert.match(loomEntry.content, /`DateInput` \| [^|\n]*`withTimePicker`/)
-  assert.match(loomEntry.content, /`M3Tabs`[^\n]+directly from `@southneuhof\/loom-m3`/)
+  assert.match(loomEntry.content, /`M3Tabs`[^\n]+directly from `@southneuhof\/loom-m3-vue`/)
   assert.match(loomEntry.content, /\| `StatusChip` \|[^\n]+`interactive`/)
   assert.match(loomEntry.content, /`ChipFilter` \| [^|\n]*`selection`/)
   assert.match(loomEntry.content, /`invalidates`/)

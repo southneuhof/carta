@@ -1,0 +1,15 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+interface Props extends HTMLAttributes<'div'> {
+  value: string
+  disabled?: boolean
+}
+
+const { ...attributes } = Astro.props
+---
+
+<ui-radio {...attributes} data-slot="radio-group-item">
+  <span data-slot="radio-group-ring" aria-hidden="true">
+    <span data-slot="radio-group-indicator"></span>
+  </span>
+</ui-radio>

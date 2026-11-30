@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Button } from '@southneuhof/loom-m3'
+import { Button } from '@southneuhof/loom-m3-vue'
 import Icon from '@southneuhof/loom/components/base/Icon.vue'
 import { RouterLink } from 'vue-router'
 definePage({ path: '/:path(.*)' })

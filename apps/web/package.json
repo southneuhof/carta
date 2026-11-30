@@ -25,7 +25,8 @@
   "dependencies": {
     "@southneuhof/api": "workspace:*",
     "@southneuhof/loom": "workspace:*",
-    "@southneuhof/loom-m3": "workspace:*",
+    "@southneuhof/loom-m3-core": "workspace:*",
+    "@southneuhof/loom-m3-vue": "workspace:*",
     "@southneuhof/sdk": "workspace:*",
     "@southneuhof/utilities": "workspace:*",
     "@tinymce/tinymce-vue": "^6.0.1",
@@ -42,7 +43,6 @@
     "motion-v": "^2.11.1",
     "pinia": "^3.0.4",
     "qrcode.vue": "^3.5.0",
-    "reka-ui": "2.9.8",
     "remixicon": "^4.6.0",
     "tailwind-merge": "^3.7.1",
     "tinymce": "^7.2.1",

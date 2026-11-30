@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { SplitButton, SplitButtonMenuItem, type SplitButtonProps } from '@southneuhof/loom-m3/components/split-button/index.ts'
+import { SplitButton, SplitButtonMenuItem, type SplitButtonProps } from '@southneuhof/loom-m3-vue/components/split-button/index'
 import { ref } from 'vue'
 
 const variants = ['elevated', 'filled', 'tonal', 'outlined'] as const satisfies readonly SplitButtonProps['variant'][]

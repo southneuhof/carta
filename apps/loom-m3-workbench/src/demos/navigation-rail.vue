@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Button } from '@southneuhof/loom-m3/components/button/index.ts'
-import { NavigationRail, NavigationRailItem } from '@southneuhof/loom-m3/components/navigation-rail/index.ts'
+import { Button } from '@southneuhof/loom-m3-vue/components/button/index'
+import { NavigationRail, NavigationRailItem } from '@southneuhof/loom-m3-vue/components/navigation-rail/index'
 import { ref } from 'vue'
 
 const destination = defineModel<string>({ default: 'Overview' })

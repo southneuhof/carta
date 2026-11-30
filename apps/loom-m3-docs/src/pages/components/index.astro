@@ -1,4 +1,7 @@
 ---
+import Button from '@southneuhof/loom-m3-astro/Button.astro'
+import Chip from '@southneuhof/loom-m3-astro/Chip.astro'
+import IconButton from '@southneuhof/loom-m3-astro/IconButton.astro'
 import ComponentHeroMedia from '../../components/ComponentHeroMedia.astro'
 import DocsHero from '../../components/DocsHero.astro'
 import DocsToc from '../../components/DocsToc.astro'
@@ -13,18 +16,18 @@ const headings = componentGroups.map(({ id, title }) => ({ slug: id, text: title
 <DocsLayout title="Components" description={description}>
   <div class="catalog">
     <DocsHero id="catalog-title" title="Components" description={description}>
-      <a class="docs-action docs-action-tonal m3-state-layer m3-focus-ring" href="/installation/">Installation <span class="catalog-arrow" aria-hidden="true">→</span></a>
+      <Button as="a" href="/installation/" variant="tonal">Installation <span slot="trailing" class="catalog-arrow" aria-hidden="true">→</span></Button>
       <div slot="media" class="catalog-art">
         <div class="catalog-art-sheet">
           <div class="catalog-art-chips">
-            <span class="docs-action docs-action-tonal"><i class="catalog-art-check"></i>Design</span>
-            <span class="docs-action docs-action-outline">Code</span>
+            <Chip as="span" variant="filter" selected>Design</Chip>
+            <Chip as="span" variant="filter">Code</Chip>
           </div>
           <span class="catalog-art-progress"></span>
         </div>
         <div class="catalog-art-actions">
-          <span class="docs-action docs-action-filled">Save changes</span>
-          <span class="docs-icon-button docs-action-outline">+</span>
+          <Button as="span">Save changes</Button>
+          <IconButton as="span" variant="outlined" ariaLabel="Add">+</IconButton>
         </div>
         <div class="catalog-art-switch">
           <span class="catalog-art-track"><i class="catalog-art-check"></i></span><span>Updates</span>
@@ -139,7 +142,6 @@ const headings = componentGroups.map(({ id, title }) => ({ slug: id, text: title
   }
 
   .catalog-art-chips { display: flex; gap: .5rem; }
-  .catalog-art-chips .docs-action { min-block-size: 2rem; border-radius: var(--md-sys-shape-corner-small); }
   .catalog-art-progress {
     display: block;
     block-size: .375rem;

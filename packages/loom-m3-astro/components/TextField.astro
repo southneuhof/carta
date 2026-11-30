@@ -1,0 +1,65 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+import type { FieldVariant } from '@southneuhof/loom-m3-core'
+
+interface Props extends HTMLAttributes<'input'> {
+  variant?: FieldVariant
+  label?: string
+  supportingText?: string
+  errorText?: string
+  error?: boolean
+  prefix?: string
+  suffix?: string
+  inputClass?: string
+}
+
+const {
+  variant = 'outlined',
+  label,
+  supportingText,
+  errorText,
+  error,
+  prefix,
+  suffix,
+  type = 'text',
+  id = `m3-field-${crypto.randomUUID()}`,
+  class: className,
+  inputClass,
+  placeholder,
+  'aria-invalid': ariaInvalid,
+  'aria-describedby': ariaDescribedBy,
+  ...attributes
+} = Astro.props
+const supporting = errorText || supportingText
+const supportingId = supporting ? `${id}-supporting` : undefined
+const describedBy = [ariaDescribedBy, supportingId].filter(Boolean).join(' ') || undefined
+---
+<div class={className} data-slot="text-field" data-variant={variant} data-floated={placeholder ? '' : undefined}>
+  <div data-slot="text-field-container">
+    {variant === 'outlined' ? (
+      <fieldset data-slot="text-field-outline" aria-hidden="true"><legend>{label}</legend></fieldset>
+    ) : <span data-slot="text-field-indicator" aria-hidden="true"></span>}
+    {label && <label for={id} data-slot="text-field-label">{label}</label>}
+    {Astro.slots.has('leading') && <span data-slot="text-field-leading"><slot name="leading" /></span>}
+    <div data-slot="text-field-content">
+      {prefix && <span data-slot="text-field-prefix">{prefix}</span>}
+      <input
+        {...attributes}
+        id={id}
+        type={type}
+        placeholder={placeholder || (label ? ' ' : undefined)}
+        class={inputClass}
+        data-slot="text-field-input"
+        aria-invalid={error || errorText ? true : ariaInvalid}
+        aria-describedby={describedBy}
+      />
+      {suffix && <span data-slot="text-field-suffix">{suffix}</span>}
+    </div>
+    {Astro.slots.has('trailing') && <span data-slot="text-field-trailing"><slot name="trailing" /></span>}
+  </div>
+  {supporting && (
+    <div data-slot="text-field-supporting-row">
+      <span id={supportingId} data-slot="text-field-supporting">{supporting}</span>
+    </div>
+  )}
+</div>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { LoadingIndicator } from '@southneuhof/loom-m3/components/loading-indicator/index.ts'
+import { LoadingIndicator } from '@southneuhof/loom-m3-vue/components/loading-indicator/index'
 
 const sizes = ['sm', 'md', 'lg'] as const
 </script>

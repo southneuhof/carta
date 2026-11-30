@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { Chip, ChipGroup } from '@southneuhof/loom-m3/components/chip/index.ts'
+import { Chip, ChipGroup } from '@southneuhof/loom-m3-vue/components/chip/index'
 import {
   Combobox, ComboboxAnchor, ComboboxCancel, ComboboxContent, ComboboxEmpty,
   ComboboxInput, ComboboxItem, ComboboxTrigger,
-} from '@southneuhof/loom-m3/components/combobox/index.ts'
+} from '@southneuhof/loom-m3-vue/components/combobox/index'
 import { ref } from 'vue'
 
 const cities = ['Barcelona', 'Berlin', 'Copenhagen', 'Lisbon', 'Oslo', 'Stockholm']

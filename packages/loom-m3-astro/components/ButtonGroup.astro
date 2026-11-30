@@ -1,0 +1,22 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+import type { ActionSize, ButtonGroupVariant, Orientation } from '@southneuhof/loom-m3-core'
+
+interface Props extends HTMLAttributes<'div'> {
+  variant?: ButtonGroupVariant
+  size?: ActionSize
+  orientation?: Orientation
+}
+
+const { variant = 'standard', size = 'sm', orientation = 'horizontal', ...attributes } = Astro.props
+---
+<div
+  role="group"
+  {...attributes}
+  data-slot="button-group"
+  data-variant={variant}
+  data-size={size}
+  data-orientation={orientation}
+>
+  <slot />
+</div>

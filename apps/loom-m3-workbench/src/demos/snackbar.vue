@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Button } from '@southneuhof/loom-m3/components/button/index.ts'
-import { Snackbar } from '@southneuhof/loom-m3/components/snackbar/index.ts'
+import { Button } from '@southneuhof/loom-m3-vue/components/button/index'
+import { Snackbar } from '@southneuhof/loom-m3-vue/components/snackbar/index'
 import { ref } from 'vue'
 
 const notices = {

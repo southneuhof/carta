@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@southneuhof/loom-m3": "workspace:*",
-    "reka-ui": "^2.9.8",
+    "@southneuhof/loom-m3-core": "workspace:*",
+    "@southneuhof/loom-m3-vue": "workspace:*",
     "vue": "^3.5.39"
   },
   "devDependencies": {

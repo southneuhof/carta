@@ -1,0 +1,188 @@
+@layer theme, base, components, utilities;
+
+:root {
+  --md-ref-typeface-brand: 'Roboto', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --md-ref-typeface-plain: 'Roboto', ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+@layer components {
+  :where(.m3-display-large, .m3-display-large-emphasized) {
+    font-family: var(--md-ref-typeface-brand);
+    font-size: 57px;
+    line-height: 64px;
+    letter-spacing: -0.25px;
+    font-weight: 400;
+  }
+
+  :where(.m3-display-large-emphasized) {
+    font-weight: 500;
+  }
+
+  :where(.m3-display-medium, .m3-display-medium-emphasized) {
+    font-family: var(--md-ref-typeface-brand);
+    font-size: 45px;
+    line-height: 52px;
+    letter-spacing: 0px;
+    font-weight: 400;
+  }
+
+  :where(.m3-display-medium-emphasized) {
+    font-weight: 500;
+  }
+
+  :where(.m3-display-small, .m3-display-small-emphasized) {
+    font-family: var(--md-ref-typeface-brand);
+    font-size: 36px;
+    line-height: 44px;
+    letter-spacing: 0px;
+    font-weight: 400;
+  }
+
+  :where(.m3-display-small-emphasized) {
+    font-weight: 500;
+  }
+
+  :where(.m3-headline-large, .m3-headline-large-emphasized) {
+    font-family: var(--md-ref-typeface-brand);
+    font-size: 32px;
+    line-height: 40px;
+    letter-spacing: 0px;
+    font-weight: 400;
+  }
+
+  :where(.m3-headline-large-emphasized) {
+    font-weight: 500;
+  }
+
+  :where(.m3-headline-medium, .m3-headline-medium-emphasized) {
+    font-family: var(--md-ref-typeface-brand);
+    font-size: 28px;
+    line-height: 36px;
+    letter-spacing: 0px;
+    font-weight: 400;
+  }
+
+  :where(.m3-headline-medium-emphasized) {
+    font-weight: 500;
+  }
+
+  :where(.m3-headline-small, .m3-headline-small-emphasized) {
+    font-family: var(--md-ref-typeface-brand);
+    font-size: 24px;
+    line-height: 32px;
+    letter-spacing: 0px;
+    font-weight: 400;
+  }
+
+  :where(.m3-headline-small-emphasized) {
+    font-weight: 500;
+  }
+
+  :where(.m3-title-large, .m3-title-large-emphasized) {
+    font-family: var(--md-ref-typeface-brand);
+    font-size: 22px;
+    line-height: 28px;
+    letter-spacing: 0px;
+    font-weight: 400;
+  }
+
+  :where(.m3-title-large-emphasized) {
+    font-weight: 500;
+  }
+
+  :where(.m3-title-medium, .m3-title-medium-emphasized) {
+    font-family: var(--md-ref-typeface-plain);
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: 0.15px;
+    font-weight: 500;
+  }
+
+  :where(.m3-title-medium-emphasized) {
+    font-weight: 600;
+  }
+
+  :where(.m3-title-small, .m3-title-small-emphasized) {
+    font-family: var(--md-ref-typeface-plain);
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: 0.1px;
+    font-weight: 500;
+  }
+
+  :where(.m3-title-small-emphasized) {
+    font-weight: 600;
+  }
+
+  :where(.m3-body-large, .m3-body-large-emphasized) {
+    font-family: var(--md-ref-typeface-plain);
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: 0.5px;
+    font-weight: 400;
+  }
+
+  :where(.m3-body-large-emphasized) {
+    font-weight: 500;
+  }
+
+  :where(.m3-body-medium, .m3-body-medium-emphasized) {
+    font-family: var(--md-ref-typeface-plain);
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: 0.25px;
+    font-weight: 400;
+  }
+
+  :where(.m3-body-medium-emphasized) {
+    font-weight: 500;
+  }
+
+  :where(.m3-body-small, .m3-body-small-emphasized) {
+    font-family: var(--md-ref-typeface-plain);
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.4px;
+    font-weight: 400;
+  }
+
+  :where(.m3-body-small-emphasized) {
+    font-weight: 500;
+  }
+
+  :where(.m3-label-large, .m3-label-large-emphasized) {
+    font-family: var(--md-ref-typeface-plain);
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: 0.1px;
+    font-weight: 500;
+  }
+
+  :where(.m3-label-large-emphasized) {
+    font-weight: 600;
+  }
+
+  :where(.m3-label-medium, .m3-label-medium-emphasized) {
+    font-family: var(--md-ref-typeface-plain);
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.5px;
+    font-weight: 500;
+  }
+
+  :where(.m3-label-medium-emphasized) {
+    font-weight: 600;
+  }
+
+  :where(.m3-label-small, .m3-label-small-emphasized) {
+    font-family: var(--md-ref-typeface-plain);
+    font-size: 11px;
+    line-height: 16px;
+    letter-spacing: 0.5px;
+    font-weight: 500;
+  }
+
+  :where(.m3-label-small-emphasized) {
+    font-weight: 600;
+  }
+}

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Button } from '@southneuhof/loom-m3/components/button/index.ts'
-import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@southneuhof/loom-m3/components/sheet/index.ts'
+import { Button } from '@southneuhof/loom-m3-vue/components/button/index'
+import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@southneuhof/loom-m3-vue/components/sheet/index'
 
 const sheetSides = ['left', 'right', 'bottom'] as const
 </script>

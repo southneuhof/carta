@@ -1,0 +1,36 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+import type { CardVariant } from '@southneuhof/loom-m3-core'
+
+interface Props extends HTMLAttributes<'a'> {
+  as?: 'div' | 'a' | 'article' | 'section'
+  variant?: CardVariant
+  interactive?: boolean
+  disabled?: boolean
+}
+
+const {
+  href,
+  as: Tag = href === undefined ? 'div' : 'a',
+  variant = 'filled',
+  interactive,
+  disabled,
+  'aria-disabled': ariaDisabled,
+  role,
+  ...attributes
+} = Astro.props
+---
+<Tag
+  {...attributes}
+  href={Tag === 'a' && !disabled ? href : undefined}
+  role={role ?? (Tag === 'a' && disabled ? 'link' : undefined)}
+  aria-disabled={ariaDisabled ?? (disabled ? true : undefined)}
+  data-slot="card"
+  data-variant={variant}
+  data-interactive={interactive ? '' : undefined}
+  data-disabled={disabled ? '' : undefined}
+>
+  {Astro.slots.has('header') && <div data-slot="card-header"><slot name="header" /></div>}
+  <slot />
+  {Astro.slots.has('footer') && <div data-slot="card-footer"><slot name="footer" /></div>}
+</Tag>

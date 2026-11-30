@@ -36,7 +36,7 @@ reading it front-to-back.
    - Detail: `<DetailView v-bind="resource.detail({ id })">` using `#title`, `#description`, `#controls` (rightmost), and `#body`, with one `defineDetail` map (`sections` for groups) and automatic Edit/Delete actions on standard CRUD details.
    - Forms (including drawer and public forms): `<Form v-bind="form" />` with `defineForm({ schema, fields, submit })`.
 2. **Use the canonical UI controls.** Import pure UI controls from
-   `@southneuhof/loom-m3` and framework components from `@southneuhof/loom`.
+   `@southneuhof/loom-m3-vue` and framework components from `@southneuhof/loom`.
    Use `IconButton` for icon-only actions, `Button tone="error"` for
    destructive actions, and `Sheet` with `SheetContent` for an edge panel.
    Use `Card variant="outlined" class="bg-surface-container p-4 gap-4"` when

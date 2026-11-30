@@ -4,6 +4,7 @@ import ActionsSection from './sections/ActionsSection.vue'
 import CommunicationSection from './sections/CommunicationSection.vue'
 import ContainmentSection from './sections/ContainmentSection.vue'
 import NavigationSection from './sections/NavigationSection.vue'
+import PickerSection from './sections/PickerSection.vue'
 import SelectionSection from './sections/SelectionSection.vue'
 import TokensSection from './sections/TokensSection.vue'
 
@@ -25,6 +26,7 @@ const sections = [
   { id: 'containment', name: 'Containment' },
   { id: 'navigation', name: 'Navigation' },
   { id: 'selection', name: 'Selection' },
+  { id: 'pickers', name: 'Pickers' },
   { id: 'communication', name: 'Communication' },
   { id: 'color', name: 'Color' },
   { id: 'typography', name: 'Typography' },
@@ -108,6 +110,7 @@ onUnmounted(() => window.removeEventListener('hashchange', updateCurrentSection)
       <ContainmentSection />
       <NavigationSection />
       <SelectionSection />
+      <PickerSection />
       <CommunicationSection />
       <TokensSection />
     </main>

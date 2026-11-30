@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { Button } from '@southneuhof/loom-m3/components/button/index.ts'
+import { Button } from '@southneuhof/loom-m3-vue/components/button/index'
 import {
   Dialog, DialogClose, DialogContent, DialogDescription,
   DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
-} from '@southneuhof/loom-m3/components/dialog/index.ts'
+} from '@southneuhof/loom-m3-vue/components/dialog/index'
 
 const dialogVariants = ['basic', 'fullscreen'] as const
 </script>

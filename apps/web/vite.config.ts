@@ -60,22 +60,7 @@ export default defineConfig(({ command, mode }) => {
       }),
     ],
     optimizeDeps: {
-      include: [
-        'vue',
-        'vue-router',
-        'pinia',
-        'reka-ui',
-        'zod',
-        'zod/v4',
-        'date-fns',
-        'hono/client',
-        'vue-sonner',
-        'tailwind-merge',
-        'dompurify',
-        'vuedraggable',
-        '@vuepic/vue-datepicker',
-        '@vueuse/core',
-      ],
+      include: ['vue', 'vue-router', 'pinia', 'zod', 'zod/v4', 'date-fns', 'hono/client', 'vue-sonner', 'tailwind-merge', 'dompurify', 'vuedraggable', '@vuepic/vue-datepicker', '@vueuse/core'],
       rolldownOptions: {
         plugins: [schemaBoundary],
       },
@@ -97,14 +82,6 @@ export default defineConfig(({ command, mode }) => {
         {
           find: /^@southneuhof\/loom\//,
           replacement: fileURLToPath(new URL('../../packages/loom/src/', import.meta.url)),
-        },
-        {
-          find: /^@southneuhof\/loom-m3$/,
-          replacement: fileURLToPath(new URL('../../packages/loom-m3/src/index.ts', import.meta.url)),
-        },
-        {
-          find: /^@southneuhof\/loom-m3\//,
-          replacement: fileURLToPath(new URL('../../packages/loom-m3/src/', import.meta.url)),
         },
         {
           find: /^@southneuhof\/sdk$/,

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FabMenu, FabMenuItem } from '@southneuhof/loom-m3/components/fab-menu/index.ts'
+import { FabMenu, FabMenuItem } from '@southneuhof/loom-m3-vue/components/fab-menu/index'
 import { ref } from 'vue'
 
 const lastFabMenuAction = ref('')

@@ -4,7 +4,7 @@ import services from '@/utils/services'
 import { useColorPreference } from '@/stores/colorpreference'
 import { identity } from '@/framework/identity'
 import Icon from '@southneuhof/loom/components/base/Icon.vue'
-import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@southneuhof/loom-m3'
+import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@southneuhof/loom-m3-vue'
 
 const profileData = computed(() => identity.value?.user)
 const signingOut = ref(false)
@@ -36,7 +36,7 @@ async function signOut() {
       </span>
       <Icon name="arrow-up-s" size="base" class="shrink-0 text-on-surface-variant" />
     </MenuTrigger>
-    <MenuContent side="top" :side-offset="12" align="start" :align-offset="-8" class="w-[var(--reka-dropdown-menu-trigger-width)] min-w-0 max-w-none">
+    <MenuContent side="top" :side-offset="12" align="start" :align-offset="-8" match-width>
       <div class="px-3 py-2 wrap-break-word">
         <p class="font-semibold">{{ profileData?.name || 'Account' }}</p>
         <p class="text-sm text-on-surface">{{ profileData?.email || '' }}</p>

@@ -6,7 +6,7 @@ import { computed, onMounted, onBeforeUnmount, onErrorCaptured, ref, watch } fro
 import { useColorPreference } from './stores/colorpreference'
 import { Toaster } from 'vue-sonner'
 import config from './config'
-import { Button } from '@southneuhof/loom-m3'
+import { Button } from '@southneuhof/loom-m3-vue'
 import Icon from '@southneuhof/loom/components/base/Icon.vue'
 import LoadingState from '@southneuhof/loom/components/base/LoadingState.vue'
 import { reloadPage } from './reload'

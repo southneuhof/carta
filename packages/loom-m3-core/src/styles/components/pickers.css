@@ -1,0 +1,803 @@
+@layer theme, base, components, utilities;
+
+@import "../popover-reset.css";
+@import "../floating-surface.css";
+
+@layer components {
+  :where(
+    [data-slot="date-picker-cell"],
+    [data-slot="date-picker-trigger"],
+    :is(
+      [data-slot="date-picker-prev"],
+      [data-slot="date-picker-next"],
+      [data-slot="date-picker-year-toggle"],
+      [data-slot="date-picker-month-toggle"]
+    ),
+    :is([data-slot="date-picker-years"], [data-slot="date-picker-months"]) > button,
+    :is([data-slot="date-picker-cancel"], [data-slot="date-picker-confirm"]),
+    [data-slot="time-picker-period"],
+    [data-slot="time-picker-mode-toggle"],
+    [data-slot="time-picker-hour"],
+    [data-slot="time-picker-minute"],
+    [data-slot="time-picker-hour-input"],
+    [data-slot="time-picker-minute-input"],
+    [data-slot="time-picker-hour"],
+    [data-slot="time-picker-minute"]
+  ) {
+    box-sizing: border-box;
+    appearance: none;
+    margin: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    padding: 0;
+    font: inherit;
+    text-decoration: none;
+  }
+
+  :where(
+    [data-slot="date-picker-cell"],
+    [data-slot="date-picker-trigger"],
+    :is(
+      [data-slot="date-picker-prev"],
+      [data-slot="date-picker-next"],
+      [data-slot="date-picker-year-toggle"],
+      [data-slot="date-picker-month-toggle"]
+    ),
+    :is([data-slot="date-picker-years"], [data-slot="date-picker-months"]) > button,
+    :is([data-slot="date-picker-cancel"], [data-slot="date-picker-confirm"]),
+    [data-slot="time-picker-period"],
+    [data-slot="time-picker-mode-toggle"],
+    [data-slot="time-picker-hour"],
+    [data-slot="time-picker-minute"]
+  ) {
+    position: relative;
+    isolation: isolate;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background-color: var(--md-state-layer-color, currentColor);
+      opacity: 0;
+      transition: opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+    }
+
+    &:where(:hover, [data-highlighted])::before {
+      opacity: 0.08;
+    }
+
+    &:where(:focus-visible, :active)::before {
+      opacity: 0.10;
+    }
+
+    &:where([data-dragging="true"])::before {
+      opacity: 0.16;
+    }
+
+    &:where(:is(:disabled, [data-disabled]:not([data-disabled="false"]), [aria-disabled="true"]))::before {
+      opacity: 0;
+    }
+
+    &:where(:focus-visible) {
+      outline: 3px solid var(--md-sys-color-secondary);
+      outline-offset: 2px;
+    }
+  }
+
+  :where(:is(
+    [data-slot="time-picker-dial"],
+    [data-slot="time-picker-wheel"],
+    [data-slot="time-picker-hour-input"],
+    [data-slot="time-picker-minute-input"],
+    [data-slot="time-picker-hour"],
+    [data-slot="time-picker-minute"]
+  ):focus-visible) {
+    outline: 3px solid var(--md-sys-color-secondary);
+    outline-offset: 2px;
+  }
+
+  :where([data-slot="date-picker"], [data-slot="date-range-picker"]) {
+    box-sizing: border-box;
+    display: grid;
+    max-width: 100%;
+    width: 328px;
+    gap: 4px;
+    color: var(--md-sys-color-on-surface);
+  }
+
+  :where(:is([data-slot="date-picker"], [data-slot="date-range-picker"])[data-mode]:not([data-mode="inline"])) {
+    width: 100%;
+  }
+
+  :where([data-slot="date-picker-surface"], [data-slot="date-picker-calendar"]) {
+    :where(&:not([data-menu-shadow]), & > [data-menu-reveal] > [data-menu-surface]) {
+      box-sizing: border-box;
+      background-color: var(--md-sys-color-surface-container-high);
+      color: var(--md-sys-color-on-surface);
+      padding: 12px;
+      border-radius: var(--md-sys-shape-corner-extra-large);
+    }
+  }
+
+  :where([data-slot="date-picker-surface"]) {
+    z-index: 50;
+    outline: none;
+
+    :where(&:not([data-menu-shadow]), & > [data-menu-reveal] > [data-menu-surface]) {
+      width: 328px;
+      max-width: calc(100vw - 16px);
+    }
+
+    &:where(:not([data-menu-shadow])) {
+      box-shadow: var(--md-sys-elevation-level-2);
+    }
+  }
+
+  :where([data-slot="date-picker-surface"]:is([data-mode="docked"], [data-side])) {
+    :where(&:not([data-menu-shadow]), & > [data-menu-reveal] > [data-menu-surface]) {
+      border-radius: var(--md-sys-shape-corner-large);
+    }
+  }
+
+  :where([data-slot="date-picker-surface"][data-mode^="modal"]) {
+    position: var(--m3-dialog-position, fixed);
+    inset: var(--m3-dialog-inset-position, 50% auto auto 50%);
+    translate: var(--m3-dialog-translate, -50% -50%);
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 48px);
+    gap: 12px;
+    padding: 24px;
+    overflow: auto;
+    box-shadow: var(--m3-dialog-shadow, var(--md-sys-elevation-level-3));
+  }
+
+  :where([data-slot="date-picker-surface"][data-mode^="modal"][data-selection="range"]) {
+    width: 384px;
+  }
+
+  :where([data-slot="date-picker-surface"][data-variant="fullscreen"]) {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: auto;
+    width: 100vw;
+    max-width: none;
+    max-height: none;
+    height: 100dvh;
+    padding: 24px;
+    translate: none;
+    border-radius: 0;
+    box-shadow: none;
+    background-color: var(--md-sys-color-surface);
+  }
+
+  :where([data-slot="date-picker-trigger"]) {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    height: 56px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-inline: 16px;
+    border: 1px solid var(--md-sys-color-outline);
+    border-radius: var(--md-sys-shape-corner-extra-small);
+    color: var(--md-sys-color-on-surface);
+    text-align: start;
+    cursor: pointer;
+    font-family: var(--md-ref-typeface-plain);
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: 0.5px;
+    font-weight: 400;
+  }
+
+  :where(
+    [data-slot="date-picker-trigger"]:is([aria-invalid="true"], [data-invalid]),
+    :is([data-slot="date-picker"], [data-slot="date-range-picker"]):is([aria-invalid="true"], [data-invalid]) [data-slot="date-picker-trigger"]
+  ) {
+    border-color: var(--md-sys-color-error);
+  }
+
+  :where(
+    [data-slot="date-picker-trigger"] > svg,
+    :is(
+      [data-slot="date-picker-prev"],
+      [data-slot="date-picker-next"],
+      [data-slot="date-picker-year-toggle"],
+      [data-slot="date-picker-month-toggle"]
+    ) > svg
+  ) {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+
+  :where([data-slot="date-picker-label"], [data-slot="date-picker-supporting"]) {
+    color: var(--md-sys-color-on-surface-variant);
+    font-family: var(--md-ref-typeface-plain);
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.4px;
+    font-weight: 400;
+  }
+
+  :where([data-slot="date-picker-label"]) {
+    position: absolute;
+    top: -8px;
+    inset-inline-start: 12px;
+    background-color: var(--md-sys-color-surface);
+    padding-inline: 4px;
+  }
+
+  :where([data-slot="date-picker-supporting"]) {
+    padding-inline: 16px;
+  }
+
+  :where(
+    :is([data-slot="date-picker"], [data-slot="date-range-picker"]):is([aria-invalid="true"], [data-invalid]) :is([data-slot="date-picker-supporting"], [data-slot="date-picker-label"]),
+    [data-slot="date-picker-trigger"][aria-invalid="true"] [data-slot="date-picker-label"]
+  ) {
+    color: var(--md-sys-color-error);
+  }
+
+  :where([data-slot="date-picker-value"]) {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  :where([data-slot="date-picker-value"][data-placeholder]) {
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  :where([data-slot="date-picker-calendar-header"]) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    margin-bottom: 4px;
+    gap: 4px;
+  }
+
+  :where(
+    [data-slot="date-picker-prev"],
+    [data-slot="date-picker-next"],
+    [data-slot="date-picker-year-toggle"],
+    [data-slot="date-picker-month-toggle"]
+  ) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-height: 40px;
+    min-width: 40px;
+    border-radius: var(--md-sys-shape-corner-full);
+    cursor: pointer;
+  }
+
+  :where([data-slot="date-picker-year-toggle"], [data-slot="date-picker-month-toggle"]) {
+    gap: 4px;
+    padding-inline: 8px;
+    font-family: var(--md-ref-typeface-plain);
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: 0.1px;
+    font-weight: 500;
+  }
+
+  :where(:is([data-slot="date-picker-year-toggle"], [data-slot="date-picker-month-toggle"])[aria-expanded="true"] > svg) {
+    rotate: 180deg;
+  }
+
+  :where([data-slot="date-picker-years"], [data-slot="date-picker-months"]) {
+    display: grid;
+    height: 280px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-content: start;
+    gap: 4px;
+    overflow: auto;
+    padding: 4px;
+  }
+
+  :where(:is([data-slot="date-picker-years"], [data-slot="date-picker-months"]) > button) {
+    height: 40px;
+    border-radius: var(--md-sys-shape-corner-full);
+    cursor: pointer;
+    font-family: var(--md-ref-typeface-plain);
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: 0.25px;
+    font-weight: 400;
+  }
+
+  :where(:is([data-slot="date-picker-years"], [data-slot="date-picker-months"]) > button[aria-pressed="true"]) {
+    background-color: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+  }
+
+  :where([data-slot="date-picker-grids"][data-multi-month]:not([data-multi-month="false"])) {
+    display: grid;
+    gap: 12px;
+    max-height: min(44dvh, 384px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  :where([data-slot="date-picker-surface"][data-variant="fullscreen"] [data-slot="date-picker-grids"]) {
+    max-height: calc(100dvh - 192px);
+  }
+
+  :where([data-slot="date-picker-grid"]) {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+  }
+
+  :where([data-slot="date-picker-grid"] > caption) {
+    padding-top: 8px;
+    text-align: start;
+    font-family: var(--md-ref-typeface-plain);
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: 0.1px;
+    font-weight: 500;
+  }
+
+  :where([data-slot="date-picker-weekday"]) {
+    height: 40px;
+    color: var(--md-sys-color-on-surface-variant);
+    font-family: var(--md-ref-typeface-plain);
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.5px;
+    font-weight: 500;
+  }
+
+  :where([data-slot="date-picker-grid-cell"]) {
+    position: relative;
+    height: 40px;
+    padding: 0;
+    text-align: center;
+  }
+
+  :where([data-slot="date-picker-cell"]) {
+    display: inline-grid;
+    place-items: center;
+    height: 40px;
+    width: 100%;
+    max-width: 40px;
+    border-radius: var(--md-sys-shape-corner-full);
+    cursor: pointer;
+    font-family: var(--md-ref-typeface-plain);
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: 0.25px;
+    font-weight: 400;
+  }
+
+  :where([data-slot="date-picker-cell"][data-today]) {
+    box-shadow: inset 0 0 0 1px var(--md-sys-color-primary);
+    color: var(--md-sys-color-primary);
+  }
+
+  :where([data-slot="date-picker-grid-cell"][data-range-cell]:not([data-range-cell="false"]):has(> [data-slot="date-picker-cell"]:is([data-selected], [data-highlighted], [data-in-week]):not([data-outside-view])))::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-color: var(--md-sys-color-secondary-container);
+  }
+
+  :where([data-slot="date-picker-grid-cell"][data-range-cell]:not([data-range-cell="false"]):has(> [data-slot="date-picker-cell"]:is([data-selection-start], [data-highlighted-start], [data-week-start])))::before {
+    inset-inline-start: 50%;
+  }
+
+  :where([data-slot="date-picker-grid-cell"][data-range-cell]:not([data-range-cell="false"]):has(> [data-slot="date-picker-cell"]:is([data-selection-end], [data-highlighted-end], [data-week-end])))::before {
+    inset-inline-end: 50%;
+  }
+
+  :where([data-slot="date-picker-grid-cell"][data-range-cell]:not([data-range-cell="false"]) > [data-slot="date-picker-cell"]:is([data-selected], [data-in-week])) {
+    color: var(--md-sys-color-on-secondary-container);
+  }
+
+  :where(
+    [data-slot="date-picker-cell"]:is([data-selection-start], [data-selection-end], [data-week-start], [data-week-end]),
+    [data-slot="date-picker-grid-cell"]:not([data-range-cell]) > [data-slot="date-picker-cell"]:is(
+      [data-selected]:not([data-selected="false"]),
+      [data-pressed]:not([data-pressed="false"]),
+      [aria-pressed="true"],
+      [data-state="on"]
+    )
+  ) {
+    background-color: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+  }
+
+  :where([data-slot="date-picker-cell"][data-outside-view]) {
+    opacity: 0.38;
+  }
+
+  :where([data-slot="date-picker-grids"][data-multi-month]:not([data-multi-month="false"]) [data-slot="date-picker-cell"][data-outside-view]) {
+    visibility: hidden;
+  }
+
+  :where(
+    :is(
+      [data-slot="date-picker-cell"],
+      [data-slot="date-picker-trigger"],
+      [data-slot="date-picker-prev"],
+      [data-slot="date-picker-next"],
+      [data-slot="date-picker-year-toggle"],
+      [data-slot="date-picker-month-toggle"],
+      :is([data-slot="date-picker-years"], [data-slot="date-picker-months"]) > button,
+      [data-slot="date-picker-cancel"],
+      [data-slot="date-picker-confirm"]
+    ):is(:disabled, [data-disabled]:not([data-disabled="false"]), [aria-disabled="true"]),
+    [data-slot="date-picker-cell"][data-unavailable]
+  ) {
+    cursor: default;
+    opacity: 0.38;
+  }
+
+  :where([data-slot="date-picker-actions"], [data-slot="time-picker-actions"]) {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+  }
+
+  :where([data-slot="date-picker-actions"]) {
+    margin-top: 8px;
+  }
+
+  :where([data-slot="date-picker-cancel"], [data-slot="date-picker-confirm"]) {
+    min-height: 40px;
+    padding-inline: 16px;
+    border-radius: var(--md-sys-shape-corner-full);
+    color: var(--md-sys-color-primary);
+    cursor: pointer;
+    font-family: var(--md-ref-typeface-plain);
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: 0.1px;
+    font-weight: 500;
+  }
+
+  :where([data-slot="time-picker"]) {
+    position: relative;
+    display: grid;
+    width: 256px;
+    min-width: 0;
+    max-width: 100%;
+    gap: 12px;
+    color: var(--md-sys-color-on-surface);
+  }
+
+  :where([data-slot="time-picker"][data-hour-cycle="12"]) {
+    width: 280px;
+  }
+
+  :where([data-slot="time-picker"][data-mode="scroll"]:not(:has([data-slot="time-picker-actions"]))) {
+    width: 264px;
+  }
+
+  :where([data-slot="time-picker-content"]) {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  :where([data-slot="time-picker-controls"]) {
+    display: flex;
+    align-items: flex-start;
+    width: 100%;
+    min-width: 0;
+    max-width: 280px;
+    gap: 8px;
+  }
+
+  :where([data-slot="time-picker-pair"]) {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1fr);
+  }
+
+  :where([data-slot="time-picker-separator"]) {
+    display: grid;
+    place-items: center;
+    align-self: center;
+    font-family: var(--md-ref-typeface-brand);
+    font-size: 57px;
+    line-height: 64px;
+    letter-spacing: -0.25px;
+    font-weight: 400;
+  }
+
+  :where(
+    [data-slot="time-picker-hour-input"],
+    [data-slot="time-picker-minute-input"],
+    [data-slot="time-picker-hour"],
+    [data-slot="time-picker-minute"]
+  ) {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 120px;
+    border-radius: var(--md-sys-shape-corner-large);
+    background-color: var(--md-sys-color-surface-container-lowest);
+    color: var(--md-sys-color-on-surface);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    font-family: var(--md-ref-typeface-brand);
+    font-size: 57px;
+    line-height: 64px;
+    letter-spacing: -0.25px;
+    font-weight: 400;
+  }
+
+  :where(:is(
+    [data-slot="time-picker-hour-input"],
+    [data-slot="time-picker-minute-input"],
+    [data-slot="time-picker-hour"],
+    [data-slot="time-picker-minute"]
+  )[aria-invalid="true"]) {
+    background-color: var(--md-sys-color-error-container);
+    color: var(--md-sys-color-on-error-container);
+  }
+
+  :where(:is(
+    [data-slot="time-picker-period"],
+    [data-slot="time-picker-mode-toggle"],
+    [data-slot="time-picker-hour"],
+    [data-slot="time-picker-minute"]
+  ):is(
+    [data-selected]:not([data-selected="false"]),
+    [data-pressed]:not([data-pressed="false"]),
+    [aria-pressed="true"],
+    [data-state="on"]
+  )) {
+    color: var(--md-sys-color-primary);
+    outline: 2px solid var(--md-sys-color-primary);
+    outline-offset: -2px;
+  }
+
+  :where([data-slot="time-picker-period-group"]) {
+    display: grid;
+    width: 56px;
+    flex-shrink: 0;
+    gap: 8px;
+  }
+
+  :where([data-slot="time-picker-period"]) {
+    height: 56px;
+    padding-inline: 4px;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-surface-container-lowest);
+    color: var(--md-sys-color-on-surface);
+    font-family: var(--md-ref-typeface-plain);
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: 0.1px;
+    font-weight: 500;
+  }
+
+  :where([data-slot="time-picker-period"][aria-pressed="true"]) {
+    outline: none;
+    border-radius: var(--md-sys-shape-corner-large);
+    background-color: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+  }
+
+  :where([data-slot="time-picker"][data-mode="scroll"]:not(:has([data-slot="time-picker-actions"])) [data-slot="time-picker-period-group"]) {
+    width: 40px;
+  }
+
+  :where([data-slot="time-picker"][data-mode="scroll"]:not(:has([data-slot="time-picker-actions"])) [data-slot="time-picker-period"]) {
+    height: 40px;
+  }
+
+  :where(
+    [data-slot="time-picker-period"],
+    [data-slot="time-picker-mode-toggle"],
+    [data-slot="time-picker-hour"],
+    [data-slot="time-picker-minute"],
+    [data-slot="time-picker-wheel-option"],
+    [data-slot="time-picker-wheel"] > [role="option"],
+    [data-slot="time-picker-dial"]
+  ) {
+    cursor: pointer;
+  }
+
+  :where(:is(
+    [data-slot="time-picker-period"],
+    [data-slot="time-picker-mode-toggle"],
+    [data-slot="time-picker-hour"],
+    [data-slot="time-picker-minute"],
+    [data-slot="time-picker-hour-input"],
+    [data-slot="time-picker-minute-input"],
+    [data-slot="time-picker-hour"],
+    [data-slot="time-picker-minute"],
+    [data-slot="time-picker-wheel"],
+    [data-slot="time-picker-dial"]
+  ):is(:disabled, [data-disabled]:not([data-disabled="false"]), [aria-disabled="true"])) {
+    opacity: 0.38;
+    cursor: default;
+  }
+
+  :where([data-slot="time-picker-wheel"]) {
+    box-sizing: border-box;
+    position: relative;
+    height: 140px;
+    min-width: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+    scroll-snap-type: y mandatory;
+    overscroll-behavior-y: contain;
+    border-radius: var(--md-sys-shape-corner-large);
+    background-color: var(--md-sys-color-surface-container-lowest);
+    padding-block: 42px;
+  }
+
+  :where([data-slot="time-picker-wheel"]:is(:disabled, [data-disabled]:not([data-disabled="false"]), [aria-disabled="true"])) {
+    overflow: hidden;
+  }
+
+  :where([data-slot="time-picker-wheel-option"], [data-slot="time-picker-wheel"] > [role="option"]) {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 56px;
+    scroll-snap-align: center;
+    font-variant-numeric: tabular-nums;
+    color: var(--md-sys-color-on-surface-variant);
+    font-family: var(--md-ref-typeface-brand);
+    font-size: 45px;
+    line-height: 52px;
+    letter-spacing: 0px;
+    font-weight: 400;
+  }
+
+  :where(:is([data-slot="time-picker-wheel-option"], [data-slot="time-picker-wheel"] > [role="option"])[aria-selected="true"]) {
+    color: var(--md-sys-color-on-surface);
+    font-family: var(--md-ref-typeface-brand);
+    font-size: 57px;
+    line-height: 64px;
+    letter-spacing: -0.25px;
+    font-weight: 400;
+  }
+
+  :where([data-slot="time-picker-dial"]) {
+    position: relative;
+    aspect-ratio: 1;
+    width: 256px;
+    max-width: 100%;
+    flex-shrink: 0;
+    touch-action: none;
+    user-select: none;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-surface-container-lowest);
+    color: var(--md-sys-color-on-surface);
+  }
+
+  :where([data-slot="time-picker-dial-hand"]) {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+  }
+
+  :where([data-slot="time-picker-dial-center"]) {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    translate: -50% -50%;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-primary);
+  }
+
+  :where([data-slot="time-picker-dial-arm"]) {
+    position: absolute;
+    bottom: 50%;
+    left: calc(50% - 1px);
+    width: 2px;
+    transform-origin: bottom;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-primary);
+  }
+
+  :where([data-slot="time-picker-dial-indicator"]) {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 18.75%;
+    height: 18.75%;
+    translate: -50% -50%;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+  }
+
+  :where([data-slot="time-picker-dial-tick"]) {
+    width: 4px;
+    height: 4px;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-on-primary);
+  }
+
+  :where([data-slot="time-picker-dial-label"]) {
+    position: absolute;
+    translate: -50% -50%;
+    font-variant-numeric: tabular-nums;
+    font-family: var(--md-ref-typeface-plain);
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: 0.5px;
+    font-weight: 400;
+  }
+
+  :where([data-slot="time-picker-dial-label"][data-selected]:not([data-selected="false"])) {
+    color: var(--md-sys-color-on-primary);
+  }
+
+  :where([data-slot="time-picker-input-error"]) {
+    color: var(--md-sys-color-error);
+    font-family: var(--md-ref-typeface-plain);
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.4px;
+    font-weight: 400;
+  }
+
+  @media (min-width: 640px) {
+    :where([data-slot="time-picker"][data-mode="dial"][data-orientation="horizontal"]) {
+      width: 548px;
+    }
+
+    :where([data-slot="time-picker"][data-mode="dial"][data-orientation="horizontal"] [data-slot="time-picker-content"]) {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+  }
+
+  :where(:is(
+    [data-slot="date-picker"],
+    [data-slot="date-range-picker"],
+    [data-slot="date-picker-surface"],
+    [data-slot="date-picker-cell"],
+    [data-slot="date-picker-trigger"],
+    :is(
+      [data-slot="date-picker-prev"],
+      [data-slot="date-picker-next"],
+      [data-slot="date-picker-year-toggle"],
+      [data-slot="date-picker-month-toggle"]
+    ),
+    :is([data-slot="date-picker-years"], [data-slot="date-picker-months"]) > button,
+    :is([data-slot="date-picker-cancel"], [data-slot="date-picker-confirm"]),
+    [data-slot="time-picker"],
+    [data-slot="time-picker-period"],
+    [data-slot="time-picker-mode-toggle"],
+    [data-slot="time-picker-hour"],
+    [data-slot="time-picker-minute"],
+    [data-slot="time-picker-hour-input"],
+    [data-slot="time-picker-minute-input"],
+    [data-slot="time-picker-hour"],
+    [data-slot="time-picker-minute"],
+    [data-slot="time-picker-wheel"],
+    [data-slot="time-picker-dial"]
+  )[hidden]) {
+    display: none;
+  }
+}

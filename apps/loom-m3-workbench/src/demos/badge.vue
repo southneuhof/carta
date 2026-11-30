@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Badge } from '@southneuhof/loom-m3/components/badge/index.ts'
+import { Badge } from '@southneuhof/loom-m3-vue/components/badge/index'
 </script>
 
 <template>

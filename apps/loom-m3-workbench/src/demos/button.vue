@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Button, type ButtonProps } from '@southneuhof/loom-m3/components/button/index.ts'
+import { Button, type ButtonProps } from '@southneuhof/loom-m3-vue/components/button/index'
 import { ref } from 'vue'
 
 const buttonVariants = ['elevated', 'filled', 'tonal', 'outlined', 'text'] as const satisfies readonly ButtonProps['variant'][]

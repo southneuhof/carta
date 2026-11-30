@@ -1,10 +1,10 @@
 import type { APIContext, GetStaticPaths } from 'astro'
-import manifest from '../../../../../packages/loom-m3/registry.json'
-import { registryFiles } from '../../../../../packages/loom-m3/scripts/registry-files.mjs'
+import manifest from '../../../../../packages/loom-m3-vue/registry.json'
+import { registryFiles } from '../../../../../packages/loom-m3-vue/scripts/registry-files.mjs'
 
-const sourceDirectory = '../../../../../packages/loom-m3/'
+const sourceDirectory = '../../../../../packages/loom-m3-vue/'
 const sources = import.meta.glob<string>([
-  '../../../../../packages/loom-m3/src/**/*.{vue,ts,css}',
+  '../../../../../packages/loom-m3-vue/src/**/*.{vue,ts,css}',
   '!**/__tests__/**',
 ], { query: '?raw', import: 'default' })
 

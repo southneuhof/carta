@@ -1,0 +1,19 @@
+@layer ui-sdk, theme, base, components, utilities;
+
+@layer components {
+  :where(ui-accordion-panel) {
+    height: var(--accordion-panel-height);
+    overflow: hidden;
+    transition: height var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
+  }
+
+  :where(ui-accordion-panel:is([data-starting-style], [data-ending-style])) {
+    height: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(ui-accordion-panel) {
+      transition: none;
+    }
+  }
+}

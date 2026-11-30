@@ -1,0 +1,40 @@
+@layer theme, base, components, utilities;
+
+@layer base {
+  :where([data-slot][popover]) {
+    inset: auto;
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    color: inherit;
+    background: none;
+  }
+}
+
+@layer ui-sdk {
+  [data-slot][popover]:where(
+    [data-menu-shadow],
+    [data-slot="dialog-content"],
+    [data-slot="dialog-backdrop"],
+    [data-slot="dialog-overlay"],
+    [data-slot="sheet-content"],
+    [data-slot="sheet-overlay"]
+  ) {
+    inset: revert-layer;
+    width: revert-layer;
+    height: revert-layer;
+    max-width: revert-layer;
+    max-height: revert-layer;
+    margin: revert-layer;
+    padding: revert-layer;
+    border: revert-layer;
+    overflow: revert-layer;
+    color: revert-layer;
+    background: revert-layer;
+  }
+}

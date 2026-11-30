@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {
   Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger,
-} from '@southneuhof/loom-m3/components/select/index.ts'
+} from '@southneuhof/loom-m3-vue/components/select/index'
 </script>
 
 <template>

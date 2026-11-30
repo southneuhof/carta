@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CircularProgress, LinearProgress } from '@southneuhof/loom-m3/components/progress/index.ts'
+import { CircularProgress, LinearProgress } from '@southneuhof/loom-m3-vue/components/progress/index'
 </script>
 
 <template>

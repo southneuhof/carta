@@ -2,9 +2,9 @@
 @custom-variant dark (&:where(.dark, .dark *));
 @source "../../src";
 @source "../../../../packages/loom/src";
-@source "../../../../packages/loom-m3/src";
-@import "@southneuhof/loom-m3/styles/theme.css";
-@import "@southneuhof/loom-m3/styles/semantic-extension.css";
+@source "../../../../packages/loom-m3-vue/src";
+@import "@southneuhof/loom-m3-core/styles/tailwind.css";
+@import "@southneuhof/loom-m3-core/styles/semantic-extension.css";
 @import "./themes/light.css";
 @import "./themes/dark.css";
 @import "./themes/light-extension.css";
@@ -134,7 +134,7 @@ hr {
   display: none;
 }
 
-body:has(.tox-dialog-wrap) :is([data-reka-dialog-overlay], [data-slot="dialog-overlay"], [data-slot="sheet-overlay"]) {
+body:has(.tox-dialog-wrap) :is([data-slot="dialog-overlay"], [data-slot="sheet-overlay"]) {
   pointer-events: none !important;
 }
 

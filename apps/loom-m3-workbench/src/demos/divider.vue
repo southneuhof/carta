@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Divider } from '@southneuhof/loom-m3/components/divider/index.ts'
+import { Divider } from '@southneuhof/loom-m3-vue/components/divider/index'
 </script>
 
 <template>

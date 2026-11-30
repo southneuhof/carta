@@ -1,0 +1,48 @@
+---
+import type { ListItemLines } from '@southneuhof/loom-m3-core'
+import type { ActionAttributes } from './action-attributes'
+
+interface Props extends Omit<ActionAttributes, 'value'> {
+  as?: 'div' | 'li' | 'button' | 'a'
+  lines?: ListItemLines
+  interactive?: boolean
+  selected?: boolean
+  value?: string | number
+}
+
+const {
+  href,
+  as: Tag = href === undefined ? 'li' : 'a',
+  lines = 1,
+  interactive,
+  selected,
+  disabled,
+  type = 'button',
+  'aria-disabled': ariaDisabled,
+  'aria-pressed': ariaPressed,
+  role,
+  ...attributes
+} = Astro.props
+---
+<Tag
+  {...attributes}
+  href={Tag === 'a' && !disabled ? href : undefined}
+  type={Tag === 'button' ? type : undefined}
+  disabled={Tag === 'button' && disabled}
+  role={role ?? (Tag === 'a' && disabled ? 'link' : undefined)}
+  aria-disabled={ariaDisabled ?? (Tag !== 'button' && disabled ? true : undefined)}
+  aria-pressed={ariaPressed ?? (Tag === 'button' ? selected : undefined)}
+  data-slot="list-item"
+  data-lines={lines}
+  data-interactive={interactive ? '' : undefined}
+  data-selected={selected === undefined ? undefined : String(selected)}
+  data-disabled={disabled ? '' : undefined}
+>
+  {Astro.slots.has('leading') && <span data-slot="list-item-leading"><slot name="leading" /></span>}
+  <span data-slot="list-item-content">
+    {Astro.slots.has('overline') && <span data-slot="list-item-overline"><slot name="overline" /></span>}
+    <span data-slot="list-item-headline"><slot /></span>
+    {Astro.slots.has('supporting') && <span data-slot="list-item-supporting"><slot name="supporting" /></span>}
+  </span>
+  {Astro.slots.has('trailing') && <span data-slot="list-item-trailing"><slot name="trailing" /></span>}
+</Tag>

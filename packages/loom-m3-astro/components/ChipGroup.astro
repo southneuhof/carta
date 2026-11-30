@@ -1,0 +1,10 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+type Props = HTMLAttributes<'div'>
+
+const attributes = Astro.props
+---
+<div role="group" {...attributes} data-slot="chip-group">
+  <slot />
+</div>

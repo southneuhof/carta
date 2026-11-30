@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { Button } from '@southneuhof/loom-m3/components/button/index.ts'
-import { DialogTrigger } from '@southneuhof/loom-m3/components/dialog/index.ts'
-import { TimePicker, TimePickerDialog } from '@southneuhof/loom-m3/components/time-picker/index.ts'
+import { Button } from '@southneuhof/loom-m3-vue/components/button/index'
+import { DialogTrigger } from '@southneuhof/loom-m3-vue/components/dialog/index'
+import { TimePicker, TimePickerDialog } from '@southneuhof/loom-m3-vue/components/time-picker/index'
 import { ref } from 'vue'
 
 const dialTime = ref<string | undefined>('14:30:15')

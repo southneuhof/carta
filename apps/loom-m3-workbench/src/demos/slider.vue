@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Slider } from '@southneuhof/loom-m3/components/slider/index.ts'
+import { Slider } from '@southneuhof/loom-m3-vue/components/slider/index'
 import { ref } from 'vue'
 
 const volume = ref([4])

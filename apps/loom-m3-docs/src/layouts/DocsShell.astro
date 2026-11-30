@@ -1,4 +1,5 @@
 ---
+import IconButton from '@southneuhof/loom-m3-astro/IconButton.astro'
 import DocsNavigation from '../components/DocsNavigation.astro'
 import LoomWordmark from '../components/LoomWordmark.astro'
 import '../styles/layout.css'
@@ -22,9 +23,9 @@ const production = import.meta.env.PROD
       <DocsNavigation />
     </aside>
     <header class="docs-toolbar">
-      <button type="button" class="docs-icon-button docs-menu-toggle m3-state-layer m3-focus-ring" aria-label="Open navigation" aria-controls="docs-mobile-navigation" aria-expanded="false">
+      <IconButton type="button" class="docs-menu-toggle" ariaLabel="Open navigation" aria-controls="docs-mobile-navigation" aria-expanded="false">
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
-      </button>
+      </IconButton>
       <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
         <ol>
           {componentPage && <li><a href="/components/" class="m3-focus-ring">Components</a><span aria-hidden="true">/</span></li>}
@@ -33,10 +34,10 @@ const production = import.meta.env.PROD
       </nav>
       <div class="docs-toolbar-actions" aria-label="Global actions">
         {production && <pagefind-modal-trigger hide-shortcut placeholder="Search docs"></pagefind-modal-trigger>}
-        <button type="button" class="docs-icon-button docs-theme-control m3-state-layer m3-focus-ring" aria-label="Change color theme">
+        <IconButton type="button" class="docs-theme-control" ariaLabel="Change color theme">
           <svg class="docs-moon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M20.5 15A9 9 0 0 1 9 3.5 9 9 0 1 0 20.5 15Z" /></svg>
           <svg class="docs-sun" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" /></svg>
-        </button>
+        </IconButton>
       </div>
     </header>
     <div class="docs-content-frame">
@@ -49,9 +50,9 @@ const production = import.meta.env.PROD
     <div class="docs-mobile-nav-header">
       <a class="docs-brand m3-focus-ring" href="/"><LoomWordmark />{' '}<span>M3</span></a>
       <form method="dialog">
-        <button type="submit" class="docs-icon-button m3-state-layer m3-focus-ring" aria-label="Close navigation" autofocus>
+        <IconButton type="submit" ariaLabel="Close navigation" autofocus>
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
-        </button>
+        </IconButton>
       </form>
     </div>
     <DocsNavigation />

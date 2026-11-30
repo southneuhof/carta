@@ -62,32 +62,6 @@
 .docs-toolbar-actions { gap: .25rem; justify-content: end; }
 .docs-toolbar-actions pagefind-modal-trigger { display: block; }
 
-.docs-icon-button,
-.docs-action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-block-size: 2.5rem;
-  border-radius: var(--md-sys-shape-corner-full);
-}
-
-.docs-icon-button {
-  inline-size: 2.5rem;
-  color: var(--md-sys-color-on-surface-variant);
-  cursor: pointer;
-}
-
-.docs-action {
-  gap: .5rem;
-  padding-inline: 1rem;
-  color: var(--md-sys-color-primary);
-  font-size: .875rem;
-  font-weight: 500;
-}
-.docs-action-filled { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
-.docs-action-tonal { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
-.docs-action-outline { border: 1px solid var(--md-sys-color-outline-variant); color: var(--md-sys-color-on-surface-variant); }
-
 .docs-content-frame {
   display: grid;
   grid-template-rows: minmax(0, 1fr);

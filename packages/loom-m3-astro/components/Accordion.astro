@@ -1,0 +1,21 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+import './accordion.css'
+
+interface Props extends HTMLAttributes<'div'> {
+  defaultValue?: string | string[]
+  multiple?: boolean
+  collapsible?: boolean
+  disabled?: boolean
+}
+
+const { defaultValue, collapsible, ...attributes } = Astro.props
+---
+
+<ui-accordion {...attributes} data-slot="accordion" default-value={Array.isArray(defaultValue) ? defaultValue.join(',') : defaultValue} collapsible={collapsible?.toString()}>
+  <slot />
+</ui-accordion>
+
+<script>
+  import '@ui-sdk/web/accordion'
+</script>

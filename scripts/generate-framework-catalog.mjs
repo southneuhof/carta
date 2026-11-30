@@ -237,7 +237,7 @@ function runtimeProps(object) {
     }
     const name = propertyNameText(prop.name)
     if (!name || !ts.isPropertyAssignment(prop)) return []
-    let type = prop.initializer
+    let type = runtimeValue(prop.initializer)
     let required = false
     if (ts.isObjectLiteralExpression(type)) {
       const options = type.properties.flatMap((entry) => {
@@ -632,7 +632,7 @@ function buildLoomCatalog(root) {
     '',
     '## Material 3 UI controls',
     '',
-    'Loom re-exports `Button`, `IconButton`, `ButtonGroup`, `SplitButton`, `Card`, `Chip`, `ChipGroup`, `Badge`, `Divider`, `ListItem`, `Dialog`, `Sheet`, `Menu`, `ContextMenu`, `Popover`, `Tooltip`, `M3Tabs`, `Accordion`, `Skeleton`, `TextField`, `Textarea`, `Checkbox`, `RadioGroup`, `Switch`, `Select`, and `Combobox` directly from `@southneuhof/loom-m3`.',
+    'Loom re-exports `Button`, `IconButton`, `ButtonGroup`, `SplitButton`, `Card`, `Chip`, `ChipGroup`, `Badge`, `Divider`, `ListItem`, `Dialog`, `Sheet`, `Menu`, `ContextMenu`, `Popover`, `Tooltip`, `M3Tabs`, `Accordion`, `Skeleton`, `TextField`, `Textarea`, `Checkbox`, `RadioGroup`, `Switch`, `Select`, and `Combobox` directly from `@southneuhof/loom-m3-vue`.',
     '',
     'Use `StatusChip` for semantic display statuses and Loom `Tabs` for routed navigation.',
     '',

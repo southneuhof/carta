@@ -4,11 +4,7 @@
     "strict": true,
     "module": "esnext",
     "allowImportingTsExtensions": true,
-    "types": ["vite/client"],
-    "paths": {
-      "@southneuhof/loom-m3": ["../../packages/loom-m3/src/index.ts"],
-      "@southneuhof/loom-m3/*": ["../../packages/loom-m3/src/*"]
-    }
+    "types": ["vite/client"]
   },
   "include": ["src/**/*"]
 }

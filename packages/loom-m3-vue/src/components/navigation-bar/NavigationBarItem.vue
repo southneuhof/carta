@@ -1,0 +1,45 @@
+<script lang="ts">
+import type { ClassValue } from '@southneuhof/loom-m3-core'
+import type { Component } from 'vue'
+
+export interface NavigationBarItemProps {
+  active?: boolean
+  disabled?: boolean
+  as?: string | Component
+  asChild?: boolean
+  class?: ClassValue
+}
+</script>
+
+<script setup lang="ts">
+import { cn } from '@southneuhof/loom-m3-core'
+import ActionControl from '../../lib/ActionControl.vue'
+
+const props = withDefaults(defineProps<NavigationBarItemProps>(), { as: 'button' })
+const emit = defineEmits<{ click: [event: MouseEvent] }>()
+</script>
+
+<template>
+  <ActionControl
+    slot-name="navigation-bar-item"
+    :as="as"
+    :as-child="asChild"
+    :disabled="disabled"
+    :data-active="active"
+    v-bind="{ 'aria-current': active ? 'page' : undefined }"
+    :class="cn(props.class)"
+    @click="emit('click', $event)"
+  >
+    <slot v-if="asChild || as === 'template'" />
+    <template v-else>
+      <span data-slot="navigation-bar-item-indicator" aria-hidden="true">
+        <slot v-if="active && $slots['active-icon']" name="active-icon" />
+        <slot v-else name="icon" />
+        <span v-if="$slots.badge" data-slot="navigation-bar-item-badge">
+          <slot name="badge" />
+        </span>
+      </span>
+      <span data-slot="navigation-bar-item-label"><slot /></span>
+    </template>
+  </ActionControl>
+</template>

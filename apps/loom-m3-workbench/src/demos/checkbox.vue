@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Checkbox } from '@southneuhof/loom-m3/components/checkbox/index.ts'
+import { Checkbox } from '@southneuhof/loom-m3-vue/components/checkbox/index'
 import { ref } from 'vue'
 
 const shared = ref<boolean | 'indeterminate'>('indeterminate')

@@ -1,0 +1,20 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+import type { FieldVariant } from '@southneuhof/loom-m3-core/types'
+
+interface Props extends HTMLAttributes<'button'> {
+  variant?: FieldVariant
+  placeholder?: string
+}
+
+const { variant = 'outlined', placeholder, ...attributes } = Astro.props
+---
+
+<ui-select-trigger>
+  <button {...attributes} type="button" data-slot="select-trigger" data-variant={variant}>
+    <ui-select-value data-slot="select-value" placeholder={placeholder}></ui-select-value>
+    <span data-slot="select-trigger-icon" aria-hidden="true">
+      <slot name="trailing"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="m7 10 5 5 5-5z" /></svg></slot>
+    </span>
+  </button>
+</ui-select-trigger>

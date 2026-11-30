@@ -1,0 +1,31 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where([data-menu-shadow]) {
+    z-index: 50;
+    outline: none;
+    --m3-popup-available-height: var(--available-height, calc(100dvh - 16px));
+    border-radius: var(--m3-menu-clip-radius, var(--md-sys-shape-corner-large));
+
+    &::before {
+      position: absolute;
+      inset: var(--m3-menu-reveal-inset, 0);
+      z-index: -1;
+      border-radius: inherit;
+      box-shadow: var(--md-sys-elevation-level-2);
+      pointer-events: none;
+      content: '';
+    }
+  }
+
+  :where([data-menu-shadow] > [data-menu-reveal]) {
+    display: grid;
+    overflow: clip;
+    max-height: var(--m3-popup-available-height);
+  }
+
+  :where([data-menu-reveal] > [data-menu-surface]) {
+    min-height: 0;
+    overflow-y: auto;
+  }
+}

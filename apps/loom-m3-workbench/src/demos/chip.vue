@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Chip, ChipGroup } from '@southneuhof/loom-m3/components/chip/index.ts'
+import { Chip, ChipGroup } from '@southneuhof/loom-m3-vue/components/chip/index'
 import { ref } from 'vue'
 
 const singleFilter = ref<string | string[] | undefined>('All')

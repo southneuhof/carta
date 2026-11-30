@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "strict": true,
+    "composite": false,
+    "module": "esnext"
+  },
+  "include": ["src/**/*", "env.d.ts"],
+  "exclude": ["src/**/__tests__/**", "src/**/*.spec.*"],
+  "vueCompilerOptions": {
+    "strictTemplates": true,
+    "dataAttributes": ["data-*"],
+    "checkUnknownProps": true,
+    "checkUnknownSlots": true
+  }
+}

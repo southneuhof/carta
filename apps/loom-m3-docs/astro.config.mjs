@@ -33,7 +33,7 @@ export default defineConfig({
   site,
   server: { port: 5181 },
   vite: {
-    optimizeDeps: { include: ['reka-ui'], exclude: ['tailwind-merge'] },
+    optimizeDeps: { exclude: ['tailwind-merge'] },
   },
   integrations: [
     expressiveCode(),

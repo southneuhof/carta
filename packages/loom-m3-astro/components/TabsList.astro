@@ -1,0 +1,12 @@
+---
+import './tabs.css'
+import type { HTMLAttributes } from 'astro/types'
+interface Props extends HTMLAttributes<'div'> {}
+
+const { ...attributes } = Astro.props
+---
+
+<ui-tabs-list {...attributes} data-slot="tabs-list">
+  <slot />
+  <ui-tabs-indicator data-slot="tabs-indicator" aria-hidden="true"></ui-tabs-indicator>
+</ui-tabs-list>

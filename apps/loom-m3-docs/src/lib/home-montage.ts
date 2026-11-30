@@ -35,6 +35,13 @@ export function createHomeTimeline(stage: HTMLElement) {
       duration: 2.27,
       ease: 'sine.inOut',
     }, 'passage+=.13')
+    .to(select('.home-passage-core'), {
+      keyframes: [
+        { xPercent: -10, scaleX: .86, duration: .39, ease: 'sine.inOut' },
+        { xPercent: 60, rotation: -8, scaleX: 1.24, duration: .85, ease: 'sine.inOut' },
+        { xPercent: 36, rotation: 6, scaleX: 1, duration: .61, ease: 'power3.out' },
+      ],
+    }, 'passage+=.47')
     .to(select('.home-passage-outlet'), {
       keyframes: [
         { xPercent: 10, rotation: 18, scaleX: .91, duration: .32, ease: 'power2.out' },
@@ -79,18 +86,21 @@ export function createHomeTimeline(stage: HTMLElement) {
     .to(select('.home-tile-petal'), { xPercent: 17, yPercent: 18, scaleX: .87, duration: .94, ease: 'back.out(1.35)' }, 'arrange+=.08')
     .to(select('.home-tile-window'), { xPercent: -10, yPercent: 25, scaleY: 1.13, duration: .97, ease: 'back.out(1.25)' }, 'arrange+=.32')
     .to(select('.home-tile-arc'), { xPercent: 23, yPercent: -29, scaleX: 1.32, duration: 1.15, ease: 'back.out(1.35)' }, 'arrange+=.72')
-    .to(select('.home-tile-petal span'), {
+    .to(select('.home-tile-petal > span'), {
       keyframes: [
         { rotation: -18, scale: 1.08, duration: .36, ease: 'power2.out' },
         { rotation: 110, scale: .79, duration: .96, ease: 'back.out(1.2)' },
       ],
     }, 'arrange+=.21')
-    .to(select('.home-tile-window span'), {
+    .to(select('.home-tile-window > span'), {
       keyframes: [
         { rotation: 37, scaleX: 1.1, scaleY: .87, duration: .41, ease: 'power2.out' },
         { rotation: -27, scaleX: .65, scaleY: 1.18, duration: 1.01, ease: 'back.out(1.3)' },
       ],
     }, 'arrange+=.52')
+    .to(select('.home-tile-mark'), {
+      rotation: 22, xPercent: 28, scale: 1.17, duration: .78, stagger: .15, ease: 'power3.out',
+    }, 'arrange+=.83')
     .to(select('.home-tile-arc span'), {
       keyframes: [
         { yPercent: -2, scaleY: 1.22, duration: .76, ease: 'power3.out' },
@@ -113,6 +123,12 @@ export function createHomeTimeline(stage: HTMLElement) {
 
   cut('ripple')
   timeline
+    .to(select('.home-ripple-reflection'), {
+      keyframes: [
+        { scaleX: .85, scaleY: .92, opacity: .76, duration: .52, ease: 'power2.out' },
+        { scaleX: 1.28, scaleY: 1.08, opacity: .58, duration: 1.27, ease: 'sine.out' },
+      ],
+    }, 'ripple+=.58')
     .to(select('.home-ripple-ring'), {
       scaleX: 1.04, scaleY: 1.09, stagger: { each: .18, from: 'end' }, duration: 1.34, ease: 'power2.out',
     }, 'ripple+=.58')
@@ -123,23 +139,26 @@ export function createHomeTimeline(stage: HTMLElement) {
         { xPercent: -79, yPercent: -242, rotation: 8, scaleY: 1, duration: .66, ease: 'power3.out' },
       ],
     }, 'ripple+=.43')
+    .to(select('.home-ripple-leaf'), {
+      keyframes: [
+        { yPercent: -27, rotation: 7, duration: .34, ease: 'sine.out' },
+        { yPercent: -9, xPercent: -24, rotation: 26, duration: .83, ease: 'sine.inOut' },
+      ],
+    }, 'ripple+=.96')
 
   cut('eclipse')
   timeline
     .to(select('.home-eclipse-wash'), {
       rotation: -6, xPercent: 13, yPercent: 5, duration: 2.13, ease: 'sine.inOut',
     }, 'eclipse')
-    .to(select('.home-eclipse-disc'), {
+    .to(select('.home-eclipse-orbit'), {
       rotation: -8, xPercent: -9, yPercent: 4, duration: 2.27, ease: 'sine.inOut',
     }, 'eclipse+=.12')
-    .to(select('.home-eclipse-shadow'), {
-      motionPath: [
-        { xPercent: -8, yPercent: 6, scaleX: 1.07, scaleY: .95 },
-        { xPercent: -18, yPercent: 19, scaleX: .99, scaleY: 1.05 },
-        { xPercent: -32, yPercent: 37, scaleX: 1, scaleY: 1 },
-      ],
-      duration: 2.15,
-      ease: 'sine.inOut',
+    .to(select('.home-eclipse-band'), {
+      xPercent: -12, yPercent: 3, scale: 1.05, duration: 1.34, ease: 'sine.inOut',
+    }, 'eclipse+=.61')
+    .to(select('.home-eclipse-disc'), {
+      '--eclipse-shadow-x': '45%', '--eclipse-shadow-y': '56%', duration: 2.15, ease: 'sine.inOut',
     }, 'eclipse+=.24')
 
   return timeline.repeatDelay(hold)

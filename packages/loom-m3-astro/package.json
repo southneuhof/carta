@@ -1,0 +1,36 @@
+{
+  "name": "@southneuhof/loom-m3-astro",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "description": "Material 3 Expressive Astro components built on @southneuhof/loom-m3-core and @ui-sdk/web.",
+  "exports": {
+    ".": "./index.ts",
+    "./components/*.astro": "./components/*.astro",
+    "./components/*": "./components/*.astro",
+    "./*.astro": "./components/*.astro",
+    "./*": "./components/*.astro"
+  },
+  "dependencies": {
+    "@southneuhof/loom-m3-core": "workspace:*",
+    "@ui-sdk/core": "0.1.0-beta.19",
+    "@ui-sdk/web": "0.1.0-beta.19"
+  },
+  "peerDependencies": {
+    "astro": "^5.0.0 || ^6.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "playwright": "^1.62.0",
+    "typescript": "6.0.2"
+  },
+  "scripts": {
+    "type-check": "astro check",
+    "test": "node --test scripts/boundary.test.mjs",
+    "test:browser": "astro build && node --test scripts/browser.test.mjs"
+  },
+  "files": [
+    "components",
+    "index.ts"
+  ]
+}

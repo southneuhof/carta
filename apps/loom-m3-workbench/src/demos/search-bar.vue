@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { SearchBar } from '@southneuhof/loom-m3/components/search-bar/index.ts'
+import { SearchBar } from '@southneuhof/loom-m3-vue/components/search-bar/index'
 import { ref } from 'vue'
 
 const search = ref('')

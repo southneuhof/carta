@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { NavigationBar, NavigationBarItem } from '@southneuhof/loom-m3/components/navigation-bar/index.ts'
+import { NavigationBar, NavigationBarItem } from '@southneuhof/loom-m3-vue/components/navigation-bar/index'
 
 const destination = defineModel<string>({ default: 'Overview' })
 const destinations = [

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { Badge } from '@southneuhof/loom-m3/components/badge/index.ts'
-import { Divider } from '@southneuhof/loom-m3/components/divider/index.ts'
-import { ListItem } from '@southneuhof/loom-m3/components/list-item/index.ts'
+import { Badge } from '@southneuhof/loom-m3-vue/components/badge/index'
+import { Divider } from '@southneuhof/loom-m3-vue/components/divider/index'
+import { ListItem } from '@southneuhof/loom-m3-vue/components/list-item/index'
 </script>
 
 <template>

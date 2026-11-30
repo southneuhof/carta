@@ -1,7 +1,7 @@
 @import "tailwindcss";
-@source "../../../packages/loom-m3/src";
-@import "@southneuhof/loom-m3/styles/theme.css";
-@import "@southneuhof/loom-m3/styles/semantic-extension.css";
+@source "../../../packages/loom-m3-vue/src";
+@import "@southneuhof/loom-m3-core/styles/tailwind.css";
+@import "@southneuhof/loom-m3-core/styles/semantic-extension.css";
 
 @layer base {
   :root {
@@ -25,7 +25,7 @@
   }
 }
 
-:is(#actions, #containment, #navigation, #selection, #communication, #color, #typography, #shape, #elevation, #motion, #states) {
+:is(#actions, #containment, #navigation, #selection, #pickers, #communication, #color, #typography, #shape, #elevation, #motion, #states) {
   scroll-margin-top: 96px;
 }
 

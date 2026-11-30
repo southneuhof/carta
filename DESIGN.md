@@ -97,7 +97,7 @@ clear the pill.
 
 ## Controls and values
 
-Import UI controls from `@southneuhof/loom-m3` and framework components
+Import UI controls from `@southneuhof/loom-m3-vue` and framework components
 from `@southneuhof/loom`. Use component props, slots, and utility classes. Check [capabilities.md](.agents/skills/web-ui-surfaces/references/capabilities.md)
 before building local wrappers. Keep left edges optically aligned.
 

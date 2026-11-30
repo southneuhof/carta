@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { DatePicker, DateRangePicker } from '@southneuhof/loom-m3/components/date-picker/index.ts'
+import { DatePicker, DateRangePicker } from '@southneuhof/loom-m3-vue/components/date-picker/index'
 import { ref } from 'vue'
 
 defineProps<{ group?: 'dates' | 'ranges' }>()

@@ -1,0 +1,21 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+import type { DividerInset, Orientation } from '@southneuhof/loom-m3-core'
+
+interface Props extends HTMLAttributes<'hr'> {
+  orientation?: Orientation
+  inset?: DividerInset
+  decorative?: boolean
+}
+
+const { orientation = 'horizontal', inset = 'none', decorative = true, ...attributes } = Astro.props
+const Tag = orientation === 'horizontal' ? 'hr' : 'span'
+---
+<Tag
+  {...attributes}
+  role={decorative ? 'presentation' : 'separator'}
+  aria-orientation={decorative ? undefined : orientation}
+  data-slot="divider"
+  data-orientation={orientation}
+  data-inset={inset}
+/>

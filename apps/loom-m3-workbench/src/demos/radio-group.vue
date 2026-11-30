@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { RadioGroup, RadioGroupItem } from '@southneuhof/loom-m3/components/radio-group/index.ts'
+import { RadioGroup, RadioGroupItem } from '@southneuhof/loom-m3-vue/components/radio-group/index'
 </script>
 
 <template>

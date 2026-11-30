@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@southneuhof/loom-m3/components/tabs/index.ts'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@southneuhof/loom-m3-vue/components/tabs/index'
 
 const destinations = [
   { name: 'Overview', detail: 'Activity for this project appears here.', icon: 'M4 4h7v7H4zm9 0h7v7h-7zm-9 9h7v7H4zm9 0h7v7h-7z' },

@@ -1,0 +1,15 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+interface Props extends HTMLAttributes<'button'> {
+  value: string
+}
+
+const { value, disabled, ...attributes } = Astro.props
+---
+
+<ui-tabs-tab value={value} disabled={disabled}>
+  <button {...attributes} disabled={disabled} type="button" data-slot="tabs-trigger">
+    {Astro.slots.has('icon') && <ui-tabs-tab-icon data-slot="tabs-trigger-icon" aria-hidden="true"><slot name="icon" /></ui-tabs-tab-icon>}
+    <slot />
+  </button>
+</ui-tabs-tab>

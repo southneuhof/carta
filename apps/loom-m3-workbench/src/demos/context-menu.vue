@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from '@southneuhof/loom-m3/components/context-menu/index.ts'
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from '@southneuhof/loom-m3-vue/components/context-menu/index'
 
 defineProps<{ hideOutput?: boolean }>()
 

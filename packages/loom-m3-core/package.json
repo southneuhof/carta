@@ -1,0 +1,34 @@
+{
+  "name": "@southneuhof/loom-m3-core",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "description": "Framework-agnostic Material 3 Expressive design tokens, semantic CSS, types, and DOM helpers.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./cn": "./src/cn.ts",
+    "./types": "./src/types.ts",
+    "./dom/*": "./src/dom/*",
+    "./math/*": "./src/math/*",
+    "./styles/*": "./src/styles/*"
+  },
+  "dependencies": {
+    "tailwind-merge": "^3.7.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^24.0.0",
+    "@vitest/browser-playwright": "4.1.10",
+    "jsdom": "^20.0.3",
+    "playwright": "^1.62.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "6.0.2",
+    "vite": "^8.1.4",
+    "vitest": "^4.1.10"
+  },
+  "scripts": {
+    "type-check": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "test:browser": "vitest run --config vitest.browser.config.ts"
+  }
+}

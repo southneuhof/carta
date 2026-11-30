@@ -2,9 +2,10 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/preflight.css" layer(base);
 @import "tailwindcss/utilities.css" layer(utilities);
-@import "@southneuhof/loom-m3/styles/theme.css";
+@import "@southneuhof/loom-m3-core/styles/tailwind.css";
 @source "../../../loom-m3-workbench/src/demos";
-@source "../../../../packages/loom-m3/src";
+@source "../../../../packages/loom-m3-vue/src";
+@source "../../../../packages/loom-m3-astro/components";
 
 @font-face {
   font-family: "Google Sans Flex";

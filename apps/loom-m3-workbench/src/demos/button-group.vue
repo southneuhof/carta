@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ButtonGroup, ButtonGroupItem } from '@southneuhof/loom-m3/components/button-group/index.ts'
+import { ButtonGroup, ButtonGroupItem } from '@southneuhof/loom-m3-vue/components/button-group/index'
 import { reactive, ref } from 'vue'
 
 const sizes = ['xs', 'sm', 'md'] as const

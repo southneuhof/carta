@@ -1,4 +1,5 @@
 ---
+import Button from '@southneuhof/loom-m3-astro/Button.astro'
 import LoomWordmark from './LoomWordmark.astro'
 
 interface Props {
@@ -11,7 +12,7 @@ const { description } = Astro.props
 <home-montage>
   <div class="home-stage" data-montage-stage aria-hidden="true" inert>
     <div class="home-scene home-passage" data-scene="passage">
-      <span class="home-passage-pulse"></span>
+      <span class="home-passage-pulse"><span class="home-passage-core"></span></span>
       <span class="home-passage-port home-passage-inlet"></span>
       <span class="home-passage-port home-passage-outlet"></span>
     </div>
@@ -21,8 +22,8 @@ const { description } = Astro.props
       <span class="home-balance-seed"></span>
     </div>
     <div class="home-scene home-arrange" data-scene="arrange">
-      <div class="home-tile home-tile-petal"><span></span></div>
-      <div class="home-tile home-tile-window"><span></span></div>
+      <div class="home-tile home-tile-petal"><span><span class="home-tile-mark"></span></span></div>
+      <div class="home-tile home-tile-window"><span><span class="home-tile-mark"></span></span></div>
       <div class="home-tile home-tile-arc"><span></span></div>
     </div>
     <div class="home-scene home-bloom" data-scene="bloom">
@@ -33,13 +34,19 @@ const { description } = Astro.props
       </div>
     </div>
     <div class="home-scene home-ripple" data-scene="ripple">
+      <div class="home-ripple-reflection"></div>
       {[0, 1, 2, 3].map(index => <span class="home-ripple-ring" style={{ '--ring-index': index }}></span>)}
       <span class="home-ripple-pulse"></span>
+      <span class="home-ripple-leaf"></span>
     </div>
     <div class="home-scene home-eclipse" data-scene="eclipse">
       <span class="home-eclipse-wash"></span>
-      <div class="home-eclipse-disc">
-        <span class="home-eclipse-shadow"></span>
+      <div class="home-eclipse-orbit">
+        <div class="home-eclipse-halo">
+          <div class="home-eclipse-disc">
+            <span class="home-eclipse-band"></span>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -47,12 +54,12 @@ const { description } = Astro.props
     <h1><LoomWordmark write /> M3</h1>
     <p>{description}</p>
     <div class="home-actions">
-      <a href="/installation/" class="docs-action docs-action-filled m3-state-layer m3-focus-ring">Get started</a>
-      <a href="/components/" class="docs-action docs-action-outline m3-state-layer m3-focus-ring">Browse components</a>
+      <Button as="a" href="/installation/" size="md">Get started</Button>
+      <Button as="a" href="/components/" variant="outlined" size="md" class="home-browse">Browse components</Button>
     </div>
     <a href="/theming/" class="home-theming m3-focus-ring">Theming</a>
   </div>
-  <button class="home-playback docs-action m3-state-layer m3-focus-ring" type="button" hidden>Pause motion</button>
+  <Button class="home-playback" variant="tonal" type="button" hidden>Pause motion</Button>
 </home-montage>
 
 <script>
@@ -173,9 +180,8 @@ const { description } = Astro.props
     margin-block-start: .5rem;
   }
 
-  .home-actions .docs-action { min-block-size: 3rem; padding-inline: 1.25rem; }
-  .home-actions .docs-action-outline { background: var(--home-paper); }
-  .home-actions .docs-action:focus-visible,
+  .home-browse { background: var(--home-paper); }
+  .home-actions :global([data-slot="button"]):focus-visible,
   .home-theming:focus-visible,
   .home-playback:focus-visible { outline-color: var(--md-sys-color-on-surface); }
 
@@ -195,8 +201,6 @@ const { description } = Astro.props
     inset: auto 1rem 1rem auto;
     min-inline-size: 8rem;
     min-block-size: 2.75rem;
-    justify-content: center;
-    cursor: pointer;
     color: var(--md-sys-color-on-surface);
     background: var(--md-sys-color-surface-container-high);
   }
@@ -204,7 +208,7 @@ const { description } = Astro.props
   .home-playback[hidden] { display: none; }
 
   .home-stage, .home-scene { position: absolute; inset: 0; }
-  .home-stage { z-index: -1; }
+  .home-stage { z-index: -1; container: montage / size; }
   .home-scene { overflow: clip; visibility: hidden; background: var(--scene-ground); }
 
   .home-passage {
@@ -291,14 +295,18 @@ const { description } = Astro.props
   }
 
   .home-passage > span,
+  .home-passage-core,
   .home-balance > span,
   .home-tile,
   .home-bloom span,
   .home-bloom-flower,
   .home-ripple > span,
+  .home-ripple-reflection,
   .home-eclipse-wash,
+  .home-eclipse-orbit,
+  .home-eclipse-halo,
   .home-eclipse-disc,
-  .home-eclipse-shadow { position: absolute; }
+  .home-eclipse-band { position: absolute; }
 
   .home-passage-port {
     inline-size: 29%;
@@ -328,6 +336,13 @@ const { description } = Astro.props
     border-radius: 48% 52% 51% 49% / 50% 49% 51% 50%;
     background: var(--scene-emphasis);
     transform: rotate(-16deg) scale(.78, .68);
+  }
+
+  .home-passage-core {
+    inset: 25% 54% 23% 13%;
+    border-radius: 48% 52% 46% 54%;
+    background: color-mix(in srgb, var(--scene-emphasis) 48%, var(--scene-accent));
+    transform: rotate(13deg);
   }
 
   .home-balance-slope {
@@ -373,7 +388,8 @@ const { description } = Astro.props
     background: var(--scene-emphasis);
   }
 
-  .home-tile-petal span {
+  .home-tile-petal > span {
+    position: relative;
     inline-size: 74%;
     max-block-size: 106%;
     aspect-ratio: 1;
@@ -381,12 +397,31 @@ const { description } = Astro.props
     background: var(--scene-emphasis);
   }
 
-  .home-tile-window span {
+  .home-tile-window > span {
+    position: relative;
     inline-size: 70%;
     block-size: 87%;
     border-radius: 52% 49% 35% 43% / 43% 65% 35% 56%;
     background: var(--scene-ground);
     transform: rotate(19deg);
+  }
+
+  .home-tile-mark {
+    position: absolute;
+  }
+
+  .home-tile-petal .home-tile-mark {
+    inset: 37% 24% 20% 33%;
+    border-radius: 32% 68% 52% 48%;
+    background: var(--scene-shape);
+    transform: rotate(-32deg);
+  }
+
+  .home-tile-window .home-tile-mark {
+    inset: 24% 32% 25% 34%;
+    border-radius: 54% 46% 64% 36%;
+    border: clamp(.25rem, 1.05cqi, 1rem) solid var(--scene-accent);
+    transform: rotate(14deg);
   }
 
   .home-tile-arc span {
@@ -426,10 +461,15 @@ const { description } = Astro.props
   }
 
   .home-bloom-center {
+    --pollen: color-mix(in srgb, var(--scene-accent) 78%, var(--scene-emphasis));
     inset: 42% 42% auto;
     aspect-ratio: 1;
     border-radius: 50%;
-    background: var(--scene-emphasis);
+    background:
+      radial-gradient(ellipse 7% 7% at 49% 35%, var(--pollen) 88%, transparent),
+      radial-gradient(ellipse 7% 7% at 64% 57%, var(--pollen) 88%, transparent),
+      radial-gradient(ellipse 7% 7% at 36% 57%, var(--pollen) 88%, transparent),
+      var(--scene-emphasis);
   }
 
   .home-ripple-ring {
@@ -443,7 +483,19 @@ const { description } = Astro.props
     transform-origin: 50% 85%;
   }
 
-  .home-ripple-ring:nth-child(even) { border-color: var(--scene-accent); }
+  .home-ripple-ring:nth-of-type(even) { border-color: var(--scene-accent); }
+
+  .home-ripple-reflection {
+    inset: 60% auto -13% 43%;
+    inline-size: 105%;
+    background: radial-gradient(ellipse at center,
+      color-mix(in srgb, var(--scene-emphasis) 91%, transparent),
+      color-mix(in srgb, var(--scene-emphasis) 57%, transparent) 33%,
+      transparent 72%);
+    translate: -50% 0;
+    transform: scale(.61, .83);
+    opacity: .28;
+  }
 
   .home-ripple-pulse {
     inset: 65% auto auto 67%;
@@ -452,6 +504,25 @@ const { description } = Astro.props
     border-radius: 47% 53% 57% 43% / 60% 45% 55% 40%;
     background: var(--scene-emphasis);
     transform: rotate(-15deg);
+  }
+
+  .home-ripple-pulse::after,
+  .home-ripple-leaf::after {
+    content: '';
+    position: absolute;
+    inset: 47% 14% 45%;
+    border-radius: 100vw;
+    background: color-mix(in srgb, var(--scene-shape) 66%, var(--scene-emphasis));
+    transform: rotate(-9deg);
+  }
+
+  .home-ripple-leaf {
+    inset: auto auto 9% 24%;
+    inline-size: clamp(2.5rem, 7cqi, 6rem);
+    aspect-ratio: 1.85;
+    border-radius: 69% 31% 70% 30%;
+    background: var(--scene-emphasis);
+    transform: rotate(21deg);
   }
 
   .home-eclipse-wash {
@@ -463,44 +534,108 @@ const { description } = Astro.props
     transform: rotate(-24deg);
   }
 
-  .home-eclipse-disc {
+  .home-eclipse-orbit {
     inset: 7% 6% auto auto;
     inline-size: clamp(16rem, 45cqi, 37rem);
     aspect-ratio: 1;
-    overflow: clip;
-    border-radius: 49% 51% 50% 50% / 47% 51% 49% 53%;
-    background: var(--scene-shape);
     transform: rotate(-21deg);
   }
 
-  .home-eclipse-shadow {
-    inset: -26% -22% auto auto;
-    inline-size: 94%;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: var(--scene-ground);
+  .home-eclipse-halo {
+    inset: 0;
+    filter: drop-shadow(0 0 clamp(.8rem, 2.9cqi, 2.5rem)
+      color-mix(in srgb, var(--scene-shape) 82%, transparent));
   }
 
-  @container (width < 34rem) {
-    .home-passage-port { inline-size: 37%; block-size: 68%; }
-    .home-passage-inlet { inset-inline-start: -24%; }
-    .home-passage-outlet { inset-inline-end: -24%; }
-    .home-passage-pulse { inset-block-start: 49%; }
-    .home-balance-slope { inset-inline: -45%; }
-    .home-balance-disc { top: 53%; left: 5%; }
-    .home-balance-seed { right: 19%; }
-    .home-tile-petal { inset-inline-end: 43%; }
-    .home-tile-window { inset-inline-start: 57%; }
-    .home-tile-arc { inset-inline-end: 53%; }
-    .home-bloom-flower { inset-block-start: 21%; inline-size: 63%; }
-    .home-bloom-leaf { inline-size: 110%; block-size: 64%; }
-    .home-ripple-ring {
-      inset-inline-start: 38%;
-      inline-size: calc(187% - 38% * var(--ring-index));
-      border-width: 5.5cqi;
+  .home-eclipse-disc {
+    --eclipse-shadow-x: 75%;
+    --eclipse-shadow-y: 21%;
+    inset: 0;
+    overflow: clip;
+    border-radius: 49% 51% 50% 50% / 47% 51% 49% 53%;
+    background: var(--scene-shape);
+    mask-image: radial-gradient(ellipse 47% 47% at var(--eclipse-shadow-x) var(--eclipse-shadow-y),
+      transparent 99.7%, black 100.3%);
+  }
+
+  .home-eclipse-band {
+    inset: 7% -8% -5% 12%;
+    border-radius: 47% 53% 47% 53%;
+    background: color-mix(in srgb, var(--scene-shape) 55%, var(--scene-emphasis));
+  }
+
+  @container montage (aspect-ratio <= 1/1) {
+    .home-scene { --art-band: max(8rem, calc(50cqh - 7.5rem)); }
+
+    .home-passage-port { inline-size: 43%; block-size: calc(var(--art-band) * .78); }
+    .home-passage-inlet { inset: calc(var(--art-band) * .12) auto auto -24%; }
+    .home-passage-outlet { inset: calc(var(--art-band) * .37) -21% auto auto; }
+    .home-passage-pulse {
+      inset: calc(var(--art-band) * .43) auto auto 5%;
+      inline-size: 43%;
+      block-size: min(31cqw, calc(var(--art-band) * .49));
     }
-    .home-ripple-pulse { inset-inline-start: 69%; }
-    .home-eclipse-disc { inset-block-start: 8%; inset-inline-end: -18%; inline-size: 90%; }
-    .home-eclipse-wash { inset-block-end: -16%; inset-inline-start: -22%; inline-size: 119%; block-size: 52%; }
+
+    .home-balance-slope {
+      inset: calc(var(--art-band) * .82) -39% -20% -26%;
+      block-size: auto;
+      border-start-start-radius: 58% 22%;
+      border-start-end-radius: 57% 27%;
+    }
+
+    .home-balance-disc {
+      inset: calc(var(--art-band) * .54) auto auto 8%;
+      inline-size: min(24cqw, calc(var(--art-band) * .42));
+    }
+
+    .home-balance-seed {
+      inset: calc(100% - var(--art-band) * .61) 22% auto auto;
+      inline-size: min(12cqw, calc(var(--art-band) * .22));
+    }
+
+    .home-tile-petal { inset: 0 46% auto 0; block-size: calc(var(--art-band) * .76); }
+    .home-tile-window { inset: 0 0 auto 54%; block-size: calc(var(--art-band) * .81); }
+    .home-tile-arc { inset: auto 32% 0 0; block-size: calc(var(--art-band) * .73); }
+    .home-tile-arc span { inline-size: min(94%, calc(var(--art-band) * 1.19)); }
+
+    .home-bloom-flower {
+      inset: calc(var(--art-band) * .51) 42% auto auto;
+      inline-size: min(64cqw, var(--art-band));
+      translate: 50% -50%;
+    }
+
+    .home-bloom-leaf { inline-size: 112%; block-size: calc(var(--art-band) * 1.42); inset-block-end: -16%; }
+
+    .home-ripple-ring {
+      inset: auto auto calc(var(--art-band) * -.61) 48%;
+      inline-size: calc(154% - 31% * var(--ring-index));
+      block-size: calc(var(--art-band) * (1.89 - .28 * var(--ring-index)));
+      border-width: min(5cqw, 1.75rem);
+    }
+
+    .home-ripple-pulse { inset: calc(100% - var(--art-band) * .29) auto auto 68%; inline-size: min(15cqw, 5rem); }
+    .home-ripple-leaf { inset-block-end: 9%; }
+    .home-ripple-reflection { inset: auto auto -7% 48%; inline-size: 133%; block-size: var(--art-band); }
+
+    .home-eclipse-orbit {
+      inset: calc(var(--art-band) * .11) 9% auto auto;
+      inline-size: min(68cqw, calc(var(--art-band) * .94));
+    }
+
+    .home-eclipse-wash { inset-block-end: -15%; inset-inline-start: -22%; inline-size: 119%; block-size: 49%; }
+  }
+
+  @container montage (height < 29rem) and (aspect-ratio > 1/1) {
+    .home-passage-pulse { inset-block-start: 14%; block-size: min(23cqw, 26cqh); }
+    .home-balance-disc { inline-size: min(26cqw, 36cqh); }
+    .home-balance-seed { inline-size: min(14cqw, 19cqh); }
+    .home-bloom-flower { inset-inline-end: 21%; inline-size: min(40cqw, 81cqh); }
+    .home-eclipse-orbit { inline-size: min(45cqw, 86cqh); }
+  }
+
+  @media (max-height: 33rem) and (orientation: landscape) {
+    home-montage { padding-block: 1rem 3.75rem; }
+    .home-copy { gap: .5rem; }
+    .home-copy h1 { font-size: clamp(3rem, 10cqi, 6rem); }
   }
 </style>

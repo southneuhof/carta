@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { Button } from '@southneuhof/loom-m3/components/button/index.ts'
-import { Toolbar } from '@southneuhof/loom-m3/components/toolbar/index.ts'
-import { ToolbarButton } from 'reka-ui'
+import { Button } from '@southneuhof/loom-m3-vue/components/button/index'
+import { Toolbar, ToolbarButton } from '@southneuhof/loom-m3-vue/components/toolbar/index'
 </script>
 
 <template>

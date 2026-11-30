@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Switch } from '@southneuhof/loom-m3/components/switch/index.ts'
+import { Switch } from '@southneuhof/loom-m3-vue/components/switch/index'
 </script>
 
 <template>

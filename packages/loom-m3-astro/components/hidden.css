@@ -1,0 +1,12 @@
+:where(
+  ui-menu-content,
+  ui-select-content,
+  ui-dialog-backdrop,
+  ui-dialog-content,
+  ui-popover-content,
+  ui-tooltip-content,
+  ui-tabs-panel,
+  ui-accordion-panel
+)[hidden] {
+  display: none;
+}

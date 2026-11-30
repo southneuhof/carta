@@ -1,0 +1,12 @@
+@layer ui-sdk, theme, base, components, utilities;
+@import "@southneuhof/loom-m3-core/styles/core.css";
+
+main {
+  display: grid;
+  align-items: start;
+  justify-items: start;
+  gap: 1rem;
+  max-width: 40rem;
+  margin: 1rem auto;
+  padding-inline: 1rem;
+}

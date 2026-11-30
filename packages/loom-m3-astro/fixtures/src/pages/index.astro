@@ -1,0 +1,90 @@
+---
+import {
+  Accordion, AccordionContent, AccordionItem, AccordionTrigger,
+  Button, Checkbox, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter,
+  DialogHeader, DialogTitle, DialogTrigger, Menu, MenuContent, MenuGroup, MenuItem,
+  MenuLabel, MenuSeparator, MenuTrigger, Popover, PopoverContent, PopoverTrigger,
+  RadioGroup, RadioGroupItem, Select, SelectContent, SelectItem, SelectTrigger,
+  Switch, Tabs, TabsContent, TabsList, TabsTrigger, Tooltip, TooltipContent, TooltipTrigger,
+} from '@southneuhof/loom-m3-astro'
+import '../fixture.css'
+---
+
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Astro components</title></head>
+  <body>
+    <main>
+      <Button href="/static/">Static button</Button>
+
+      <Menu>
+        <MenuTrigger>Actions</MenuTrigger>
+        <MenuContent>
+          <MenuGroup>
+            <MenuLabel>Documents</MenuLabel>
+            <MenuItem value="rename">Rename</MenuItem>
+            <MenuItem value="delete" disabled>Delete</MenuItem>
+            <MenuSeparator />
+            <MenuItem value="archive">Archive</MenuItem>
+          </MenuGroup>
+        </MenuContent>
+      </Menu>
+
+      <Select placeholder="Choose a plan">
+        <SelectTrigger aria-label="Plan" style="width: 224px" />
+        <SelectContent>
+          <SelectItem value="basic">Basic</SelectItem>
+          <SelectItem value="plus">Plus</SelectItem>
+        </SelectContent>
+      </Select>
+
+      <Dialog>
+        <DialogTrigger>Open details</DialogTrigger>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Plan details</DialogTitle>
+            <DialogDescription>Review your plan.</DialogDescription>
+          </DialogHeader>
+          <DialogFooter><DialogClose>Done</DialogClose></DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Tabs defaultValue="overview">
+        <TabsList aria-label="Account">
+          <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="billing">Billing</TabsTrigger>
+        </TabsList>
+        <TabsContent value="overview">Account overview</TabsContent>
+        <TabsContent value="billing">Billing details</TabsContent>
+      </Tabs>
+
+      <Accordion>
+        <AccordionItem value="shipping">
+          <AccordionTrigger>Shipping</AccordionTrigger>
+          <AccordionContent>Orders ship in two days.</AccordionContent>
+        </AccordionItem>
+        <AccordionItem value="returns">
+          <AccordionTrigger>Returns</AccordionTrigger>
+          <AccordionContent>Returns close after 30 days.</AccordionContent>
+        </AccordionItem>
+      </Accordion>
+
+      <Switch aria-label="Email updates" />
+      <Checkbox aria-label="Accept terms" />
+      <RadioGroup aria-label="Delivery method" defaultValue="standard">
+        <RadioGroupItem aria-label="Standard" value="standard" />
+        <RadioGroupItem aria-label="Express" value="express" />
+      </RadioGroup>
+
+      <Popover>
+        <PopoverTrigger>More information</PopoverTrigger>
+        <PopoverContent>Shipping is included.</PopoverContent>
+      </Popover>
+
+      <Tooltip delay={0}>
+        <TooltipTrigger><Button>Help</Button></TooltipTrigger>
+        <TooltipContent>Contact support.</TooltipContent>
+      </Tooltip>
+    </main>
+  </body>
+</html>

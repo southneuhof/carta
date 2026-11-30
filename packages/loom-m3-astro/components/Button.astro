@@ -1,0 +1,49 @@
+---
+import type { ActionShape, ActionSize, ActionTone, ButtonVariant } from '@southneuhof/loom-m3-core'
+import type { ActionAttributes } from './action-attributes'
+
+interface Props extends ActionAttributes {
+  as?: 'button' | 'a' | 'span'
+  variant?: ButtonVariant
+  size?: ActionSize
+  shape?: ActionShape
+  tone?: ActionTone
+  selected?: boolean
+}
+
+const {
+  href,
+  as: Tag = href === undefined ? 'button' : 'a',
+  variant = 'filled',
+  size = 'sm',
+  shape = 'round',
+  tone = 'default',
+  selected,
+  disabled,
+  type = 'button',
+  'aria-disabled': ariaDisabled,
+  'aria-pressed': ariaPressed,
+  role,
+  ...attributes
+} = Astro.props
+---
+<Tag
+  {...attributes}
+  href={Tag === 'a' && !disabled ? href : undefined}
+  type={Tag === 'button' ? type : undefined}
+  disabled={Tag === 'button' && disabled}
+  role={role ?? (Tag === 'a' && disabled ? 'link' : undefined)}
+  aria-disabled={ariaDisabled ?? (Tag !== 'button' && disabled ? true : undefined)}
+  aria-pressed={ariaPressed ?? (Tag === 'button' ? selected : undefined)}
+  data-slot="button"
+  data-variant={variant}
+  data-size={size}
+  data-shape={shape}
+  data-tone={tone}
+  data-disabled={disabled ? '' : undefined}
+  data-selected={selected === undefined ? undefined : String(selected)}
+>
+  {Astro.slots.has('leading') && <span data-slot="button-icon" aria-hidden="true"><slot name="leading" /></span>}
+  <slot />
+  {Astro.slots.has('trailing') && <span data-slot="button-icon" aria-hidden="true"><slot name="trailing" /></span>}
+</Tag>

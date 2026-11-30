@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Divider } from '@southneuhof/loom-m3/components/divider/index.ts'
-import { Skeleton } from '@southneuhof/loom-m3/components/skeleton/index.ts'
+import { Divider } from '@southneuhof/loom-m3-vue/components/divider/index'
+import { Skeleton } from '@southneuhof/loom-m3-vue/components/skeleton/index'
 </script>
 
 <template>

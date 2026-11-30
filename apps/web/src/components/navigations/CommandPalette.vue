@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { visibleNavigation, type NavigationIcon } from '@/manifest'
 import { allowsPermission } from '@/framework/adapters/bundle'
 import Icon from '@southneuhof/loom/components/base/Icon.vue'
-import { Dialog, DialogContent, DialogDescription, DialogTitle, IconButton } from '@southneuhof/loom-m3'
-import { menuIcon, menuItem, menuLabel, menuStack } from '@southneuhof/loom-m3/lib/menu-classes'
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger, IconButton } from '@southneuhof/loom-m3-vue'
 
 type PaletteRoute = {
   name: string
@@ -20,8 +19,6 @@ const router = useRouter()
 const open = ref(false)
 const query = ref('')
 const selectedIndex = ref(0)
-const input = ref<HTMLInputElement>()
-const trigger = useTemplateRef<InstanceType<typeof IconButton>>('trigger')
 
 function routeCode(to: unknown, fallback: string) {
   return (
@@ -56,13 +53,6 @@ function optionId(entry: PaletteRoute) {
   return `command-palette-option-${entry.name}`
 }
 
-function focusTrigger(event: Event) {
-  const button = trigger.value?.$el
-  if (!(button instanceof HTMLButtonElement)) return
-  event.preventDefault()
-  button.focus()
-}
-
 function setSelectedIndex(index: number) {
   const lastIndex = filteredRoutes.value.length - 1
   selectedIndex.value = lastIndex < 0 ? 0 : Math.min(Math.max(index, 0), lastIndex)
@@ -71,10 +61,6 @@ function setSelectedIndex(index: number) {
     if (!entry) return
     document.getElementById(optionId(entry))?.scrollIntoView?.({ block: 'nearest' })
   })
-}
-
-function openPalette() {
-  open.value = true
 }
 
 function selectRoute(entry: PaletteRoute) {
@@ -120,26 +106,20 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onGlobalKeydown))
 </script>
 
 <template>
-  <IconButton
-    ref="trigger"
-    v-bind="{ 'data-command-palette-trigger': true, 'aria-haspopup': 'dialog', 'aria-expanded': open }"
-    type="button"
-    variant="standard"
-    ariaLabel="Open navigation"
-    @click="openPalette"
-  >
-    <Icon name="search" size="lg" />
-  </IconButton>
-
   <Dialog v-model:open="open">
-    <DialogContent class="max-w-2xl overflow-hidden p-0" @open-auto-focus.prevent="input?.focus()" @close-auto-focus="focusTrigger">
+    <DialogTrigger as-child>
+      <IconButton data-command-palette-trigger type="button" variant="standard" ariaLabel="Open navigation">
+        <Icon name="search" size="lg" />
+      </IconButton>
+    </DialogTrigger>
+
+    <DialogContent class="max-w-2xl p-0">
       <DialogTitle class="sr-only">Navigate to a page</DialogTitle>
       <DialogDescription class="sr-only">Search the pages available in the navigation menu.</DialogDescription>
 
       <div class="flex items-center gap-3 border-b border-outline-variant px-4">
         <Icon name="search" size="lg" class="shrink-0 text-primary" />
         <input
-          ref="input"
           v-model="query"
           v-bind="{ 'data-command-palette-input': true }"
           type="search"
@@ -154,9 +134,16 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onGlobalKeydown))
         <kbd class="hidden shrink-0 rounded-md bg-surface-container-highest px-2 py-1 text-xs font-medium text-on-surface-variant sm:inline">Esc</kbd>
       </div>
 
-      <div v-if="filteredRoutes.length" id="command-palette-list" role="listbox" aria-label="Navigation pages" class="max-h-[min(28rem,calc(100vh-12rem))] overflow-y-auto p-1" :class="menuStack">
+      <div
+        v-if="filteredRoutes.length"
+        id="command-palette-list"
+        role="listbox"
+        aria-label="Navigation pages"
+        class="max-h-[min(28rem,calc(100vh-12rem))] overflow-y-auto p-1"
+        data-slot="menu-viewport"
+      >
         <template v-for="(entry, index) in filteredRoutes" :key="entry.name">
-          <p v-if="index === 0 || filteredRoutes[index - 1]?.moduleTitle !== entry.moduleTitle" :class="menuLabel">
+          <p v-if="index === 0 || filteredRoutes[index - 1]?.moduleTitle !== entry.moduleTitle" data-slot="menu-label">
             {{ entry.moduleTitle }}
           </p>
           <button
@@ -167,11 +154,11 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onGlobalKeydown))
             :aria-selected="selectedIndex === index"
             :data-highlighted="selectedIndex === index ? '' : undefined"
             class="text-left"
-            :class="menuItem"
+            data-slot="menu-item"
             @click="selectRoute(entry)"
             @mouseenter="setSelectedIndex(index)"
           >
-            <span :class="menuIcon">
+            <span data-slot="menu-icon">
               <Icon :name="entry.icon" size="xl" />
             </span>
             <span class="min-w-0 flex-1 truncate">{{ entry.title }}</span>

@@ -1,0 +1,22 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+import type { Orientation, TabsVariant } from '@southneuhof/loom-m3-core/types'
+
+interface Props extends HTMLAttributes<'div'> {
+  defaultValue?: string
+  orientation?: Orientation
+  variant?: TabsVariant
+  activation?: 'automatic' | 'manual'
+  loop?: boolean
+}
+
+const { defaultValue, variant = 'primary', loop, ...attributes } = Astro.props
+---
+
+<ui-tabs {...attributes} data-slot="tabs" default-value={defaultValue} data-variant={variant} loop={loop?.toString()}>
+  <slot />
+</ui-tabs>
+
+<script>
+  import '@ui-sdk/web/tabs'
+</script>

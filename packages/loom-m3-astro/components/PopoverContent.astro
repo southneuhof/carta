@@ -1,0 +1,22 @@
+---
+import './hidden.css'
+import type { HTMLAttributes } from 'astro/types'
+import type { Alignment, Side } from '@southneuhof/loom-m3-core/types'
+
+interface Props extends HTMLAttributes<'div'> {
+  side?: Side
+  align?: Alignment
+  sideOffset?: number
+  alignOffset?: number
+}
+
+const { sideOffset = 4, alignOffset, class: className, style, ...attributes } = Astro.props
+---
+
+<ui-popover-content {...attributes} data-slot="popover-content" side-offset={sideOffset} align-offset={alignOffset} data-menu-shadow hidden>
+  <div data-menu-reveal>
+    <div data-menu-surface class={className} style={style}>
+      <slot />
+    </div>
+  </div>
+</ui-popover-content>

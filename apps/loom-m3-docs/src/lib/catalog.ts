@@ -1,6 +1,6 @@
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js'
 import { parse, type SFCTemplateBlock } from 'vue/compiler-sfc'
-import manifest from '../../../../packages/loom-m3/registry.json'
+import manifest from '../../../../packages/loom-m3-vue/registry.json'
 import catalog from '../../.generated/catalog.json'
 import VuePreview from '../components/VuePreview.astro'
 import { componentPages, implementationCatalogs } from './component-index'
@@ -70,7 +70,7 @@ function registryDependencies(item: string, found = new Set<string>()) {
 }
 
 const renderers: Record<ImplementationId, (name: string) => ImplementationDetails> = {
-  'vue-reka': (name) => {
+  'vue': (name) => {
     const reference = catalog.find(entry => entry.item === name)?.components
     if (!reference?.length) throw new Error(`Missing Vue API reference for ${name}`)
 
@@ -81,8 +81,8 @@ const renderers: Record<ImplementationId, (name: string) => ImplementationDetail
     const position = (part: string) => order.get(part.toLowerCase()) ?? order.size
     const dependencies = registryDependencies(name)
     const installItems = new Set([name])
-    const code = source.replace(/@southneuhof\/loom-m3\/(components\/[^'"\n]+\/index\.ts)/gu, (importPath, componentPath: string) => {
-      const entry = barrels.get(`src/${componentPath}`)
+    const code = source.replace(/@southneuhof\/loom-m3-vue\/(components\/[^'"\n]+\/index)/gu, (importPath, componentPath: string) => {
+      const entry = barrels.get(`src/${componentPath}.ts`)
       if (!entry) throw new Error(`Registry entry missing for ${importPath} in ${name}`)
       if (!dependencies.has(entry.item)) installItems.add(entry.item)
       return entry.target.replace(/^src\//u, '@/').replace(/\/index\.ts$/u, '')

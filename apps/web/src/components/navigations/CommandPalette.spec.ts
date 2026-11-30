@@ -1,4 +1,4 @@
-import { defineComponent, h, nextTick } from 'vue'
+import { defineComponent, nextTick } from 'vue'
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -12,23 +12,6 @@ vi.mock('@/framework/adapters/bundle', () => ({ allowsPermission: () => true }))
 
 import CommandPalette from './CommandPalette.vue'
 
-const DialogStub = defineComponent({
-  name: 'Dialog',
-  props: { open: { type: Boolean, default: false } },
-  emits: ['update:open'],
-  setup(props, { slots }) {
-    return () => (props.open ? h('div', { 'data-dialog': true }, slots.default?.()) : null)
-  },
-})
-
-const SurfaceStub = (name: string) =>
-  defineComponent({
-    name,
-    setup(_, { attrs, slots }) {
-      return () => h('div', attrs, slots.default?.())
-    },
-  })
-
 const IconStub = defineComponent({ name: 'Icon', template: '<span aria-hidden="true" />' })
 
 let wrapper: VueWrapper<InstanceType<typeof CommandPalette>>
@@ -38,12 +21,10 @@ afterEach(() => wrapper?.unmount())
 
 function mountPalette() {
   wrapper = mount(CommandPalette, {
+    attachTo: document.body,
     global: {
       stubs: {
-        Dialog: DialogStub,
-        DialogContent: SurfaceStub('DialogContent'),
-        DialogDescription: SurfaceStub('DialogDescription'),
-        DialogTitle: SurfaceStub('DialogTitle'),
+        Teleport: true,
         Icon: IconStub,
       },
     },
@@ -84,7 +65,7 @@ describe('CommandPalette', () => {
     await view.get('[data-command-palette-input]').trigger('keydown', { key: 'Enter' })
 
     expect(mocks.push).toHaveBeenCalledExactlyOnceWith({ name: 'settings-users' })
-    expect(view.find('[data-command-palette-input]').exists()).toBe(false)
+    await vi.waitFor(() => expect(view.find('[data-command-palette-input]').exists()).toBe(false))
   })
 
   it('opens from Control+K', async () => {
@@ -93,6 +74,6 @@ describe('CommandPalette', () => {
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }))
     await nextTick()
 
-    expect(view.get('[data-command-palette-trigger]').attributes('aria-expanded')).toBe('true')
+    expect(view.find('[data-command-palette-input]').exists()).toBe(true)
   })
 })

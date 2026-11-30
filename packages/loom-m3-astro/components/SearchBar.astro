@@ -1,0 +1,37 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+interface Props extends Omit<HTMLAttributes<'input'>, 'type'> {
+  ariaLabel?: string
+  inputClass?: string
+}
+
+const {
+  placeholder = 'Search',
+  ariaLabel,
+  class: className,
+  inputClass,
+  'aria-label': ariaLabelAttribute,
+  'aria-labelledby': labelledBy,
+  ...attributes
+} = Astro.props
+---
+<div role="search" class={className} data-slot="search-bar">
+  <span data-slot="search-bar-leading" aria-hidden="true">
+    <slot name="leading">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="10" cy="10" r="6" /><path d="m14.5 14.5 5 5" />
+      </svg>
+    </slot>
+  </span>
+  <input
+    {...attributes}
+    class={inputClass}
+    type="search"
+    placeholder={placeholder}
+    aria-label={ariaLabelAttribute ?? ariaLabel ?? (labelledBy ? undefined : 'Search')}
+    aria-labelledby={labelledBy}
+    data-slot="search-bar-input"
+  />
+  {Astro.slots.has('trailing') && <span data-slot="search-bar-trailing"><slot name="trailing" /></span>}
+</div>

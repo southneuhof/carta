@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Button } from '@southneuhof/loom-m3/components/button/index.ts'
-import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from '@southneuhof/loom-m3/components/popover/index.ts'
+import { Button } from '@southneuhof/loom-m3-vue/components/button/index'
+import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from '@southneuhof/loom-m3-vue/components/popover/index'
 </script>
 
 <template>

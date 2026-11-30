@@ -1,4 +1,6 @@
-@import "@southneuhof/loom-m3/components/loading-indicator/loading-indicator.css";
+@layer theme, base, components, utilities;
+
+@import "@southneuhof/loom-m3-core/styles/components/communication.css";
 @import "./themes/light.css";
 @import "./themes/dark.css";
 

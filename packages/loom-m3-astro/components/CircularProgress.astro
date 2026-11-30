@@ -1,0 +1,54 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+import { progressMax, progressValue } from '@southneuhof/loom-m3-core'
+
+interface Props extends HTMLAttributes<'svg'> {
+  value?: number | null
+  max?: number
+  size?: number
+  strokeWidth?: number
+  ariaLabel?: string
+}
+
+const {
+  value: input = null,
+  max = 100,
+  size = 48,
+  strokeWidth = 4,
+  ariaLabel = 'Progress',
+  'aria-label': ariaLabelAttribute,
+  ...attributes
+} = Astro.props
+const maximum = progressMax(max)
+const value = progressValue(input, maximum)
+const center = size / 2
+const radius = Math.max(0, (size - strokeWidth) / 2)
+---
+<svg
+  {...attributes}
+  role="progressbar"
+  aria-label={ariaLabelAttribute ?? ariaLabel}
+  aria-valuemin={0}
+  aria-valuemax={maximum}
+  aria-valuenow={value ?? undefined}
+  data-slot="circular-progress"
+  data-state={value === null ? 'indeterminate' : value === maximum ? 'complete' : 'loading'}
+  width={size}
+  height={size}
+  viewBox={`0 0 ${size} ${size}`}
+  stroke-width={strokeWidth}
+  fill="none"
+>
+  <circle data-slot="circular-progress-track" cx={center} cy={center} r={radius} />
+  {value !== 0 && (
+    <circle
+      data-slot="circular-progress-indicator"
+      cx={center}
+      cy={center}
+      r={radius}
+      pathLength={100}
+      stroke-dasharray={value === null ? '30 70' : 100}
+      stroke-dashoffset={value === null ? 0 : 100 - value / maximum * 100}
+    />
+  )}
+</svg>

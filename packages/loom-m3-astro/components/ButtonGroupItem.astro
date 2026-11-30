@@ -1,0 +1,22 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+interface Props extends HTMLAttributes<'button'> {
+  selected?: boolean
+}
+
+const { selected, disabled, type = 'button', 'aria-pressed': ariaPressed, ...attributes } = Astro.props
+---
+<button
+  {...attributes}
+  type={type}
+  disabled={disabled}
+  aria-pressed={ariaPressed ?? selected}
+  data-slot="button-group-item"
+  data-disabled={disabled ? '' : undefined}
+  data-selected={selected === undefined ? undefined : String(selected)}
+>
+  {Astro.slots.has('leading') && <span data-slot="button-group-item-icon" aria-hidden="true"><slot name="leading" /></span>}
+  <slot />
+  {Astro.slots.has('trailing') && <span data-slot="button-group-item-icon" aria-hidden="true"><slot name="trailing" /></span>}
+</button>

@@ -1,9 +1,9 @@
-import vueRegistry from '../../../../packages/loom-m3/registry.json'
+import vueRegistry from '../../../../packages/loom-m3-vue/registry.json'
 
 export const implementationCatalogs = [
   {
-    id: 'vue-reka',
-    label: 'Vue + Reka UI',
+    id: 'vue',
+    label: 'Vue',
     items: vueRegistry.items.filter(({ type }) => type === 'registry:ui'),
   },
 ] as const

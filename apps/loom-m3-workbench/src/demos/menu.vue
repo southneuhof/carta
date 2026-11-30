@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { Button } from '@southneuhof/loom-m3/components/button/index.ts'
+import { Button } from '@southneuhof/loom-m3-vue/components/button/index'
 import {
   Menu, MenuCheckboxItem, MenuContent, MenuGroup, MenuItem, MenuLabel, MenuSeparator,
   MenuSub, MenuSubContent, MenuSubTrigger, MenuTrigger,
-} from '@southneuhof/loom-m3/components/menu/index.ts'
+} from '@southneuhof/loom-m3-vue/components/menu/index'
 import { ref } from 'vue'
 
 defineProps<{ hideOutput?: boolean }>()

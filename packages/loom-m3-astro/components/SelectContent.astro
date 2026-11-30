@@ -1,0 +1,27 @@
+---
+import './hidden.css'
+import type { HTMLAttributes } from 'astro/types'
+import type { Alignment, MenuSurface, Side } from '@southneuhof/loom-m3-core/types'
+
+interface Props extends HTMLAttributes<'div'> {
+  side?: Side
+  align?: Alignment
+  sideOffset?: number
+  alignOffset?: number
+  surface?: MenuSurface
+}
+
+const { sideOffset = 4, alignOffset, class: className, style, surface = 'standard', ...attributes } = Astro.props
+---
+
+<ui-select-content {...attributes} data-slot="select-content" side-offset={sideOffset} align-offset={alignOffset} data-surface={surface} class="m3-menu-motion" data-menu-shadow hidden>
+  <div data-menu-reveal>
+    <loom-menu-viewport data-slot="select-viewport" data-menu-surface class={className} style={style}>
+      <slot />
+    </loom-menu-viewport>
+  </div>
+</ui-select-content>
+
+<script>
+  import './menu-motion'
+</script>

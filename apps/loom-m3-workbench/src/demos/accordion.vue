@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@southneuhof/loom-m3/components/accordion/index.ts'
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@southneuhof/loom-m3-vue/components/accordion/index'
 </script>
 
 <template>

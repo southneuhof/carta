@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { IconButton, type IconButtonProps } from '@southneuhof/loom-m3/components/icon-button/index.ts'
+import { IconButton, type IconButtonProps } from '@southneuhof/loom-m3-vue/components/icon-button/index'
 import { ref } from 'vue'
 
 const iconVariants = ['filled', 'tonal', 'outlined', 'standard'] as const satisfies readonly IconButtonProps['variant'][]

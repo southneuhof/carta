@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Card } from '@southneuhof/loom-m3/components/card/index.ts'
+import { Card } from '@southneuhof/loom-m3-vue/components/card/index'
 
 const cardVariants = ['elevated', 'filled', 'outlined'] as const
 </script>

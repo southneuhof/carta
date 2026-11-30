@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Button } from '@southneuhof/loom-m3/components/button/index.ts'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@southneuhof/loom-m3/components/tooltip/index.ts'
+import { Button } from '@southneuhof/loom-m3-vue/components/button/index'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@southneuhof/loom-m3-vue/components/tooltip/index'
 </script>
 
 <template>

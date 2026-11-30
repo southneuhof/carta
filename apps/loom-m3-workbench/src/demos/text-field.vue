@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { TextField } from '@southneuhof/loom-m3/components/text-field/index.ts'
+import { TextField } from '@southneuhof/loom-m3-vue/components/text-field/index'
 </script>
 
 <template>
