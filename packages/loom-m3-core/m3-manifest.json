@@ -1,0 +1,892 @@
+[
+  {
+    "id": "app-bar",
+    "family": "app-bar",
+    "variants": [
+      {
+        "id": "small",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "\\[data-slot=\"app-bar\"\\]\\s*(?:\\[data-variant=\"small\"\\]|\\[data-layout=\"small\"\\]|\\[data-mode=\"small\"\\])" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"app-bar\"" },
+          { "file": "packages/loom-m3-vue/src/components/app-bar/AppBar.vue", "match": "\\binterface\\s+AppBarProps\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/AppBar.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:" }
+      },
+      {
+        "id": "center-aligned",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "\\[data-slot=\"app-bar\"\\]\\s*(?:\\[data-variant=\"center-aligned\"\\]|\\[data-layout=\"center-aligned\"\\]|\\[data-mode=\"center-aligned\"\\])" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/app-bar/AppBar.vue", "match": "\\binterface\\s+AppBarProps\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:" },
+        "astro": { "file": "packages/loom-m3-astro/components/AppBar.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:" }
+      },
+      {
+        "id": "medium-flexible",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "\\[data-slot=\"app-bar\"\\]\\s*(?:\\[data-variant=\"medium-flexible\"\\]|\\[data-layout=\"medium-flexible\"\\]|\\[data-mode=\"medium-flexible\"\\])" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/app-bar/AppBar.vue", "match": "\\binterface\\s+AppBarProps\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:" },
+        "astro": { "file": "packages/loom-m3-astro/components/AppBar.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:" }
+      },
+      {
+        "id": "large-flexible",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "\\[data-slot=\"app-bar\"\\]\\s*(?:\\[data-variant=\"large-flexible\"\\]|\\[data-layout=\"large-flexible\"\\]|\\[data-mode=\"large-flexible\"\\])" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/app-bar/AppBar.vue", "match": "\\binterface\\s+AppBarProps\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:" },
+        "astro": { "file": "packages/loom-m3-astro/components/AppBar.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:" }
+      },
+      {
+        "id": "search",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "\\[data-slot=\"app-bar\"\\]\\s*(?:\\[data-variant=\"search\"\\]|\\[data-layout=\"search\"\\]|\\[data-mode=\"search\"\\])" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/app-bar/AppBar.vue", "match": "\\binterface\\s+AppBarProps\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:" },
+        "astro": { "file": "packages/loom-m3-astro/components/AppBar.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:" }
+      }
+    ]
+  },
+  {
+    "id": "accordion",
+    "family": "accordion",
+    "ripple": true,
+    "variants": [
+      {
+        "id": "default",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/containment.css", "match": "\\[data-slot=\"accordion\"\\]" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"accordion\"" },
+          { "file": "packages/loom-m3-vue/src/components/accordion/Accordion.vue", "match": "\\bdefine(?:Props|Model|Emits)(?:<|\\()" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/Accordion.astro", "match": "\\binterface\\s+Props\\b" }
+      }
+    ]
+  },
+  {
+    "id": "badge",
+    "family": "badge",
+    "variants": [
+      {
+        "id": "default",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/containment.css", "match": "\\[data-slot=\"badge\"\\]" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"badge\"" },
+          { "file": "packages/loom-m3-vue/src/components/badge/Badge.vue", "match": "\\bdefine(?:Props|Model|Emits)(?:<|\\()" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/Badge.astro", "match": "\\binterface\\s+Props\\b" }
+      }
+    ]
+  },
+  {
+    "id": "button",
+    "family": "button",
+    "ripple": true,
+    "variants": [
+      {
+        "id": "default",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/actions.css", "match": "\\[data-slot=\"button\"\\]" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"button\"" },
+          { "file": "packages/loom-m3-vue/src/components/button/Button.vue", "match": "\\bdefine(?:Props|Model|Emits)(?:<|\\()" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/Button.astro", "match": "\\binterface\\s+Props\\b" }
+      },
+      {
+        "id": "client-toggle",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/actions.css", "match": "\\[data-slot=\"button\"\\][^{}]*\\[data-toggle\\]" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/button/Button.vue", "match": "\\bdefineModel<boolean>\\(\\s*[\"']selected[\"']" },
+        "astro": { "file": "packages/loom-m3-astro/components/Button.astro", "match": "<script\\s*>(?:(?=(?:(?!</script>)[\\s\\S])*?\\bimport\\s+(?:[^\\n]*?\\bfrom\\s+)?[\"'][^\"'\\n]*/(?:button-toggle|action-toggle)(?:\\.[cm]?[jt]s)?[\"'])|(?=(?:(?!</script>)[\\s\\S])*?\\baddEventListener\\(\\s*[\"'](?:click)[\"'])(?=(?:(?!</script>)[\\s\\S])*?(?:\\b(?:setAttribute|toggleAttribute|removeAttribute)\\(\\s*[\"'](?:aria-pressed|data-selected)[\"']|\\.(?:ariaPressed|dataset\\.selected)\\s*=(?!=))))" }
+      }
+    ]
+  },
+  {
+    "id": "icon-button",
+    "family": "icon-button",
+    "ripple": true,
+    "variants": [
+      {
+        "id": "default",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/actions.css", "match": "\\[data-slot=\"icon-button\"\\]" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"icon-button\"" },
+          { "file": "packages/loom-m3-vue/src/components/icon-button/IconButton.vue", "match": "\\bdefine(?:Props|Model|Emits)(?:<|\\()" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/IconButton.astro", "match": "\\binterface\\s+Props\\b" }
+      },
+      {
+        "id": "client-toggle",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/actions.css", "match": "\\[data-slot=\"icon-button\"\\][^{}]*\\[data-toggle\\]" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/icon-button/IconButton.vue", "match": "\\bdefineModel<boolean>\\(\\s*[\"']selected[\"']" },
+        "astro": { "file": "packages/loom-m3-astro/components/IconButton.astro", "match": "<script\\s*>(?:(?=(?:(?!</script>)[\\s\\S])*?\\bimport\\s+(?:[^\\n]*?\\bfrom\\s+)?[\"'][^\"'\\n]*/(?:icon-button-toggle|button-toggle|action-toggle)(?:\\.[cm]?[jt]s)?[\"'])|(?=(?:(?!</script>)[\\s\\S])*?\\baddEventListener\\(\\s*[\"'](?:click)[\"'])(?=(?:(?!</script>)[\\s\\S])*?(?:\\b(?:setAttribute|toggleAttribute|removeAttribute)\\(\\s*[\"'](?:aria-pressed|data-selected)[\"']|\\.(?:ariaPressed|dataset\\.selected)\\s*=(?!=))))" }
+      }
+    ]
+  },
+  {
+    "id": "button-group",
+    "family": "button-group",
+    "ripple": true,
+    "variants": [
+      {
+        "id": "standard",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/actions.css", "match": "\\[data-slot=\"button-group\"\\]" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"button-group\"" },
+          { "file": "packages/loom-m3-vue/src/components/button-group/ButtonGroup.vue", "match": "\\bdefine(?:Props|Model|Emits)(?:<|\\()" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/ButtonGroup.astro", "match": "\\binterface\\s+Props\\b" }
+      },
+      {
+        "id": "connected",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/actions.css", "match": "\\[data-slot=\"button-group\"\\]\\[data-variant=\"connected\"\\]" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/button-group/ButtonGroup.vue", "match": "'data-variant':\\s*props\\.variant" },
+        "astro": { "file": "packages/loom-m3-astro/components/ButtonGroup.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:" }
+      },
+      {
+        "id": "selection-type",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/actions.css", "match": "\\[data-slot=\"button-group-item\"\\][^{}]*\\[data-selected" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/src/components/button-group/ButtonGroup.vue", "match": "\\bprops\\.type\\b" },
+          { "file": "packages/loom-m3-vue/src/components/button-group/context.ts", "match": "\\btype:\\s*ButtonGroupType\\b" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/ButtonGroup.astro", "match": "<script\\s*>(?:(?=(?:(?!</script>)[\\s\\S])*?\\bimport\\s+(?:[^\\n]*?\\bfrom\\s+)?[\"'][^\"'\\n]*/(?:button-group-selection)(?:\\.[cm]?[jt]s)?[\"'])|(?=(?:(?!</script>)[\\s\\S])*?\\baddEventListener\\(\\s*[\"'](?:click|change|input)[\"'])(?=(?:(?!</script>)[\\s\\S])*?(?:\\b(?:setAttribute|toggleAttribute|removeAttribute)\\(\\s*[\"'](?:data-selected|aria-pressed|aria-checked)[\"']|\\.(?:ariaPressed|ariaChecked|dataset\\.selected)\\s*=(?!=))))" }
+      }
+    ]
+  },
+  {
+    "id": "card",
+    "family": "card",
+    "ripple": true,
+    "variants": [
+      {
+        "id": "default",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/containment.css", "match": "\\[data-slot=\"card\"\\]" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"card\"" },
+          { "file": "packages/loom-m3-vue/src/components/card/Card.vue", "match": "\\bdefine(?:Props|Model|Emits)(?:<|\\()" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/Card.astro", "match": "\\binterface\\s+Props\\b" }
+      }
+    ]
+  },
+  {
+    "id": "carousel",
+    "family": "carousel",
+    "variants": [
+      {
+        "id": "multi-browse",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/containment.css", "match": "\\[data-slot=\"carousel\"\\]\\s*(?:\\[data-variant=\"multi-browse\"\\]|\\[data-layout=\"multi-browse\"\\]|\\[data-mode=\"multi-browse\"\\])" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"carousel\"" },
+          { "file": "packages/loom-m3-vue/src/components/carousel/Carousel.vue", "match": "\\binterface\\s+CarouselProps\\b[^{]*\\{[^}]*\\blayout\\??\\s*:" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/Carousel.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\blayout\\??\\s*:" }
+      },
+      {
+        "id": "uncontained",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/containment.css", "match": "\\[data-slot=\"carousel\"\\]\\s*(?:\\[data-variant=\"uncontained\"\\]|\\[data-layout=\"uncontained\"\\]|\\[data-mode=\"uncontained\"\\])" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/carousel/Carousel.vue", "match": "\\binterface\\s+CarouselProps\\b[^{]*\\{[^}]*\\blayout\\??\\s*:" },
+        "astro": { "file": "packages/loom-m3-astro/components/Carousel.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\blayout\\??\\s*:" }
+      },
+      {
+        "id": "hero",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/containment.css", "match": "\\[data-slot=\"carousel\"\\]\\s*(?:\\[data-variant=\"hero\"\\]|\\[data-layout=\"hero\"\\]|\\[data-mode=\"hero\"\\])" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/carousel/Carousel.vue", "match": "\\binterface\\s+CarouselProps\\b[^{]*\\{[^}]*\\blayout\\??\\s*:" },
+        "astro": { "file": "packages/loom-m3-astro/components/Carousel.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\blayout\\??\\s*:" }
+      },
+      {
+        "id": "center-aligned-hero",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/containment.css", "match": "\\[data-slot=\"carousel\"\\]\\s*(?:\\[data-variant=\"center-aligned-hero\"\\]|\\[data-layout=\"center-aligned-hero\"\\]|\\[data-mode=\"center-aligned-hero\"\\])" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/carousel/Carousel.vue", "match": "\\binterface\\s+CarouselProps\\b[^{]*\\{[^}]*\\blayout\\??\\s*:" },
+        "astro": { "file": "packages/loom-m3-astro/components/Carousel.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\blayout\\??\\s*:" }
+      },
+      {
+        "id": "full-screen",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/containment.css", "match": "\\[data-slot=\"carousel\"\\]\\s*(?:\\[data-variant=\"full-screen\"\\]|\\[data-layout=\"full-screen\"\\]|\\[data-mode=\"full-screen\"\\])" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/carousel/Carousel.vue", "match": "\\binterface\\s+CarouselProps\\b[^{]*\\{[^}]*\\blayout\\??\\s*:" },
+        "astro": { "file": "packages/loom-m3-astro/components/Carousel.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\blayout\\??\\s*:" }
+      }
+    ]
+  },
+  {
+    "id": "checkbox",
+    "family": "checkbox",
+    "ripple": true,
+    "variants": [
+      {
+        "id": "default",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/selection.css", "match": "\\[data-slot=\"checkbox\"\\]" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"checkbox\"" },
+          { "file": "packages/loom-m3-vue/src/components/checkbox/Checkbox.vue", "match": "\\bdefine(?:Props|Model|Emits)(?:<|\\()" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/Checkbox.astro", "match": "\\binterface\\s+Props\\b" }
+      },
+      {
+        "id": "error",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/selection.css", "match": "\\[data-slot=\"checkbox\"\\][^{}]*\\[aria-invalid=\"true\"\\]" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/checkbox/Checkbox.vue", "match": "\\binterface\\s+CheckboxProps\\b[^{]*\\{[^}]*\\berror\\??\\s*:" },
+        "astro": { "file": "packages/loom-m3-astro/components/Checkbox.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\berror\\??\\s*:" }
+      }
+    ]
+  },
+  {
+    "id": "chip",
+    "family": "chip",
+    "ripple": true,
+    "variants": [
+      {
+        "id": "default",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/selection.css", "match": "\\[data-slot=\"chip\"\\]" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"chip\"" },
+          { "file": "packages/loom-m3-vue/src/components/chip/Chip.vue", "match": "\\bdefine(?:Props|Model|Emits)(?:<|\\()" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/Chip.astro", "match": "\\binterface\\s+Props\\b" }
+      },
+      {
+        "id": "removable",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/selection.css", "match": "\\[data-slot=\"chip-remove\"\\]" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/chip/Chip.vue", "match": "\\binterface\\s+ChipProps\\b[^{]*\\{[^}]*\\bremovable\\??\\s*:" },
+        "astro": { "file": "packages/loom-m3-astro/components/Chip.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bremovable\\??\\s*:" }
+      }
+    ]
+  },
+  {
+    "id": "combobox",
+    "family": "combobox",
+    "ripple": true,
+    "variants": [
+      {
+        "id": "default",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/menus.css", "match": "\\[data-slot=\"combobox-content\"\\]" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"combobox\"" },
+          { "file": "packages/loom-m3-vue/src/components/combobox/Combobox.vue", "match": "\\bdefine(?:Props|Model|Emits)(?:<|\\()" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/Combobox.astro", "match": "\\binterface\\s+Props\\b" }
+      }
+    ]
+  },
+  {
+    "id": "context-menu",
+    "family": "context-menu",
+    "ripple": true,
+    "variants": [
+      {
+        "id": "default",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/menus.css", "match": "\\[data-slot=\"context-menu-content\"\\]" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"context-menu\"" },
+          { "file": "packages/loom-m3-vue/src/components/context-menu/ContextMenu.vue", "match": "\\bdefine(?:Props|Model|Emits)(?:<|\\()" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/ContextMenu.astro", "match": "\\binterface\\s+Props\\b" }
+      }
+    ]
+  },
+  {
+    "id": "date-picker",
+    "family": "date-picker",
+    "ripple": true,
+    "variants": [
+      {
+        "id": "default",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/pickers.css", "match": "\\[data-slot=\"date-picker\"\\]" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"date-picker\"" },
+          { "file": "packages/loom-m3-vue/src/components/date-picker/DatePicker.vue", "match": "\\bdefine(?:Props|Model|Emits)(?:<|\\()" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/DatePicker.astro", "match": "\\binterface\\s+Props\\b" }
+      }
+    ]
+  },
+  {
+    "id": "dialog",
+    "family": "dialog",
+    "ripple": true,
+    "variants": [
+      {
+        "id": "default",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/containment.css", "match": "\\[data-slot=\"dialog-content\"\\]" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"dialog\"" },
+          { "file": "packages/loom-m3-vue/src/components/dialog/Dialog.vue", "match": "\\bdefine(?:Props|Model|Emits)(?:<|\\()" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/Dialog.astro", "match": "\\binterface\\s+Props\\b" }
+      }
+    ]
+  },
+  {
+    "id": "divider",
+    "family": "divider",
+    "variants": [
+      {
+        "id": "default",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/containment.css", "match": "\\[data-slot=\"divider\"\\]" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"divider\"" },
+          { "file": "packages/loom-m3-vue/src/components/divider/Divider.vue", "match": "\\bdefine(?:Props|Model|Emits)(?:<|\\()" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/Divider.astro", "match": "\\binterface\\s+Props\\b" }
+      }
+    ]
+  },
+  {
+    "id": "fab",
+    "family": "fab",
+    "ripple": true,
+    "variants": [
+      {
+        "id": "56dp",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/actions.css", "match": "\\[data-slot=\"fab\"\\][^{}]*\\{[^}]*--m3-fab-size:\\s*56px\\b" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"fab\"" },
+          { "file": "packages/loom-m3-vue/src/components/fab/Fab.vue", "match": "\\binterface\\s+FabProps\\b[^{]*\\{[^}]*\\bsize\\??\\s*:" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/Fab.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bsize\\??\\s*:" }
+      },
+      {
+        "id": "extended",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/actions.css", "match": "\\[data-slot=\"fab\"\\]\\[data-extended\\]" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/fab/Fab.vue", "match": "\\binterface\\s+FabProps\\b[^{]*\\{[^}]*\\bextended\\??\\s*:" },
+        "astro": { "file": "packages/loom-m3-astro/components/Fab.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bextended\\??\\s*:" }
+      },
+      {
+        "id": "solid-primary",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/actions.css", "match": "\\[data-slot=\"fab\"\\](?:\\[data-color=\"solid-primary\"\\]|\\[data-variant=\"solid\"\\]\\[data-color=\"primary\"\\]|\\[data-color=\"primary\"\\]\\[data-variant=\"solid\"\\])" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/fab/Fab.vue", "match": "(?:\\binterface\\s+FabProps\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:|\\binterface\\s+FabProps\\b[^{]*\\{[^}]*\\bsolid\\??\\s*:|[\"']solid-primary[\"'])" },
+        "astro": { "file": "packages/loom-m3-astro/components/Fab.astro", "match": "(?:\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:|\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bsolid\\??\\s*:|[\"']solid-primary[\"'])" }
+      },
+      {
+        "id": "solid-secondary",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/actions.css", "match": "\\[data-slot=\"fab\"\\](?:\\[data-color=\"solid-secondary\"\\]|\\[data-variant=\"solid\"\\]\\[data-color=\"secondary\"\\]|\\[data-color=\"secondary\"\\]\\[data-variant=\"solid\"\\])" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/fab/Fab.vue", "match": "(?:\\binterface\\s+FabProps\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:|\\binterface\\s+FabProps\\b[^{]*\\{[^}]*\\bsolid\\??\\s*:|[\"']solid-secondary[\"'])" },
+        "astro": { "file": "packages/loom-m3-astro/components/Fab.astro", "match": "(?:\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:|\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bsolid\\??\\s*:|[\"']solid-secondary[\"'])" }
+      },
+      {
+        "id": "solid-tertiary",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/actions.css", "match": "\\[data-slot=\"fab\"\\](?:\\[data-color=\"solid-tertiary\"\\]|\\[data-variant=\"solid\"\\]\\[data-color=\"tertiary\"\\]|\\[data-color=\"tertiary\"\\]\\[data-variant=\"solid\"\\])" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/fab/Fab.vue", "match": "(?:\\binterface\\s+FabProps\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:|\\binterface\\s+FabProps\\b[^{]*\\{[^}]*\\bsolid\\??\\s*:|[\"']solid-tertiary[\"'])" },
+        "astro": { "file": "packages/loom-m3-astro/components/Fab.astro", "match": "(?:\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:|\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bsolid\\??\\s*:|[\"']solid-tertiary[\"'])" }
+      }
+    ]
+  },
+  {
+    "id": "fab-menu",
+    "family": "fab-menu",
+    "ripple": true,
+    "variants": [
+      {
+        "id": "default",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/actions.css", "match": "\\[data-slot=\"fab-menu\"\\]" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"fab-menu\"" },
+          { "file": "packages/loom-m3-vue/src/components/fab-menu/FabMenu.vue", "match": "\\bdefine(?:Props|Model|Emits)(?:<|\\()" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/FabMenu.astro", "match": "\\binterface\\s+Props\\b" }
+      }
+    ]
+  },
+  {
+    "id": "list-item",
+    "family": "list-item",
+    "ripple": true,
+    "variants": [
+      {
+        "id": "standard",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/containment.css", "match": "\\[data-slot=\"list-item\"\\]" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"list-item\"" },
+          { "file": "packages/loom-m3-vue/src/components/list-item/ListItem.vue", "match": "\\bdefine(?:Props|Model|Emits)(?:<|\\()" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/ListItem.astro", "match": "\\binterface\\s+Props\\b" }
+      },
+      {
+        "id": "segmented",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/containment.css", "match": "\\[data-slot=\"list-item\"\\](?:\\[data-variant=\"segmented\"\\]|\\[data-segmented\\])" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/list-item/ListItem.vue", "match": "(?:\\binterface\\s+ListItemProps\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:|\\binterface\\s+ListItemProps\\b[^{]*\\{[^}]*\\bsegmented\\??\\s*:)" },
+        "astro": { "file": "packages/loom-m3-astro/components/ListItem.astro", "match": "(?:\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:|\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bsegmented\\??\\s*:)" }
+      }
+    ]
+  },
+  {
+    "id": "loading-indicator",
+    "family": "loading-indicator",
+    "variants": [
+      {
+        "id": "default",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/communication.css", "match": "\\[data-slot=\"loading-indicator\"\\]" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"loading-indicator\"" },
+          { "file": "packages/loom-m3-vue/src/components/loading-indicator/LoadingIndicator.vue", "match": "\\bdefine(?:Props|Model|Emits)(?:<|\\()" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/LoadingIndicator.astro", "match": "\\binterface\\s+Props\\b" }
+      }
+    ]
+  },
+  {
+    "id": "menu",
+    "family": "menu",
+    "ripple": true,
+    "variants": [
+      {
+        "id": "default",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/menus.css", "match": "\\[data-slot=\"menu-content\"\\]" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"menu\"" },
+          { "file": "packages/loom-m3-vue/src/components/menu/Menu.vue", "match": "\\bdefine(?:Props|Model|Emits)(?:<|\\()" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/Menu.astro", "match": "\\binterface\\s+Props\\b" }
+      },
+      {
+        "id": "submenus",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/menus.css", "match": "\\[data-slot=\"menu-sub-content\"\\]" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/menu/MenuSub.vue", "match": "\\bdefineEmits<\\{\\s*[\"']update:open[\"']" },
+        "astro": { "file": "packages/loom-m3-astro/components/MenuSub.astro", "match": "(?:\\binterface\\s+Props\\b|<ui-menu-sub[\\s>])" }
+      }
+    ]
+  },
+  {
+    "id": "navigation-bar",
+    "family": "navigation-bar",
+    "ripple": true,
+    "variants": [
+      {
+        "id": "standard",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "\\[data-slot=\"navigation-bar\"\\]" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"navigation-bar\"" },
+          { "file": "packages/loom-m3-vue/src/components/navigation-bar/NavigationBar.vue", "match": "\\bdefine(?:Props|Model|Emits)(?:<|\\()" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/NavigationBar.astro", "match": "\\binterface\\s+Props\\b" }
+      },
+      {
+        "id": "horizontal-medium",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "@(?:media|container)\\b[^{}]*\\{(?:(?!\\n  \\})[\\s\\S])*?\\[data-slot=\"navigation-bar-item\"\\][^{}]*\\{[^}]*flex-direction:\\s*row\\b" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/navigation-bar/NavigationBar.vue", "match": "(?:\\binterface\\s+NavigationBarProps\\b[^{]*\\{[^}]*\\bitemLayout\\??\\s*:|\\binterface\\s+NavigationBarProps\\b[^{]*\\{[^}]*\\blayout\\??\\s*:|data-slot=[\"']navigation-bar-item-content[\"'])" },
+        "astro": { "file": "packages/loom-m3-astro/components/NavigationBar.astro", "match": "(?:\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bitemLayout\\??\\s*:|\\binterface\\s+Props\\b[^{]*\\{[^}]*\\blayout\\??\\s*:|data-slot=[\"']navigation-bar-item-content[\"'])" }
+      }
+    ]
+  },
+  {
+    "id": "navigation-rail",
+    "family": "navigation-rail",
+    "ripple": true,
+    "variants": [
+      {
+        "id": "collapsed",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "\\[data-slot=\"navigation-rail\"\\]" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"navigation-rail\"" },
+          { "file": "packages/loom-m3-vue/src/components/navigation-rail/NavigationRail.vue", "match": "\\bdefine(?:Props|Model|Emits)(?:<|\\()" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/NavigationRail.astro", "match": "\\binterface\\s+Props\\b" }
+      },
+      {
+        "id": "expanded",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "\\[data-slot=\"navigation-rail\"\\]\\[data-expanded\\]" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/navigation-rail/NavigationRail.vue", "match": "\\bdefineModel<boolean>\\(\\s*[\"']expanded[\"']" },
+        "astro": { "file": "packages/loom-m3-astro/components/NavigationRail.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bexpanded\\??\\s*:" }
+      },
+      {
+        "id": "modal-expanded",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "\\[data-slot=\"navigation-rail\"\\](?:\\[data-variant=\"modal-expanded\"\\]|\\[data-modal\\])" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/navigation-rail/NavigationRail.vue", "match": "(?:\\binterface\\s+NavigationRailProps\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:|\\binterface\\s+NavigationRailProps\\b[^{]*\\{[^}]*\\bmodal\\??\\s*:)" },
+        "astro": { "file": "packages/loom-m3-astro/components/NavigationRail.astro", "match": "(?:\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:|\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bmodal\\??\\s*:)" }
+      },
+      {
+        "id": "client-expand",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "\\[data-slot=\"navigation-rail\"\\]\\[data-expanded\\]" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/navigation-rail/NavigationRail.vue", "match": "\\bdefineModel<boolean>\\(\\s*[\"']expanded[\"']" },
+        "astro": { "file": "packages/loom-m3-astro/components/NavigationRail.astro", "match": "<script\\s*>(?:(?=(?:(?!</script>)[\\s\\S])*?\\bimport\\s+(?:[^\\n]*?\\bfrom\\s+)?[\"'][^\"'\\n]*/(?:navigation-rail-(?:expand(?:ed)?|expansion))(?:\\.[cm]?[jt]s)?[\"'])|(?=(?:(?!</script>)[\\s\\S])*?\\baddEventListener\\(\\s*[\"'](?:click|change)[\"'])(?=(?:(?!</script>)[\\s\\S])*?(?:\\b(?:setAttribute|toggleAttribute|removeAttribute)\\(\\s*[\"'](?:aria-expanded|data-expanded)[\"']|\\.(?:ariaExpanded|dataset\\.expanded)\\s*=(?!=))))" }
+      }
+    ]
+  },
+  {
+    "id": "popover",
+    "family": "popover",
+    "variants": [
+      {
+        "id": "default",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/menus.css", "match": "\\[data-slot=\"popover-content\"\\]" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"popover\"" },
+          { "file": "packages/loom-m3-vue/src/components/popover/Popover.vue", "match": "\\bdefine(?:Props|Model|Emits)(?:<|\\()" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/Popover.astro", "match": "\\binterface\\s+Props\\b" }
+      }
+    ]
+  },
+  {
+    "id": "progress",
+    "family": "progress",
+    "variants": [
+      {
+        "id": "linear",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/communication.css", "match": "\\[data-slot=\"linear-progress\"\\]" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"progress\"" },
+          { "file": "packages/loom-m3-vue/src/components/progress/LinearProgress.vue", "match": "\\bdefine(?:Props|Model|Emits)(?:<|\\()" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/LinearProgress.astro", "match": "\\binterface\\s+Props\\b" }
+      },
+      {
+        "id": "linear-wavy",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/communication.css", "match": "\\[data-slot=\"linear-progress\"\\]\\[data-wavy\\]" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/progress/LinearProgress.vue", "match": "\\binterface\\s+LinearProgressProps\\b[^{]*\\{[^}]*\\bwavy\\??\\s*:" },
+        "astro": { "file": "packages/loom-m3-astro/components/LinearProgress.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bwavy\\??\\s*:" }
+      },
+      {
+        "id": "circular",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/communication.css", "match": "\\[data-slot=\"circular-progress\"\\]" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/progress/CircularProgress.vue", "match": "\\bdefine(?:Props|Model|Emits)(?:<|\\()" },
+        "astro": { "file": "packages/loom-m3-astro/components/CircularProgress.astro", "match": "\\binterface\\s+Props\\b" }
+      },
+      {
+        "id": "circular-wavy",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/communication.css", "match": "\\[data-slot=\"circular-progress\"\\]\\[data-wavy\\]" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/progress/CircularProgress.vue", "match": "\\binterface\\s+CircularProgressProps\\b[^{]*\\{[^}]*\\bwavy\\??\\s*:" },
+        "astro": { "file": "packages/loom-m3-astro/components/CircularProgress.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bwavy\\??\\s*:" }
+      }
+    ]
+  },
+  {
+    "id": "radio-group",
+    "family": "radio-group",
+    "ripple": true,
+    "variants": [
+      {
+        "id": "default",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/selection.css", "match": "\\[data-slot=\"radio-group\"\\]" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"radio-group\"" },
+          { "file": "packages/loom-m3-vue/src/components/radio-group/RadioGroup.vue", "match": "\\bdefine(?:Props|Model|Emits)(?:<|\\()" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/RadioGroup.astro", "match": "\\binterface\\s+Props\\b" }
+      },
+      {
+        "id": "error",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/selection.css", "match": "\\[data-slot=\"radio-group-item\"\\][^{}]*\\[aria-invalid=\"true\"\\]" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/radio-group/RadioGroupItem.vue", "match": "\\binterface\\s+RadioGroupItemProps\\b[^{]*\\{[^}]*\\berror\\??\\s*:" },
+        "astro": { "file": "packages/loom-m3-astro/components/RadioGroupItem.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\berror\\??\\s*:" }
+      }
+    ]
+  },
+  {
+    "id": "search-bar",
+    "family": "search-bar",
+    "ripple": true,
+    "variants": [
+      {
+        "id": "default",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/fields.css", "match": "\\[data-slot=\"search-bar\"\\]" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"search-bar\"" },
+          { "file": "packages/loom-m3-vue/src/components/search-bar/SearchBar.vue", "match": "\\bdefine(?:Props|Model|Emits)(?:<|\\()" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/SearchBar.astro", "match": "\\binterface\\s+Props\\b" }
+      }
+    ]
+  },
+  {
+    "id": "search-view",
+    "family": "search-view",
+    "variants": [
+      {
+        "id": "docked",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/fields.css", "match": "\\[data-slot=\"search-view\"\\]\\s*(?:\\[data-variant=\"docked\"\\]|\\[data-layout=\"docked\"\\]|\\[data-mode=\"docked\"\\])" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"search-view\"" },
+          { "file": "packages/loom-m3-vue/src/components/search-view/SearchView.vue", "match": "\\binterface\\s+SearchViewProps\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/SearchView.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:" }
+      },
+      {
+        "id": "full-screen",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/fields.css", "match": "\\[data-slot=\"search-view\"\\]\\s*(?:\\[data-variant=\"full-screen\"\\]|\\[data-layout=\"full-screen\"\\]|\\[data-mode=\"full-screen\"\\])" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/search-view/SearchView.vue", "match": "\\binterface\\s+SearchViewProps\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:" },
+        "astro": { "file": "packages/loom-m3-astro/components/SearchView.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:" }
+      }
+    ]
+  },
+  {
+    "id": "select",
+    "family": "select",
+    "ripple": true,
+    "variants": [
+      {
+        "id": "default",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/fields.css", "match": "\\[data-slot=\"select-field\"\\]" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"select\"" },
+          { "file": "packages/loom-m3-vue/src/components/select/Select.vue", "match": "\\bdefine(?:Props|Model|Emits)(?:<|\\()" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/Select.astro", "match": "\\binterface\\s+Props\\b" }
+      }
+    ]
+  },
+  {
+    "id": "sheet",
+    "family": "sheet",
+    "ripple": true,
+    "variants": [
+      {
+        "id": "default",
+        "core": [
+          { "file": "packages/loom-m3-core/src/styles/components/containment.css", "match": "\\[data-slot=\"sheet-content\"\\]\\[data-side=\"right\"\\]" },
+          { "file": "packages/loom-m3-core/src/styles/components/containment.css", "match": "\\[data-slot=\"sheet-content\"\\]\\[data-side=\"bottom\"\\]" }
+        ],
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"sheet\"" },
+          { "file": "packages/loom-m3-vue/src/components/sheet/Sheet.vue", "match": "\\bdefine(?:Props|Model|Emits)(?:<|\\()" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/Sheet.astro", "match": "\\binterface\\s+Props\\b" }
+      }
+    ]
+  },
+  {
+    "id": "skeleton",
+    "family": "skeleton",
+    "variants": [
+      {
+        "id": "default",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/containment.css", "match": "\\[data-slot=\"skeleton\"\\]" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"skeleton\"" },
+          { "file": "packages/loom-m3-vue/src/components/skeleton/Skeleton.vue", "match": "\\bdefine(?:Props|Model|Emits)(?:<|\\()" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/Skeleton.astro", "match": "\\binterface\\s+Props\\b" }
+      }
+    ]
+  },
+  {
+    "id": "slider",
+    "family": "slider",
+    "ripple": true,
+    "variants": [
+      {
+        "id": "default",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/selection.css", "match": "\\[data-slot=\"slider\"\\]" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"slider\"" },
+          { "file": "packages/loom-m3-vue/src/components/slider/Slider.vue", "match": "\\bdefine(?:Props|Model|Emits)(?:<|\\()" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/Slider.astro", "match": "\\binterface\\s+Props\\b" }
+      },
+      {
+        "id": "centered",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/selection.css", "match": "\\[data-slot=\"slider\"\\](?:\\[data-centered\\]|\\[data-variant=\"centered\"\\])" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/slider/Slider.vue", "match": "(?:\\binterface\\s+SliderProps\\b[^{]*\\{[^}]*\\bcentered\\??\\s*:|\\binterface\\s+SliderProps\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:)" },
+        "astro": { "file": "packages/loom-m3-astro/components/Slider.astro", "match": "(?:\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bcentered\\??\\s*:|\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:)" }
+      },
+      {
+        "id": "size-xs",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/selection.css", "match": "\\[data-slot=\"slider\"\\]\\[data-size=\"xs\"\\]" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/slider/Slider.vue", "match": "\\binterface\\s+SliderProps\\b[^{]*\\{[^}]*\\bsize\\??\\s*:" },
+        "astro": { "file": "packages/loom-m3-astro/components/Slider.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bsize\\??\\s*:" }
+      },
+      {
+        "id": "size-sm",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/selection.css", "match": "\\[data-slot=\"slider\"\\]\\[data-size=\"sm\"\\]" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/slider/Slider.vue", "match": "\\binterface\\s+SliderProps\\b[^{]*\\{[^}]*\\bsize\\??\\s*:" },
+        "astro": { "file": "packages/loom-m3-astro/components/Slider.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bsize\\??\\s*:" }
+      },
+      {
+        "id": "size-md",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/selection.css", "match": "\\[data-slot=\"slider\"\\]\\[data-size=\"md\"\\]" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/slider/Slider.vue", "match": "\\binterface\\s+SliderProps\\b[^{]*\\{[^}]*\\bsize\\??\\s*:" },
+        "astro": { "file": "packages/loom-m3-astro/components/Slider.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bsize\\??\\s*:" }
+      },
+      {
+        "id": "size-lg",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/selection.css", "match": "\\[data-slot=\"slider\"\\]\\[data-size=\"lg\"\\]" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/slider/Slider.vue", "match": "\\binterface\\s+SliderProps\\b[^{]*\\{[^}]*\\bsize\\??\\s*:" },
+        "astro": { "file": "packages/loom-m3-astro/components/Slider.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bsize\\??\\s*:" }
+      },
+      {
+        "id": "size-xl",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/selection.css", "match": "\\[data-slot=\"slider\"\\]\\[data-size=\"xl\"\\]" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/slider/Slider.vue", "match": "\\binterface\\s+SliderProps\\b[^{]*\\{[^}]*\\bsize\\??\\s*:" },
+        "astro": { "file": "packages/loom-m3-astro/components/Slider.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bsize\\??\\s*:" }
+      },
+      {
+        "id": "inset-icon",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/selection.css", "match": "\\[data-slot=\"slider-inset-icon\"\\]" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/slider/Slider.vue", "match": "(?:\\binterface\\s+SliderProps\\b[^{]*\\{[^}]*\\binsetIcon\\??\\s*:|\\bname=[\"']inset-icon[\"'])" },
+        "astro": { "file": "packages/loom-m3-astro/components/Slider.astro", "match": "(?:\\binterface\\s+Props\\b[^{]*\\{[^}]*\\binsetIcon\\??\\s*:|\\bname=[\"']inset-icon[\"'])" }
+      }
+    ]
+  },
+  {
+    "id": "snackbar",
+    "family": "snackbar",
+    "ripple": true,
+    "variants": [
+      {
+        "id": "default",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/communication.css", "match": "\\[data-slot=\"snackbar\"\\]" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"snackbar\"" },
+          { "file": "packages/loom-m3-vue/src/components/snackbar/Snackbar.vue", "match": "\\bdefine(?:Props|Model|Emits)(?:<|\\()" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/Snackbar.astro", "match": "\\binterface\\s+Props\\b" }
+      }
+    ]
+  },
+  {
+    "id": "split-button",
+    "family": "split-button",
+    "ripple": true,
+    "variants": [
+      {
+        "id": "default",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/actions.css", "match": "\\[data-slot=\"split-button\"\\]" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"split-button\"" },
+          { "file": "packages/loom-m3-vue/src/components/split-button/SplitButton.vue", "match": "\\bdefine(?:Props|Model|Emits)(?:<|\\()" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/SplitButton.astro", "match": "\\binterface\\s+Props\\b" }
+      }
+    ]
+  },
+  {
+    "id": "switch",
+    "family": "switch",
+    "ripple": true,
+    "variants": [
+      {
+        "id": "default",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/selection.css", "match": "\\[data-slot=\"switch\"\\]" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"switch\"" },
+          { "file": "packages/loom-m3-vue/src/components/switch/Switch.vue", "match": "\\bdefine(?:Props|Model|Emits)(?:<|\\()" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/Switch.astro", "match": "\\binterface\\s+Props\\b" }
+      },
+      {
+        "id": "icons",
+        "core": [
+          { "file": "packages/loom-m3-core/src/styles/components/selection.css", "match": "\\[data-slot=\"switch-thumb-on-icon\"\\]" },
+          { "file": "packages/loom-m3-core/src/styles/components/selection.css", "match": "\\[data-slot=\"switch-thumb-off-icon\"\\]" }
+        ],
+        "vue": { "file": "packages/loom-m3-vue/src/components/switch/Switch.vue", "match": "\\binterface\\s+SwitchProps\\b[^{]*\\{[^}]*\\bshowIcons\\??\\s*:" },
+        "astro": { "file": "packages/loom-m3-astro/components/Switch.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bshowIcons\\??\\s*:" }
+      }
+    ]
+  },
+  {
+    "id": "tabs",
+    "family": "tabs",
+    "ripple": true,
+    "variants": [
+      {
+        "id": "default",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "\\[data-slot=\"tabs\"\\]" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"tabs\"" },
+          { "file": "packages/loom-m3-vue/src/components/tabs/Tabs.vue", "match": "\\bdefine(?:Props|Model|Emits)(?:<|\\()" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/Tabs.astro", "match": "\\binterface\\s+Props\\b" }
+      },
+      {
+        "id": "scrollable",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "\\[data-slot=\"tabs-list\"\\](?:\\[data-scrollable\\]|\\[data-mode=\"scrollable\"\\])" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/tabs/TabsList.vue", "match": "(?:\\binterface\\s+TabsListProps\\b[^{]*\\{[^}]*\\bscrollable\\??\\s*:|\\binterface\\s+TabsListProps\\b[^{]*\\{[^}]*\\bmode\\??\\s*:)" },
+        "astro": { "file": "packages/loom-m3-astro/components/TabsList.astro", "match": "(?:\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bscrollable\\??\\s*:|\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bmode\\??\\s*:)" }
+      }
+    ]
+  },
+  {
+    "id": "text-field",
+    "family": "text-field",
+    "variants": [
+      {
+        "id": "default",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/fields.css", "match": "\\[data-slot=\"text-field\"\\]" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"text-field\"" },
+          { "file": "packages/loom-m3-vue/src/components/text-field/TextField.vue", "match": "\\bdefine(?:Props|Model|Emits)(?:<|\\()" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/TextField.astro", "match": "\\binterface\\s+Props\\b" }
+      },
+      {
+        "id": "counter",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/fields.css", "match": "\\[data-slot=\"text-field-counter\"\\]" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/text-field/TextField.vue", "match": "\\binterface\\s+TextFieldProps\\b[^{]*\\{[^}]*\\bshowCounter\\??\\s*:" },
+        "astro": { "file": "packages/loom-m3-astro/components/TextField.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bshowCounter\\??\\s*:" }
+      }
+    ]
+  },
+  {
+    "id": "textarea",
+    "family": "textarea",
+    "variants": [
+      {
+        "id": "default",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/fields.css", "match": "\\[data-slot=\"textarea\"\\]" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"textarea\"" },
+          { "file": "packages/loom-m3-vue/src/components/textarea/Textarea.vue", "match": "\\bdefine(?:Props|Model|Emits)(?:<|\\()" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/Textarea.astro", "match": "\\binterface\\s+Props\\b" }
+      }
+    ]
+  },
+  {
+    "id": "time-picker",
+    "family": "time-picker",
+    "ripple": true,
+    "variants": [
+      {
+        "id": "default",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/pickers.css", "match": "\\[data-slot=\"time-picker\"\\]" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"time-picker\"" },
+          { "file": "packages/loom-m3-vue/src/components/time-picker/TimePicker.vue", "match": "\\bdefine(?:Props|Model|Emits)(?:<|\\()" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/TimePicker.astro", "match": "\\binterface\\s+Props\\b" }
+      }
+    ]
+  },
+  {
+    "id": "toolbar",
+    "family": "toolbar",
+    "ripple": true,
+    "variants": [
+      {
+        "id": "docked",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "\\[data-slot=\"toolbar\"\\]" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"toolbar\"" },
+          { "file": "packages/loom-m3-vue/src/components/toolbar/Toolbar.vue", "match": "\\binterface\\s+ToolbarProps\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/Toolbar.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:" }
+      },
+      {
+        "id": "floating",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "\\[data-slot=\"toolbar\"\\]\\[data-variant=\"floating\"\\]" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/toolbar/Toolbar.vue", "match": "\\binterface\\s+ToolbarProps\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:" },
+        "astro": { "file": "packages/loom-m3-astro/components/Toolbar.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:" }
+      },
+      {
+        "id": "with-fab",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "(?:\\[data-slot=\"toolbar-fab\"\\]|\\[data-slot=\"toolbar\"\\]\\[data-with-fab\\])" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/toolbar/Toolbar.vue", "match": "(?:\\binterface\\s+ToolbarProps\\b[^{]*\\{[^}]*\\bwithFab\\??\\s*:|\\bname=[\"']fab[\"'])" },
+        "astro": { "file": "packages/loom-m3-astro/components/Toolbar.astro", "match": "(?:\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bwithFab\\??\\s*:|\\bname=[\"']fab[\"'])" }
+      }
+    ]
+  },
+  {
+    "id": "tooltip",
+    "family": "tooltip",
+    "variants": [
+      {
+        "id": "default",
+        "core": { "file": "packages/loom-m3-core/src/styles/components/menus.css", "match": "\\[data-slot=\"tooltip-content\"\\]" },
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"tooltip\"" },
+          { "file": "packages/loom-m3-vue/src/components/tooltip/Tooltip.vue", "match": "\\bdefine(?:Props|Model|Emits)(?:<|\\()" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/Tooltip.astro", "match": "\\binterface\\s+Props\\b" }
+      }
+    ]
+  },
+  { "id": "bottom-app-bar", "family": "toolbar", "variants": [], "replacedBy": "toolbar:docked" },
+  { "id": "large-app-bar", "family": "app-bar", "variants": [], "replacedBy": "app-bar:large-flexible" },
+  { "id": "medium-app-bar", "family": "app-bar", "variants": [], "replacedBy": "app-bar:medium-flexible" },
+  { "id": "modal-navigation-drawer", "family": "navigation-rail", "variants": [], "replacedBy": "navigation-rail:modal-expanded" },
+  { "id": "navigation-drawer", "family": "navigation-rail", "variants": [], "replacedBy": "navigation-rail:expanded" },
+  { "id": "segmented-button", "family": "button-group", "variants": [], "replacedBy": "button-group:connected" },
+  { "id": "small-fab-40dp", "family": "fab", "variants": [], "replacedBy": "fab:56dp" }
+]
