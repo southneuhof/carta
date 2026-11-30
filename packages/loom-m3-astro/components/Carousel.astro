@@ -23,7 +23,9 @@ const trackId = `m3-carousel-${crypto.randomUUID()}`
 <div {...attributes} data-slot="carousel" data-layout={layout}>
   <div id={trackId} data-slot="carousel-track" class="m3-focus-ring" role="group"
     aria-roledescription="carousel" aria-label={ariaLabelAttribute ?? ariaLabel} tabindex="0">
-    <slot />
+    <div data-slot="carousel-scroll-content">
+      <div data-slot="carousel-stage"><slot /></div>
+    </div>
   </div>
   <div data-slot="carousel-controls">
     <IconButton data-carousel-prev variant="tonal" ariaLabel={previousLabel} aria-controls={trackId}>

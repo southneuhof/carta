@@ -12,7 +12,6 @@ export interface CarouselKeylines {
   width: number
   frameWidth: number
   cellWidth: number
-  leadingInset: number
   states: KeylineState[]
 }
 
@@ -37,7 +36,6 @@ export function measureCarouselKeylines(layout: KeylineLayout, width: number, co
   )
   const frameWidth = (remaining - (largeCount - 1) * gap) / largeCount
   const cellWidth = Math.min(width, Math.max(1, Math.round(frameWidth + gap)))
-  const leadingInset = centered ? (width - cellWidth) / 2 : 0
 
   const states = Array.from({ length: Math.max(0, count - largeCount + 1) }, (_, index) => {
     let first = index
@@ -63,7 +61,7 @@ export function measureCarouselKeylines(layout: KeylineLayout, width: number, co
     return { first, spans }
   })
 
-  return { width, frameWidth, cellWidth, leadingInset, states }
+  return { width, frameWidth, cellWidth, states }
 }
 
 export function carouselSpan(state: KeylineState, index: number, width: number): Span {

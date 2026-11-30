@@ -65,6 +65,32 @@ function carouselFrame(item: Element) {
   return frame
 }
 
+it.each(['multi-browse', 'hero', 'center-aligned-hero'] as const)(
+  'keeps existing frames in place until their new %s sizes are ready', async layout => {
+    mount(() => h(Carousel, { layout, ariaLabel: 'Trail photos', style: 'width: 360px' },
+      () => ['Lake', 'Forest', 'Ridge', 'Meadow'].map(label => h(CarouselItem, { ariaLabel: label }, () => label)),
+    ))
+
+    const trackLocator = page.getByRole('group', { name: 'Trail photos' })
+    const track = trackLocator.element()
+    if (!(track instanceof HTMLElement)) throw new Error('Carousel track is missing')
+    await expect.element(page.getByRole('button', { name: 'Next item' })).toHaveAttribute('aria-disabled', 'false')
+
+    const lake = carouselFrame(trackLocator.getByRole('group', { name: 'Lake' }).element())
+    const before = lake.getBoundingClientRect()
+    track.style.scrollSnapType = 'none'
+    try {
+      track.scrollTo({ left: 24, behavior: 'instant' })
+      expect(track.scrollLeft).toBe(24)
+      expect(lake.getBoundingClientRect().left).toBeCloseTo(before.left, 0)
+      expect(lake.getBoundingClientRect().width).toBeCloseTo(before.width, 0)
+      await expect.poll(() => lake.getBoundingClientRect().width).toBeLessThan(before.width - 1)
+    } finally {
+      track.style.removeProperty('scroll-snap-type')
+    }
+  },
+)
+
 it('resizes the same preview during a scroll and makes it the large item at the next stop', async () => {
   mount(() => h(Carousel, { ariaLabel: 'Trail photos', style: 'width: 360px' },
     () => ['Lake', 'Forest', 'Ridge', 'Meadow', 'Falls'].map(label => h(CarouselItem, { ariaLabel: label }, () => label)),
@@ -100,7 +126,7 @@ it('resizes the same preview during a scroll and makes it the large item at the 
   const restOffset = offset()
   track.style.scrollSnapType = 'none'
   try {
-    track.scrollTo({ left: (forest.getBoundingClientRect().left - large.left) / 2, behavior: 'instant' })
+    track.scrollTo({ left: large.width / 2, behavior: 'instant' })
     await expect.poll(() => forestFrame.getBoundingClientRect().width).toBeGreaterThan(medium.width + 1)
     expect(forestFrame.getBoundingClientRect().width).toBeLessThan(large.width - 1)
     expect(Math.abs(offset() - restOffset)).toBeGreaterThan(1)

@@ -44,9 +44,9 @@ const frameProperties = [
 ]
 const trackProperties = [
   '--m3-carousel-cell-size',
-  '--m3-carousel-leading-inset',
-  '--m3-carousel-trailing-inset',
   '--m3-carousel-frame-size',
+  '--m3-carousel-viewport-size',
+  '--m3-carousel-scroll-content-size',
 ]
 
 function clamp(value: number, min: number, max: number) {
@@ -61,10 +61,18 @@ function nearestStop(stops: number[], position: number) {
 
 export function bindCarouselNavigation(root: HTMLElement): () => void {
   const viewport = root.querySelector<HTMLElement>(':scope > [data-slot="carousel-track"]')
+  const content = viewport?.querySelector<HTMLElement>(':scope > [data-slot="carousel-scroll-content"]')
+  const visibleStage = content?.querySelector<HTMLElement>(':scope > [data-slot="carousel-stage"]')
   const window = root.ownerDocument.defaultView
-  if (!viewport || !window) return () => {}
+  if (!viewport || !content || !visibleStage || !window) return () => {}
   const track = viewport
+  const scrollContent = content
+  const stage = visibleStage
   const view = window
+
+  const snapStops = root.ownerDocument.createElement('div')
+  snapStops.dataset.slot = 'carousel-snap-stops'
+  snapStops.setAttribute('aria-hidden', 'true')
   const previous = root.querySelector<HTMLElement>(':scope > [data-slot="carousel-controls"] > [data-carousel-prev]')
   const next = root.querySelector<HTMLElement>(':scope > [data-slot="carousel-controls"] > [data-carousel-next]')
   const reducedMotion = view.matchMedia('(prefers-reduced-motion: reduce)')
@@ -94,6 +102,11 @@ export function bindCarouselNavigation(root: HTMLElement): () => void {
     frame.removeAttribute('data-carousel-label-visible')
   }
 
+  function setSnapStopCount(count: number) {
+    while (snapStops.childElementCount < count) snapStops.append(root.ownerDocument.createElement('div'))
+    while (snapStops.childElementCount > count) snapStops.lastElementChild?.remove()
+  }
+
   function render() {
     const { keylines, direction } = geometry
     if (keylines && track.clientWidth !== keylines.width) return
@@ -120,12 +133,11 @@ export function bindCarouselNavigation(root: HTMLElement): () => void {
       const to = carouselSpan(upper, index, keylines.width)
       const start = from.start + (to.start - from.start) * progress
       const width = from.width + (to.width - from.width) * progress
-      const cellStart = keylines.leadingInset + index * keylines.cellWidth
       const scale = width / keylines.frameWidth
       const bias = reducedMotion.matches ? 0.5 : clamp((start + width / 2) / keylines.width, 0.35, 0.65)
       const mediaOffset = (width - keylines.frameWidth) * bias
       const labelOpacity = clamp((width - 104) / 48, 0, 1)
-      frame.style.setProperty('--m3-carousel-frame-offset', `${direction * (offset + start - cellStart)}px`)
+      frame.style.setProperty('--m3-carousel-frame-offset', `${direction * start}px`)
       frame.style.setProperty('--m3-carousel-frame-scale', String(scale))
       frame.style.setProperty('--m3-carousel-frame-inverse', String(scale > 0 ? 1 / scale : 1))
       frame.style.setProperty('--m3-carousel-media-offset', `${direction * mediaOffset}px`)
@@ -159,12 +171,12 @@ export function bindCarouselNavigation(root: HTMLElement): () => void {
     const direction = strategy.kind !== 'vertical' && view.getComputedStyle(track).direction === 'rtl' ? -1 : 1
     const changedDirection = direction !== geometry.direction
     root.toggleAttribute('data-carousel-rtl', direction === -1)
-    items = Array.from(track.querySelectorAll<HTMLElement>(':scope > [data-slot="carousel-item"]'), element => ({
+    items = Array.from(stage.querySelectorAll<HTMLElement>(':scope > [data-slot="carousel-item"]'), element => ({
       element,
       frame: element.querySelector<HTMLElement>(':scope > [data-slot="carousel-item-frame"]'),
     }))
     for (const item of observedItems) {
-      if (item.parentElement === track) continue
+      if (item.parentElement === stage) continue
       resize.unobserve(item)
       observedItems.delete(item)
     }
@@ -177,16 +189,19 @@ export function bindCarouselNavigation(root: HTMLElement): () => void {
     const keylines = strategy.kind === 'keylines' && track.clientWidth > 0 && items.length
       ? strategy.measure(track.clientWidth, items.length) : null
     if (keylines) {
-      const { width, cellWidth, frameWidth, leadingInset, states } = keylines
-      const trailingInset = width - (items.length - states.length + 1) * cellWidth - leadingInset
+      const { width, cellWidth, frameWidth, states } = keylines
+      const end = (states.length - 1) * cellWidth
+      setSnapStopCount(states.length)
+      if (!snapStops.parentElement) scrollContent.prepend(snapStops)
       track.setAttribute('data-carousel-keylines', '')
       track.style.setProperty('--m3-carousel-cell-size', `${cellWidth}px`)
-      track.style.setProperty('--m3-carousel-leading-inset', `${leadingInset}px`)
-      track.style.setProperty('--m3-carousel-trailing-inset', `${Math.max(0, trailingInset)}px`)
       track.style.setProperty('--m3-carousel-frame-size', `${frameWidth}px`)
+      track.style.setProperty('--m3-carousel-viewport-size', `${width}px`)
+      track.style.setProperty('--m3-carousel-scroll-content-size', `${width + end}px`)
       const stops = states.map((_, index) => index * cellWidth)
-      geometry = { strategy, direction, end: stops.at(-1) ?? 0, stops, keylines }
+      geometry = { strategy, direction, end, stops, keylines }
     } else {
+      snapStops.remove()
       track.removeAttribute('data-carousel-keylines')
       for (const property of trackProperties) track.style.removeProperty(property)
       for (const frame of paintedFrames) clearFrame(frame)
@@ -307,7 +322,7 @@ export function bindCarouselNavigation(root: HTMLElement): () => void {
   for (let ancestor = root.parentElement; ancestor; ancestor = ancestor.parentElement) {
     mutation.observe(ancestor, { attributes: true, attributeFilter: ['dir'] })
   }
-  mutation.observe(track, { childList: true })
+  mutation.observe(stage, { childList: true })
   resize.observe(track)
   refresh()
   reducedMotion.addEventListener('change', queueRender, { signal })
@@ -333,6 +348,7 @@ export function bindCarouselNavigation(root: HTMLElement): () => void {
     view.clearTimeout(clickTimeout)
     listeners.abort()
     if (drag && track.hasPointerCapture(drag.id)) track.releasePointerCapture(drag.id)
+    snapStops.remove()
     track.removeAttribute('data-carousel-dragging')
     track.removeAttribute('data-carousel-keylines')
     for (const property of trackProperties) track.style.removeProperty(property)

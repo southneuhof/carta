@@ -41,7 +41,9 @@ defineSlots<{ default?: () => unknown }>()
       :aria-label="ariaLabel"
       tabindex="0"
     >
-      <slot />
+      <div data-slot="carousel-scroll-content">
+        <div data-slot="carousel-stage"><slot /></div>
+      </div>
     </div>
     <div data-slot="carousel-controls">
       <IconButton data-carousel-prev variant="tonal" :ariaLabel="previousLabel" v-bind="{ 'aria-controls': trackId }">

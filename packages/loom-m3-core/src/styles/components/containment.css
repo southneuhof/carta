@@ -743,7 +743,11 @@
     scrollbar-width: none;
   }
 
-  :where([data-slot="carousel-track"] > [data-slot="carousel-item"]) {
+  :where([data-slot="carousel-scroll-content"], [data-slot="carousel-stage"]) {
+    display: contents;
+  }
+
+  :where([data-slot="carousel-stage"] > [data-slot="carousel-item"]) {
     box-sizing: border-box;
     flex: 0 0 var(--m3-carousel-size);
     min-inline-size: 0;
@@ -751,7 +755,7 @@
     scroll-snap-align: start;
   }
 
-  :where([data-slot="carousel"][data-layout="center-aligned-hero"] > [data-slot="carousel-track"]:not([data-carousel-keylines]) > [data-slot="carousel-item"]) {
+  :where([data-slot="carousel"][data-layout="center-aligned-hero"] > [data-slot="carousel-track"]:not([data-carousel-keylines]) > [data-slot="carousel-scroll-content"] > [data-slot="carousel-stage"] > [data-slot="carousel-item"]) {
     scroll-snap-align: center;
   }
 
@@ -764,7 +768,7 @@
     scroll-snap-type: none;
   }
 
-  :where([data-slot="carousel"][data-layout="uncontained-multi-aspect"] > [data-slot="carousel-track"] > [data-slot="carousel-item"]) {
+  :where([data-slot="carousel"][data-layout="uncontained-multi-aspect"] > [data-slot="carousel-track"] > [data-slot="carousel-scroll-content"] > [data-slot="carousel-stage"] > [data-slot="carousel-item"]) {
     flex-basis: auto;
     min-inline-size: calc(var(--m3-carousel-height) * 9 / 16);
     max-inline-size: calc(var(--m3-carousel-height) * 16 / 9);
@@ -787,7 +791,7 @@
     scroll-snap-type: y mandatory;
   }
 
-  :where([data-slot="carousel"][data-layout="full-screen"] > [data-slot="carousel-track"] > [data-slot="carousel-item"]) {
+  :where([data-slot="carousel"][data-layout="full-screen"] > [data-slot="carousel-track"] > [data-slot="carousel-scroll-content"] > [data-slot="carousel-stage"] > [data-slot="carousel-item"]) {
     scroll-snap-stop: always;
   }
 
@@ -799,7 +803,7 @@
     border-radius: var(--md-sys-shape-corner-extra-large);
   }
 
-  :where([data-slot="carousel"][data-layout="full-screen"] > [data-slot="carousel-track"] > [data-slot="carousel-item"] > [data-slot="carousel-item-frame"]) {
+  :where([data-slot="carousel"][data-layout="full-screen"] > [data-slot="carousel-track"] > [data-slot="carousel-scroll-content"] > [data-slot="carousel-stage"] > [data-slot="carousel-item"] > [data-slot="carousel-item-frame"]) {
     border-radius: 0;
   }
 
@@ -826,29 +830,66 @@
 
   :where([data-slot="carousel-track"][data-carousel-keylines]) {
     column-gap: 0;
-    padding-inline: var(--m3-carousel-leading-inset) var(--m3-carousel-trailing-inset);
-    scroll-padding-inline: var(--m3-carousel-leading-inset) 0;
+    padding-inline: 0;
+    scroll-padding-inline: 0;
   }
 
-  :where([data-slot="carousel-track"][data-carousel-keylines] > [data-slot="carousel-item"]) {
-    flex-basis: var(--m3-carousel-cell-size);
+  :where([data-carousel-keylines] > [data-slot="carousel-scroll-content"]) {
+    display: block;
+    position: relative;
+    flex: 0 0 var(--m3-carousel-scroll-content-size);
   }
 
-  :where([data-slot="carousel"]:is([data-layout="hero"], [data-layout="center-aligned-hero"]) > [data-slot="carousel-track"] > [data-slot="carousel-item"]) {
+  :where([data-carousel-keylines] > [data-slot="carousel-scroll-content"] > [data-slot="carousel-stage"]) {
+    display: block;
+    position: sticky;
+    inset-inline-start: 0;
+    inline-size: var(--m3-carousel-viewport-size);
+    block-size: var(--m3-carousel-height);
+    overflow: clip;
+  }
+
+  :where([data-slot="carousel-snap-stops"]) {
+    display: flex;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+
+    & > div {
+      flex: 0 0 var(--m3-carousel-cell-size);
+      scroll-snap-align: start;
+    }
+  }
+
+  :where(
+    [data-slot="carousel"]:is([data-layout="hero"], [data-layout="center-aligned-hero"]) > [data-slot="carousel-track"] > [data-slot="carousel-scroll-content"] > [data-slot="carousel-stage"] > [data-slot="carousel-item"],
+    [data-slot="carousel"]:is([data-layout="hero"], [data-layout="center-aligned-hero"]) > [data-slot="carousel-track"] > [data-slot="carousel-scroll-content"] > [data-slot="carousel-snap-stops"] > div
+  ) {
     scroll-snap-stop: always;
   }
 
-  :where([data-slot="carousel-track"][data-carousel-keylines] > [data-slot="carousel-item"] > [data-slot="carousel-item-frame"]) {
+  :where([data-carousel-keylines] > [data-slot="carousel-scroll-content"] > [data-slot="carousel-stage"] > [data-slot="carousel-item"]) {
+    position: absolute;
+    inset: 0;
+    scroll-snap-align: none;
+    pointer-events: none;
+  }
+
+  :where([data-carousel-keylines] > [data-slot="carousel-scroll-content"] > [data-slot="carousel-stage"] > [data-slot="carousel-item"] > [data-slot="carousel-item-frame"]) {
     --m3-carousel-frame-offset: 0px;
     --m3-carousel-frame-scale: 0;
     --m3-carousel-frame-inverse: 1;
     --m3-carousel-media-offset: 0px;
     --m3-carousel-label-opacity: 0;
     --m3-carousel-radius: var(--md-sys-shape-corner-extra-large);
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: 0;
     inline-size: var(--m3-carousel-frame-size);
     border-radius: min(50%, calc(var(--m3-carousel-radius) * var(--m3-carousel-frame-inverse))) / var(--m3-carousel-radius);
     transform: translateX(var(--m3-carousel-frame-offset)) scaleX(var(--m3-carousel-frame-scale));
     transform-origin: var(--m3-carousel-transform-origin);
+    pointer-events: auto;
 
     & > :where([data-slot="carousel-item-visual"], [data-slot="carousel-item-label"]) {
       transform-origin: var(--m3-carousel-transform-origin);
