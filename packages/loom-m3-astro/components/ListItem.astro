@@ -5,6 +5,7 @@ import type { ActionAttributes } from './action-attributes'
 interface Props extends Omit<ActionAttributes, 'value'> {
   as?: 'div' | 'li' | 'button' | 'a'
   lines?: ListItemLines
+  variant?: 'standard' | 'segmented'
   interactive?: boolean
   selected?: boolean
   value?: string | number
@@ -14,6 +15,7 @@ const {
   href,
   as: Tag = href === undefined ? 'li' : 'a',
   lines = 1,
+  variant = 'standard',
   interactive,
   selected,
   disabled,
@@ -34,6 +36,7 @@ const {
   aria-pressed={ariaPressed ?? (Tag === 'button' ? selected : undefined)}
   data-slot="list-item"
   data-lines={lines}
+  data-variant={variant}
   data-interactive={interactive ? '' : undefined}
   data-selected={selected === undefined ? undefined : String(selected)}
   data-disabled={disabled ? '' : undefined}

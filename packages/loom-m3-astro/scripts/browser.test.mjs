@@ -15,7 +15,7 @@ async function openPage(browser, origin, path, options) {
   const errors = []
   page.on('pageerror', error => errors.push(error))
   page.on('response', response => {
-    if (response.request().resourceType() === 'script') {
+    if (response.request().resourceType() === 'script' && !scripts.has(response.url())) {
       scripts.set(response.url(), response)
     }
   })
@@ -28,10 +28,10 @@ async function scriptSizes(scripts) {
   let gzip = 0
   for (const [url, response] of scripts) {
     assert.ok(response.ok(), url)
-    const body = await response.body()
+    const path = new URL(url).pathname.slice(1)
+    const body = await readFile(new URL(`dist/${path}`, root))
     raw += body.length
     gzip += gzipSync(body).length
-    const path = new URL(url).pathname.slice(1)
     const map = JSON.parse(await readFile(new URL(`dist/${path}.map`, root), 'utf8'))
     assert.ok(map.sources.every(source => !/\/(?:vue|@vue|reka(?:-ui))\//.test(source)), path)
   }
@@ -435,6 +435,36 @@ const families = {
     const disabled = page.getByRole('slider', { name: 'Disabled volume' })
     assert.equal(await disabled.isDisabled(), true)
     assert.equal(await disabled.inputValue(), '30')
+
+    const geometry = id => page.locator(`#${id} [data-slot="slider-track"]`).evaluate(el => {
+      const track = el.getBoundingClientRect()
+      const fill = el.querySelector('[data-slot="slider-range"]').getBoundingClientRect()
+      return [fill.left - track.left, fill.width, track.bottom - fill.bottom, fill.height]
+    })
+    const balance = page.getByRole('slider', { name: 'Balance', exact: true })
+    assert.deepEqual((await geometry('balance')).slice(0, 2), [75, 75])
+    await balance.press('Home')
+    assert.deepEqual((await geometry('balance')).slice(0, 2), [0, 150])
+    await balance.press('End')
+    assert.deepEqual((await geometry('balance')).slice(0, 2), [150, 150])
+    const stopColors = await page.locator('#balance [data-slot="slider-stop"]').evaluateAll(stops =>
+      stops.map(stop => getComputedStyle(stop).backgroundColor))
+    assert.equal(new Set(stopColors.slice(0, 4)).size, 1)
+    assert.equal(new Set(stopColors.slice(4)).size, 1)
+    assert.notEqual(stopColors[0], stopColors[4])
+    const vertical = page.getByRole('slider', { name: 'Vertical balance' })
+    assert.deepEqual((await geometry('vertical-balance')).slice(2), [72, 36])
+    await vertical.press('Home')
+    assert.deepEqual((await geometry('vertical-balance')).slice(2), [0, 72])
+    assert.deepEqual((await geometry('centered-range')).slice(0, 2), [60, 150])
+
+    for (const [size, height] of [['xs', 16], ['sm', 24], ['md', 40], ['lg', 56], ['xl', 96]]) {
+      const track = page.locator(`#size-${size} [data-slot="slider-track"]`)
+      assert.equal(await track.evaluate(el => el.offsetHeight), height)
+      assert.equal(await track.locator('[data-slot="slider-inset-icon"]').isVisible(), height >= 40)
+    }
+    await page.getByRole('slider', { name: 'md' }).press('Home')
+    assert.equal(await page.locator('#size-md [data-slot="slider-inset-icon"]').isVisible(), false)
   },
   snackbar: async page => {
     const notice = page.locator('#archive-notice')
@@ -718,5 +748,262 @@ test('C5 families work through their published entries', async t => {
       assert.deepEqual([...new URL(page.url()).searchParams], [['action', value]])
     }
     assert.deepEqual(errors, [])
+  })
+})
+
+const expressiveFamilies = {
+  'app-bar': async page => {
+    const centered = page.locator('header').filter({ hasText: 'Reading list' })
+    const left = await centered.getByRole('button', { name: 'Back' }).boundingBox()
+    const right = await centered.getByRole('button', { name: 'Share' }).boundingBox()
+    const bounds = await centered.boundingBox()
+    assert.ok(bounds.x + bounds.width - right.x > left.x + left.width - bounds.x)
+    const title = await centered.getByText('Reading list').boundingBox()
+    assert.ok(Math.abs(title.x + title.width / 2 - bounds.x - bounds.width / 2) < 1)
+    assert.equal(await centered.getByText('Title prop').count(), 0)
+    await page.getByRole('searchbox', { name: 'Find a book' }).fill('Birds')
+    assert.equal(await page.getByText('Search title').count(), 0)
+
+    const small = await page.locator('header').filter({ hasText: 'Library' }).first().boundingBox()
+    const medium = await page.locator('#reading-pane header').boundingBox()
+    const large = await page.locator('#archive-pane header').boundingBox()
+    assert.deepEqual([small.height, medium.height, large.height], [64, 120, 152])
+    for (const [id, text, shift] of [['reading-pane', 'Book collection', 56], ['archive-pane', 'Archive', 88]]) {
+      const pane = page.locator(`#${id}`)
+      const heading = pane.locator('header').getByText(text, { exact: true })
+      const expandedTop = (await heading.boundingBox()).y - (await pane.boundingBox()).y
+      const bar = pane.locator('header')
+      const expandedColor = await bar.evaluate(el => getComputedStyle(el).backgroundColor)
+      await pane.hover({ position: { x: 200, y: 200 } })
+      await page.mouse.wheel(0, 200)
+      await page.waitForFunction(({ id, shift }) => {
+        const pane = document.getElementById(id)
+        return Math.abs(pane.querySelector('header').getBoundingClientRect().top + shift - pane.getBoundingClientRect().top) < 1
+      }, { id, shift })
+      assert.ok((await heading.boundingBox()).y - (await pane.boundingBox()).y < expandedTop)
+      assert.match(await bar.evaluate(el => getComputedStyle(el).clipPath), new RegExp(`^inset\\(${shift}px`))
+      assert.notEqual(await bar.evaluate(el => getComputedStyle(el).backgroundColor), expandedColor)
+      await page.mouse.wheel(0, -300)
+      await page.waitForFunction(id => document.getElementById(id).scrollTop === 0, id)
+      await page.waitForFunction(({ id, expandedTop }) => {
+        const pane = document.getElementById(id)
+        return Math.abs(pane.querySelector('[data-slot="app-bar-title"]').getBoundingClientRect().top - pane.getBoundingClientRect().top - expandedTop) < 1
+      }, { id, expandedTop })
+    }
+  },
+  carousel: async page => {
+    const track = name => page.getByRole('group', { name, exact: true })
+    const root = name => page.locator('[data-slot="carousel"]').filter({ has: track(name) })
+    const width = name => track(name).getByRole('group', { name: 'Oak' }).evaluate(el => el.offsetWidth)
+    const widths = await Promise.all(['uncontained', 'multi-browse', 'center-aligned-hero', 'hero', 'full-screen'].map(width))
+    assert.ok(widths.every((size, index) => index === 0 || size > widths[index - 1]))
+    assert.equal(widths.at(-1), await track('full-screen').evaluate(el => el.clientWidth))
+
+    for (const [name, forwardKey, reverseKey] of [
+      ['multi-browse', 'ArrowRight', 'ArrowLeft'],
+      ['center-aligned-hero', 'ArrowLeft', 'ArrowRight'],
+    ]) {
+      const viewport = track(name)
+      const previous = root(name).getByRole('button', { name: 'Previous item' })
+      const next = root(name).getByRole('button', { name: 'Next item' })
+      await previous.and(page.locator('[aria-disabled="true"]')).waitFor({ state: 'attached' })
+      assert.equal(await next.isEnabled(), true)
+      await viewport.press(forwardKey)
+      const second = await viewport.getByRole('group', { name: 'Cedar' }).boundingBox()
+      const frame = await viewport.boundingBox()
+      const offset = name === 'multi-browse' ? second.x - frame.x : second.x + second.width / 2 - frame.x - frame.width / 2
+      assert.ok(Math.abs(offset) < 1, `${name} snap offset ${offset}px`)
+      await viewport.press(reverseKey)
+      await previous.and(page.locator('[aria-disabled="true"]')).waitFor()
+      await viewport.press('End')
+      await next.and(page.locator('[aria-disabled="true"]')).waitFor()
+      assert.equal(await previous.isEnabled(), true)
+      await viewport.press('Home')
+      await previous.and(page.locator('[aria-disabled="true"]')).waitFor()
+      await next.click()
+      await previous.and(page.locator('[aria-disabled="false"]')).waitFor()
+    }
+  },
+  'search-view': async page => {
+    const trigger = page.getByRole('button', { name: 'Search library' })
+    const docked = page.getByRole('dialog', { name: 'Library search' })
+    const input = docked.getByRole('searchbox', { name: 'Library search' })
+    assert.equal(await page.getByRole('button', { name: 'Search locked collection' }).isDisabled(), true)
+    await trigger.press('Enter')
+    await focusIs(input)
+    const openerBounds = await trigger.boundingBox()
+    const dockedBounds = await docked.boundingBox()
+    assert.ok(Math.abs(dockedBounds.x - openerBounds.x) < 2)
+    assert.ok(dockedBounds.y >= openerBounds.y + openerBounds.height)
+    assert.ok(dockedBounds.width < page.viewportSize().width)
+
+    await docked.getByRole('button', { name: 'Find books' }).waitFor()
+    await input.fill('Birds')
+    await docked.getByRole('button', { name: 'Clear search' }).getByText('×').click()
+    assert.equal(await input.inputValue(), '')
+    await focusIs(input)
+    await input.fill('Moss')
+    await page.keyboard.press('Escape')
+    await docked.waitFor({ state: 'hidden' })
+    await focusIs(trigger)
+    await trigger.click()
+    await focusIs(input)
+    assert.equal(await input.inputValue(), 'Moss')
+    await page.mouse.click(12, 12)
+    await docked.waitFor({ state: 'hidden' })
+    await focusIs(trigger)
+
+    const archive = page.getByText('Search archive', { exact: true })
+    const fullScreen = page.getByRole('dialog', { name: 'Archive search' })
+    await archive.press('Enter')
+    const archiveInput = fullScreen.getByRole('searchbox', { name: 'Archive search' })
+    await focusIs(archiveInput)
+    assert.equal(await archiveInput.inputValue(), 'Maps')
+    const { width, height } = page.viewportSize()
+    await page.waitForFunction(el => el.getBoundingClientRect().top === 0, await fullScreen.elementHandle())
+    assert.deepEqual(await fullScreen.boundingBox(), { x: 0, y: 0, width, height })
+    await fullScreen.getByRole('button', { name: 'Clear search' }).locator('svg').waitFor()
+    await fullScreen.getByRole('link', { name: 'Browse archive' }).press('Tab')
+    const close = fullScreen.getByRole('button', { name: 'Close search' })
+    await focusIs(close)
+    await close.press('Space')
+    await fullScreen.waitFor({ state: 'hidden' })
+    await focusIs(archive)
+
+    await trigger.click()
+    await input.fill('Forest moss')
+    await Promise.all([
+      page.waitForURL(url => url.searchParams.get('q') === 'Forest moss'),
+      input.press('Enter'),
+    ])
+  },
+  'expressive-variants': async page => {
+    for (const [name, background, color] of [
+      ['Create draft', 'rgb(234, 221, 255)', 'rgb(33, 0, 93)'],
+      ['Create note', 'rgb(103, 80, 164)', 'rgb(255, 255, 255)'],
+      ['Create list', 'rgb(98, 91, 113)', 'rgb(255, 255, 255)'],
+      ['Create collection', 'rgb(125, 82, 96)', 'rgb(255, 255, 255)'],
+    ]) {
+      const fab = page.getByRole('button', { name })
+      assert.deepEqual(await fab.evaluate(el => {
+        const css = getComputedStyle(el)
+        return [css.backgroundColor, css.color]
+      }), [background, color])
+    }
+
+    const progress = name => page.getByRole('progressbar', { name })
+    const wave = name => progress(name).locator('path')
+    assert.equal(await progress('Upload').getAttribute('aria-valuenow'), '42')
+    assert.equal(await progress('Upload').getAttribute('aria-valuemax'), '60')
+    assert.ok(await wave('Upload').evaluate(el => el.getTotalLength() > 100))
+    assert.equal(await wave('Upload').getAttribute('stroke-dasharray'), '70 100')
+    assert.equal(await progress('Sync').getAttribute('aria-valuenow'), null)
+    assert.equal(await wave('Sync').evaluate(el => getComputedStyle(el.closest('svg')).animationName), 'm3-circular-spin')
+    assert.equal(await wave('Idle').count(), 0)
+    assert.equal(await progress('Finished').locator('circle').count(), 0)
+    assert.equal(await progress('Download').locator('circle').count(), 2)
+
+    const [standard, first, second] = await page.getByRole('listitem').evaluateAll(items => items.map(el => {
+      const css = getComputedStyle(el)
+      return [css.backgroundColor, css.borderTopLeftRadius, css.borderBottomLeftRadius, css.marginTop]
+    }))
+    assert.deepEqual(first.slice(1, 3), ['16px', '4px'])
+    assert.deepEqual(second.slice(1), ['4px', '16px', '2px'])
+    assert.notEqual(first[0], standard[0])
+
+    const catalog = page.getByRole('navigation', { name: 'Library sections' }).getByRole('link', { name: 'Catalog' })
+    assert.equal(await catalog.evaluate(el => getComputedStyle(el).flexDirection), 'row')
+    const viewport = page.viewportSize()
+    await page.setViewportSize({ ...viewport, width: 375 })
+    assert.equal(await catalog.evaluate(el => getComputedStyle(el).flexDirection), 'column')
+    await page.setViewportSize(viewport)
+
+    const railTrigger = page.getByRole('button', { name: 'Open library navigation' })
+    const railDialog = page.getByRole('dialog', { name: 'Library navigation' })
+    const closeRail = railDialog.getByRole('button', { name: 'Close library navigation' })
+    await railTrigger.press('Enter')
+    await focusIs(closeRail)
+    const rail = railDialog.getByRole('navigation')
+    await page.waitForFunction(el => el.getBoundingClientRect().left === 0, await rail.elementHandle())
+    const railBounds = await rail.boundingBox()
+    assert.equal(railBounds.x, 0)
+    assert.equal(railBounds.height, viewport.height)
+    assert.ok(railBounds.width > 96)
+    await page.keyboard.press('Shift+Tab')
+    await focusIs(rail.getByRole('link', { name: 'Catalog' }))
+    await page.keyboard.press('Escape')
+    await railDialog.waitFor({ state: 'hidden' })
+    await focusIs(railTrigger)
+    await railTrigger.click()
+    await closeRail.click()
+    await railDialog.waitFor({ state: 'hidden' })
+    await focusIs(railTrigger)
+    await railTrigger.click()
+    await focusIs(closeRail)
+    await page.mouse.click(viewport.width - 12, 12)
+    await railDialog.waitFor({ state: 'hidden' })
+    await focusIs(railTrigger)
+
+    const tablist = page.getByRole('tablist', { name: 'Account sections' })
+    const firstTab = tablist.getByRole('tab', { name: 'Overview' })
+    const lastTab = tablist.getByRole('tab', { name: 'Account' })
+    const start = await tablist.evaluate(el => el.scrollLeft)
+    await firstTab.press('End')
+    await focusIs(lastTab)
+    await page.getByRole('tabpanel', { name: 'Account' }).waitFor()
+    const tabBounds = await lastTab.boundingBox()
+    const listBounds = await tablist.boundingBox()
+    assert.ok(tabBounds.x + tabBounds.width <= listBounds.x + listBounds.width)
+    assert.ok(await tablist.evaluate((el, offset) => el.scrollLeft > offset, start))
+
+    const format = await page.getByRole('group', { name: 'Formatting' }).boundingBox()
+    const note = await page.getByRole('button', { name: 'Add a note' }).boundingBox()
+    assert.equal(Math.round(note.x - format.x - format.width), 8)
+    const editing = await page.getByRole('group', { name: 'Editing' }).boundingBox()
+    const revision = await page.getByRole('button', { name: 'Add a revision' }).boundingBox()
+    assert.equal(Math.round(revision.y - editing.y - editing.height), 8)
+  },
+}
+
+test('C6 families and variants work through their published entries', async t => {
+  const server = await preview({ root: fileURLToPath(root), server: { host: '127.0.0.1', port: 0 } })
+  t.after(() => server.stop())
+  const origin = `http://127.0.0.1:${server.server.address().port}`
+  const browser = await chromium.launch()
+  t.after(() => browser.close())
+
+  for (const [family, run] of Object.entries(expressiveFamilies)) {
+    await t.test(family, async t => {
+      const { page, scripts, errors } = await openPage(browser, origin, `/${family}/`)
+      t.after(() => page.close())
+      await run(page)
+      const { raw, gzip } = await scriptSizes(scripts)
+      const inline = await page.locator('script[type="module"]:not([src])').allTextContents()
+      const inlineRaw = inline.reduce((total, script) => total + Buffer.byteLength(script), 0)
+      const inlineGzip = inline.reduce((total, script) => total + gzipSync(script).length, 0)
+      t.diagnostic(`${family}: ${raw + inlineRaw} B raw, ${gzip + inlineGzip} B gzip`)
+      assert.deepEqual(errors, [])
+    })
+  }
+
+  await t.test('app bar, carousel and the search link retain static behavior', async t => {
+    const appBar = await openPage(browser, origin, '/app-bar/', { javaScriptEnabled: false })
+    const carousel = await openPage(browser, origin, '/carousel/', { javaScriptEnabled: false })
+    const search = await openPage(browser, origin, '/search-view/', { javaScriptEnabled: false })
+    t.after(() => Promise.all([appBar.page.close(), carousel.page.close(), search.page.close()]))
+    const bar = appBar.page.locator('#reading-pane header')
+    assert.equal(await bar.evaluate(el => getComputedStyle(el).clipPath), 'none')
+    await bar.getByText('Twenty titles').waitFor()
+    const viewport = carousel.page.getByRole('group', { name: 'full-screen' })
+    assert.equal(await viewport.evaluate(el => getComputedStyle(el).scrollSnapType), 'x mandatory')
+    await viewport.press('ArrowRight')
+    const end = Date.now() + 2000
+    while (Date.now() < end && !await viewport.evaluate(el => el.scrollLeft === el.clientWidth)) {
+      await new Promise(resolve => setTimeout(resolve, 40))
+    }
+    assert.equal(await viewport.evaluate(el => el.scrollLeft), await viewport.evaluate(el => el.clientWidth))
+    await search.page.getByRole('link', { name: 'Search archive' }).click()
+    assert.equal(new URL(search.page.url()).pathname, '/static/')
+    assert.equal(appBar.scripts.size + carousel.scripts.size + search.scripts.size, 0)
   })
 })

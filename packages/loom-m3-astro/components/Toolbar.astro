@@ -10,16 +10,27 @@ interface Props extends HTMLAttributes<'div'> {
 
 const { variant = 'floating', color = 'standard', orientation = 'horizontal', ...attributes } = Astro.props
 ---
-<div
-  role="group"
-  {...attributes}
-  data-slot="toolbar"
-  data-variant={variant}
-  data-color={color}
-  data-orientation={orientation}
->
-  <slot />
-</div>
+{(() => {
+  const toolbar = (
+    <div
+      role="group"
+      {...attributes}
+      data-slot="toolbar"
+      data-variant={variant}
+      data-color={color}
+      data-orientation={orientation}
+    >
+      <slot />
+    </div>
+  )
+
+  return Astro.slots.has('action') ? (
+    <div data-slot="toolbar-with-fab" data-orientation={orientation}>
+      {toolbar}
+      <div data-slot="toolbar-fab"><slot name="action" /></div>
+    </div>
+  ) : toolbar
+})()}
 
 <script>
   import './ripple'

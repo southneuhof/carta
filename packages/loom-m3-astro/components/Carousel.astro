@@ -1,0 +1,47 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+import type { CarouselLayout } from '@southneuhof/loom-m3-core'
+import IconButton from './IconButton.astro'
+
+interface Props extends HTMLAttributes<'div'> {
+  layout?: CarouselLayout
+  ariaLabel?: string
+  previousLabel?: string
+  nextLabel?: string
+}
+
+const {
+  layout = 'multi-browse',
+  ariaLabel = 'Carousel',
+  previousLabel = 'Previous item',
+  nextLabel = 'Next item',
+  'aria-label': ariaLabelAttribute,
+  ...attributes
+} = Astro.props
+const trackId = `m3-carousel-${crypto.randomUUID()}`
+---
+<div {...attributes} data-slot="carousel" data-layout={layout}>
+  <div id={trackId} data-slot="carousel-track" class="m3-focus-ring" role="group"
+    aria-roledescription="carousel" aria-label={ariaLabelAttribute ?? ariaLabel} tabindex="0">
+    <slot />
+  </div>
+  <div data-slot="carousel-controls">
+    <IconButton data-carousel-prev variant="tonal" ariaLabel={previousLabel} aria-controls={trackId}>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="m15 6-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </IconButton>
+    <IconButton data-carousel-next variant="tonal" ariaLabel={nextLabel} aria-controls={trackId}>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </IconButton>
+  </div>
+</div>
+
+<script>
+  import { bindCarouselNavigation } from '@southneuhof/loom-m3-core/dom/carousel.ts'
+  import { bindOnPage } from './bind-on-page'
+
+  bindOnPage('[data-slot="carousel"]', bindCarouselNavigation)
+</script>

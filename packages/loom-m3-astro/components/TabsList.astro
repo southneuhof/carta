@@ -1,12 +1,18 @@
 ---
 import './tabs.css'
 import type { HTMLAttributes } from 'astro/types'
-interface Props extends HTMLAttributes<'div'> {}
+interface Props extends HTMLAttributes<'div'> {
+  scrollable?: boolean
+}
 
-const { ...attributes } = Astro.props
+const { scrollable, ...attributes } = Astro.props
 ---
 
-<ui-tabs-list {...attributes} data-slot="tabs-list">
+<ui-tabs-list {...attributes} data-slot="tabs-list" data-scrollable={scrollable ? '' : undefined}>
   <slot />
   <ui-tabs-indicator data-slot="tabs-indicator" aria-hidden="true"></ui-tabs-indicator>
 </ui-tabs-list>
+
+<script>
+  import './tabs-scroll'
+</script>

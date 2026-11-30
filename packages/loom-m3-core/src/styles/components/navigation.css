@@ -557,8 +557,8 @@
 @layer components {
   :where([data-slot="app-bar"]) {
     --m3-app-bar-collapse-range: 0px;
-    --m3-app-bar-title-size: var(--md-sys-typescale-title-large-size);
-    --m3-app-bar-title-line-height: var(--md-sys-typescale-title-large-line-height);
+    --m3-app-bar-title-size: 22px;
+    --m3-app-bar-title-line-height: 28px;
 
     box-sizing: border-box;
     position: sticky;
@@ -596,14 +596,14 @@
 
   :where([data-slot="app-bar"][data-variant="medium-flexible"]) {
     --m3-app-bar-collapse-range: 56px;
-    --m3-app-bar-title-size: var(--md-sys-typescale-headline-small-size);
-    --m3-app-bar-title-line-height: var(--md-sys-typescale-headline-small-line-height);
+    --m3-app-bar-title-size: 24px;
+    --m3-app-bar-title-line-height: 32px;
   }
 
   :where([data-slot="app-bar"][data-variant="large-flexible"]) {
     --m3-app-bar-collapse-range: 88px;
-    --m3-app-bar-title-size: var(--md-sys-typescale-headline-large-size);
-    --m3-app-bar-title-line-height: var(--md-sys-typescale-headline-large-line-height);
+    --m3-app-bar-title-size: 32px;
+    --m3-app-bar-title-line-height: 40px;
   }
 
   :where([data-slot="app-bar"][data-variant="search"]) {
@@ -645,12 +645,12 @@
   }
 
   :where([data-slot="app-bar-title"]) {
-    font: var(--md-sys-typescale-title-large-weight) var(--m3-app-bar-title-size) / var(--m3-app-bar-title-line-height) var(--md-ref-typeface-brand);
+    font: 400 var(--m3-app-bar-title-size) / var(--m3-app-bar-title-line-height) var(--md-ref-typeface-brand);
   }
 
   :where([data-slot="app-bar-subtitle"]) {
     color: var(--md-sys-color-on-surface-variant);
-    font: var(--md-sys-typescale-body-medium-weight) var(--md-sys-typescale-body-medium-size) / var(--md-sys-typescale-body-medium-line-height) var(--md-ref-typeface-plain);
+    font: 400 14px / 20px var(--md-ref-typeface-plain);
   }
 
   :where([data-slot="app-bar"]:is([data-variant="medium-flexible"], [data-variant="large-flexible"])) {
@@ -664,8 +664,8 @@
     }
 
     &:where([data-collapsed]) > :where([data-slot="app-bar-heading"]) {
-      --m3-app-bar-title-size: var(--md-sys-typescale-title-large-size);
-      --m3-app-bar-title-line-height: var(--md-sys-typescale-title-large-line-height);
+      --m3-app-bar-title-size: 22px;
+      --m3-app-bar-title-line-height: 28px;
       translate: 0 var(--m3-app-bar-shift, 0px);
     }
   }

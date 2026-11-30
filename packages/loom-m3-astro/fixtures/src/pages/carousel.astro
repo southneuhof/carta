@@ -1,0 +1,28 @@
+---
+import '../fixture.css'
+import Carousel from '@southneuhof/loom-m3-astro/components/Carousel'
+import CarouselItem from '@southneuhof/loom-m3-astro/components/CarouselItem.astro'
+import type { CarouselLayout } from '@southneuhof/loom-m3-core'
+
+const layouts = ['multi-browse', 'uncontained', 'hero', 'center-aligned-hero', 'full-screen'] satisfies CarouselLayout[]
+const slides = ['Oak', 'Cedar', 'Birch', 'Pine']
+---
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8" /><title>Carousels</title></head>
+  <body>
+    <main>
+      {layouts.map(layout => (
+        <Carousel {layout} ariaLabel={layout} dir={layout === 'center-aligned-hero' ? 'rtl' : 'ltr'} style="width: 100%">
+          {slides.map(slide => (
+            <CarouselItem ariaLabel={slide}>
+              <div style="display: grid; place-items: center; min-height: 96px; background: var(--md-sys-color-secondary-container)">
+                {slide}
+              </div>
+            </CarouselItem>
+          ))}
+        </Carousel>
+      ))}
+    </main>
+  </body>
+</html>

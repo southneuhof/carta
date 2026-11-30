@@ -1,28 +1,54 @@
 ---
+import './hidden.css'
+import './sdk-slots.css'
 import type { HTMLAttributes } from 'astro/types'
 import type { NavigationRailAlignment } from '@southneuhof/loom-m3-core'
 
 interface Props extends HTMLAttributes<'nav'> {
   align?: NavigationRailAlignment
   expanded?: boolean
+  modal?: boolean
   ariaLabel?: string
 }
 
-const { align = 'top', expanded, ariaLabel = 'Primary navigation', 'aria-label': ariaLabelAttribute, ...attributes } = Astro.props
+const { align = 'top', expanded, modal, ariaLabel = 'Primary navigation', 'aria-label': ariaLabelAttribute, ...attributes } = Astro.props
+const label = ariaLabelAttribute ?? ariaLabel
+const dialogId = modal ? `m3-rail-${crypto.randomUUID()}` : undefined
 ---
-<nav
-  {...attributes}
-  aria-label={ariaLabelAttribute ?? ariaLabel}
-  data-slot="navigation-rail"
-  data-align={align}
-  data-expanded={expanded ? '' : undefined}
->
-  {Astro.slots.has('header') && <div data-slot="navigation-rail-header"><slot name="header" /></div>}
-  <div data-slot="navigation-rail-items"><slot /></div>
-  {Astro.slots.has('footer') && <div data-slot="navigation-rail-footer"><slot name="footer" /></div>}
-</nav>
+{(() => {
+  const rail = (
+    <nav
+      {...attributes}
+      aria-label={label}
+      data-slot="navigation-rail"
+      data-align={align}
+      data-expanded={modal || expanded ? '' : undefined}
+      data-modal={modal ? '' : undefined}
+      data-rail-dialog={dialogId}
+    >
+      {Astro.slots.has('header') && <div data-slot="navigation-rail-header"><slot name="header" /></div>}
+      <div data-slot="navigation-rail-items"><slot /></div>
+      {Astro.slots.has('footer') && <div data-slot="navigation-rail-footer"><slot name="footer" /></div>}
+    </nav>
+  )
+
+  return modal ? (
+    <loom-sdk-slots>
+      <ui-dialog id={dialogId} default-open={expanded} modal="true">
+        {Astro.slots.has('trigger') && <ui-dialog-trigger><slot name="trigger" /></ui-dialog-trigger>}
+        <ui-dialog-backdrop data-slot="dialog-overlay" data-loom-slot="dialog-overlay" hidden></ui-dialog-backdrop>
+        <ui-dialog-content aria-label={label} dir={attributes.dir} data-slot="dialog-content"
+          data-variant="navigation-rail" final-focus="trigger" hidden>
+          {rail}
+        </ui-dialog-content>
+      </ui-dialog>
+    </loom-sdk-slots>
+  ) : rail
+})()}
 
 <script>
+  import '@ui-sdk/web/dialog'
+  import './sdk-slots'
   import './ripple'
   import './navigation-rail-expand'
 </script>

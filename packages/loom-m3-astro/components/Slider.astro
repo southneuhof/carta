@@ -1,7 +1,7 @@
 ---
 import './sdk-slots.css'
 import type { HTMLAttributes } from 'astro/types'
-import type { Orientation } from '@southneuhof/loom-m3-core'
+import type { ActionSize, Orientation } from '@southneuhof/loom-m3-core'
 
 interface Props extends HTMLAttributes<'div'> {
   min?: number
@@ -13,14 +13,18 @@ interface Props extends HTMLAttributes<'div'> {
   showStops?: boolean
   showValueIndicator?: boolean
   orientation?: Orientation
+  size?: ActionSize
+  centered?: boolean
   ariaLabel?: string
 }
 
 const {
   min = 0, max = 100, step = 1, modelValue = [min], disabled, showStops,
-  showValueIndicator = true, orientation = 'horizontal', ariaLabel, ...attributes
+  showValueIndicator = true, orientation = 'horizontal', size = 'xs', centered, ariaLabel, ...attributes
 } = Astro.props
 const values = (modelValue.length ? modelValue : [min]).map(value => Math.max(min, Math.min(max, value)))
+const centeredTrack = centered && values.length === 1
+const insetIcon = Astro.slots.has('inset-icon')
 const steps = (max - min) / step
 const stops = showStops && steps > 0 && steps <= 25
   ? Array.from({ length: Math.floor(steps + 1e-10) + 1 }, (_, index) => ({
@@ -30,22 +34,33 @@ const stops = showStops && steps > 0 && steps <= 25
   : []
 const start = values.length > 1 ? Math.min(...values) : min
 const end = Math.max(...values)
+const center = (min + max) / 2
+const activeStart = centeredTrack ? Math.min(center, end) : start
+const activeEnd = centeredTrack ? Math.max(center, end) : end
 const percent = (value: number) => max > min ? (value - min) / (max - min) * 100 : 0
 const horizontal = orientation === 'horizontal'
 ---
 <loom-sdk-slots>
   <loom-slider-display>
     <ui-slider {...attributes} data-slot="slider" min={min} max={max} step={step} default-value={values.join('/')}
-      orientation={orientation} data-orientation={orientation} disabled={disabled} data-disabled={disabled ? '' : undefined}>
+      orientation={orientation} data-orientation={orientation} disabled={disabled} data-disabled={disabled ? '' : undefined}
+      data-size={size} data-centered={centeredTrack ? '' : undefined}>
       <ui-slider-control as-child>
         <div class="slider-control">
           <ui-slider-track data-slot="slider-track">
-            <ui-slider-indicator data-slot="slider-range" data-loom-slot="slider-range"
+            <ui-slider-indicator data-slot={centeredTrack ? undefined : 'slider-range'}
+              data-loom-slot={centeredTrack ? undefined : 'slider-range'}
+              data-inset-icon={!centeredTrack && values.length === 1 && insetIcon ? '' : undefined}
+              class:list={[centeredTrack && 'slider-centered-indicator']}
               style={{ '--slider-indicator-start': `${percent(start)}%`, '--slider-indicator-size': `${percent(end) - percent(start)}%` }}
-            ></ui-slider-indicator>
+            >
+              {centeredTrack ? <div data-slot="slider-range"></div> : insetIcon && (
+                <span data-slot="slider-inset-icon" aria-hidden="true"><slot name="inset-icon" /></span>
+              )}
+            </ui-slider-indicator>
             {stops.map(({ value, offset }) => (
               <span data-slot="slider-stop" data-value={value} aria-hidden="true"
-                data-active={value >= start && value <= end ? '' : undefined}
+                data-active={value >= activeStart && value <= activeEnd ? '' : undefined}
                 style={horizontal ? { insetInlineStart: offset } : { bottom: offset }}></span>
             ))}
           </ui-slider-track>
@@ -72,11 +87,17 @@ const horizontal = orientation === 'horizontal'
     flex: 1;
     height: 100%;
   }
-  [data-slot="slider-range"] {
+  [data-orientation="vertical"] :is(ui-slider-control, .slider-control) {
+    flex-direction: column;
+  }
+  .slider-centered-indicator {
+    display: contents;
+  }
+  ui-slider-indicator[data-slot="slider-range"] {
     inset-inline-start: var(--slider-indicator-start);
     inline-size: var(--slider-indicator-size);
   }
-  [data-orientation="vertical"] [data-slot="slider-range"] {
+  [data-orientation="vertical"] ui-slider-indicator[data-slot="slider-range"] {
     inset-inline-start: 0;
     inset-block-end: var(--slider-indicator-start);
     inline-size: 100%;

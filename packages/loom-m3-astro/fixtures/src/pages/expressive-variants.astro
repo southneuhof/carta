@@ -1,0 +1,63 @@
+---
+import '../fixture.css'
+import {
+  Button, CircularProgress, Fab, ListItem, NavigationBar, NavigationRail, Tabs, TabsContent, TabsList, TabsTrigger, Toolbar,
+} from '@southneuhof/loom-m3-astro'
+
+const tabs = ['Overview', 'Catalog', 'New releases', 'Course reserves', 'Interlibrary loans', 'Account']
+---
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8" /><title>Expressive variants</title></head>
+  <body>
+    <main>
+      <div aria-label="Create actions" role="group">
+        <Fab ariaLabel="Create draft">+</Fab>
+        <Fab color="solid-primary" ariaLabel="Create note">+</Fab>
+        <Fab color="solid-secondary" ariaLabel="Create list">+</Fab>
+        <Fab color="solid-tertiary" ariaLabel="Create collection">+</Fab>
+      </div>
+      <div>
+        <CircularProgress ariaLabel="Upload" wavy value={42} max={60} size={60} strokeWidth={6} />
+        <CircularProgress ariaLabel="Sync" wavy />
+        <CircularProgress ariaLabel="Idle" wavy value={0} />
+        <CircularProgress ariaLabel="Finished" wavy value={100} />
+        <CircularProgress ariaLabel="Download" value={25} />
+      </div>
+      <ul style="width: 100%; padding: 0">
+        <ListItem>Standard account</ListItem>
+        <ListItem variant="segmented">Saved items</ListItem>
+        <ListItem variant="segmented">Reading history</ListItem>
+      </ul>
+      <NavigationBar ariaLabel="Library sections" itemLayout="horizontal-medium" style="width: 100%">
+        <a href="#catalog" data-slot="navigation-bar-item" aria-current="page">
+          <span data-slot="navigation-bar-item-indicator" aria-hidden="true">◫</span>
+          <span data-slot="navigation-bar-item-label">Catalog</span>
+        </a>
+      </NavigationBar>
+      <NavigationRail ariaLabel="Library navigation" modal>
+        <Button slot="trigger">Open library navigation</Button>
+        <button slot="header" type="button" data-slot="navigation-rail-toggle">Close library navigation</button>
+        <a href="#catalog" data-slot="navigation-rail-item">
+          <span data-slot="navigation-rail-item-indicator" aria-hidden="true">◫</span>
+          <span data-slot="navigation-rail-item-label">Catalog</span>
+        </a>
+      </NavigationRail>
+      <Button>Outside the navigation</Button>
+      <Tabs defaultValue="Overview" style="width: 280px; max-width: 100%">
+        <TabsList scrollable aria-label="Account sections">
+          {tabs.map(tab => <TabsTrigger value={tab}>{tab}</TabsTrigger>)}
+        </TabsList>
+        {tabs.map(tab => <TabsContent value={tab}>{tab} details</TabsContent>)}
+      </Tabs>
+      <Toolbar aria-label="Formatting">
+        <Button>Bold</Button>
+        <Fab slot="action" ariaLabel="Add a note">+</Fab>
+      </Toolbar>
+      <Toolbar aria-label="Editing" orientation="vertical">
+        <Button>Undo</Button>
+        <Fab slot="action" ariaLabel="Add a revision">+</Fab>
+      </Toolbar>
+    </main>
+  </body>
+</html>

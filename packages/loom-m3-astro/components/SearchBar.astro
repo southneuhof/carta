@@ -4,6 +4,7 @@ import type { HTMLAttributes } from 'astro/types'
 interface Props extends Omit<HTMLAttributes<'input'>, 'type'> {
   ariaLabel?: string
   inputClass?: string
+  clearable?: boolean
 }
 
 const {
@@ -11,6 +12,7 @@ const {
   ariaLabel,
   class: className,
   inputClass,
+  clearable,
   'aria-label': ariaLabelAttribute,
   'aria-labelledby': labelledBy,
   ...attributes
@@ -33,9 +35,35 @@ const {
     aria-labelledby={labelledBy}
     data-slot="search-bar-input"
   />
+  {clearable && (
+    <button type="button" aria-label="Clear search" disabled={attributes.disabled} data-slot="search-bar-clear">
+      <slot name="clear-icon">
+        <svg data-slot="search-bar-clear-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </slot>
+    </button>
+  )}
   {Astro.slots.has('trailing') && <span data-slot="search-bar-trailing"><slot name="trailing" /></span>}
 </div>
 
+<style>
+  [data-slot="search-bar-input"]:placeholder-shown + [data-slot="search-bar-clear"] {
+    display: none;
+  }
+</style>
+
 <script>
   import './ripple'
+
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented || !(event.target instanceof Element)) return
+    const clear = event.target.closest('button[data-slot="search-bar-clear"]')
+    if (!(clear instanceof HTMLButtonElement) || clear.disabled) return
+    const input = clear.previousElementSibling
+    if (!(input instanceof HTMLInputElement) || input.disabled) return
+    input.value = ''
+    input.focus()
+    input.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true }))
+  })
 </script>

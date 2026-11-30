@@ -1,6 +1,9 @@
 ---
 import '../fixture.css'
 import { Slider } from '@southneuhof/loom-m3-astro'
+import type { ActionSize } from '@southneuhof/loom-m3-core'
+
+const sizes = ['xs', 'sm', 'md', 'lg', 'xl'] satisfies ActionSize[]
 ---
 <!doctype html>
 <html lang="en">
@@ -10,6 +13,16 @@ import { Slider } from '@southneuhof/loom-m3-astro'
   <Slider ariaLabel="Volume" modelValue={[20]} step={10} showStops />
   <Slider ariaLabel="Price" modelValue={[20, 70]} step={10} showStops />
   <Slider ariaLabel="Disabled volume" modelValue={[30]} disabled />
+  <Slider id="balance" ariaLabel="Balance" min={-20} max={20} step={5} modelValue={[-10]} centered showStops />
+  <Slider id="vertical-balance" ariaLabel="Vertical balance" orientation="vertical" modelValue={[75]} step={25} centered />
+  <Slider id="centered-range" ariaLabel="Centered range" modelValue={[20, 70]} step={10} centered />
+  {sizes.map(size => (
+    <Slider id={`size-${size}`} ariaLabel={size} {size} modelValue={[60]} step={5}>
+      <svg slot="inset-icon" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M3 9h4l5-4v14l-5-4H3z" />
+      </svg>
+    </Slider>
+  ))}
 </div>
   </main></body>
 </html>

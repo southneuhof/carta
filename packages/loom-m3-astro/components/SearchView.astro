@@ -1,0 +1,103 @@
+---
+import './hidden.css'
+import './sdk-slots.css'
+import type { HTMLAttributes } from 'astro/types'
+import type { SearchViewVariant } from '@southneuhof/loom-m3-core'
+import SearchBar from './SearchBar.astro'
+
+interface Props extends HTMLAttributes<'div'> {
+  variant?: SearchViewVariant
+  defaultOpen?: boolean
+  placeholder?: string
+  ariaLabel?: string
+  triggerLabel?: string
+  closeLabel?: string
+  clearable?: boolean
+  disabled?: boolean
+  name?: string
+  value?: string
+  form?: string
+  required?: boolean
+}
+
+const {
+  variant = 'docked', defaultOpen, placeholder = 'Search', ariaLabel = 'Search',
+  triggerLabel = 'Search', closeLabel = 'Close search', clearable = true, disabled,
+  name, value, form, required, class: className, style,
+  'aria-label': ariaLabelAttribute, 'aria-labelledby': labelledBy, ...attributes
+} = Astro.props
+const docked = variant === 'docked'
+const Root = docked ? 'ui-popover' : 'ui-dialog'
+const Trigger = docked ? 'ui-popover-trigger' : 'ui-dialog-trigger'
+const Content = docked ? 'ui-popover-content' : 'ui-dialog-content'
+const Close = docked ? 'ui-popover-close' : 'ui-dialog-close'
+const label = ariaLabelAttribute ?? ariaLabel
+const labelId = labelledBy ?? `m3-search-view-${crypto.randomUUID()}`
+---
+<loom-sdk-slots>
+  <Root default-open={defaultOpen}>
+    <Trigger disabled={disabled} data-search-view-trigger>
+      <slot name="trigger">
+        <button type="button" data-slot="search-view-trigger" data-loom-slot="search-view-trigger" class="m3-state-layer m3-focus-ring" disabled={disabled}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="5.5" stroke="currentColor" stroke-width="2" />
+            <path d="m15 15 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          {triggerLabel}
+        </button>
+      </slot>
+    </Trigger>
+    <Content {...attributes} data-slot={docked ? 'popover-content' : 'dialog-content'}
+      data-variant={docked ? undefined : 'fullscreen'} class:list={[docked && 'search-view-popover']}
+      aria-label={label} aria-labelledby={labelId} align={docked ? 'start' : undefined} side-offset={docked ? 4 : undefined}
+      initial-focus='[data-slot="search-bar-input"]' final-focus="trigger" keep-mounted hidden>
+      <div data-slot="search-view" data-variant={variant} class={className} {style}>
+        <div data-slot="search-view-header">
+          {!labelledBy && <span id={labelId} hidden>{label}</span>}
+          <Close>
+            <button type="button" data-slot="search-view-close" data-loom-slot="search-view-close" class="m3-state-layer m3-focus-ring" aria-label={closeLabel}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="m12 5-7 7 7 7M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </Close>
+          <SearchBar {placeholder} ariaLabel={label} {clearable} {disabled} {name} {value} {form} {required}>
+            <slot name="trailing" slot={Astro.slots.has('trailing') ? 'trailing' : 'default'} />
+            <slot name="clear-icon" slot={Astro.slots.has('clear-icon') ? 'clear-icon' : 'default'} />
+          </SearchBar>
+        </div>
+        {Astro.slots.has('default') && <div data-slot="search-view-results"><slot /></div>}
+      </div>
+    </Content>
+  </Root>
+</loom-sdk-slots>
+
+<style>
+  .search-view-popover {
+    overflow: visible;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+  ui-dialog-content > [data-slot="search-view"] {
+    position: relative;
+    flex: 1;
+  }
+</style>
+
+<script>
+  import './sdk-slots'
+  import '@ui-sdk/web/dialog'
+  import '@ui-sdk/web/popover'
+  import { bindOnPage } from './bind-on-page'
+  import './ripple'
+
+  bindOnPage('[data-search-view-trigger]', trigger => {
+    const preventFallback = (event: MouseEvent) => {
+      if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+      if (event.target instanceof Element && event.target.closest('a[href]')) event.preventDefault()
+    }
+    trigger.addEventListener('click', preventFallback)
+    return () => trigger.removeEventListener('click', preventFallback)
+  })
+</script>

@@ -7,9 +7,12 @@ import { Carousel, CarouselItem } from '../carousel'
 import { SearchView } from '../search-view'
 import { mount } from './mount'
 
-it('collapses the app bar in its scroll container and keeps its action at the top', async () => {
+it.each([
+  { variant: 'medium-flexible', fontSize: '24px', lineHeight: '32px' },
+  { variant: 'large-flexible', fontSize: '32px', lineHeight: '40px' },
+] as const)('collapses the $variant app bar and keeps its action at the top', async ({ variant, fontSize, lineHeight }) => {
   mount(() => h('section', { 'aria-label': 'Trail guide', style: 'height: 260px; overflow: auto' }, [
-    h(AppBar, { variant: 'large-flexible', title: 'Trail guide', subtitle: 'Lake district' }, {
+    h(AppBar, { variant, title: 'Trail guide', subtitle: 'Lake district' }, {
       navigation: () => h(Button, () => 'Back'),
     }),
     h('div', { style: 'height: 620px' }, 'Trail information'),
@@ -17,21 +20,28 @@ it('collapses the app bar in its scroll container and keeps its action at the to
 
   const scrollport = page.getByRole('region', { name: 'Trail guide' }).element()
   const action = page.getByRole('button', { name: 'Back' }).element()
-  const bar = page.getByText('Lake district').element().closest('header')
+  const title = page.getByText('Trail guide', { exact: true })
+  const subtitle = page.getByText('Lake district')
+  const bar = subtitle.element().closest('header')
   if (!bar) throw new Error('App bar is missing')
   const expandedHeight = bar.getBoundingClientRect().height
   const actionTop = action.getBoundingClientRect().top
   const background = getComputedStyle(bar).backgroundColor
 
+  await expect.element(title).toHaveStyle({ fontSize, lineHeight, fontWeight: '400' })
+  await expect.element(subtitle).toHaveStyle({ fontSize: '14px', lineHeight: '20px', fontWeight: '400' })
+
   scrollport.scrollTop = 160
   await expect.poll(() => bar.getBoundingClientRect().bottom - scrollport.getBoundingClientRect().top).toBeCloseTo(64)
   expect(expandedHeight).toBeGreaterThan(64)
-  expect(action.getBoundingClientRect().top).toBeCloseTo(actionTop)
-  expect(getComputedStyle(bar).backgroundColor).not.toBe(background)
+  await expect.poll(() => action.getBoundingClientRect().top).toBeCloseTo(actionTop)
+  await expect.poll(() => getComputedStyle(bar).backgroundColor).not.toBe(background)
+  await expect.element(title).toHaveStyle({ fontSize: '22px', lineHeight: '28px' })
 
   scrollport.scrollTop = 0
   await expect.poll(() => action.getBoundingClientRect().top).toBeCloseTo(actionTop)
   await expect.poll(() => getComputedStyle(bar).backgroundColor).toBe(background)
+  await expect.element(title).toHaveStyle({ fontSize, lineHeight })
 })
 
 it('centers a title between unequal navigation and action groups', () => {

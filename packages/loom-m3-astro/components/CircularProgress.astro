@@ -7,6 +7,7 @@ interface Props extends HTMLAttributes<'svg'> {
   max?: number
   size?: number
   strokeWidth?: number
+  wavy?: boolean
   ariaLabel?: string
 }
 
@@ -15,6 +16,7 @@ const {
   max = 100,
   size = 48,
   strokeWidth = 4,
+  wavy,
   ariaLabel = 'Progress',
   'aria-label': ariaLabelAttribute,
   ...attributes
@@ -23,6 +25,7 @@ const maximum = progressMax(max)
 const value = progressValue(input, maximum)
 const center = size / 2
 const radius = Math.max(0, (size - strokeWidth) / 2)
+const percent = value === null ? 30 : value / maximum * 100
 ---
 <svg
   {...attributes}
@@ -32,6 +35,7 @@ const radius = Math.max(0, (size - strokeWidth) / 2)
   aria-valuemax={maximum}
   aria-valuenow={value ?? undefined}
   data-slot="circular-progress"
+  data-wavy={wavy ? '' : undefined}
   data-state={value === null ? 'indeterminate' : value === maximum ? 'complete' : 'loading'}
   width={size}
   height={size}
@@ -39,16 +43,30 @@ const radius = Math.max(0, (size - strokeWidth) / 2)
   stroke-width={strokeWidth}
   fill="none"
 >
-  <circle data-slot="circular-progress-track" cx={center} cy={center} r={radius} />
-  {value !== 0 && (
-    <circle
-      data-slot="circular-progress-indicator"
-      cx={center}
-      cy={center}
-      r={radius}
-      pathLength={100}
-      stroke-dasharray={value === null ? '30 70' : 100}
-      stroke-dashoffset={value === null ? 0 : 100 - value / maximum * 100}
-    />
+  {wavy ? (
+    <svg data-slot="circular-progress-wave-ring" viewBox="0 0 44 44" aria-hidden="true"
+      style={{ '--m3-circular-progress-stroke': `${strokeWidth}px` }}>
+      {percent < 94 && <circle data-slot="circular-progress-track" pathLength={100}
+        stroke-dasharray={percent ? `${94 - percent} 100` : undefined}
+        stroke-dashoffset={percent ? -(percent + 3) : undefined}
+        vector-effect="non-scaling-stroke" />}
+      {percent > 0 && <path data-slot="circular-progress-indicator" pathLength={100}
+        stroke-dasharray={`${percent} 100`} vector-effect="non-scaling-stroke" />}
+    </svg>
+  ) : (
+    <>
+      <circle data-slot="circular-progress-track" cx={center} cy={center} r={radius} />
+      {value !== 0 && (
+        <circle
+          data-slot="circular-progress-indicator"
+          cx={center}
+          cy={center}
+          r={radius}
+          pathLength={100}
+          stroke-dasharray={value === null ? '30 70' : 100}
+          stroke-dashoffset={value === null ? 0 : 100 - percent}
+        />
+      )}
+    </>
   )}
 </svg>

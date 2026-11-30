@@ -15,7 +15,10 @@
           { "file": "packages/loom-m3-vue/src/index.ts", "match": "export \\* from '\\./components/app-bar'" },
           { "file": "packages/loom-m3-vue/src/components/app-bar/AppBar.vue", "match": "\\binterface\\s+AppBarProps\\b[^\\{]*\\{[^}]*\\bvariant\\??\\s*:\\s*AppBarVariant\\b[\\s\\S]*data-slot=\"app-bar\"\\s+[:](?:data-variant)=\"variant\"" }
         ],
-        "astro": { "file": "packages/loom-m3-astro/components/AppBar.astro", "match": "\\binterface\\s+Props\\b[^\\{]*\\{[^}]*\\bvariant\\??\\s*:\\s*AppBarVariant\\b(?=[\\s\\S]*\\bdata-slot=\"app-bar\")(?=[\\s\\S]*\\bdata-variant=\\{variant\\})" }
+        "astro": [
+          { "file": "packages/loom-m3-astro/components/AppBar.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\?\\s*:\\s*AppBarVariant\\b(?=[\\s\\S]*?<header\\b[^>]*\\bdata-slot=\"app-bar\"\\s+\\bdata-variant=\\{variant\\})(?=[\\s\\S]*?\\bdata-slot=\"app-bar-navigation\"[\\s\\S]*?\\bdata-slot=\"app-bar-title\"[\\s\\S]*?\\bdata-slot=\"app-bar-actions\")(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+\\{\\s*bindAppBarScroll\\s*\\}\\s*from\\s*'@southneuhof/loom-m3-core/dom/app-bar\\.ts')(?=[\\s\\S]*?\\bbindOnPage\\('\\[data-slot=\"app-bar\"\\]',\\s*bindAppBarScroll\\))(?=[\\s\\S]*?\\bdata-slot=\"app-bar-heading\"[\\s\\S]*?\\bdata-slot=\"app-bar-subtitle\")" },
+          { "file": "packages/loom-m3-astro/index.ts", "match": "export \\{ default as AppBar \\} from '\\./components/AppBar\\.astro'" }
+        ]
       },
       {
         "id": "center-aligned",
@@ -24,7 +27,7 @@
           { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "\\[data-slot=\"app-bar\"\\]\\[data-variant=\"center-aligned\"\\]\\)\\s*\\{" }
         ],
         "vue": { "file": "packages/loom-m3-vue/src/components/app-bar/AppBar.vue", "match": "\\binterface\\s+AppBarProps\\b[^\\{]*\\{[^}]*\\bvariant\\??\\s*:\\s*AppBarVariant\\b[\\s\\S]*data-slot=\"app-bar\"\\s+[:](?:data-variant)=\"variant\"" },
-        "astro": { "file": "packages/loom-m3-astro/components/AppBar.astro", "match": "\\binterface\\s+Props\\b[^\\{]*\\{[^}]*\\bvariant\\??\\s*:\\s*AppBarVariant\\b(?=[\\s\\S]*\\bdata-slot=\"app-bar\")(?=[\\s\\S]*\\bdata-variant=\\{variant\\})" }
+        "astro": { "file": "packages/loom-m3-astro/components/AppBar.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\?\\s*:\\s*AppBarVariant\\b(?=[\\s\\S]*?<header\\b[^>]*\\bdata-slot=\"app-bar\"\\s+\\bdata-variant=\\{variant\\})(?=[\\s\\S]*?\\bdata-slot=\"app-bar-navigation\"[\\s\\S]*?\\bdata-slot=\"app-bar-title\"[\\s\\S]*?\\bdata-slot=\"app-bar-actions\")(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+\\{\\s*bindAppBarScroll\\s*\\}\\s*from\\s*'@southneuhof/loom-m3-core/dom/app-bar\\.ts')(?=[\\s\\S]*?\\bbindOnPage\\('\\[data-slot=\"app-bar\"\\]',\\s*bindAppBarScroll\\))" }
       },
       {
         "id": "medium-flexible",
@@ -33,7 +36,7 @@
           { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "\\[data-slot=\"app-bar\"\\]\\[data-variant=\"medium-flexible\"\\]\\)\\s*\\{" }
         ],
         "vue": { "file": "packages/loom-m3-vue/src/components/app-bar/AppBar.vue", "match": "\\binterface\\s+AppBarProps\\b[^\\{]*\\{[^}]*\\bvariant\\??\\s*:\\s*AppBarVariant\\b[\\s\\S]*data-slot=\"app-bar\"\\s+[:](?:data-variant)=\"variant\"" },
-        "astro": { "file": "packages/loom-m3-astro/components/AppBar.astro", "match": "\\binterface\\s+Props\\b[^\\{]*\\{[^}]*\\bvariant\\??\\s*:\\s*AppBarVariant\\b(?=[\\s\\S]*\\bdata-slot=\"app-bar\")(?=[\\s\\S]*\\bdata-variant=\\{variant\\})" }
+        "astro": { "file": "packages/loom-m3-astro/components/AppBar.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\?\\s*:\\s*AppBarVariant\\b(?=[\\s\\S]*?<header\\b[^>]*\\bdata-slot=\"app-bar\"\\s+\\bdata-variant=\\{variant\\})(?=[\\s\\S]*?\\bdata-slot=\"app-bar-navigation\"[\\s\\S]*?\\bdata-slot=\"app-bar-title\"[\\s\\S]*?\\bdata-slot=\"app-bar-actions\")(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+\\{\\s*bindAppBarScroll\\s*\\}\\s*from\\s*'@southneuhof/loom-m3-core/dom/app-bar\\.ts')(?=[\\s\\S]*?\\bbindOnPage\\('\\[data-slot=\"app-bar\"\\]',\\s*bindAppBarScroll\\))" }
       },
       {
         "id": "large-flexible",
@@ -42,7 +45,7 @@
           { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "\\[data-slot=\"app-bar\"\\]\\[data-variant=\"large-flexible\"\\]\\)\\s*\\{" }
         ],
         "vue": { "file": "packages/loom-m3-vue/src/components/app-bar/AppBar.vue", "match": "\\binterface\\s+AppBarProps\\b[^\\{]*\\{[^}]*\\bvariant\\??\\s*:\\s*AppBarVariant\\b[\\s\\S]*data-slot=\"app-bar\"\\s+[:](?:data-variant)=\"variant\"" },
-        "astro": { "file": "packages/loom-m3-astro/components/AppBar.astro", "match": "\\binterface\\s+Props\\b[^\\{]*\\{[^}]*\\bvariant\\??\\s*:\\s*AppBarVariant\\b(?=[\\s\\S]*\\bdata-slot=\"app-bar\")(?=[\\s\\S]*\\bdata-variant=\\{variant\\})" }
+        "astro": { "file": "packages/loom-m3-astro/components/AppBar.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\?\\s*:\\s*AppBarVariant\\b(?=[\\s\\S]*?<header\\b[^>]*\\bdata-slot=\"app-bar\"\\s+\\bdata-variant=\\{variant\\})(?=[\\s\\S]*?\\bdata-slot=\"app-bar-navigation\"[\\s\\S]*?\\bdata-slot=\"app-bar-title\"[\\s\\S]*?\\bdata-slot=\"app-bar-actions\")(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+\\{\\s*bindAppBarScroll\\s*\\}\\s*from\\s*'@southneuhof/loom-m3-core/dom/app-bar\\.ts')(?=[\\s\\S]*?\\bbindOnPage\\('\\[data-slot=\"app-bar\"\\]',\\s*bindAppBarScroll\\))" }
       },
       {
         "id": "search",
@@ -51,7 +54,7 @@
           { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "\\[data-slot=\"app-bar\"\\]\\[data-variant=\"search\"\\]\\)\\s*\\{" }
         ],
         "vue": { "file": "packages/loom-m3-vue/src/components/app-bar/AppBar.vue", "match": "\\binterface\\s+AppBarProps\\b[^\\{]*\\{[^}]*\\bvariant\\??\\s*:\\s*AppBarVariant\\b[\\s\\S]*data-slot=\"app-bar\"\\s+[:](?:data-variant)=\"variant\"" },
-        "astro": { "file": "packages/loom-m3-astro/components/AppBar.astro", "match": "\\binterface\\s+Props\\b[^\\{]*\\{[^}]*\\bvariant\\??\\s*:\\s*AppBarVariant\\b(?=[\\s\\S]*\\bdata-slot=\"app-bar\")(?=[\\s\\S]*\\bdata-variant=\\{variant\\})" }
+        "astro": { "file": "packages/loom-m3-astro/components/AppBar.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\?\\s*:\\s*AppBarVariant\\b(?=[\\s\\S]*?<header\\b[^>]*\\bdata-slot=\"app-bar\"\\s+\\bdata-variant=\\{variant\\})(?=[\\s\\S]*?\\bdata-slot=\"app-bar-navigation\"[\\s\\S]*?\\bdata-slot=\"app-bar-search\"[\\s\\S]*?\\bdata-slot=\"app-bar-actions\")(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+\\{\\s*bindAppBarScroll\\s*\\}\\s*from\\s*'@southneuhof/loom-m3-core/dom/app-bar\\.ts')(?=[\\s\\S]*?\\bbindOnPage\\('\\[data-slot=\"app-bar\"\\]',\\s*bindAppBarScroll\\))" }
       }
     ]
   },
@@ -194,7 +197,12 @@
           { "file": "packages/loom-m3-vue/src/components/carousel/index.ts", "match": "export \\{ default as CarouselItem \\}" },
           { "file": "packages/loom-m3-vue/src/components/carousel/Carousel.vue", "match": "\\binterface\\s+CarouselProps\\b[^\\{]*\\{[^}]*\\blayout\\??\\s*:\\s*CarouselLayout\\b[\\s\\S]*data-slot=\"carousel\"\\s+[:](?:data-layout)=\"layout\"" }
         ],
-        "astro": { "file": "packages/loom-m3-astro/components/Carousel.astro", "match": "\\binterface\\s+Props\\b[^\\{]*\\{[^}]*\\blayout\\??\\s*:\\s*CarouselLayout\\b(?=[\\s\\S]*\\bdata-slot=\"carousel\")(?=[\\s\\S]*\\bdata-layout=\\{layout\\})" }
+        "astro": [
+          { "file": "packages/loom-m3-astro/components/Carousel.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\blayout\\?\\s*:\\s*CarouselLayout\\b(?=[\\s\\S]*?\\bdata-slot=\"carousel\"\\s+\\bdata-layout=\\{layout\\}[\\s\\S]*?\\bdata-slot=\"carousel-track\"[^>]*\\btabindex=\"0\")(?=[\\s\\S]*?\\bdata-slot=\"carousel-controls\"[\\s\\S]*?<IconButton\\s+data-carousel-prev\\b[\\s\\S]*?<IconButton\\s+data-carousel-next\\b)(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+\\{\\s*bindCarouselNavigation\\s*\\}\\s*from\\s*'@southneuhof/loom-m3-core/dom/carousel\\.ts')(?=[\\s\\S]*?\\bbindOnPage\\('\\[data-slot=\"carousel\"\\]',\\s*bindCarouselNavigation\\))" },
+          { "file": "packages/loom-m3-astro/components/CarouselItem.astro", "match": "<div\\b[^>]*\\bdata-slot=\"carousel-item\"[^>]*aria-roledescription=\\{[^}]*'slide'" },
+          { "file": "packages/loom-m3-astro/index.ts", "match": "export \\{ default as Carousel \\} from '\\./components/Carousel\\.astro'" },
+          { "file": "packages/loom-m3-astro/index.ts", "match": "export \\{ default as CarouselItem \\} from '\\./components/CarouselItem\\.astro'" }
+        ]
       },
       {
         "id": "uncontained",
@@ -203,7 +211,7 @@
           { "file": "packages/loom-m3-core/src/styles/components/containment.css", "match": "\\[data-slot=\"carousel\"\\]\\[data-layout=\"uncontained\"\\]\\)\\s*\\{" }
         ],
         "vue": { "file": "packages/loom-m3-vue/src/components/carousel/Carousel.vue", "match": "\\binterface\\s+CarouselProps\\b[^\\{]*\\{[^}]*\\blayout\\??\\s*:\\s*CarouselLayout\\b[\\s\\S]*data-slot=\"carousel\"\\s+[:](?:data-layout)=\"layout\"" },
-        "astro": { "file": "packages/loom-m3-astro/components/Carousel.astro", "match": "\\binterface\\s+Props\\b[^\\{]*\\{[^}]*\\blayout\\??\\s*:\\s*CarouselLayout\\b(?=[\\s\\S]*\\bdata-slot=\"carousel\")(?=[\\s\\S]*\\bdata-layout=\\{layout\\})" }
+        "astro": { "file": "packages/loom-m3-astro/components/Carousel.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\blayout\\?\\s*:\\s*CarouselLayout\\b(?=[\\s\\S]*?\\bdata-slot=\"carousel\"\\s+\\bdata-layout=\\{layout\\}[\\s\\S]*?\\bdata-slot=\"carousel-track\"[^>]*\\btabindex=\"0\")(?=[\\s\\S]*?\\bdata-slot=\"carousel-controls\"[\\s\\S]*?<IconButton\\s+data-carousel-prev\\b[\\s\\S]*?<IconButton\\s+data-carousel-next\\b)(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+\\{\\s*bindCarouselNavigation\\s*\\}\\s*from\\s*'@southneuhof/loom-m3-core/dom/carousel\\.ts')(?=[\\s\\S]*?\\bbindOnPage\\('\\[data-slot=\"carousel\"\\]',\\s*bindCarouselNavigation\\))" }
       },
       {
         "id": "hero",
@@ -212,7 +220,7 @@
           { "file": "packages/loom-m3-core/src/styles/components/containment.css", "match": "\\[data-slot=\"carousel\"\\]\\[data-layout=\"hero\"\\]\\)\\s*\\{" }
         ],
         "vue": { "file": "packages/loom-m3-vue/src/components/carousel/Carousel.vue", "match": "\\binterface\\s+CarouselProps\\b[^\\{]*\\{[^}]*\\blayout\\??\\s*:\\s*CarouselLayout\\b[\\s\\S]*data-slot=\"carousel\"\\s+[:](?:data-layout)=\"layout\"" },
-        "astro": { "file": "packages/loom-m3-astro/components/Carousel.astro", "match": "\\binterface\\s+Props\\b[^\\{]*\\{[^}]*\\blayout\\??\\s*:\\s*CarouselLayout\\b(?=[\\s\\S]*\\bdata-slot=\"carousel\")(?=[\\s\\S]*\\bdata-layout=\\{layout\\})" }
+        "astro": { "file": "packages/loom-m3-astro/components/Carousel.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\blayout\\?\\s*:\\s*CarouselLayout\\b(?=[\\s\\S]*?\\bdata-slot=\"carousel\"\\s+\\bdata-layout=\\{layout\\}[\\s\\S]*?\\bdata-slot=\"carousel-track\"[^>]*\\btabindex=\"0\")(?=[\\s\\S]*?\\bdata-slot=\"carousel-controls\"[\\s\\S]*?<IconButton\\s+data-carousel-prev\\b[\\s\\S]*?<IconButton\\s+data-carousel-next\\b)(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+\\{\\s*bindCarouselNavigation\\s*\\}\\s*from\\s*'@southneuhof/loom-m3-core/dom/carousel\\.ts')(?=[\\s\\S]*?\\bbindOnPage\\('\\[data-slot=\"carousel\"\\]',\\s*bindCarouselNavigation\\))" }
       },
       {
         "id": "center-aligned-hero",
@@ -221,7 +229,7 @@
           { "file": "packages/loom-m3-core/src/styles/components/containment.css", "match": "\\[data-slot=\"carousel\"\\]\\[data-layout=\"center-aligned-hero\"\\]\\)\\s*\\{" }
         ],
         "vue": { "file": "packages/loom-m3-vue/src/components/carousel/Carousel.vue", "match": "\\binterface\\s+CarouselProps\\b[^\\{]*\\{[^}]*\\blayout\\??\\s*:\\s*CarouselLayout\\b[\\s\\S]*data-slot=\"carousel\"\\s+[:](?:data-layout)=\"layout\"" },
-        "astro": { "file": "packages/loom-m3-astro/components/Carousel.astro", "match": "\\binterface\\s+Props\\b[^\\{]*\\{[^}]*\\blayout\\??\\s*:\\s*CarouselLayout\\b(?=[\\s\\S]*\\bdata-slot=\"carousel\")(?=[\\s\\S]*\\bdata-layout=\\{layout\\})" }
+        "astro": { "file": "packages/loom-m3-astro/components/Carousel.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\blayout\\?\\s*:\\s*CarouselLayout\\b(?=[\\s\\S]*?\\bdata-slot=\"carousel\"\\s+\\bdata-layout=\\{layout\\}[\\s\\S]*?\\bdata-slot=\"carousel-track\"[^>]*\\btabindex=\"0\")(?=[\\s\\S]*?\\bdata-slot=\"carousel-controls\"[\\s\\S]*?<IconButton\\s+data-carousel-prev\\b[\\s\\S]*?<IconButton\\s+data-carousel-next\\b)(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+\\{\\s*bindCarouselNavigation\\s*\\}\\s*from\\s*'@southneuhof/loom-m3-core/dom/carousel\\.ts')(?=[\\s\\S]*?\\bbindOnPage\\('\\[data-slot=\"carousel\"\\]',\\s*bindCarouselNavigation\\))" }
       },
       {
         "id": "full-screen",
@@ -230,7 +238,7 @@
           { "file": "packages/loom-m3-core/src/styles/components/containment.css", "match": "\\[data-slot=\"carousel\"\\]\\[data-layout=\"full-screen\"\\]\\)\\s*\\{" }
         ],
         "vue": { "file": "packages/loom-m3-vue/src/components/carousel/Carousel.vue", "match": "\\binterface\\s+CarouselProps\\b[^\\{]*\\{[^}]*\\blayout\\??\\s*:\\s*CarouselLayout\\b[\\s\\S]*data-slot=\"carousel\"\\s+[:](?:data-layout)=\"layout\"" },
-        "astro": { "file": "packages/loom-m3-astro/components/Carousel.astro", "match": "\\binterface\\s+Props\\b[^\\{]*\\{[^}]*\\blayout\\??\\s*:\\s*CarouselLayout\\b(?=[\\s\\S]*\\bdata-slot=\"carousel\")(?=[\\s\\S]*\\bdata-layout=\\{layout\\})" }
+        "astro": { "file": "packages/loom-m3-astro/components/Carousel.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\blayout\\?\\s*:\\s*CarouselLayout\\b(?=[\\s\\S]*?\\bdata-slot=\"carousel\"\\s+\\bdata-layout=\\{layout\\}[\\s\\S]*?\\bdata-slot=\"carousel-track\"[^>]*\\btabindex=\"0\")(?=[\\s\\S]*?\\bdata-slot=\"carousel-controls\"[\\s\\S]*?<IconButton\\s+data-carousel-prev\\b[\\s\\S]*?<IconButton\\s+data-carousel-next\\b)(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+\\{\\s*bindCarouselNavigation\\s*\\}\\s*from\\s*'@southneuhof/loom-m3-core/dom/carousel\\.ts')(?=[\\s\\S]*?\\bbindOnPage\\('\\[data-slot=\"carousel\"\\]',\\s*bindCarouselNavigation\\))" }
       }
     ]
   },
@@ -323,6 +331,24 @@
           { "file": "packages/loom-m3-vue/src/components/date-picker/DatePicker.vue", "match": "\\bdefine(?:Props|Model|Emits)(?:<|\\()" }
         ],
         "astro": { "file": "packages/loom-m3-astro/components/DatePicker.astro", "match": "\\binterface\\s+Props\\b" }
+      },
+      {
+        "id": "modal-input",
+        "core": [
+          { "file": "packages/loom-m3-core/src/types.ts", "match": "\\bexport type DatePickerMode\\s*=\\s*[^\\r\\n]*'modal-input'" },
+          { "file": "packages/loom-m3-core/src/styles/components/pickers.css", "match": ":where\\(\\[data-slot=\"date-picker-surface\"\\]\\)\\s*\\{" },
+          { "file": "packages/loom-m3-core/src/styles/components/pickers.css", "match": ":where\\(\\[data-slot=\"date-picker-cancel\"\\], \\[data-slot=\"date-picker-confirm\"\\]\\)\\s*\\{" }
+        ],
+        "vue": [
+          { "file": "packages/loom-m3-vue/src/components/date-picker/calendar.ts", "match": "\\bmode\\?:\\s*DatePickerMode\\b" },
+          { "file": "packages/loom-m3-vue/src/components/date-picker/DatePicker.vue", "match": "<DatePickerControl\\s+v-bind=\"\\{ \\.\\.\\.props, \\.\\.\\.\\$attrs \\}\"" },
+          { "file": "packages/loom-m3-vue/src/components/date-picker/DatePickerControl.vue", "match": "(?=[\\s\\S]*?\\bisModal\\s*=\\s*computed\\(\\(\\)\\s*=>\\s*props\\.mode === 'modal' \\|\\| props\\.mode === 'modal-input'\\))(?=[\\s\\S]*?\\bkeyboard\\.value\\s*=\\s*props\\.mode\\s*===\\s*'modal-input')(?=[\\s\\S]*?<DialogContent\\b[^>]*:data-mode=\"mode\"[\\s\\S]*?v-if=\"keyboard\"[^>]*@keydown\\.enter\\.prevent\\.stop=\"confirm\"[\\s\\S]*?<TextField\\s+v-model=\"manualStart\"[\\s\\S]*?@click=\"confirm\"[^>]*>\\s*<button data-slot=\"date-picker-confirm\")(?=[\\s\\S]*?function confirm\\(\\)\\s*\\{\\s*if \\(!candidate\\.value\\) return\\s+modelValue\\.value = candidate\\.value)" }
+        ],
+        "astro": [
+          { "file": "packages/loom-m3-astro/components/DatePicker.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bmode\\?\\s*:\\s*DatePickerMode\\b(?=[\\s\\S]*?<DatePickerControl\\s+\\{\\.\\.\\.Astro\\.props\\})" },
+          { "file": "packages/loom-m3-astro/components/DatePickerControl.astro", "match": "(?=[\\s\\S]*?const modal = mode === 'modal' \\|\\| mode === 'modal-input')(?=[\\s\\S]*?const typed = mode === 'modal-input')(?=[\\s\\S]*?const Popup = modal \\? 'dialog' : 'div')(?=[\\s\\S]*?<Popup\\b[^>]*\\bdata-slot=\\{mode === 'inline' \\? undefined : 'date-picker-surface'\\}[^>]*data-mode=\\{mode\\}[\\s\\S]*?\\{typed\\s*\\?\\s*\\([\\s\\S]*?<input\\s+data-date-draft\\s+type=\"date\"[\\s\\S]*?\\bdata-slot=\"date-picker-confirm\")(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+'\\./date-picker')" },
+          { "file": "packages/loom-m3-astro/components/date-picker.ts", "match": "(?=[\\s\\S]*?popup\\.showModal\\(\\))(?=[\\s\\S]*?confirm\\?\\.addEventListener\\('click', \\(\\) => \\{\\s*if \\(drafts\\.length\\) draft = readDraft\\(\\)\\s*if \\(!draft \\|\\| start\\.disabled\\) return\\s*commit\\(draft\\)\\s*close\\(\\))" }
+        ]
       }
     ]
   },
@@ -379,30 +405,30 @@
       },
       {
         "id": "solid-primary",
-        "core": { "file": "packages/loom-m3-core/src/styles/components/actions.css", "match": "\\[data-slot=\"fab\"\\]\\[data-color=\"solid-primary\"\\]" },
-        "vue": [
-          { "file": "packages/loom-m3-vue/src/components/fab/Fab.vue", "match": "\\bcolor\\?\\s*:\\s*FabColor\\b[\\s\\S]*:data-color=\"color\"" },
-          { "file": "packages/loom-m3-core/src/types.ts", "match": "\\btype FabColor\\s*=\\s*[^\\n]*'solid-primary'" }
+        "core": [
+          { "file": "packages/loom-m3-core/src/styles/components/actions.css", "match": "\\[data-slot=\"fab\"\\]\\[data-color=\"solid-primary\"\\]" },
+          { "file": "packages/loom-m3-core/src/types.ts", "match": "\\bexport type FabColor\\s*=\\s*[^\\r\\n]*'solid-primary'" }
         ],
-        "astro": { "file": "packages/loom-m3-astro/components/Fab.astro", "match": "(?:\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:|\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bsolid\\??\\s*:|[\"']solid-primary[\"'])" }
+        "vue": { "file": "packages/loom-m3-vue/src/components/fab/Fab.vue", "match": "\\bcolor\\?\\s*:\\s*FabColor\\b[\\s\\S]*:data-color=\"color\"" },
+        "astro": { "file": "packages/loom-m3-astro/components/Fab.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bcolor\\?\\s*:\\s*FabColor\\b(?=[\\s\\S]*?\\bdata-slot=\"fab\"[^>]*\\bdata-color=\\{color\\})(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+'\\./ripple')" }
       },
       {
         "id": "solid-secondary",
-        "core": { "file": "packages/loom-m3-core/src/styles/components/actions.css", "match": "\\[data-slot=\"fab\"\\]\\[data-color=\"solid-secondary\"\\]" },
-        "vue": [
-          { "file": "packages/loom-m3-vue/src/components/fab/Fab.vue", "match": "\\bcolor\\?\\s*:\\s*FabColor\\b[\\s\\S]*:data-color=\"color\"" },
-          { "file": "packages/loom-m3-core/src/types.ts", "match": "\\btype FabColor\\s*=\\s*[^\\n]*'solid-secondary'" }
+        "core": [
+          { "file": "packages/loom-m3-core/src/styles/components/actions.css", "match": "\\[data-slot=\"fab\"\\]\\[data-color=\"solid-secondary\"\\]" },
+          { "file": "packages/loom-m3-core/src/types.ts", "match": "\\bexport type FabColor\\s*=\\s*[^\\r\\n]*'solid-secondary'" }
         ],
-        "astro": { "file": "packages/loom-m3-astro/components/Fab.astro", "match": "(?:\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:|\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bsolid\\??\\s*:|[\"']solid-secondary[\"'])" }
+        "vue": { "file": "packages/loom-m3-vue/src/components/fab/Fab.vue", "match": "\\bcolor\\?\\s*:\\s*FabColor\\b[\\s\\S]*:data-color=\"color\"" },
+        "astro": { "file": "packages/loom-m3-astro/components/Fab.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bcolor\\?\\s*:\\s*FabColor\\b(?=[\\s\\S]*?\\bdata-slot=\"fab\"[^>]*\\bdata-color=\\{color\\})(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+'\\./ripple')" }
       },
       {
         "id": "solid-tertiary",
-        "core": { "file": "packages/loom-m3-core/src/styles/components/actions.css", "match": "\\[data-slot=\"fab\"\\]\\[data-color=\"solid-tertiary\"\\]" },
-        "vue": [
-          { "file": "packages/loom-m3-vue/src/components/fab/Fab.vue", "match": "\\bcolor\\?\\s*:\\s*FabColor\\b[\\s\\S]*:data-color=\"color\"" },
-          { "file": "packages/loom-m3-core/src/types.ts", "match": "\\btype FabColor\\s*=\\s*[^\\n]*'solid-tertiary'" }
+        "core": [
+          { "file": "packages/loom-m3-core/src/styles/components/actions.css", "match": "\\[data-slot=\"fab\"\\]\\[data-color=\"solid-tertiary\"\\]" },
+          { "file": "packages/loom-m3-core/src/types.ts", "match": "\\bexport type FabColor\\s*=\\s*[^\\r\\n]*'solid-tertiary'" }
         ],
-        "astro": { "file": "packages/loom-m3-astro/components/Fab.astro", "match": "(?:\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:|\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bsolid\\??\\s*:|[\"']solid-tertiary[\"'])" }
+        "vue": { "file": "packages/loom-m3-vue/src/components/fab/Fab.vue", "match": "\\bcolor\\?\\s*:\\s*FabColor\\b[\\s\\S]*:data-color=\"color\"" },
+        "astro": { "file": "packages/loom-m3-astro/components/Fab.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bcolor\\?\\s*:\\s*FabColor\\b(?=[\\s\\S]*?\\bdata-slot=\"fab\"[^>]*\\bdata-color=\\{color\\})(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+'\\./ripple')" }
       }
     ]
   },
@@ -440,7 +466,7 @@
         "id": "segmented",
         "core": { "file": "packages/loom-m3-core/src/styles/components/containment.css", "match": "\\[data-slot=\"list-item\"\\](?:\\[data-variant=\"segmented\"\\]|\\[data-segmented\\])" },
         "vue": { "file": "packages/loom-m3-vue/src/components/list-item/ListItem.vue", "match": "\\bvariant\\?\\s*:\\s*'standard'\\s*\\|\\s*'segmented'[\\s\\S]*:data-variant=\"variant\"" },
-        "astro": { "file": "packages/loom-m3-astro/components/ListItem.astro", "match": "(?:\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:|\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bsegmented\\??\\s*:)" }
+        "astro": { "file": "packages/loom-m3-astro/components/ListItem.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\?\\s*:\\s*'standard'\\s*\\|\\s*'segmented'(?=[\\s\\S]*?\\bdata-slot=\"list-item\"[^>]*\\bdata-variant=\\{variant\\})" }
       }
     ]
   },
@@ -499,7 +525,7 @@
         "id": "horizontal-medium",
         "core": { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "@container m3-navigation-bar \\(min-width: 600px\\)\\s*\\{\\s*:where\\(\\[data-slot=\"navigation-bar\"\\]\\[data-item-layout=\"horizontal-medium\"\\] > \\[data-slot=\"navigation-bar-item\"\\]\\)\\s*\\{[^}]*flex-direction:\\s*row\\b" },
         "vue": { "file": "packages/loom-m3-vue/src/components/navigation-bar/NavigationBar.vue", "match": "\\bitemLayout\\?\\s*:\\s*'vertical'\\s*\\|\\s*'horizontal-medium'[\\s\\S]*:data-item-layout=\"itemLayout\"" },
-        "astro": { "file": "packages/loom-m3-astro/components/NavigationBar.astro", "match": "(?:\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bitemLayout\\??\\s*:|\\binterface\\s+Props\\b[^{]*\\{[^}]*\\blayout\\??\\s*:|data-slot=[\"']navigation-bar-item-content[\"'])" }
+        "astro": { "file": "packages/loom-m3-astro/components/NavigationBar.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bitemLayout\\?\\s*:\\s*'vertical'\\s*\\|\\s*'horizontal-medium'(?=[\\s\\S]*?<nav\\b[^>]*\\bdata-slot=\"navigation-bar\"[^>]*\\bdata-item-layout=\\{itemLayout\\})" }
       }
     ]
   },
@@ -525,9 +551,15 @@
       },
       {
         "id": "modal-expanded",
-        "core": { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "\\[data-slot=\"navigation-rail\"\\](?:\\[data-variant=\"modal-expanded\"\\]|\\[data-modal\\])" },
+        "core": [
+          { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": ":where\\(\\[data-slot=\"navigation-rail\"\\]\\[data-modal\\]\\)\\s*\\{" },
+          { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": ":where\\(\\[data-slot=\"dialog-content\"\\]\\[data-variant=\"navigation-rail\"\\]\\)\\s*\\{" }
+        ],
         "vue": { "file": "packages/loom-m3-vue/src/components/navigation-rail/NavigationRail.vue", "match": "\\bmodal\\?\\s*:\\s*boolean\\b[\\s\\S]*modal \\? ModalSurface : Primitive[\\s\\S]*:data-modal=\"modal \\|\\| undefined\"" },
-        "astro": { "file": "packages/loom-m3-astro/components/NavigationRail.astro", "match": "(?:\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:|\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bmodal\\??\\s*:)" }
+        "astro": [
+          { "file": "packages/loom-m3-astro/components/NavigationRail.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bmodal\\?\\s*:\\s*boolean\\b(?=[\\s\\S]*?<nav\\b[^>]*\\bdata-slot=\"navigation-rail\"[^>]*\\bdata-expanded=\\{modal \\|\\| expanded \\?[^>]*\\bdata-modal=\\{modal \\?)(?=[\\s\\S]*?<ui-dialog\\b[^>]*default-open=\\{expanded\\}[\\s\\S]*?<ui-dialog-trigger>\\s*<slot name=\"trigger\"[\\s\\S]*?<ui-dialog-content\\b[^>]*\\bdata-slot=\"dialog-content\"[^>]*data-variant=\"navigation-rail\"[^>]*final-focus=\"trigger\")(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+'@ui-sdk/web/dialog')(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+'\\./navigation-rail-expand')(?=[\\s\\S]*?\\breturn modal \\?\\s*\\()" },
+          { "file": "packages/loom-m3-astro/components/navigation-rail-expand.ts", "match": "\\bdialogId\\s*=\\s*rail\\.dataset\\.railDialog[\\s\\S]*?dialog\\?\\.api\\.close\\(\\)" }
+        ]
       },
       {
         "id": "client-expand",
@@ -581,7 +613,7 @@
         "id": "circular-wavy",
         "core": { "file": "packages/loom-m3-core/src/styles/components/communication.css", "match": "\\[data-slot=\"circular-progress\"\\]\\[data-wavy\\]\\) \\[data-slot=\"circular-progress-wave-ring\"\\][\\s\\S]*d:\\s*path\\(" },
         "vue": { "file": "packages/loom-m3-vue/src/components/progress/CircularProgress.vue", "match": "\\bwavy\\?\\s*:\\s*boolean\\b[\\s\\S]*:data-wavy=\"wavy \\|\\| undefined\"[\\s\\S]*data-slot=\"circular-progress-wave-ring\"" },
-        "astro": { "file": "packages/loom-m3-astro/components/CircularProgress.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bwavy\\??\\s*:" }
+        "astro": { "file": "packages/loom-m3-astro/components/CircularProgress.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bwavy\\?\\s*:\\s*boolean\\b(?=[\\s\\S]*?<svg\\b[^>]*\\bdata-slot=\"circular-progress\"[^>]*\\bdata-wavy=\\{wavy\\s*\\?)(?=[\\s\\S]*?<svg\\b[^>]*\\bdata-slot=\"circular-progress-wave-ring\"[\\s\\S]*?\\bdata-slot=\"circular-progress-track\"[\\s\\S]*?<path\\b[^>]*\\bdata-slot=\"circular-progress-indicator\"[^>]*stroke-dasharray=)" }
       }
     ]
   },
@@ -640,7 +672,11 @@
           { "file": "packages/loom-m3-vue/src/index.ts", "match": "export \\* from '\\./components/search-view'" },
           { "file": "packages/loom-m3-vue/src/components/search-view/SearchView.vue", "match": "\\binterface\\s+SearchViewProps\\b[^\\{]*\\{[^}]*\\bvariant\\??\\s*:\\s*SearchViewVariant\\b[\\s\\S]*data-slot=\"search-view\"\\s+[:](?:data-variant)=\"variant\"" }
         ],
-        "astro": { "file": "packages/loom-m3-astro/components/SearchView.astro", "match": "\\binterface\\s+Props\\b[^\\{]*\\{[^}]*\\bvariant\\??\\s*:\\s*SearchViewVariant\\b(?=[\\s\\S]*\\bdata-slot=\"search-view\")(?=[\\s\\S]*\\bdata-variant=\\{variant\\})" }
+        "astro": [
+          { "file": "packages/loom-m3-astro/components/SearchView.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\?\\s*:\\s*SearchViewVariant\\b(?=[\\s\\S]*?'ui-popover-content')(?=[\\s\\S]*?\\bdata-slot=\"search-view-trigger\"[\\s\\S]*?<Content\\b[^>]*\\bdata-slot=\\{docked \\? 'popover-content' : 'dialog-content'\\}[^>]*initial-focus='\\[data-slot=\"search-bar-input\"\\]'\\s+final-focus=\"trigger\"[^>]*>\\s*<div\\s+data-slot=\"search-view\"\\s+data-variant=\\{variant\\}[\\s\\S]*?\\bdata-slot=\"search-view-header\"[\\s\\S]*?\\bdata-slot=\"search-view-close\"[\\s\\S]*?<SearchBar\\b[\\s\\S]*?\\bdata-slot=\"search-view-results\")(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+'@ui-sdk/web/popover')(?=[\\s\\S]*?<Trigger\\b[^>]*\\bdata-search-view-trigger\\b)(?=[\\s\\S]*?\\bbindOnPage\\('\\[data-search-view-trigger\\]')" },
+          { "file": "packages/loom-m3-astro/components/SearchBar.astro", "match": "<input\\b[^>]*type=\"search\"[^>]*\\bdata-slot=\"search-bar-input\"[\\s\\S]*?<button\\b[^>]*\\bdata-slot=\"search-bar-clear\"[\\s\\S]*?input\\.dispatchEvent\\(new InputEvent\\('input'" },
+          { "file": "packages/loom-m3-astro/index.ts", "match": "export \\{ default as SearchView \\} from '\\./components/SearchView\\.astro'" }
+        ]
       },
       {
         "id": "full-screen",
@@ -649,7 +685,7 @@
           { "file": "packages/loom-m3-core/src/styles/components/fields.css", "match": "\\[data-slot=\"search-view\"\\]\\[data-variant=\"full-screen\"\\]\\)\\s*\\{" }
         ],
         "vue": { "file": "packages/loom-m3-vue/src/components/search-view/SearchView.vue", "match": "\\binterface\\s+SearchViewProps\\b[^\\{]*\\{[^}]*\\bvariant\\??\\s*:\\s*SearchViewVariant\\b[\\s\\S]*data-slot=\"search-view\"\\s+[:](?:data-variant)=\"variant\"" },
-        "astro": { "file": "packages/loom-m3-astro/components/SearchView.astro", "match": "\\binterface\\s+Props\\b[^\\{]*\\{[^}]*\\bvariant\\??\\s*:\\s*SearchViewVariant\\b(?=[\\s\\S]*\\bdata-slot=\"search-view\")(?=[\\s\\S]*\\bdata-variant=\\{variant\\})" }
+        "astro": { "file": "packages/loom-m3-astro/components/SearchView.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\?\\s*:\\s*SearchViewVariant\\b(?=[\\s\\S]*?'ui-dialog-content')(?=[\\s\\S]*?\\bdata-slot=\"search-view-trigger\"[\\s\\S]*?<Content\\b[^>]*\\bdata-slot=\\{docked \\? 'popover-content' : 'dialog-content'\\}[^>]*initial-focus='\\[data-slot=\"search-bar-input\"\\]'\\s+final-focus=\"trigger\"[^>]*>\\s*<div\\s+data-slot=\"search-view\"\\s+data-variant=\\{variant\\}[\\s\\S]*?\\bdata-slot=\"search-view-header\"[\\s\\S]*?\\bdata-slot=\"search-view-close\"[\\s\\S]*?<SearchBar\\b[\\s\\S]*?\\bdata-slot=\"search-view-results\")(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+'@ui-sdk/web/dialog')(?=[\\s\\S]*?<Trigger\\b[^>]*\\bdata-search-view-trigger\\b)(?=[\\s\\S]*?\\bbindOnPage\\('\\[data-search-view-trigger\\]')" }
       }
     ]
   },
@@ -721,58 +757,58 @@
         "id": "centered",
         "core": { "file": "packages/loom-m3-core/src/styles/components/selection.css", "match": "\\[data-slot=\"slider\"\\](?:\\[data-centered\\]|\\[data-variant=\"centered\"\\])" },
         "vue": { "file": "packages/loom-m3-vue/src/components/slider/Slider.vue", "match": "\\bcentered\\?\\s*:\\s*boolean\\b[\\s\\S]*:data-centered=\"centeredTrack \\|\\| undefined\"" },
-        "astro": { "file": "packages/loom-m3-astro/components/Slider.astro", "match": "(?:\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bcentered\\??\\s*:|\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:)" }
+        "astro": { "file": "packages/loom-m3-astro/components/Slider.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bcentered\\?\\s*:\\s*boolean\\b(?=[\\s\\S]*?<ui-slider\\b[^>]*\\bdata-slot=\"slider\"[^>]*\\bdata-centered=\\{centeredTrack\\s*\\?)(?=[\\s\\S]*?\\bdata-slot=\"slider-range\")(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+'\\./slider-display')" }
       },
       {
         "id": "size-xs",
-        "core": { "file": "packages/loom-m3-core/src/styles/components/selection.css", "match": "\\[data-slot=\"slider\"\\]\\[data-size=\"xs\"\\]" },
-        "vue": [
-          { "file": "packages/loom-m3-vue/src/components/slider/Slider.vue", "match": "\\bsize\\?\\s*:\\s*ActionSize\\b[\\s\\S]*:data-size=\"size\"" },
-          { "file": "packages/loom-m3-core/src/types.ts", "match": "\\btype ActionSize\\s*=\\s*[^\\n]*'xs'" }
+        "core": [
+          { "file": "packages/loom-m3-core/src/styles/components/selection.css", "match": "\\[data-slot=\"slider\"\\]\\[data-size=\"xs\"\\]" },
+          { "file": "packages/loom-m3-core/src/types.ts", "match": "\\bexport type ActionSize\\s*=\\s*[^\\r\\n]*'xs'" }
         ],
-        "astro": { "file": "packages/loom-m3-astro/components/Slider.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bsize\\??\\s*:" }
+        "vue": { "file": "packages/loom-m3-vue/src/components/slider/Slider.vue", "match": "\\bsize\\?\\s*:\\s*ActionSize\\b[\\s\\S]*:data-size=\"size\"" },
+        "astro": { "file": "packages/loom-m3-astro/components/Slider.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bsize\\?\\s*:\\s*ActionSize\\b(?=[\\s\\S]*?<ui-slider\\b[^>]*\\bdata-slot=\"slider\"[^>]*\\bdata-size=\\{size\\})" }
       },
       {
         "id": "size-sm",
-        "core": { "file": "packages/loom-m3-core/src/styles/components/selection.css", "match": "\\[data-slot=\"slider\"\\]\\[data-size=\"sm\"\\]" },
-        "vue": [
-          { "file": "packages/loom-m3-vue/src/components/slider/Slider.vue", "match": "\\bsize\\?\\s*:\\s*ActionSize\\b[\\s\\S]*:data-size=\"size\"" },
-          { "file": "packages/loom-m3-core/src/types.ts", "match": "\\btype ActionSize\\s*=\\s*[^\\n]*'sm'" }
+        "core": [
+          { "file": "packages/loom-m3-core/src/styles/components/selection.css", "match": "\\[data-slot=\"slider\"\\]\\[data-size=\"sm\"\\]" },
+          { "file": "packages/loom-m3-core/src/types.ts", "match": "\\bexport type ActionSize\\s*=\\s*[^\\r\\n]*'sm'" }
         ],
-        "astro": { "file": "packages/loom-m3-astro/components/Slider.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bsize\\??\\s*:" }
+        "vue": { "file": "packages/loom-m3-vue/src/components/slider/Slider.vue", "match": "\\bsize\\?\\s*:\\s*ActionSize\\b[\\s\\S]*:data-size=\"size\"" },
+        "astro": { "file": "packages/loom-m3-astro/components/Slider.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bsize\\?\\s*:\\s*ActionSize\\b(?=[\\s\\S]*?<ui-slider\\b[^>]*\\bdata-slot=\"slider\"[^>]*\\bdata-size=\\{size\\})" }
       },
       {
         "id": "size-md",
-        "core": { "file": "packages/loom-m3-core/src/styles/components/selection.css", "match": "\\[data-slot=\"slider\"\\]\\[data-size=\"md\"\\]" },
-        "vue": [
-          { "file": "packages/loom-m3-vue/src/components/slider/Slider.vue", "match": "\\bsize\\?\\s*:\\s*ActionSize\\b[\\s\\S]*:data-size=\"size\"" },
-          { "file": "packages/loom-m3-core/src/types.ts", "match": "\\btype ActionSize\\s*=\\s*[^\\n]*'md'" }
+        "core": [
+          { "file": "packages/loom-m3-core/src/styles/components/selection.css", "match": "\\[data-slot=\"slider\"\\]\\[data-size=\"md\"\\]" },
+          { "file": "packages/loom-m3-core/src/types.ts", "match": "\\bexport type ActionSize\\s*=\\s*[^\\r\\n]*'md'" }
         ],
-        "astro": { "file": "packages/loom-m3-astro/components/Slider.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bsize\\??\\s*:" }
+        "vue": { "file": "packages/loom-m3-vue/src/components/slider/Slider.vue", "match": "\\bsize\\?\\s*:\\s*ActionSize\\b[\\s\\S]*:data-size=\"size\"" },
+        "astro": { "file": "packages/loom-m3-astro/components/Slider.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bsize\\?\\s*:\\s*ActionSize\\b(?=[\\s\\S]*?<ui-slider\\b[^>]*\\bdata-slot=\"slider\"[^>]*\\bdata-size=\\{size\\})" }
       },
       {
         "id": "size-lg",
-        "core": { "file": "packages/loom-m3-core/src/styles/components/selection.css", "match": "\\[data-slot=\"slider\"\\]\\[data-size=\"lg\"\\]" },
-        "vue": [
-          { "file": "packages/loom-m3-vue/src/components/slider/Slider.vue", "match": "\\bsize\\?\\s*:\\s*ActionSize\\b[\\s\\S]*:data-size=\"size\"" },
-          { "file": "packages/loom-m3-core/src/types.ts", "match": "\\btype ActionSize\\s*=\\s*[^\\n]*'lg'" }
+        "core": [
+          { "file": "packages/loom-m3-core/src/styles/components/selection.css", "match": "\\[data-slot=\"slider\"\\]\\[data-size=\"lg\"\\]" },
+          { "file": "packages/loom-m3-core/src/types.ts", "match": "\\bexport type ActionSize\\s*=\\s*[^\\r\\n]*'lg'" }
         ],
-        "astro": { "file": "packages/loom-m3-astro/components/Slider.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bsize\\??\\s*:" }
+        "vue": { "file": "packages/loom-m3-vue/src/components/slider/Slider.vue", "match": "\\bsize\\?\\s*:\\s*ActionSize\\b[\\s\\S]*:data-size=\"size\"" },
+        "astro": { "file": "packages/loom-m3-astro/components/Slider.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bsize\\?\\s*:\\s*ActionSize\\b(?=[\\s\\S]*?<ui-slider\\b[^>]*\\bdata-slot=\"slider\"[^>]*\\bdata-size=\\{size\\})" }
       },
       {
         "id": "size-xl",
-        "core": { "file": "packages/loom-m3-core/src/styles/components/selection.css", "match": "\\[data-slot=\"slider\"\\]\\[data-size=\"xl\"\\]" },
-        "vue": [
-          { "file": "packages/loom-m3-vue/src/components/slider/Slider.vue", "match": "\\bsize\\?\\s*:\\s*ActionSize\\b[\\s\\S]*:data-size=\"size\"" },
-          { "file": "packages/loom-m3-core/src/types.ts", "match": "\\btype ActionSize\\s*=\\s*[^\\n]*'xl'" }
+        "core": [
+          { "file": "packages/loom-m3-core/src/styles/components/selection.css", "match": "\\[data-slot=\"slider\"\\]\\[data-size=\"xl\"\\]" },
+          { "file": "packages/loom-m3-core/src/types.ts", "match": "\\bexport type ActionSize\\s*=\\s*[^\\r\\n]*'xl'" }
         ],
-        "astro": { "file": "packages/loom-m3-astro/components/Slider.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bsize\\??\\s*:" }
+        "vue": { "file": "packages/loom-m3-vue/src/components/slider/Slider.vue", "match": "\\bsize\\?\\s*:\\s*ActionSize\\b[\\s\\S]*:data-size=\"size\"" },
+        "astro": { "file": "packages/loom-m3-astro/components/Slider.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bsize\\?\\s*:\\s*ActionSize\\b(?=[\\s\\S]*?<ui-slider\\b[^>]*\\bdata-slot=\"slider\"[^>]*\\bdata-size=\\{size\\})" }
       },
       {
         "id": "inset-icon",
         "core": { "file": "packages/loom-m3-core/src/styles/components/selection.css", "match": "\\[data-slot=\"slider-inset-icon\"\\]" },
         "vue": { "file": "packages/loom-m3-vue/src/components/slider/Slider.vue", "match": "data-slot=\"slider-inset-icon\"[^>]*>\\s*<slot name=\"inset-icon\"" },
-        "astro": { "file": "packages/loom-m3-astro/components/Slider.astro", "match": "(?:\\binterface\\s+Props\\b[^{]*\\{[^}]*\\binsetIcon\\??\\s*:|\\bname=[\"']inset-icon[\"'])" }
+        "astro": { "file": "packages/loom-m3-astro/components/Slider.astro", "match": "<ui-slider-indicator\\b[^>]*\\bdata-slot=\\{centeredTrack \\? undefined : 'slider-range'\\}[^>]*\\bdata-inset-icon=\\{!centeredTrack && values\\.length === 1 && insetIcon \\?[\\s\\S]*?\\bdata-slot=\"slider-inset-icon\"[^>]*>\\s*<slot name=\"inset-icon\"" }
       }
     ]
   },
@@ -851,7 +887,10 @@
         "id": "scrollable",
         "core": { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "\\[data-slot=\"tabs-list\"\\](?:\\[data-scrollable\\]|\\[data-mode=\"scrollable\"\\])" },
         "vue": { "file": "packages/loom-m3-vue/src/components/tabs/TabsList.vue", "match": "\\bscrollable\\?\\s*:\\s*boolean\\b[\\s\\S]*:data-scrollable=\"scrollable \\|\\| undefined\"" },
-        "astro": { "file": "packages/loom-m3-astro/components/TabsList.astro", "match": "(?:\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bscrollable\\??\\s*:|\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bmode\\??\\s*:)" }
+        "astro": [
+          { "file": "packages/loom-m3-astro/components/TabsList.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bscrollable\\?\\s*:\\s*boolean\\b(?=[\\s\\S]*?<ui-tabs-list\\b[^>]*\\bdata-slot=\"tabs-list\"[^>]*\\bdata-scrollable=\\{scrollable\\s*\\?)(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+'\\./tabs-scroll')" },
+          { "file": "packages/loom-m3-astro/components/Tabs.astro", "match": "<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+'@ui-sdk/web/tabs'" }
+        ]
       }
     ]
   },
@@ -904,6 +943,56 @@
           { "file": "packages/loom-m3-vue/src/components/time-picker/TimePicker.vue", "match": "\\bdefine(?:Props|Model|Emits)(?:<|\\()" }
         ],
         "astro": { "file": "packages/loom-m3-astro/components/TimePicker.astro", "match": "\\binterface\\s+Props\\b" }
+      },
+      {
+        "id": "dial",
+        "core": [
+          { "file": "packages/loom-m3-core/src/types.ts", "match": "\\bexport type TimePickerMode\\s*=\\s*[^\\r\\n]*'dial'" },
+          { "file": "packages/loom-m3-core/src/styles/components/pickers.css", "match": ":where\\(\\[data-slot=\"time-picker-dial\"\\]\\)\\s*\\{" }
+        ],
+        "vue": [
+          { "file": "packages/loom-m3-vue/src/components/time-picker/TimePicker.vue", "match": "(?=[\\s\\S]*?defineModel<TimePickerMode>\\('mode')(?=[\\s\\S]*?\\bdata-slot=\"time-picker\"[^>]*:data-mode=\"mode\")(?=[\\s\\S]*?<TimePickerDial\\s+v-if=\"mode === 'dial'\"[^>]*@select=\"selectDial\")" },
+          { "file": "packages/loom-m3-vue/src/components/time-picker/TimePickerDial.vue", "match": "\\bdata-slot=\"time-picker-dial\"[\\s\\S]*?@pointerdown=\"onPointerDown\"[\\s\\S]*?@keydown=\"onKeyDown\"" },
+          { "file": "packages/loom-m3-vue/src/components/time-picker/TimePickerDialog.vue", "match": "\\bmode\\?:\\s*TimePickerMode\\b[\\s\\S]*?<TimePicker\\b[^>]*v-model:mode=\"activeMode\"" }
+        ],
+        "astro": [
+          { "file": "packages/loom-m3-astro/components/TimePicker.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bmode\\?\\s*:\\s*TimePickerMode\\b(?=[\\s\\S]*?\\bdata-slot=\"time-picker\"[^>]*\\bdata-mode=\\{mode\\})(?=[\\s\\S]*?\\{mode === 'dial' && \\(\\s*<div\\s+data-slot=\"time-picker-dial\"\\s+role=\"slider\")(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+'\\./time-picker')" },
+          { "file": "packages/loom-m3-astro/components/time-picker.ts", "match": "dial\\.addEventListener\\('pointerdown'[\\s\\S]*?dial\\.addEventListener\\('keydown'" },
+          { "file": "packages/loom-m3-astro/components/TimePickerDialog.astro", "match": "interface Props extends ComponentProps<typeof TimePicker>[\\s\\S]*?<TimePicker\\s+\\{\\.\\.\\.attributes\\}[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+'\\./time-picker-dialog'" }
+        ]
+      },
+      {
+        "id": "input",
+        "core": [
+          { "file": "packages/loom-m3-core/src/types.ts", "match": "\\bexport type TimePickerMode\\s*=\\s*[^\\r\\n]*'input'" },
+          { "file": "packages/loom-m3-core/src/styles/components/pickers.css", "match": "\\[data-slot=\"time-picker-hour-input\"\\],\\s*\\[data-slot=\"time-picker-minute-input\"\\]" }
+        ],
+        "vue": [
+          { "file": "packages/loom-m3-vue/src/components/time-picker/TimePicker.vue", "match": "(?=[\\s\\S]*?defineModel<TimePickerMode>\\('mode')(?=[\\s\\S]*?\\bdata-slot=\"time-picker\"[^>]*:data-mode=\"mode\")(?=[\\s\\S]*?v-else-if=\"mode === 'input'\"[^>]*data-slot=\"time-picker-pair\"[\\s\\S]*?\\bdata-slot=\"time-picker-hour-input\"[^>]*@input=\"editEntry\\('hour', \\$event\\)\"[\\s\\S]*?\\bdata-slot=\"time-picker-minute-input\"[^>]*@input=\"editEntry\\('minute', \\$event\\)\")" },
+          { "file": "packages/loom-m3-vue/src/components/time-picker/TimePickerDialog.vue", "match": "\\bmode\\?:\\s*TimePickerMode\\b[\\s\\S]*?<TimePicker\\b[^>]*v-model:mode=\"activeMode\"" }
+        ],
+        "astro": [
+          { "file": "packages/loom-m3-astro/components/TimePicker.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bmode\\?\\s*:\\s*TimePickerMode\\b(?=[\\s\\S]*?\\bdata-slot=\"time-picker\"[^>]*\\bdata-mode=\\{mode\\})(?=[\\s\\S]*?<input\\s+type=\"text\"[^>]*data-slot=\\{\\x60time-picker-\\$\\{part\\}-input\\x60\\})(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+'\\./time-picker')(?=[\\s\\S]*?\\bdata-time-entry\\b)" },
+          { "file": "packages/loom-m3-astro/components/time-picker.ts", "match": "const edit\\s*=\\s*\\(event:\\s*Event\\)[\\s\\S]*?field\\.setCustomValidity\\([\\s\\S]*?input\\.addEventListener\\('input', edit\\b" },
+          { "file": "packages/loom-m3-astro/components/TimePickerDialog.astro", "match": "interface Props extends ComponentProps<typeof TimePicker>[\\s\\S]*?<TimePicker\\s+\\{\\.\\.\\.attributes\\}[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+'\\./time-picker-dialog'" }
+        ]
+      },
+      {
+        "id": "scroll",
+        "core": [
+          { "file": "packages/loom-m3-core/src/types.ts", "match": "\\bexport type TimePickerMode\\s*=\\s*[^\\r\\n]*'scroll'" },
+          { "file": "packages/loom-m3-core/src/styles/components/pickers.css", "match": ":where\\(\\[data-slot=\"time-picker-wheel\"\\]\\)\\s*\\{[^}]*scroll-snap-type:" }
+        ],
+        "vue": [
+          { "file": "packages/loom-m3-vue/src/components/time-picker/TimePicker.vue", "match": "(?=[\\s\\S]*?defineModel<TimePickerMode>\\('mode')(?=[\\s\\S]*?\\bdata-slot=\"time-picker\"[^>]*:data-mode=\"mode\")(?=[\\s\\S]*?v-if=\"mode === 'scroll'\"[^>]*data-slot=\"time-picker-pair\"[\\s\\S]*?<TimePickerWheel\\b[\\s\\S]*?<TimePickerWheel\\b)" },
+          { "file": "packages/loom-m3-vue/src/components/time-picker/TimePickerWheel.vue", "match": "\\bdata-slot=\"time-picker-wheel\"[\\s\\S]*?@scroll\\.passive=\"onScroll\"[\\s\\S]*?@keydown=\"onKeyDown\"" },
+          { "file": "packages/loom-m3-vue/src/components/time-picker/TimePickerDialog.vue", "match": "\\bmode\\?:\\s*TimePickerMode\\b[\\s\\S]*?<TimePicker\\b[^>]*v-model:mode=\"activeMode\"" }
+        ],
+        "astro": [
+          { "file": "packages/loom-m3-astro/components/TimePicker.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bmode\\?\\s*:\\s*TimePickerMode\\b(?=[\\s\\S]*?\\bdata-slot=\"time-picker\"[^>]*\\bdata-mode=\\{mode\\})(?=[\\s\\S]*?mode !== 'input'[\\s\\S]*?mode === 'dial'[\\s\\S]*?<div\\s+data-slot=\"time-picker-wheel\"\\s+role=\"spinbutton\")(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+'\\./time-picker')" },
+          { "file": "packages/loom-m3-astro/components/time-picker.ts", "match": "wheel\\.addEventListener\\('scroll', \\(\\) => \\{[^}]*\\bmode !== 'scroll'[^}]*wheel\\.scrollTop" },
+          { "file": "packages/loom-m3-astro/components/TimePickerDialog.astro", "match": "interface Props extends ComponentProps<typeof TimePicker>[\\s\\S]*?<TimePicker\\s+\\{\\.\\.\\.attributes\\}[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+'\\./time-picker-dialog'" }
+        ]
       }
     ]
   },
@@ -931,7 +1020,7 @@
         "id": "with-fab",
         "core": { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "(?:\\[data-slot=\"toolbar-fab\"\\]|\\[data-slot=\"toolbar\"\\]\\[data-with-fab\\])" },
         "vue": { "file": "packages/loom-m3-vue/src/components/toolbar/Toolbar.vue", "match": "data-slot=\"toolbar-fab\"[^>]*>\\s*<slot name=\"action\"" },
-        "astro": { "file": "packages/loom-m3-astro/components/Toolbar.astro", "match": "(?:\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bwithFab\\??\\s*:|\\bname=[\"']fab[\"'])" }
+        "astro": { "file": "packages/loom-m3-astro/components/Toolbar.astro", "match": "(?=[\\s\\S]*?\\bAstro\\.slots\\.has\\('action'\\))(?=[\\s\\S]*?\\bdata-slot=\"toolbar-with-fab\"[\\s\\S]*?\\bdata-slot=\"toolbar-fab\"[^>]*>\\s*<slot name=\"action\")(?=[\\s\\S]*?\\bdata-slot=\"toolbar\"[^>]*\\bdata-orientation=\\{orientation\\})" }
       }
     ]
   },

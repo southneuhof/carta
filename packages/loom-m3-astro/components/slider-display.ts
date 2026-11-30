@@ -17,11 +17,15 @@ class SliderDisplay extends HTMLElement {
         const output = thumb.querySelector('[data-slot="slider-value-indicator"]')
         if (output && values[index] !== undefined) output.textContent = String(values[index])
       })
-      const start = values.length > 1 ? Math.min(...values) : Number(slider.getAttribute('min'))
+      const min = Number(slider.getAttribute('min'))
+      const center = slider.hasAttribute('data-centered') ? (min + Number(slider.getAttribute('max'))) / 2 : undefined
       const end = Math.max(...values)
+      const start = values.length > 1 ? Math.min(...values) : min
+      const activeStart = center === undefined ? start : Math.min(center, end)
+      const activeEnd = center === undefined ? end : Math.max(center, end)
       for (const stop of stops) {
         const value = Number(stop.dataset.value)
-        stop.toggleAttribute('data-active', value >= start && value <= end)
+        stop.toggleAttribute('data-active', value >= activeStart && value <= activeEnd)
       }
     }
 
