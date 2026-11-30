@@ -1,5 +1,5 @@
-import { setMenuItemMotionPositions } from './menu-motion.ts'
-import { syncTriggerWidth } from './trigger-width.ts'
+import { setMenuItemMotionPositions } from './menu-motion'
+import { syncTriggerWidth } from './trigger-width'
 
 class MenuViewport extends HTMLElement {
   #cleanup?: () => void

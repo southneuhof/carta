@@ -1,4 +1,4 @@
-import { TimePicker } from './time-picker.ts'
+import { TimePicker } from './time-picker'
 
 class TimePickerDialog extends HTMLElement {
   #events?: AbortController

@@ -1,4 +1,4 @@
-import type { TimePickerMode } from '../types.ts'
+import type { TimePickerMode } from '../types'
 
 const parts = ['hour', 'minute'] as const
 type Part = typeof parts[number]
