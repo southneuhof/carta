@@ -11,6 +11,9 @@ type Option = { label: string; icon?: Icon; selected?: boolean }
 type Specimen =
   | { kind: 'actions'; layout: 'row' | 'connected' | 'split' | 'fab' | 'fab-menu'; actions: Action[] }
   | { kind: 'card'; title: string; description: string }
+  | { kind: 'app-bar'; title: string; subtitle: string }
+  | { kind: 'carousel'; label: string }
+  | { kind: 'search-view'; value: string; results: string[] }
   | { kind: 'panel'; layout: 'dialog' | 'sheet'; title: string; description: string; actions: Action[] }
   | { kind: 'options'; layout: 'menu' | 'context-menu' | 'popover' | 'list-item' | 'accordion' | 'divider'; title?: string; options: Option[] }
   | { kind: 'field'; layout: 'text' | 'textarea' | 'select' | 'combobox' | 'search'; label: string; value: string; options?: Option[] }
@@ -42,7 +45,9 @@ const specimens: Record<string, Specimen> = {
     kind: 'actions', layout: 'fab-menu',
     actions: [{ label: 'Scan document', tone: 'tonal' }, { label: 'Upload file', tone: 'tonal' }, { icon: 'close', tone: 'filled' }],
   },
+  'app-bar': { kind: 'app-bar', title: 'Trail guide', subtitle: 'Lake district' },
   card: { kind: 'card', title: 'Lakeside trail', description: '6 km · Easy' },
+  carousel: { kind: 'carousel', label: 'Lakeside trail' },
   dialog: {
     kind: 'panel', layout: 'dialog', title: 'Archive project?', description: 'You can restore it later.',
     actions: [{ label: 'Cancel', tone: 'outlined' }, { label: 'Archive', tone: 'filled' }],
@@ -88,6 +93,9 @@ const specimens: Record<string, Specimen> = {
   'search-bar': {
     kind: 'field', layout: 'search', label: 'Search', value: 'Trail',
     options: [{ label: 'Trail maps', icon: 'search' }, { label: 'Trail reports', icon: 'search' }],
+  },
+  'search-view': {
+    kind: 'search-view', value: 'Lake', results: ['Lakeside trail', 'Lake district map'],
   },
   checkbox: {
     kind: 'selection', layout: 'check',
@@ -153,6 +161,28 @@ const calendarDays = Array.from({ length: 35 }, (_, index) => index >= 3 && inde
           {label}
         </span>
       ))}
+    </div>
+  )}
+
+  {specimen.kind === 'app-bar' && (
+    <div class="surface app-bar-specimen">
+      <div class="app-bar-icons"><i class="icon icon-home"></i><i class="icon icon-more"></i></div>
+      <div class="app-bar-copy"><strong>{specimen.title}</strong><span>{specimen.subtitle}</span></div>
+    </div>
+  )}
+
+  {specimen.kind === 'carousel' && (
+    <div class="carousel-specimen">
+      <div class="trail-picture"><i></i><span>{specimen.label}</span></div>
+      <div class="trail-picture"><i></i></div>
+      <div class="trail-picture"><i></i></div>
+    </div>
+  )}
+
+  {specimen.kind === 'search-view' && (
+    <div class="surface search-view-specimen">
+      <div class="search-view-query"><i class="icon icon-search"></i><strong>{specimen.value}</strong><i class="icon icon-close"></i></div>
+      {specimen.results.map(result => <div class="option"><i class="icon icon-search"></i><span>{result}</span></div>)}
     </div>
   )}
 
@@ -477,6 +507,35 @@ const calendarDays = Array.from({ length: 35 }, (_, index) => index >= 3 && inde
     background: currentColor;
     box-shadow: 0 .34em currentColor, 0 -.34em currentColor;
   }
+
+  .app-bar-specimen, .search-view-specimen { inline-size: min(100%, 21em); padding: .9em; }
+  .app-bar-icons, .search-view-query { display: flex; align-items: center; justify-content: space-between; gap: .65em; }
+  .app-bar-copy { display: grid; gap: .14em; padding-block-start: .9em; }
+  .app-bar-copy strong { font-size: 1.45em; font-weight: 575; }
+  .app-bar-copy span { color: var(--muted); }
+
+  .carousel-specimen {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 2fr) minmax(0, 1fr);
+    inline-size: min(100%, 26em);
+    gap: .35em;
+  }
+
+  .carousel-specimen .trail-picture { block-size: 7em; border-radius: var(--compact); }
+  .carousel-specimen .trail-picture:nth-child(2) { background: var(--selected); }
+  .carousel-specimen .trail-picture:nth-child(3) { background: var(--md-sys-color-primary-container); }
+  .carousel-specimen .trail-picture span {
+    position: absolute;
+    z-index: 2;
+    inset: auto auto .55em .55em;
+    padding: .15em .55em;
+    border-radius: var(--round);
+    background: var(--md-sys-color-surface);
+    font-size: .85em;
+  }
+
+  .search-view-query { padding: .5em; border-block-end: 1px solid var(--line); }
+  .search-view-query strong { flex: 1; font-weight: 575; }
 
   .trail { inline-size: 16em; overflow: hidden; }
   .trail-picture { position: relative; block-size: 5.35em; overflow: clip; background: var(--md-sys-color-tertiary-container); }

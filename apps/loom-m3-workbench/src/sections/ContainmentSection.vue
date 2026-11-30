@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CarouselDemo from '../demos/carousel.vue'
 import AccordionDemo from '../demos/accordion.vue'
 import CardDemo from '../demos/card.vue'
 import DialogDemo from '../demos/dialog.vue'
@@ -52,5 +53,9 @@ import TooltipDemo from '../demos/tooltip.vue'
         <AccordionDemo />
       </section>
     </div>
+    <section class="component-panel" aria-labelledby="carousel-title">
+      <h3 id="carousel-title" class="m3-title-large-emphasized">Carousels</h3>
+      <CarouselDemo />
+    </section>
   </section>
 </template>

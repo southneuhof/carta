@@ -1543,6 +1543,86 @@
           "target": "src/components/time-picker/index.ts"
         }
       ]
+    },
+    {
+      "name": "app-bar",
+      "type": "registry:ui",
+      "title": "App bar",
+      "description": "Show a screen title, navigation, and actions at the top of a page.",
+      "dependencies": [
+        "@southneuhof/loom-m3-core@0.1.0"
+      ],
+      "registryDependencies": [
+        "@loom-m3/theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/app-bar/AppBar.vue",
+          "type": "registry:ui",
+          "target": "src/components/app-bar/AppBar.vue"
+        },
+        {
+          "path": "src/components/app-bar/index.ts",
+          "type": "registry:ui",
+          "target": "src/components/app-bar/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "carousel",
+      "type": "registry:ui",
+      "title": "Carousel",
+      "description": "Browse related items in a horizontal scroll area.",
+      "dependencies": [
+        "@southneuhof/loom-m3-core@0.1.0"
+      ],
+      "registryDependencies": [
+        "@loom-m3/theme",
+        "@loom-m3/icon-button"
+      ],
+      "files": [
+        {
+          "path": "src/components/carousel/Carousel.vue",
+          "type": "registry:ui",
+          "target": "src/components/carousel/Carousel.vue"
+        },
+        {
+          "path": "src/components/carousel/CarouselItem.vue",
+          "type": "registry:ui",
+          "target": "src/components/carousel/CarouselItem.vue"
+        },
+        {
+          "path": "src/components/carousel/index.ts",
+          "type": "registry:ui",
+          "target": "src/components/carousel/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "search-view",
+      "type": "registry:ui",
+      "title": "Search view",
+      "description": "Open a search field and results in a docked or full-screen view.",
+      "dependencies": [
+        "@southneuhof/loom-m3-core@0.1.0"
+      ],
+      "registryDependencies": [
+        "@loom-m3/theme",
+        "@loom-m3/utils",
+        "@loom-m3/search-bar"
+      ],
+      "files": [
+        {
+          "path": "src/components/search-view/SearchView.vue",
+          "type": "registry:ui",
+          "target": "src/components/search-view/SearchView.vue"
+        },
+        {
+          "path": "src/components/search-view/index.ts",
+          "type": "registry:ui",
+          "target": "src/components/search-view/index.ts"
+        }
+      ]
     }
   ]
 }

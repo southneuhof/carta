@@ -153,10 +153,13 @@ createApp(App).mount('#app')
 
 const app = `<script setup lang="ts">
 import { ref } from 'vue'
+import { AppBar } from '@/components/app-bar'
 import { Button } from '@/components/button'
+import { Carousel, CarouselItem } from '@/components/carousel'
 import { Combobox, ComboboxAnchor, ComboboxContent, ComboboxInput, ComboboxItem } from '@/components/combobox'
 import { DatePicker, DateRangePicker } from '@/components/date-picker'
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/dialog'
+import { SearchView } from '@/components/search-view'
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/select'
 import { SplitButton, SplitButtonMenuItem } from '@/components/split-button'
 import { TextField } from '@/components/text-field'
@@ -169,6 +172,13 @@ const query = ref('')
 
 <template>
   <main>
+    <AppBar variant="search" title="Trails">
+      <template #search><SearchView placeholder="Find a trail" /></template>
+    </AppBar>
+    <Carousel layout="center-aligned-hero" ariaLabel="Trails">
+      <CarouselItem>Lakeside</CarouselItem>
+      <CarouselItem>Meadow</CarouselItem>
+    </Carousel>
     <Button>Save</Button>
     <SplitButton>
       Save options

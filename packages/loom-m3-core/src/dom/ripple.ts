@@ -39,6 +39,8 @@ export const rippleHosts: Readonly<Record<string, RippleHost>> = {
   'radio-group-item': ['radio-group', 'self', 'unbounded'],
   'radio': ['radio-group', 'self', 'unbounded'],
   'search-bar-clear': ['search-bar', 'self', 'bounded'],
+  'search-view-trigger': ['search-view', 'self', 'bounded'],
+  'search-view-close': ['search-view', 'self', 'bounded'],
   'select-item': ['select', 'self', 'bounded'],
   'sheet-close': ['sheet', 'self', 'bounded'],
   'slider-thumb': ['slider', 'self', 'unbounded'],

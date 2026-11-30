@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import SearchViewDemo from '../demos/search-view.vue'
+import AppBarDemo from '../demos/app-bar.vue'
 import { ref } from 'vue'
 import ContextMenuDemo from '../demos/context-menu.vue'
 import MenuDemo from '../demos/menu.vue'
@@ -45,6 +47,14 @@ const destination = ref('Overview')
     <section class="component-panel" aria-labelledby="search-bar-title">
       <h3 id="search-bar-title" class="m3-title-large-emphasized">Search bar</h3>
       <SearchBarDemo />
+    </section>
+    <section class="component-panel" aria-labelledby="app-bar-title">
+      <h3 id="app-bar-title" class="m3-title-large-emphasized">App bars</h3>
+      <AppBarDemo />
+    </section>
+    <section class="component-panel" aria-labelledby="search-view-title">
+      <h3 id="search-view-title" class="m3-title-large-emphasized">Search views</h3>
+      <SearchViewDemo />
     </section>
   </section>
 </template>

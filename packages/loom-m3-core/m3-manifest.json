@@ -5,36 +5,53 @@
     "variants": [
       {
         "id": "small",
-        "core": { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "\\[data-slot=\"app-bar\"\\]\\s*(?:\\[data-variant=\"small\"\\]|\\[data-layout=\"small\"\\]|\\[data-mode=\"small\"\\])" },
-        "vue": [
-          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"app-bar\"" },
-          { "file": "packages/loom-m3-vue/src/components/app-bar/AppBar.vue", "match": "\\binterface\\s+AppBarProps\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:" }
+        "core": [
+          { "file": "packages/loom-m3-core/src/types.ts", "match": "export type AppBarVariant = [^\\r\\n]*'small'" },
+          { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "\\[data-slot=\"app-bar\"\\]\\[data-variant=\"small\"\\]\\)\\s*\\{" }
         ],
-        "astro": { "file": "packages/loom-m3-astro/components/AppBar.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:" }
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"app-bar\"(?:(?!\"name\"\\s*:)[\\s\\S])*?\"path\"\\s*:\\s*\"src/components/app-bar/index\\.ts\"" },
+          { "file": "packages/loom-m3-vue/src/components/app-bar/index.ts", "match": "export \\{ default as AppBar \\}" },
+          { "file": "packages/loom-m3-vue/src/index.ts", "match": "export \\* from '\\./components/app-bar'" },
+          { "file": "packages/loom-m3-vue/src/components/app-bar/AppBar.vue", "match": "\\binterface\\s+AppBarProps\\b[^\\{]*\\{[^}]*\\bvariant\\??\\s*:\\s*AppBarVariant\\b[\\s\\S]*data-slot=\"app-bar\"\\s+[:](?:data-variant)=\"variant\"" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/AppBar.astro", "match": "\\binterface\\s+Props\\b[^\\{]*\\{[^}]*\\bvariant\\??\\s*:\\s*AppBarVariant\\b(?=[\\s\\S]*\\bdata-slot=\"app-bar\")(?=[\\s\\S]*\\bdata-variant=\\{variant\\})" }
       },
       {
         "id": "center-aligned",
-        "core": { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "\\[data-slot=\"app-bar\"\\]\\s*(?:\\[data-variant=\"center-aligned\"\\]|\\[data-layout=\"center-aligned\"\\]|\\[data-mode=\"center-aligned\"\\])" },
-        "vue": { "file": "packages/loom-m3-vue/src/components/app-bar/AppBar.vue", "match": "\\binterface\\s+AppBarProps\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:" },
-        "astro": { "file": "packages/loom-m3-astro/components/AppBar.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:" }
+        "core": [
+          { "file": "packages/loom-m3-core/src/types.ts", "match": "export type AppBarVariant = [^\\r\\n]*'center-aligned'" },
+          { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "\\[data-slot=\"app-bar\"\\]\\[data-variant=\"center-aligned\"\\]\\)\\s*\\{" }
+        ],
+        "vue": { "file": "packages/loom-m3-vue/src/components/app-bar/AppBar.vue", "match": "\\binterface\\s+AppBarProps\\b[^\\{]*\\{[^}]*\\bvariant\\??\\s*:\\s*AppBarVariant\\b[\\s\\S]*data-slot=\"app-bar\"\\s+[:](?:data-variant)=\"variant\"" },
+        "astro": { "file": "packages/loom-m3-astro/components/AppBar.astro", "match": "\\binterface\\s+Props\\b[^\\{]*\\{[^}]*\\bvariant\\??\\s*:\\s*AppBarVariant\\b(?=[\\s\\S]*\\bdata-slot=\"app-bar\")(?=[\\s\\S]*\\bdata-variant=\\{variant\\})" }
       },
       {
         "id": "medium-flexible",
-        "core": { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "\\[data-slot=\"app-bar\"\\]\\s*(?:\\[data-variant=\"medium-flexible\"\\]|\\[data-layout=\"medium-flexible\"\\]|\\[data-mode=\"medium-flexible\"\\])" },
-        "vue": { "file": "packages/loom-m3-vue/src/components/app-bar/AppBar.vue", "match": "\\binterface\\s+AppBarProps\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:" },
-        "astro": { "file": "packages/loom-m3-astro/components/AppBar.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:" }
+        "core": [
+          { "file": "packages/loom-m3-core/src/types.ts", "match": "export type AppBarVariant = [^\\r\\n]*'medium-flexible'" },
+          { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "\\[data-slot=\"app-bar\"\\]\\[data-variant=\"medium-flexible\"\\]\\)\\s*\\{" }
+        ],
+        "vue": { "file": "packages/loom-m3-vue/src/components/app-bar/AppBar.vue", "match": "\\binterface\\s+AppBarProps\\b[^\\{]*\\{[^}]*\\bvariant\\??\\s*:\\s*AppBarVariant\\b[\\s\\S]*data-slot=\"app-bar\"\\s+[:](?:data-variant)=\"variant\"" },
+        "astro": { "file": "packages/loom-m3-astro/components/AppBar.astro", "match": "\\binterface\\s+Props\\b[^\\{]*\\{[^}]*\\bvariant\\??\\s*:\\s*AppBarVariant\\b(?=[\\s\\S]*\\bdata-slot=\"app-bar\")(?=[\\s\\S]*\\bdata-variant=\\{variant\\})" }
       },
       {
         "id": "large-flexible",
-        "core": { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "\\[data-slot=\"app-bar\"\\]\\s*(?:\\[data-variant=\"large-flexible\"\\]|\\[data-layout=\"large-flexible\"\\]|\\[data-mode=\"large-flexible\"\\])" },
-        "vue": { "file": "packages/loom-m3-vue/src/components/app-bar/AppBar.vue", "match": "\\binterface\\s+AppBarProps\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:" },
-        "astro": { "file": "packages/loom-m3-astro/components/AppBar.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:" }
+        "core": [
+          { "file": "packages/loom-m3-core/src/types.ts", "match": "export type AppBarVariant = [^\\r\\n]*'large-flexible'" },
+          { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "\\[data-slot=\"app-bar\"\\]\\[data-variant=\"large-flexible\"\\]\\)\\s*\\{" }
+        ],
+        "vue": { "file": "packages/loom-m3-vue/src/components/app-bar/AppBar.vue", "match": "\\binterface\\s+AppBarProps\\b[^\\{]*\\{[^}]*\\bvariant\\??\\s*:\\s*AppBarVariant\\b[\\s\\S]*data-slot=\"app-bar\"\\s+[:](?:data-variant)=\"variant\"" },
+        "astro": { "file": "packages/loom-m3-astro/components/AppBar.astro", "match": "\\binterface\\s+Props\\b[^\\{]*\\{[^}]*\\bvariant\\??\\s*:\\s*AppBarVariant\\b(?=[\\s\\S]*\\bdata-slot=\"app-bar\")(?=[\\s\\S]*\\bdata-variant=\\{variant\\})" }
       },
       {
         "id": "search",
-        "core": { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "\\[data-slot=\"app-bar\"\\]\\s*(?:\\[data-variant=\"search\"\\]|\\[data-layout=\"search\"\\]|\\[data-mode=\"search\"\\])" },
-        "vue": { "file": "packages/loom-m3-vue/src/components/app-bar/AppBar.vue", "match": "\\binterface\\s+AppBarProps\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:" },
-        "astro": { "file": "packages/loom-m3-astro/components/AppBar.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:" }
+        "core": [
+          { "file": "packages/loom-m3-core/src/types.ts", "match": "export type AppBarVariant = [^\\r\\n]*'search'" },
+          { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "\\[data-slot=\"app-bar\"\\]\\[data-variant=\"search\"\\]\\)\\s*\\{" }
+        ],
+        "vue": { "file": "packages/loom-m3-vue/src/components/app-bar/AppBar.vue", "match": "\\binterface\\s+AppBarProps\\b[^\\{]*\\{[^}]*\\bvariant\\??\\s*:\\s*AppBarVariant\\b[\\s\\S]*data-slot=\"app-bar\"\\s+[:](?:data-variant)=\"variant\"" },
+        "astro": { "file": "packages/loom-m3-astro/components/AppBar.astro", "match": "\\binterface\\s+Props\\b[^\\{]*\\{[^}]*\\bvariant\\??\\s*:\\s*AppBarVariant\\b(?=[\\s\\S]*\\bdata-slot=\"app-bar\")(?=[\\s\\S]*\\bdata-variant=\\{variant\\})" }
       }
     ]
   },
@@ -166,36 +183,54 @@
     "variants": [
       {
         "id": "multi-browse",
-        "core": { "file": "packages/loom-m3-core/src/styles/components/containment.css", "match": "\\[data-slot=\"carousel\"\\]\\s*(?:\\[data-variant=\"multi-browse\"\\]|\\[data-layout=\"multi-browse\"\\]|\\[data-mode=\"multi-browse\"\\])" },
-        "vue": [
-          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"carousel\"" },
-          { "file": "packages/loom-m3-vue/src/components/carousel/Carousel.vue", "match": "\\binterface\\s+CarouselProps\\b[^{]*\\{[^}]*\\blayout\\??\\s*:" }
+        "core": [
+          { "file": "packages/loom-m3-core/src/types.ts", "match": "export type CarouselLayout = [^\\r\\n]*'multi-browse'" },
+          { "file": "packages/loom-m3-core/src/styles/components/containment.css", "match": "\\[data-slot=\"carousel\"\\]\\[data-layout=\"multi-browse\"\\]\\)\\s*\\{" }
         ],
-        "astro": { "file": "packages/loom-m3-astro/components/Carousel.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\blayout\\??\\s*:" }
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"carousel\"(?:(?!\"name\"\\s*:)[\\s\\S])*?\"path\"\\s*:\\s*\"src/components/carousel/index\\.ts\"" },
+          { "file": "packages/loom-m3-vue/src/components/carousel/index.ts", "match": "export \\{ default as Carousel \\}" },
+          { "file": "packages/loom-m3-vue/src/index.ts", "match": "export \\* from '\\./components/carousel'" },
+          { "file": "packages/loom-m3-vue/src/components/carousel/index.ts", "match": "export \\{ default as CarouselItem \\}" },
+          { "file": "packages/loom-m3-vue/src/components/carousel/Carousel.vue", "match": "\\binterface\\s+CarouselProps\\b[^\\{]*\\{[^}]*\\blayout\\??\\s*:\\s*CarouselLayout\\b[\\s\\S]*data-slot=\"carousel\"\\s+[:](?:data-layout)=\"layout\"" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/Carousel.astro", "match": "\\binterface\\s+Props\\b[^\\{]*\\{[^}]*\\blayout\\??\\s*:\\s*CarouselLayout\\b(?=[\\s\\S]*\\bdata-slot=\"carousel\")(?=[\\s\\S]*\\bdata-layout=\\{layout\\})" }
       },
       {
         "id": "uncontained",
-        "core": { "file": "packages/loom-m3-core/src/styles/components/containment.css", "match": "\\[data-slot=\"carousel\"\\]\\s*(?:\\[data-variant=\"uncontained\"\\]|\\[data-layout=\"uncontained\"\\]|\\[data-mode=\"uncontained\"\\])" },
-        "vue": { "file": "packages/loom-m3-vue/src/components/carousel/Carousel.vue", "match": "\\binterface\\s+CarouselProps\\b[^{]*\\{[^}]*\\blayout\\??\\s*:" },
-        "astro": { "file": "packages/loom-m3-astro/components/Carousel.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\blayout\\??\\s*:" }
+        "core": [
+          { "file": "packages/loom-m3-core/src/types.ts", "match": "export type CarouselLayout = [^\\r\\n]*'uncontained'" },
+          { "file": "packages/loom-m3-core/src/styles/components/containment.css", "match": "\\[data-slot=\"carousel\"\\]\\[data-layout=\"uncontained\"\\]\\)\\s*\\{" }
+        ],
+        "vue": { "file": "packages/loom-m3-vue/src/components/carousel/Carousel.vue", "match": "\\binterface\\s+CarouselProps\\b[^\\{]*\\{[^}]*\\blayout\\??\\s*:\\s*CarouselLayout\\b[\\s\\S]*data-slot=\"carousel\"\\s+[:](?:data-layout)=\"layout\"" },
+        "astro": { "file": "packages/loom-m3-astro/components/Carousel.astro", "match": "\\binterface\\s+Props\\b[^\\{]*\\{[^}]*\\blayout\\??\\s*:\\s*CarouselLayout\\b(?=[\\s\\S]*\\bdata-slot=\"carousel\")(?=[\\s\\S]*\\bdata-layout=\\{layout\\})" }
       },
       {
         "id": "hero",
-        "core": { "file": "packages/loom-m3-core/src/styles/components/containment.css", "match": "\\[data-slot=\"carousel\"\\]\\s*(?:\\[data-variant=\"hero\"\\]|\\[data-layout=\"hero\"\\]|\\[data-mode=\"hero\"\\])" },
-        "vue": { "file": "packages/loom-m3-vue/src/components/carousel/Carousel.vue", "match": "\\binterface\\s+CarouselProps\\b[^{]*\\{[^}]*\\blayout\\??\\s*:" },
-        "astro": { "file": "packages/loom-m3-astro/components/Carousel.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\blayout\\??\\s*:" }
+        "core": [
+          { "file": "packages/loom-m3-core/src/types.ts", "match": "export type CarouselLayout = [^\\r\\n]*'hero'" },
+          { "file": "packages/loom-m3-core/src/styles/components/containment.css", "match": "\\[data-slot=\"carousel\"\\]\\[data-layout=\"hero\"\\]\\)\\s*\\{" }
+        ],
+        "vue": { "file": "packages/loom-m3-vue/src/components/carousel/Carousel.vue", "match": "\\binterface\\s+CarouselProps\\b[^\\{]*\\{[^}]*\\blayout\\??\\s*:\\s*CarouselLayout\\b[\\s\\S]*data-slot=\"carousel\"\\s+[:](?:data-layout)=\"layout\"" },
+        "astro": { "file": "packages/loom-m3-astro/components/Carousel.astro", "match": "\\binterface\\s+Props\\b[^\\{]*\\{[^}]*\\blayout\\??\\s*:\\s*CarouselLayout\\b(?=[\\s\\S]*\\bdata-slot=\"carousel\")(?=[\\s\\S]*\\bdata-layout=\\{layout\\})" }
       },
       {
         "id": "center-aligned-hero",
-        "core": { "file": "packages/loom-m3-core/src/styles/components/containment.css", "match": "\\[data-slot=\"carousel\"\\]\\s*(?:\\[data-variant=\"center-aligned-hero\"\\]|\\[data-layout=\"center-aligned-hero\"\\]|\\[data-mode=\"center-aligned-hero\"\\])" },
-        "vue": { "file": "packages/loom-m3-vue/src/components/carousel/Carousel.vue", "match": "\\binterface\\s+CarouselProps\\b[^{]*\\{[^}]*\\blayout\\??\\s*:" },
-        "astro": { "file": "packages/loom-m3-astro/components/Carousel.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\blayout\\??\\s*:" }
+        "core": [
+          { "file": "packages/loom-m3-core/src/types.ts", "match": "export type CarouselLayout = [^\\r\\n]*'center-aligned-hero'" },
+          { "file": "packages/loom-m3-core/src/styles/components/containment.css", "match": "\\[data-slot=\"carousel\"\\]\\[data-layout=\"center-aligned-hero\"\\]\\)\\s*\\{" }
+        ],
+        "vue": { "file": "packages/loom-m3-vue/src/components/carousel/Carousel.vue", "match": "\\binterface\\s+CarouselProps\\b[^\\{]*\\{[^}]*\\blayout\\??\\s*:\\s*CarouselLayout\\b[\\s\\S]*data-slot=\"carousel\"\\s+[:](?:data-layout)=\"layout\"" },
+        "astro": { "file": "packages/loom-m3-astro/components/Carousel.astro", "match": "\\binterface\\s+Props\\b[^\\{]*\\{[^}]*\\blayout\\??\\s*:\\s*CarouselLayout\\b(?=[\\s\\S]*\\bdata-slot=\"carousel\")(?=[\\s\\S]*\\bdata-layout=\\{layout\\})" }
       },
       {
         "id": "full-screen",
-        "core": { "file": "packages/loom-m3-core/src/styles/components/containment.css", "match": "\\[data-slot=\"carousel\"\\]\\s*(?:\\[data-variant=\"full-screen\"\\]|\\[data-layout=\"full-screen\"\\]|\\[data-mode=\"full-screen\"\\])" },
-        "vue": { "file": "packages/loom-m3-vue/src/components/carousel/Carousel.vue", "match": "\\binterface\\s+CarouselProps\\b[^{]*\\{[^}]*\\blayout\\??\\s*:" },
-        "astro": { "file": "packages/loom-m3-astro/components/Carousel.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\blayout\\??\\s*:" }
+        "core": [
+          { "file": "packages/loom-m3-core/src/types.ts", "match": "export type CarouselLayout = [^\\r\\n]*'full-screen'" },
+          { "file": "packages/loom-m3-core/src/styles/components/containment.css", "match": "\\[data-slot=\"carousel\"\\]\\[data-layout=\"full-screen\"\\]\\)\\s*\\{" }
+        ],
+        "vue": { "file": "packages/loom-m3-vue/src/components/carousel/Carousel.vue", "match": "\\binterface\\s+CarouselProps\\b[^\\{]*\\{[^}]*\\blayout\\??\\s*:\\s*CarouselLayout\\b[\\s\\S]*data-slot=\"carousel\"\\s+[:](?:data-layout)=\"layout\"" },
+        "astro": { "file": "packages/loom-m3-astro/components/Carousel.astro", "match": "\\binterface\\s+Props\\b[^\\{]*\\{[^}]*\\blayout\\??\\s*:\\s*CarouselLayout\\b(?=[\\s\\S]*\\bdata-slot=\"carousel\")(?=[\\s\\S]*\\bdata-layout=\\{layout\\})" }
       }
     ]
   },
@@ -591,21 +626,30 @@
   {
     "id": "search-view",
     "family": "search-view",
+    "ripple": true,
     "variants": [
       {
         "id": "docked",
-        "core": { "file": "packages/loom-m3-core/src/styles/components/fields.css", "match": "\\[data-slot=\"search-view\"\\]\\s*(?:\\[data-variant=\"docked\"\\]|\\[data-layout=\"docked\"\\]|\\[data-mode=\"docked\"\\])" },
-        "vue": [
-          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"search-view\"" },
-          { "file": "packages/loom-m3-vue/src/components/search-view/SearchView.vue", "match": "\\binterface\\s+SearchViewProps\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:" }
+        "core": [
+          { "file": "packages/loom-m3-core/src/types.ts", "match": "export type SearchViewVariant = [^\\r\\n]*'docked'" },
+          { "file": "packages/loom-m3-core/src/styles/components/fields.css", "match": "\\[data-slot=\"search-view\"\\]\\[data-variant=\"docked\"\\]\\)\\s*\\{" }
         ],
-        "astro": { "file": "packages/loom-m3-astro/components/SearchView.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:" }
+        "vue": [
+          { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"search-view\"(?:(?!\"name\"\\s*:)[\\s\\S])*?\"path\"\\s*:\\s*\"src/components/search-view/index\\.ts\"" },
+          { "file": "packages/loom-m3-vue/src/components/search-view/index.ts", "match": "export \\{ default as SearchView \\}" },
+          { "file": "packages/loom-m3-vue/src/index.ts", "match": "export \\* from '\\./components/search-view'" },
+          { "file": "packages/loom-m3-vue/src/components/search-view/SearchView.vue", "match": "\\binterface\\s+SearchViewProps\\b[^\\{]*\\{[^}]*\\bvariant\\??\\s*:\\s*SearchViewVariant\\b[\\s\\S]*data-slot=\"search-view\"\\s+[:](?:data-variant)=\"variant\"" }
+        ],
+        "astro": { "file": "packages/loom-m3-astro/components/SearchView.astro", "match": "\\binterface\\s+Props\\b[^\\{]*\\{[^}]*\\bvariant\\??\\s*:\\s*SearchViewVariant\\b(?=[\\s\\S]*\\bdata-slot=\"search-view\")(?=[\\s\\S]*\\bdata-variant=\\{variant\\})" }
       },
       {
         "id": "full-screen",
-        "core": { "file": "packages/loom-m3-core/src/styles/components/fields.css", "match": "\\[data-slot=\"search-view\"\\]\\s*(?:\\[data-variant=\"full-screen\"\\]|\\[data-layout=\"full-screen\"\\]|\\[data-mode=\"full-screen\"\\])" },
-        "vue": { "file": "packages/loom-m3-vue/src/components/search-view/SearchView.vue", "match": "\\binterface\\s+SearchViewProps\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:" },
-        "astro": { "file": "packages/loom-m3-astro/components/SearchView.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\??\\s*:" }
+        "core": [
+          { "file": "packages/loom-m3-core/src/types.ts", "match": "export type SearchViewVariant = [^\\r\\n]*'full-screen'" },
+          { "file": "packages/loom-m3-core/src/styles/components/fields.css", "match": "\\[data-slot=\"search-view\"\\]\\[data-variant=\"full-screen\"\\]\\)\\s*\\{" }
+        ],
+        "vue": { "file": "packages/loom-m3-vue/src/components/search-view/SearchView.vue", "match": "\\binterface\\s+SearchViewProps\\b[^\\{]*\\{[^}]*\\bvariant\\??\\s*:\\s*SearchViewVariant\\b[\\s\\S]*data-slot=\"search-view\"\\s+[:](?:data-variant)=\"variant\"" },
+        "astro": { "file": "packages/loom-m3-astro/components/SearchView.astro", "match": "\\binterface\\s+Props\\b[^\\{]*\\{[^}]*\\bvariant\\??\\s*:\\s*SearchViewVariant\\b(?=[\\s\\S]*\\bdata-slot=\"search-view\")(?=[\\s\\S]*\\bdata-variant=\\{variant\\})" }
       }
     ]
   },

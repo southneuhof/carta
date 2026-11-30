@@ -537,3 +537,97 @@
     display: none;
   }
 }
+
+@layer components {
+  :where([data-slot="search-view-trigger"], [data-slot="search-view-close"]) {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    border-radius: var(--md-sys-shape-corner-full);
+  }
+
+  :where([data-slot="search-view-trigger"]) {
+    inline-size: 100%;
+    min-block-size: 56px;
+    padding-inline: 16px;
+    background: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-on-surface-variant);
+
+    &:where(:disabled) {
+      opacity: 0.38;
+      cursor: default;
+    }
+  }
+
+  :where([data-slot="search-view-close"]) {
+    flex: 0 0 48px;
+    inline-size: 48px;
+    block-size: 48px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  :where([data-slot="search-view-close"]:dir(rtl) svg) {
+    scale: -1 1;
+  }
+
+  :where([data-slot="search-view"]) {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    color: var(--md-sys-color-on-surface);
+    background: var(--md-sys-color-surface-container-high);
+    outline: none;
+  }
+
+  :where([data-slot="search-view"][data-variant="docked"]) {
+    inline-size: min(32rem, calc(100dvw - 16px));
+    max-block-size: min(32rem, var(--available-height, calc(100dvh - 16px)));
+    border-radius: var(--md-sys-shape-corner-extra-large);
+    box-shadow: var(--md-sys-elevation-level-3);
+  }
+
+  :where([data-slot="search-view"][data-variant="full-screen"]) {
+    position: fixed;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100dvh;
+    max-inline-size: none;
+    max-block-size: none;
+    background: var(--md-sys-color-surface);
+  }
+
+  :where([data-slot="search-view-header"]) {
+    display: flex;
+    flex: none;
+    align-items: center;
+    padding: 4px;
+    border-block-end: 1px solid var(--md-sys-color-outline-variant);
+
+    & :where([data-slot="search-bar"]) {
+      background: transparent;
+    }
+
+    & :where([data-slot="search-bar-leading"]) {
+      display: none;
+    }
+  }
+
+  :where([data-slot="search-view-results"]) {
+    min-block-size: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+}

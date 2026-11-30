@@ -1,0 +1,5 @@
+export { default as Carousel } from './Carousel.vue'
+export { default as CarouselItem } from './CarouselItem.vue'
+export type { CarouselProps } from './Carousel.vue'
+export type { CarouselItemProps } from './CarouselItem.vue'
+export type { CarouselLayout } from '@southneuhof/loom-m3-core'

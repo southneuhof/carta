@@ -705,3 +705,82 @@
     display: none;
   }
 }
+
+@layer components {
+  :where([data-slot="carousel"]) {
+    --m3-carousel-gap: 8px;
+    --m3-carousel-snap: start;
+    min-inline-size: 0;
+  }
+
+  :where([data-slot="carousel"][data-layout="multi-browse"]) {
+    --m3-carousel-size: clamp(42%, 12rem, 70%);
+  }
+
+  :where([data-slot="carousel"][data-layout="uncontained"]) {
+    --m3-carousel-size: var(--m3-carousel-item-size, 15rem);
+  }
+
+  :where([data-slot="carousel"][data-layout="hero"]) {
+    --m3-carousel-size: calc(100% - clamp(44px, 14%, 120px));
+  }
+
+  :where([data-slot="carousel"][data-layout="center-aligned-hero"]) {
+    --m3-carousel-size: 72%;
+    --m3-carousel-snap: center;
+
+    & > :where([data-slot="carousel-track"]:has(> [data-slot="carousel-item"]))::before,
+    & > :where([data-slot="carousel-track"]:has(> [data-slot="carousel-item"]))::after {
+      content: "";
+      flex: 0 0 calc((100% - var(--m3-carousel-size)) / 2 - var(--m3-carousel-gap));
+    }
+  }
+
+  :where([data-slot="carousel"][data-layout="full-screen"]) {
+    --m3-carousel-size: 100%;
+    --m3-carousel-gap: 0px;
+  }
+
+  :where([data-slot="carousel-track"]) {
+    display: flex;
+    gap: var(--m3-carousel-gap);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+  }
+
+  :where([data-slot="carousel-item"]) {
+    box-sizing: border-box;
+    flex: 0 0 var(--m3-carousel-size, 100%);
+    min-inline-size: 0;
+    scroll-snap-align: var(--m3-carousel-snap);
+    border-radius: var(--md-sys-shape-corner-extra-large);
+  }
+
+  :where([data-slot="carousel-controls"]) {
+    display: none;
+    justify-content: flex-end;
+    gap: 4px;
+    margin-block-start: 8px;
+  }
+
+  :where([data-slot="carousel"][data-enhanced] > [data-slot="carousel-controls"]) {
+    display: flex;
+  }
+
+  @media (hover: hover) {
+    :where([data-slot="carousel"]:is([data-layout="multi-browse"], [data-layout="uncontained"], [data-layout="full-screen"]):not(:hover, :focus-within) > [data-slot="carousel-controls"]) {
+      opacity: 0;
+    }
+  }
+
+  :where([data-slot="carousel-controls"]:dir(rtl) svg) {
+    scale: -1 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where([data-slot="carousel-track"]) {
+      scroll-behavior: auto;
+    }
+  }
+}

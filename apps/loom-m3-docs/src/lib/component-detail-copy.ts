@@ -3,6 +3,10 @@ export const componentDetailCopy: Partial<Record<string, { description: string; 
     description: 'Let users expand sections to read details in place.',
     exampleTitle: 'Expand a settings section',
   },
+  'app-bar': {
+    description: 'Show the screen title and its main actions. Flexible app bars collapse as users scroll.',
+    exampleTitle: 'App bar variants',
+  },
   badge: {
     description: 'Mark an item with a count or a status dot.',
     exampleTitle: 'Unread counts and status dots',
@@ -14,6 +18,10 @@ export const componentDetailCopy: Partial<Record<string, { description: string; 
   card: {
     description: 'Group related content in one container with an optional header and footer.',
     exampleTitle: 'Elevated, filled, and outlined cards',
+  },
+  carousel: {
+    description: 'Let users scroll through a collection of items. Use a hero layout to emphasize one item and preview the next.',
+    exampleTitle: 'Browse trail collections',
   },
   checkbox: {
     description: 'Let users select independent options. Use the indeterminate state for a partial selection.',
@@ -90,6 +98,10 @@ export const componentDetailCopy: Partial<Record<string, { description: string; 
   'search-bar': {
     description: 'Give users one field to enter, submit, and clear a search query.',
     exampleTitle: 'Submit and clear a query',
+  },
+  'search-view': {
+    description: 'Open a search field and show results in a docked or full-screen view.',
+    exampleTitle: 'Find trails in a docked or full-screen view',
   },
   select: {
     description: 'Let users choose one value from a menu of predefined options.',

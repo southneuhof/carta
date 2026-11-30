@@ -14,12 +14,12 @@ export const articleLinks = [
 
 const categories = [
   { id: 'actions', title: 'Actions', names: ['button', 'icon-button', 'fab', 'button-group', 'split-button', 'fab-menu'] },
-  { id: 'containment', title: 'Containment', names: ['accordion', 'card', 'dialog', 'divider', 'list-item', 'popover', 'sheet', 'tooltip'] },
+  { id: 'containment', title: 'Containment', names: ['accordion', 'card', 'carousel', 'dialog', 'divider', 'list-item', 'popover', 'sheet', 'tooltip'] },
   { id: 'communication', title: 'Communication', names: ['badge', 'loading-indicator', 'progress', 'skeleton', 'snackbar'] },
-  { id: 'navigation', title: 'Navigation', names: ['context-menu', 'menu', 'navigation-bar', 'navigation-rail', 'tabs', 'toolbar'] },
+  { id: 'navigation', title: 'Navigation', names: ['app-bar', 'context-menu', 'menu', 'navigation-bar', 'navigation-rail', 'tabs', 'toolbar'] },
   { id: 'selection', title: 'Selection', names: ['checkbox', 'chip', 'combobox', 'radio-group', 'select', 'slider', 'switch'] },
   { id: 'date-time', title: 'Date and time', names: ['date-picker', 'time-picker'] },
-  { id: 'text-input', title: 'Text input', names: ['search-bar', 'text-field', 'textarea'] },
+  { id: 'text-input', title: 'Text input', names: ['search-bar', 'search-view', 'text-field', 'textarea'] },
 ]
 const pages = new Map(componentPages.map(component => [component.name, component]))
 export const componentGroups = categories.map(({ id, title, names }) => ({
