@@ -60,6 +60,12 @@ export function createHomeTimeline(stage: HTMLElement) {
         { xPercent: 172, yPercent: -34, rotation: 205, scaleX: 1, scaleY: 1, duration: .43, ease: 'power3.out' },
       ],
     }, 'balance+=.12')
+    .to(select('.home-balance-slope'), {
+      keyframes: [
+        { scaleY: .93, duration: .13, ease: 'power2.in' },
+        { scaleY: 1, duration: .52, ease: 'power3.out' },
+      ],
+    }, 'balance+=1.73')
     .to(select('.home-balance-seed'), {
       keyframes: [
         { xPercent: -62, yPercent: 23, rotation: -6, duration: .62, ease: 'power2.inOut' },
@@ -107,7 +113,9 @@ export function createHomeTimeline(stage: HTMLElement) {
 
   cut('ripple')
   timeline
-    .to(select('.home-ripple-ring'), { scaleX: 1.04, scaleY: 1.09, stagger: { each: .24, from: 'end' }, duration: 1.31, ease: 'back.out(1.15)' }, 'ripple+=.14')
+    .to(select('.home-ripple-ring'), {
+      scaleX: 1.04, scaleY: 1.09, stagger: { each: .18, from: 'end' }, duration: 1.34, ease: 'power2.out',
+    }, 'ripple+=.58')
     .to(select('.home-ripple-pulse'), {
       keyframes: [
         { xPercent: -28, yPercent: -41, rotation: 26, scaleY: .87, duration: .46, ease: 'power2.in' },
