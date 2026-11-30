@@ -17,9 +17,10 @@ type Specimen =
   | { kind: 'card'; title: string; description: string }
   | { kind: 'app-bar'; title: string; subtitle: string }
   | { kind: 'carousel' }
+  | { kind: 'accordion'; title: string; description: string; closedTitle: string }
   | { kind: 'search-view'; value: string; results: string[] }
   | { kind: 'panel'; layout: 'dialog' | 'sheet'; title: string; description: string; actions: Action[] }
-  | { kind: 'options'; layout: 'menu' | 'context-menu' | 'popover' | 'list-item' | 'accordion' | 'divider'; title?: string; options: Option[] }
+  | { kind: 'options'; layout: 'menu' | 'context-menu' | 'popover' | 'list-item' | 'divider'; title?: string; options: Option[] }
   | { kind: 'field'; layout: 'text' | 'textarea' | 'select' | 'combobox' | 'search'; label: string; value: string; options?: Option[] }
   | { kind: 'selection'; layout: 'check' | 'radio' | 'switch' | 'chip'; options: Option[] }
   | { kind: 'navigation'; layout: 'tabs' | 'toolbar' | 'rail' | 'bar'; options: Option[] }
@@ -77,8 +78,7 @@ const specimens: Record<string, Specimen> = {
     options: [{ label: 'Recent files', icon: 'folder', selected: true }, { label: 'Shared with me', icon: 'person' }],
   },
   accordion: {
-    kind: 'options', layout: 'accordion',
-    options: [{ label: 'Shipping', selected: true }, { label: 'Returns' }, { label: 'Warranty' }],
+    kind: 'accordion', title: 'Shipping', description: '3–5 business days', closedTitle: 'Returns',
   },
   divider: {
     kind: 'options', layout: 'divider',
@@ -211,6 +211,24 @@ const calendarDays = Array.from({ length: 35 }, (_, index) => index >= 3 && inde
     </div>
   )}
 
+  {specimen.kind === 'accordion' && (
+    <div class="accordion-specimen" data-slot="accordion" aria-hidden="true">
+      <div data-slot="accordion-item" data-open>
+        <div data-slot="accordion-trigger" data-open>
+          <span data-slot="accordion-trigger-label">{specimen.title}</span>
+          <span data-slot="accordion-trigger-icon"><i class="icon icon-down"></i></span>
+        </div>
+        <div data-slot="accordion-content">{specimen.description}</div>
+      </div>
+      <div data-slot="accordion-item">
+        <div data-slot="accordion-trigger">
+          <span data-slot="accordion-trigger-label">{specimen.closedTitle}</span>
+          <span data-slot="accordion-trigger-icon"><i class="icon icon-down"></i></span>
+        </div>
+      </div>
+    </div>
+  )}
+
   {specimen.kind === 'options' && (
     <div class="option-stack">
       {specimen.layout === 'menu' && <span class="action action-tonal menu-trigger">{specimen.title}<i class="icon icon-down"></i></span>}
@@ -221,9 +239,7 @@ const calendarDays = Array.from({ length: 35 }, (_, index) => index >= 3 && inde
           <div class:list={['option', { selected }]}>
             {icon && <i class={`icon icon-${icon}`}></i>}
             <span>{label}</span>
-            {specimen.layout === 'accordion' && <i class="icon icon-down"></i>}
             {specimen.layout === 'popover' && selected && <i class="icon icon-check"></i>}
-            {specimen.layout === 'accordion' && selected && <small>3–5 business days</small>}
           </div>
         ))}
       </div>
@@ -614,12 +630,30 @@ const calendarDays = Array.from({ length: 35 }, (_, index) => index >= 3 && inde
   }
 
   .options-context-menu .options { margin-inline-start: 1em; }
-  .options-accordion .option { flex-wrap: wrap; }
-  .options-accordion .option .icon { margin-inline-start: auto; }
-  .options-accordion .selected .icon { rotate: 180deg; }
-  .options-accordion small { inline-size: 100%; opacity: .82; }
   .options-divider .option + .option { border-block-start: 1px solid var(--md-sys-color-outline); }
   .options-list-item .option .icon { margin-inline-start: 0; }
+
+  .accordion-specimen { inline-size: min(100%, 17em); }
+
+  .accordion-specimen [data-slot="accordion-trigger"] {
+    min-block-size: 2.75em;
+    padding: .35em .85em;
+    font-size: 1em;
+    line-height: 1.35;
+    cursor: inherit;
+    pointer-events: none;
+  }
+
+  .accordion-specimen [data-slot="accordion-trigger-icon"] {
+    inline-size: 1.8em;
+    block-size: 1.8em;
+  }
+
+  .accordion-specimen [data-slot="accordion-content"] {
+    padding: .4em 1em .8em;
+    font-size: .85em;
+    line-height: 1.4;
+  }
 
   .field {
     display: flex;

@@ -63,7 +63,7 @@ it('brings an offscreen tab into view when the keyboard moves focus to it', asyn
 })
 
 it('expands one accordion item at a time and rotates the chevron until collapse', async () => {
-  mount(() => h(Accordion, () => [
+  mount(() => h(Accordion, { defaultValue: 'downloads' }, () => [
     h(AccordionItem, { value: 'downloads' }, () => [
       h(AccordionTrigger, () => 'Downloads'),
       h(AccordionContent, () => 'Files remain on this device.'),
@@ -77,16 +77,38 @@ it('expands one accordion item at a time and rotates the chevron until collapse'
   const downloads = page.getByRole('button', { name: 'Downloads' })
   const privacy = page.getByRole('button', { name: 'Privacy' })
   const chevron = privacy.locator('[data-slot="accordion-trigger-icon"]')
+  await expect.element(downloads).toHaveAttribute('aria-expanded', 'true')
+  await downloads.click()
   await expect.element(downloads).toHaveAttribute('aria-expanded', 'false')
+  await expect.element(page.getByRole('region', { name: 'Downloads' })).not.toBeInTheDocument()
   await expect.element(chevron).toHaveStyle({ rotate: 'none' })
 
   await downloads.click()
   const downloadsContent = page.getByRole('region', { name: 'Downloads' })
   await expect.element(downloadsContent).toBeVisible()
-  await expect.element(downloadsContent).toHaveStyle({ paddingInline: '16px', paddingBottom: '16px', fontSize: '14px' })
+  const heading = downloads.locator('[data-slot="accordion-trigger-label"]').element()
+  const body = document.createRange()
+  body.selectNodeContents(downloadsContent.element())
+  expect(body.getBoundingClientRect().left).toBeCloseTo(heading.getBoundingClientRect().left)
+  const openItem = downloads.element().closest('[data-slot="accordion-item"]')
+  const nextItem = privacy.element().closest('[data-slot="accordion-item"]')
+  if (!openItem || !nextItem) throw new Error('Accordion items are missing')
+  expect(nextItem.getBoundingClientRect().top).toBeGreaterThan(openItem.getBoundingClientRect().bottom)
+
+  const outgoing = downloadsContent.element()
+  await expect.poll(() => outgoing.getBoundingClientRect().height).toBeCloseTo(outgoing.scrollHeight)
+  const openHeight = outgoing.getBoundingClientRect().height
 
   await privacy.click()
-  await expect.element(page.getByRole('region', { name: 'Privacy' })).toBeVisible()
+  const privacyContent = page.getByRole('region', { name: 'Privacy' })
+  await expect.element(privacyContent).toBeVisible()
+  const incoming = privacyContent.element()
+  await expect.poll(() => {
+    const closingHeight = outgoing.getBoundingClientRect().height
+    const openingHeight = incoming.getBoundingClientRect().height
+    return closingHeight > 1 && closingHeight < openHeight - 1
+      && openingHeight > 1 && openingHeight < incoming.scrollHeight - 1
+  }, { interval: 16 }).toBe(true)
   await expect.element(downloads).toHaveAttribute('aria-expanded', 'false')
   await expect.element(chevron).toHaveStyle({ rotate: '180deg' })
 

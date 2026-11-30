@@ -13,7 +13,7 @@ export interface AccordionContentProps {
 <script setup lang="ts">
 import { cn } from '@southneuhof/loom-m3-core'
 import { AccordionPanel as Root } from '@ui-sdk/vue/accordion'
-import { inject, mergeProps } from 'vue'
+import { inject, mergeProps, onMounted, type VNode } from 'vue'
 import Primitive from '../../lib/Primitive.vue'
 import { accordionContext, accordionItemUnmount } from './context'
 
@@ -21,12 +21,20 @@ const props = withDefaults(defineProps<AccordionContentProps>(), { as: 'div' })
 const emit = defineEmits<{ contentFound: [] }>()
 const context = inject(accordionContext)
 const unmount = inject(accordionItemUnmount, () => true)
+let mounted = false
+onMounted(() => { mounted = true })
 
 function contentAttributes(part: Record<string, unknown>): Record<string, unknown> {
   return mergeProps(part, {
     hidden: props.forceMount ? undefined : part.hidden,
     onBeforematch: () => emit('contentFound'),
   })
+}
+
+function syncOpeningHeight({ el }: VNode) {
+  if (!props.forceMount && el instanceof HTMLElement && el.hasAttribute('data-starting-style')) {
+    el.style.setProperty('--accordion-panel-height', `${el.scrollHeight}px`)
+  }
 }
 </script>
 
@@ -42,9 +50,13 @@ function contentAttributes(part: Record<string, unknown>): Record<string, unknow
         :key="asChild && !forceMount && !state.open && part.hidden !== undefined && unmount() ? 'shell' : 'content'"
         :as-child="asChild && (forceMount || state.open || part.hidden === undefined || !unmount())"
         v-bind="contentAttributes(part)"
+        :style="asChild && mounted ? { '--m3-accordion-initial-height': '0px' } : undefined"
         data-slot="accordion-content"
+        :data-force-mount="forceMount ? '' : undefined"
         :data-orientation="context?.orientation()"
         :data-state="state.open ? 'open' : 'closed'"
+        @vue:mounted="syncOpeningHeight"
+        @vue:updated="syncOpeningHeight"
       >
         <slot v-if="forceMount || state.open || part.hidden === undefined || !unmount()" />
       </Primitive>

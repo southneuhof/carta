@@ -47,6 +47,7 @@ const value = computed(() => {
 provide(accordionContext, { orientation: () => props.orientation, unmountOnHide: () => props.unmountOnHide })
 
 function updateValue(values: string[]) {
+  initialValue.value = undefined
   modelValue.value = fromValues(values)
 }
 

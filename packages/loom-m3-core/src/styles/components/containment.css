@@ -634,14 +634,27 @@
   :where([data-slot="accordion"]) {
     display: flex;
     flex-direction: column;
-    overflow: hidden;
-    border: 1px solid var(--md-sys-color-outline-variant);
-    border-radius: var(--md-sys-shape-corner-medium);
+    gap: 4px;
+  }
+
+  :where([data-slot="accordion-item"]) {
+    --m3-accordion-start-corner: var(--md-sys-shape-corner-extra-small);
+    --m3-accordion-end-corner: var(--md-sys-shape-corner-extra-small);
+    min-inline-size: 0;
+    border-radius: var(--m3-accordion-start-corner) var(--m3-accordion-start-corner) var(--m3-accordion-end-corner) var(--m3-accordion-end-corner);
     background-color: var(--md-sys-color-surface-container-low);
   }
 
-  :where([data-slot="accordion-item"] + [data-slot="accordion-item"]) {
-    border-top: 1px solid var(--md-sys-color-outline-variant);
+  :where([data-slot="accordion-item"]:first-child, [data-slot="accordion-item"]:is([data-open], [data-state="open"])) {
+    --m3-accordion-start-corner: var(--md-sys-shape-corner-large);
+  }
+
+  :where([data-slot="accordion-item"]:last-child, [data-slot="accordion-item"]:is([data-open], [data-state="open"])) {
+    --m3-accordion-end-corner: var(--md-sys-shape-corner-large);
+  }
+
+  :where([data-slot="accordion-item"]:is([data-open], [data-state="open"])) {
+    background-color: var(--md-sys-color-surface-container);
   }
 
   :where([data-slot="accordion-header"]) {
@@ -654,8 +667,10 @@
     justify-content: space-between;
     width: 100%;
     min-height: 56px;
-    gap: 16px;
-    padding: 12px 16px;
+    gap: 12px;
+    border-radius: var(--m3-accordion-start-corner) var(--m3-accordion-start-corner) var(--m3-accordion-end-corner) var(--m3-accordion-end-corner);
+    padding-block: 10px;
+    padding-inline: 18px;
     color: var(--md-sys-color-on-surface);
     text-align: start;
     cursor: pointer;
@@ -664,10 +679,16 @@
     line-height: 24px;
     letter-spacing: 0.15px;
     font-weight: 500;
+
+    &:where(:focus-visible) {
+      outline-offset: -3px;
+    }
   }
 
   :where([data-slot="accordion-trigger-label"]) {
     flex: 1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
   }
 
   :where([data-slot="accordion-trigger-leading"], [data-slot="accordion-trigger-icon"]) {
@@ -676,18 +697,85 @@
   }
 
   :where([data-slot="accordion-trigger-icon"]) {
-    width: 24px;
-    height: 24px;
+    align-items: center;
+    justify-content: center;
+    inline-size: 32px;
+    block-size: 32px;
+    color: var(--md-sys-color-on-surface-variant);
     transition: rotate var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
   }
 
-  :where([data-slot="accordion-trigger"]:is([aria-expanded="true"], [data-open], [data-state="open"]) [data-slot="accordion-trigger-icon"]) {
+  :where([data-slot="accordion-trigger-icon"] > svg) {
+    width: 20px;
+    height: 20px;
+  }
+
+  :where([data-slot="accordion-trigger"]:is([aria-expanded="true"], [data-open], [data-state="open"]) > [data-slot="accordion-trigger-icon"]) {
     rotate: 180deg;
   }
 
   :where([data-slot="accordion-content"]) {
+    --m3-accordion-content-padding-start: 8px;
+    --m3-accordion-content-padding-end: 16px;
     overflow: hidden;
-    padding: 0 16px 16px;
+    padding-block: var(--m3-accordion-content-padding-start) var(--m3-accordion-content-padding-end);
+    padding-inline: 18px;
+    color: var(--md-sys-color-on-surface);
+    font-family: var(--md-ref-typeface-plain);
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 22px;
+  }
+
+  :where([data-slot="accordion-content"][data-state]:not([data-force-mount])) {
+    --m3-accordion-initial-height: auto;
+    padding-block: 0;
+
+    &::before,
+    &::after {
+      display: block;
+      content: "";
+    }
+
+    &::before {
+      block-size: var(--m3-accordion-content-padding-start);
+    }
+
+    &::after {
+      block-size: var(--m3-accordion-content-padding-end);
+    }
+  }
+
+  :where([data-slot="accordion-panel"]) {
+    --m3-accordion-initial-height: 0px;
+  }
+
+  :where([data-slot="accordion-panel"], [data-slot="accordion-content"][data-state]:not([data-force-mount])) {
+    --accordion-panel-height: var(--m3-accordion-initial-height);
+    box-sizing: border-box;
+    height: var(--accordion-panel-height);
+    overflow: hidden;
+
+    &:where([data-ending-style]) {
+      height: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: height var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial);
+
+      @supports (transition-timing-function: linear(0, 1)) {
+        transition-timing-function: linear(
+          0, 0.0913, 0.2802, 0.4832, 0.6598, 0.7958, 0.8912, 0.9526, 0.9883, 1.0066,
+          1.014, 1.0151, 1.0131, 1.0101, 1.0071, 1.0046, 1.0027, 1.0014, 1.0005, 1.0001, 1
+        );
+      }
+
+      &:where([data-starting-style]) {
+        @starting-style {
+          height: 0;
+        }
+      }
+    }
   }
 
   :where(:is(

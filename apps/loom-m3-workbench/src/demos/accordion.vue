@@ -3,7 +3,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@s
 </script>
 
 <template>
-  <Accordion>
+  <Accordion default-value="notifications">
     <AccordionItem value="notifications">
       <AccordionTrigger>Notifications</AccordionTrigger>
       <AccordionContent>Project members receive a weekly email summary.</AccordionContent>
