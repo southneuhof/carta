@@ -1,4 +1,8 @@
 ---
+import carouselCanyon from '../../../loom-m3-workbench/src/demos/media/carousel/canyon.webp?url'
+import carouselForest from '../../../loom-m3-workbench/src/demos/media/carousel/forest.webp?url'
+import carouselLake from '../../../loom-m3-workbench/src/demos/media/carousel/lake.webp?url'
+
 interface Props {
   name: string
   compact?: boolean
@@ -12,7 +16,7 @@ type Specimen =
   | { kind: 'actions'; layout: 'row' | 'connected' | 'split' | 'fab' | 'fab-menu'; actions: Action[] }
   | { kind: 'card'; title: string; description: string }
   | { kind: 'app-bar'; title: string; subtitle: string }
-  | { kind: 'carousel'; label: string }
+  | { kind: 'carousel' }
   | { kind: 'search-view'; value: string; results: string[] }
   | { kind: 'panel'; layout: 'dialog' | 'sheet'; title: string; description: string; actions: Action[] }
   | { kind: 'options'; layout: 'menu' | 'context-menu' | 'popover' | 'list-item' | 'accordion' | 'divider'; title?: string; options: Option[] }
@@ -47,7 +51,7 @@ const specimens: Record<string, Specimen> = {
   },
   'app-bar': { kind: 'app-bar', title: 'Trail guide', subtitle: 'Lake district' },
   card: { kind: 'card', title: 'Lakeside trail', description: '6 km · Easy' },
-  carousel: { kind: 'carousel', label: 'Lakeside trail' },
+  carousel: { kind: 'carousel' },
   dialog: {
     kind: 'panel', layout: 'dialog', title: 'Archive project?', description: 'You can restore it later.',
     actions: [{ label: 'Cancel', tone: 'outlined' }, { label: 'Archive', tone: 'filled' }],
@@ -172,11 +176,14 @@ const calendarDays = Array.from({ length: 35 }, (_, index) => index >= 3 && inde
   )}
 
   {specimen.kind === 'carousel' && (
-    <div class="carousel-specimen">
-      <div class="trail-picture"><i></i><span>{specimen.label}</span></div>
-      <div class="trail-picture"><i></i></div>
-      <div class="trail-picture"><i></i></div>
-    </div>
+    <figure class="carousel-specimen">
+      <div class="carousel-specimen-items" aria-hidden="true">
+        <img src={carouselLake} alt="" width="512" height="288" />
+        <img src={carouselForest} alt="" width="288" height="512" />
+        <img src={carouselCanyon} alt="" width="512" height="512" />
+      </div>
+      <figcaption>Static multi-browse example</figcaption>
+    </figure>
   )}
 
   {specimen.kind === 'search-view' && (
@@ -516,21 +523,27 @@ const calendarDays = Array.from({ length: 35 }, (_, index) => index >= 3 && inde
 
   .carousel-specimen {
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 2fr) minmax(0, 1fr);
     inline-size: min(100%, 26em);
     gap: .35em;
   }
 
-  .carousel-specimen .trail-picture { block-size: 7em; border-radius: var(--compact); }
-  .carousel-specimen .trail-picture:nth-child(2) { background: var(--selected); }
-  .carousel-specimen .trail-picture:nth-child(3) { background: var(--md-sys-color-primary-container); }
-  .carousel-specimen .trail-picture span {
-    position: absolute;
-    z-index: 2;
-    inset: auto auto .55em .55em;
-    padding: .15em .55em;
-    border-radius: var(--round);
-    background: var(--md-sys-color-surface);
+  .carousel-specimen-items {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 2fr) min(clamp(40px, 14%, 56px), 18%);
+    gap: 8px;
+    padding: 8px 16px;
+  }
+
+  .carousel-specimen-items img {
+    inline-size: 100%;
+    block-size: 7em;
+    border-radius: var(--card);
+    object-fit: cover;
+  }
+
+  .carousel-specimen figcaption {
+    padding-inline: 16px;
+    color: var(--muted);
     font-size: .85em;
   }
 

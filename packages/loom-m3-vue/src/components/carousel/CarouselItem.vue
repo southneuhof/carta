@@ -11,7 +11,7 @@ export interface CarouselItemProps {
 import { cn } from '@southneuhof/loom-m3-core'
 
 const props = defineProps<CarouselItemProps>()
-defineSlots<{ default?: () => unknown }>()
+defineSlots<{ default?: () => unknown; label?: () => unknown }>()
 </script>
 
 <template>
@@ -22,6 +22,13 @@ defineSlots<{ default?: () => unknown }>()
     :aria-roledescription="ariaLabel ? 'slide' : undefined"
     :aria-label="ariaLabel"
   >
-    <slot />
+    <div data-slot="carousel-item-frame">
+      <div data-slot="carousel-item-visual">
+        <slot />
+      </div>
+      <div v-if="$slots.label" data-slot="carousel-item-label">
+        <slot name="label" />
+      </div>
+    </div>
   </div>
 </template>

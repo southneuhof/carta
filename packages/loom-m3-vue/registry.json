@@ -1572,7 +1572,7 @@
       "name": "carousel",
       "type": "registry:ui",
       "title": "Carousel",
-      "description": "Browse related items in a horizontal scroll area.",
+      "description": "Browse visual items with scroll-dependent previews, free scrolling, or vertical paging.",
       "dependencies": [
         "@southneuhof/loom-m3-core@0.1.0"
       ],

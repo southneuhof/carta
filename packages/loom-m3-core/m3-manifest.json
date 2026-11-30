@@ -188,7 +188,7 @@
         "id": "multi-browse",
         "core": [
           { "file": "packages/loom-m3-core/src/types.ts", "match": "export type CarouselLayout = [^\\r\\n]*'multi-browse'" },
-          { "file": "packages/loom-m3-core/src/styles/components/containment.css", "match": "\\[data-slot=\"carousel\"\\]\\[data-layout=\"multi-browse\"\\]\\)\\s*\\{" }
+          { "file": "packages/loom-m3-core/src/dom/carousel.ts", "match": "'multi\\-browse'\\s*:\\s*\\{\\s*kind:\\s*'keylines'" }
         ],
         "vue": [
           { "file": "packages/loom-m3-vue/registry.json", "match": "\"name\"\\s*:\\s*\"carousel\"(?:(?!\"name\"\\s*:)[\\s\\S])*?\"path\"\\s*:\\s*\"src/components/carousel/index\\.ts\"" },
@@ -208,7 +208,16 @@
         "id": "uncontained",
         "core": [
           { "file": "packages/loom-m3-core/src/types.ts", "match": "export type CarouselLayout = [^\\r\\n]*'uncontained'" },
-          { "file": "packages/loom-m3-core/src/styles/components/containment.css", "match": "\\[data-slot=\"carousel\"\\]\\[data-layout=\"uncontained\"\\]\\)\\s*\\{" }
+          { "file": "packages/loom-m3-core/src/dom/carousel.ts", "match": "(?:'uncontained'|\\buncontained)\\s*:\\s*\\{\\s*kind:\\s*'free'" }
+        ],
+        "vue": { "file": "packages/loom-m3-vue/src/components/carousel/Carousel.vue", "match": "\\binterface\\s+CarouselProps\\b[^\\{]*\\{[^}]*\\blayout\\??\\s*:\\s*CarouselLayout\\b[\\s\\S]*data-slot=\"carousel\"\\s+[:](?:data-layout)=\"layout\"" },
+        "astro": { "file": "packages/loom-m3-astro/components/Carousel.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\blayout\\?\\s*:\\s*CarouselLayout\\b(?=[\\s\\S]*?\\bdata-slot=\"carousel\"\\s+\\bdata-layout=\\{layout\\}[\\s\\S]*?\\bdata-slot=\"carousel-track\"[^>]*\\btabindex=\"0\")(?=[\\s\\S]*?\\bdata-slot=\"carousel-controls\"[\\s\\S]*?<IconButton\\s+data-carousel-prev\\b[\\s\\S]*?<IconButton\\s+data-carousel-next\\b)(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+\\{\\s*bindCarouselNavigation\\s*\\}\\s*from\\s*'@southneuhof/loom-m3-core/dom/carousel\\.ts')(?=[\\s\\S]*?\\bbindOnPage\\('\\[data-slot=\"carousel\"\\]',\\s*bindCarouselNavigation\\))" }
+      },
+      {
+        "id": "uncontained-multi-aspect",
+        "core": [
+          { "file": "packages/loom-m3-core/src/types.ts", "match": "export type CarouselLayout = [^\\r\\n]*'uncontained-multi-aspect'" },
+          { "file": "packages/loom-m3-core/src/dom/carousel.ts", "match": "'uncontained\\-multi\\-aspect'\\s*:\\s*\\{\\s*kind:\\s*'free'" }
         ],
         "vue": { "file": "packages/loom-m3-vue/src/components/carousel/Carousel.vue", "match": "\\binterface\\s+CarouselProps\\b[^\\{]*\\{[^}]*\\blayout\\??\\s*:\\s*CarouselLayout\\b[\\s\\S]*data-slot=\"carousel\"\\s+[:](?:data-layout)=\"layout\"" },
         "astro": { "file": "packages/loom-m3-astro/components/Carousel.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\blayout\\?\\s*:\\s*CarouselLayout\\b(?=[\\s\\S]*?\\bdata-slot=\"carousel\"\\s+\\bdata-layout=\\{layout\\}[\\s\\S]*?\\bdata-slot=\"carousel-track\"[^>]*\\btabindex=\"0\")(?=[\\s\\S]*?\\bdata-slot=\"carousel-controls\"[\\s\\S]*?<IconButton\\s+data-carousel-prev\\b[\\s\\S]*?<IconButton\\s+data-carousel-next\\b)(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+\\{\\s*bindCarouselNavigation\\s*\\}\\s*from\\s*'@southneuhof/loom-m3-core/dom/carousel\\.ts')(?=[\\s\\S]*?\\bbindOnPage\\('\\[data-slot=\"carousel\"\\]',\\s*bindCarouselNavigation\\))" }
@@ -217,7 +226,7 @@
         "id": "hero",
         "core": [
           { "file": "packages/loom-m3-core/src/types.ts", "match": "export type CarouselLayout = [^\\r\\n]*'hero'" },
-          { "file": "packages/loom-m3-core/src/styles/components/containment.css", "match": "\\[data-slot=\"carousel\"\\]\\[data-layout=\"hero\"\\]\\)\\s*\\{" }
+          { "file": "packages/loom-m3-core/src/dom/carousel.ts", "match": "(?:'hero'|\\bhero)\\s*:\\s*\\{\\s*kind:\\s*'keylines'" }
         ],
         "vue": { "file": "packages/loom-m3-vue/src/components/carousel/Carousel.vue", "match": "\\binterface\\s+CarouselProps\\b[^\\{]*\\{[^}]*\\blayout\\??\\s*:\\s*CarouselLayout\\b[\\s\\S]*data-slot=\"carousel\"\\s+[:](?:data-layout)=\"layout\"" },
         "astro": { "file": "packages/loom-m3-astro/components/Carousel.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\blayout\\?\\s*:\\s*CarouselLayout\\b(?=[\\s\\S]*?\\bdata-slot=\"carousel\"\\s+\\bdata-layout=\\{layout\\}[\\s\\S]*?\\bdata-slot=\"carousel-track\"[^>]*\\btabindex=\"0\")(?=[\\s\\S]*?\\bdata-slot=\"carousel-controls\"[\\s\\S]*?<IconButton\\s+data-carousel-prev\\b[\\s\\S]*?<IconButton\\s+data-carousel-next\\b)(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+\\{\\s*bindCarouselNavigation\\s*\\}\\s*from\\s*'@southneuhof/loom-m3-core/dom/carousel\\.ts')(?=[\\s\\S]*?\\bbindOnPage\\('\\[data-slot=\"carousel\"\\]',\\s*bindCarouselNavigation\\))" }
@@ -226,7 +235,7 @@
         "id": "center-aligned-hero",
         "core": [
           { "file": "packages/loom-m3-core/src/types.ts", "match": "export type CarouselLayout = [^\\r\\n]*'center-aligned-hero'" },
-          { "file": "packages/loom-m3-core/src/styles/components/containment.css", "match": "\\[data-slot=\"carousel\"\\]\\[data-layout=\"center-aligned-hero\"\\]\\)\\s*\\{" }
+          { "file": "packages/loom-m3-core/src/dom/carousel.ts", "match": "'center\\-aligned\\-hero'\\s*:\\s*\\{\\s*kind:\\s*'keylines'" }
         ],
         "vue": { "file": "packages/loom-m3-vue/src/components/carousel/Carousel.vue", "match": "\\binterface\\s+CarouselProps\\b[^\\{]*\\{[^}]*\\blayout\\??\\s*:\\s*CarouselLayout\\b[\\s\\S]*data-slot=\"carousel\"\\s+[:](?:data-layout)=\"layout\"" },
         "astro": { "file": "packages/loom-m3-astro/components/Carousel.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\blayout\\?\\s*:\\s*CarouselLayout\\b(?=[\\s\\S]*?\\bdata-slot=\"carousel\"\\s+\\bdata-layout=\\{layout\\}[\\s\\S]*?\\bdata-slot=\"carousel-track\"[^>]*\\btabindex=\"0\")(?=[\\s\\S]*?\\bdata-slot=\"carousel-controls\"[\\s\\S]*?<IconButton\\s+data-carousel-prev\\b[\\s\\S]*?<IconButton\\s+data-carousel-next\\b)(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+\\{\\s*bindCarouselNavigation\\s*\\}\\s*from\\s*'@southneuhof/loom-m3-core/dom/carousel\\.ts')(?=[\\s\\S]*?\\bbindOnPage\\('\\[data-slot=\"carousel\"\\]',\\s*bindCarouselNavigation\\))" }
@@ -235,7 +244,7 @@
         "id": "full-screen",
         "core": [
           { "file": "packages/loom-m3-core/src/types.ts", "match": "export type CarouselLayout = [^\\r\\n]*'full-screen'" },
-          { "file": "packages/loom-m3-core/src/styles/components/containment.css", "match": "\\[data-slot=\"carousel\"\\]\\[data-layout=\"full-screen\"\\]\\)\\s*\\{" }
+          { "file": "packages/loom-m3-core/src/dom/carousel.ts", "match": "'full\\-screen'\\s*:\\s*\\{\\s*kind:\\s*'vertical'" }
         ],
         "vue": { "file": "packages/loom-m3-vue/src/components/carousel/Carousel.vue", "match": "\\binterface\\s+CarouselProps\\b[^\\{]*\\{[^}]*\\blayout\\??\\s*:\\s*CarouselLayout\\b[\\s\\S]*data-slot=\"carousel\"\\s+[:](?:data-layout)=\"layout\"" },
         "astro": { "file": "packages/loom-m3-astro/components/Carousel.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\blayout\\?\\s*:\\s*CarouselLayout\\b(?=[\\s\\S]*?\\bdata-slot=\"carousel\"\\s+\\bdata-layout=\\{layout\\}[\\s\\S]*?\\bdata-slot=\"carousel-track\"[^>]*\\btabindex=\"0\")(?=[\\s\\S]*?\\bdata-slot=\"carousel-controls\"[\\s\\S]*?<IconButton\\s+data-carousel-prev\\b[\\s\\S]*?<IconButton\\s+data-carousel-next\\b)(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+\\{\\s*bindCarouselNavigation\\s*\\}\\s*from\\s*'@southneuhof/loom-m3-core/dom/carousel\\.ts')(?=[\\s\\S]*?\\bbindOnPage\\('\\[data-slot=\"carousel\"\\]',\\s*bindCarouselNavigation\\))" }

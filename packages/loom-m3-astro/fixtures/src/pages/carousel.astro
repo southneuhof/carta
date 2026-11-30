@@ -4,8 +4,13 @@ import Carousel from '@southneuhof/loom-m3-astro/components/Carousel'
 import CarouselItem from '@southneuhof/loom-m3-astro/components/CarouselItem.astro'
 import type { CarouselLayout } from '@southneuhof/loom-m3-core'
 
-const layouts = ['multi-browse', 'uncontained', 'hero', 'center-aligned-hero', 'full-screen'] satisfies CarouselLayout[]
-const slides = ['Oak', 'Cedar', 'Birch', 'Pine']
+const layouts = ['multi-browse', 'uncontained', 'uncontained-multi-aspect', 'hero', 'center-aligned-hero', 'full-screen'] satisfies CarouselLayout[]
+const slides = [
+  { name: 'Oak', aspectRatio: '16 / 9' },
+  { name: 'Cedar', aspectRatio: '9 / 16' },
+  { name: 'Birch', aspectRatio: '1 / 1' },
+  { name: 'Pine', aspectRatio: '3 / 4' },
+]
 ---
 <!doctype html>
 <html lang="en">
@@ -13,12 +18,15 @@ const slides = ['Oak', 'Cedar', 'Birch', 'Pine']
   <body>
     <main>
       {layouts.map(layout => (
-        <Carousel {layout} ariaLabel={layout} dir={layout === 'center-aligned-hero' ? 'rtl' : 'ltr'} style="width: 100%">
-          {slides.map(slide => (
-            <CarouselItem ariaLabel={slide}>
-              <div style="display: grid; place-items: center; min-height: 96px; background: var(--md-sys-color-secondary-container)">
-                {slide}
+        <Carousel {layout} ariaLabel={layout} dir={layout === 'center-aligned-hero' ? 'rtl' : 'ltr'}
+          style="width: min(100%, 360px); --m3-carousel-full-screen-height: 380px">
+          {slides.map(({ name, aspectRatio }) => (
+            <CarouselItem ariaLabel={name}
+              style={layout === 'uncontained-multi-aspect' ? `--m3-carousel-item-aspect-ratio: ${aspectRatio}` : undefined}>
+              <div style="display: grid; place-items: center; height: 100%; background: var(--md-sys-color-secondary-container)">
+                {name}
               </div>
+              <span slot="label">{name} grove</span>
             </CarouselItem>
           ))}
         </Carousel>

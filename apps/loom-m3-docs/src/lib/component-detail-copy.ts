@@ -20,8 +20,8 @@ export const componentDetailCopy: Partial<Record<string, { description: string; 
     exampleTitle: 'Elevated, filled, and outlined cards',
   },
   carousel: {
-    description: 'Let users scroll through a collection of items. Use a hero layout to emphasize one item and preview the next.',
-    exampleTitle: 'Browse trail collections',
+    description: 'Let users scroll through photos or videos with optional labels. Choose from six layouts, including a vertical full-screen layout.',
+    exampleTitle: 'Compare carousel layouts',
   },
   checkbox: {
     description: 'Let users select independent options. Use the indeterminate state for a partial selection.',

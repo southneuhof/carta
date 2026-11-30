@@ -10,5 +10,10 @@ const label = ariaLabelAttribute ?? ariaLabel
 ---
 <div {...attributes} data-slot="carousel-item"
   role={label ? 'group' : attributes.role} aria-roledescription={label ? 'slide' : undefined} aria-label={label}>
-  <slot />
+  <div data-slot="carousel-item-frame">
+    <div data-slot="carousel-item-visual">
+      <slot />
+    </div>
+    {Astro.slots.has('label') && <div data-slot="carousel-item-label"><slot name="label" /></div>}
+  </div>
 </div>

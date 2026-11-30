@@ -751,6 +751,10 @@ test('C5 families work through their published entries', async t => {
   })
 })
 
+function carouselFrame(track, name) {
+  return track.getByRole('group', { name, exact: true }).locator('[data-slot="carousel-item-frame"]')
+}
+
 const expressiveFamilies = {
   'app-bar': async page => {
     const centered = page.locator('header').filter({ hasText: 'Reading list' })
@@ -793,36 +797,54 @@ const expressiveFamilies = {
   },
   carousel: async page => {
     const track = name => page.getByRole('group', { name, exact: true })
-    const root = name => page.locator('[data-slot="carousel"]').filter({ has: track(name) })
-    const width = name => track(name).getByRole('group', { name: 'Oak' }).evaluate(el => el.offsetWidth)
-    const widths = await Promise.all(['uncontained', 'multi-browse', 'center-aligned-hero', 'hero', 'full-screen'].map(width))
-    assert.ok(widths.every((size, index) => index === 0 || size > widths[index - 1]))
-    assert.equal(widths.at(-1), await track('full-screen').evaluate(el => el.clientWidth))
-
-    for (const [name, forwardKey, reverseKey] of [
-      ['multi-browse', 'ArrowRight', 'ArrowLeft'],
-      ['center-aligned-hero', 'ArrowLeft', 'ArrowRight'],
-    ]) {
+    const controls = name => page.locator('[data-slot="carousel"]').filter({ has: track(name) })
+    for (const name of ['uncontained', 'uncontained-multi-aspect']) {
       const viewport = track(name)
-      const previous = root(name).getByRole('button', { name: 'Previous item' })
-      const next = root(name).getByRole('button', { name: 'Next item' })
-      await previous.and(page.locator('[aria-disabled="true"]')).waitFor({ state: 'attached' })
-      assert.equal(await next.isEnabled(), true)
-      await viewport.press(forwardKey)
-      const second = await viewport.getByRole('group', { name: 'Cedar' }).boundingBox()
-      const frame = await viewport.boundingBox()
-      const offset = name === 'multi-browse' ? second.x - frame.x : second.x + second.width / 2 - frame.x - frame.width / 2
-      assert.ok(Math.abs(offset) < 1, `${name} snap offset ${offset}px`)
-      await viewport.press(reverseKey)
-      await previous.and(page.locator('[aria-disabled="true"]')).waitFor()
-      await viewport.press('End')
-      await next.and(page.locator('[aria-disabled="true"]')).waitFor()
-      assert.equal(await previous.isEnabled(), true)
-      await viewport.press('Home')
-      await previous.and(page.locator('[aria-disabled="true"]')).waitFor()
-      await next.click()
-      await previous.and(page.locator('[aria-disabled="false"]')).waitFor()
+      const port = await viewport.boundingBox()
+      const oak = carouselFrame(viewport, 'Oak')
+      const first = await oak.boundingBox()
+      const second = await carouselFrame(viewport, 'Cedar').boundingBox()
+      assert.equal(first.x - port.x, 16, name)
+      if (name === 'uncontained') {
+        assert.equal(first.width, second.width)
+      } else {
+        for (const [slide, ratio] of [['Oak', 16 / 9], ['Cedar', 9 / 16], ['Birch', 1], ['Pine', 3 / 4]]) {
+          const { width, height } = await carouselFrame(viewport, slide).boundingBox()
+          assert.ok(Math.abs(width / height - ratio) < 0.01, slide)
+        }
+      }
+      await viewport.evaluate(el => el.scrollBy({ left: 37, behavior: 'instant' }))
+      assert.equal(await viewport.evaluate(el => el.scrollLeft), 37, name)
+      const scrolled = await oak.boundingBox()
+      assert.ok(scrolled.x < port.x && scrolled.x + scrolled.width > port.x, name)
+      assert.equal(scrolled.width, first.width, name)
     }
+
+    const hero = track('hero')
+    const heroBounds = await hero.boundingBox()
+    const featured = await carouselFrame(hero, 'Oak').boundingBox()
+    const preview = await carouselFrame(hero, 'Cedar').boundingBox()
+    assert.ok(featured.width > heroBounds.width / 2 && featured.x >= heroBounds.x)
+    assert.ok(preview.width >= 40 && preview.width <= 56)
+    assert.ok(preview.x >= featured.x + featured.width)
+    assert.ok(preview.x + preview.width <= heroBounds.x + heroBounds.width)
+    const labelOpacity = text => hero.getByText(text).locator('..').evaluate(el => getComputedStyle(el).opacity)
+    assert.equal(await labelOpacity('Oak grove'), '1')
+    assert.equal(await labelOpacity('Cedar grove'), '0')
+
+    const centered = track('center-aligned-hero')
+    const rtlPreview = await carouselFrame(centered, 'Cedar').boundingBox()
+    const rtlFeatured = await carouselFrame(centered, 'Oak').boundingBox()
+    assert.ok(rtlPreview.x + rtlPreview.width < rtlFeatured.x)
+
+    const full = track('full-screen')
+    const next = controls('full-screen').getByRole('button', { name: 'Next item' })
+    await full.press('ArrowDown')
+    await page.waitForFunction(el => el.scrollTop === el.clientHeight + 16, await full.elementHandle())
+    assert.deepEqual(await carouselFrame(full, 'Cedar').boundingBox(), await full.boundingBox())
+    await next.click()
+    await page.waitForFunction(el => el.scrollTop === 2 * (el.clientHeight + 16), await full.elementHandle())
+    assert.deepEqual(await carouselFrame(full, 'Birch').boundingBox(), await full.boundingBox())
   },
   'search-view': async page => {
     const trigger = page.getByRole('button', { name: 'Search library' })
@@ -995,13 +1017,16 @@ test('C6 families and variants work through their published entries', async t =>
     assert.equal(await bar.evaluate(el => getComputedStyle(el).clipPath), 'none')
     await bar.getByText('Twenty titles').waitFor()
     const viewport = carousel.page.getByRole('group', { name: 'full-screen' })
-    assert.equal(await viewport.evaluate(el => getComputedStyle(el).scrollSnapType), 'x mandatory')
-    await viewport.press('ArrowRight')
+    const port = await viewport.boundingBox()
+    assert.equal(port.height, 380)
+    assert.deepEqual(await carouselFrame(viewport, 'Oak').boundingBox(), port)
+    await viewport.press('ArrowDown')
+    const secondStop = port.height + 16
     const end = Date.now() + 2000
-    while (Date.now() < end && !await viewport.evaluate(el => el.scrollLeft === el.clientWidth)) {
+    while (Date.now() < end && await viewport.evaluate(el => el.scrollTop) !== secondStop) {
       await new Promise(resolve => setTimeout(resolve, 40))
     }
-    assert.equal(await viewport.evaluate(el => el.scrollLeft), await viewport.evaluate(el => el.clientWidth))
+    assert.deepEqual(await carouselFrame(viewport, 'Cedar').boundingBox(), await viewport.boundingBox())
     await search.page.getByRole('link', { name: 'Search archive' }).click()
     assert.equal(new URL(search.page.url()).pathname, '/static/')
     assert.equal(appBar.scripts.size + carousel.scripts.size + search.scripts.size, 0)
