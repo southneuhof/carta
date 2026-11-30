@@ -18,10 +18,13 @@ import { SelectItem as SdkItem, SelectItemIndicator, SelectItemText } from '@ui-
 import Primitive from '../../lib/Primitive.vue'
 import { useOptionSelection, type OptionSelectEvent } from '../../lib/option-selection'
 import { selectItemsKey } from './context'
+import { useRipple } from '../../lib/useRipple'
 
 const props = defineProps<SelectItemProps>()
 const emit = defineEmits<{ select: [event: OptionSelectEvent<string>] }>()
 useOptionSelection(selectItemsKey, () => props.value, event => emit('select', event))
+
+useRipple()
 </script>
 
 <template>

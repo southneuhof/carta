@@ -16,3 +16,7 @@ const { closeOnSelect, ...attributes } = Astro.props
   <slot />
   {Astro.slots.has('trailing') && <span data-slot="menu-item-trailing"><slot name="trailing" /></span>}
 </ui-menu-item>
+
+<script>
+  import './ripple'
+</script>

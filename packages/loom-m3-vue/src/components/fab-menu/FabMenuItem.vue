@@ -11,6 +11,7 @@ export interface FabMenuItemProps {
 import { inject } from 'vue'
 import { cn } from '@southneuhof/loom-m3-core'
 import { fabMenuContext } from './context'
+import { useRipple } from '../../lib/useRipple'
 
 const props = defineProps<FabMenuItemProps>()
 const emit = defineEmits<{ select: [event: MouseEvent] }>()
@@ -21,6 +22,8 @@ function select(event: MouseEvent) {
   emit('select', event)
   close?.()
 }
+
+useRipple()
 </script>
 
 <template>

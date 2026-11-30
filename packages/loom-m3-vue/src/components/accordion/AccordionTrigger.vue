@@ -14,6 +14,7 @@ import { AccordionHeader, AccordionTrigger as Root } from '@ui-sdk/vue/accordion
 import { inject } from 'vue'
 import Primitive from '../../lib/Primitive.vue'
 import { accordionContext } from './context'
+import { useRipple } from '../../lib/useRipple'
 
 defineOptions({ inheritAttrs: false })
 
@@ -29,6 +30,8 @@ function triggerAttributes(part: Record<string, unknown>, disabled: boolean): Re
     tabindex: disabled && !button ? -1 : part.tabindex,
   }
 }
+
+useRipple()
 </script>
 
 <template>

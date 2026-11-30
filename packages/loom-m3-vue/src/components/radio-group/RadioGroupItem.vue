@@ -17,6 +17,7 @@ import { Radio } from '@ui-sdk/vue/radio'
 import { computed, inject, useId } from 'vue'
 import type { FunctionalComponent } from 'vue'
 import { radioGroupContext } from './context'
+import { useRipple } from '../../lib/useRipple'
 
 defineOptions({ inheritAttrs: false })
 
@@ -52,6 +53,8 @@ function handleKeydown(event: KeyboardEvent) {
   const target = first ? radios[0] : radios.at(-1)
   target?.focus()
 }
+
+useRipple()
 </script>
 
 <template>

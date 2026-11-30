@@ -38,7 +38,11 @@
       opacity: 0.08;
     }
 
-    &:where(:focus-visible, :active)::before {
+    &:where(:active)::before {
+      opacity: var(--m3-pressed-state-opacity, 0.10);
+    }
+
+    &:where(:focus-visible)::before {
       opacity: 0.10;
     }
 

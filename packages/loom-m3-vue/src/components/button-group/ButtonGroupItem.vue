@@ -17,6 +17,7 @@ import { Toggle } from '@ui-sdk/vue/toggle'
 import { computed, h, inject, useId, useSlots } from 'vue'
 import Primitive from '../../lib/Primitive.vue'
 import { buttonGroupContext } from './context'
+import { useRipple } from '../../lib/useRipple'
 
 const props = withDefaults(defineProps<ButtonGroupItemProps>(), { as: 'button' })
 const slots = useSlots()
@@ -43,6 +44,8 @@ const ItemContent = () => [
   slots.default?.(),
   slots.trailing && h('span', { 'data-slot': 'button-group-item-icon', 'aria-hidden': true }, slots.trailing()),
 ]
+
+useRipple()
 </script>
 
 <template>

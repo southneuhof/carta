@@ -4,3 +4,4 @@ export { DEFAULT_ALLOWED_OUTSIDE_SELECTORS, guardOutsidePress, isAllowedOutsideT
 export { syncTriggerWidth } from './dom/trigger-width'
 export { setMenuItemMotionPositions } from './dom/menu-motion'
 export { progressMax, progressValue } from './math/progress'
+export { installRipple, rippleHosts } from './dom/ripple'

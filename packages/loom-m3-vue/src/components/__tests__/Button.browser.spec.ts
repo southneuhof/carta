@@ -122,3 +122,14 @@ it('uses error colors for outlined toggle states and neutral colors when disable
   disabled.value = true
   await expect.element(button).toHaveStyle({ backgroundColor: 'rgba(0, 0, 0, 0)' })
 })
+
+it('adds the press ripple when a Vue Button is mounted', async () => {
+  document.documentElement.removeAttribute('data-m3-ripple')
+  mount(() => h(Button, null, () => 'Save'))
+  expect(document.documentElement.hasAttribute('data-m3-ripple')).toBe(true)
+  const button = page.getByRole('button', { name: 'Save' })
+
+  await button.click()
+
+  await expect.poll(() => button.element().querySelector('[data-slot="ripple"]')).toBeInstanceOf(HTMLSpanElement)
+})

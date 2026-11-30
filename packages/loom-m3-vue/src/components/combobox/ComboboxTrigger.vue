@@ -16,9 +16,12 @@ import { ComboboxTrigger as SdkTrigger } from '@ui-sdk/vue/combobox'
 import { inject } from 'vue'
 import Primitive from '../../lib/Primitive.vue'
 import { comboboxFieldKey } from './context'
+import { useRipple } from '../../lib/useRipple'
 
 const props = defineProps<ComboboxTriggerProps>()
 const field = inject(comboboxFieldKey)
+
+useRipple()
 </script>
 
 <template>

@@ -47,3 +47,7 @@ const {
   <slot />
   {Astro.slots.has('trailing') && <span data-slot="button-icon" aria-hidden="true"><slot name="trailing" /></span>}
 </Tag>
+
+<script>
+  import './ripple'
+</script>

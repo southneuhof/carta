@@ -20,3 +20,7 @@ const { selected, disabled, type = 'button', 'aria-pressed': ariaPressed, ...att
   <slot />
   {Astro.slots.has('trailing') && <span data-slot="button-group-item-icon" aria-hidden="true"><slot name="trailing" /></span>}
 </button>
+
+<script>
+  import './ripple'
+</script>

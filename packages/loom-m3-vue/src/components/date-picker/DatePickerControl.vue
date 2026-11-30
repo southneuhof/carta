@@ -12,6 +12,7 @@ import {
   type DatePickerOptions, type DatePickerValue, type DateSelection, dateFieldValue,
   readDate, weekOf, withinBounds,
 } from './calendar'
+import { useRipple } from '../../lib/useRipple'
 
 defineOptions({ inheritAttrs: false })
 
@@ -243,6 +244,8 @@ function confirm() {
   emit('invalid', false)
   onOpenChange(false)
 }
+
+useRipple()
 </script>
 
 <template>

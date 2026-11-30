@@ -20,6 +20,7 @@ import { computed, inject, mergeProps, useAttrs } from 'vue'
 import Primitive from '../../lib/Primitive.vue'
 import InertMenuItem from '../menu/InertMenuItem'
 import { menuRadioContext } from '../menu/context'
+import { useRipple } from '../../lib/useRipple'
 
 defineOptions({ inheritAttrs: false })
 
@@ -35,6 +36,8 @@ function select(event: Event) {
   emit('select', event)
   group?.select(props.value)
 }
+
+useRipple()
 </script>
 
 <template>

@@ -79,10 +79,25 @@ test('built Astro components work in Chromium', async t => {
     })
     assert.equal(styles.height, 40)
     assert.equal(styles.color, 'rgb(103, 80, 164)')
-    assert.equal(await page.locator('script').count(), 0)
     assert.equal(scripts.size, 0)
     await link.click()
     assert.equal(new URL(page.url()).pathname, '/')
+    await page.close()
+  })
+
+  await t.test('static Button delivers the ripple within its JavaScript budget', async () => {
+    const { page, scripts, errors } = await openPage(browser, origin, '/static/')
+    const link = page.getByRole('link', { name: 'Back to components' })
+    await link.hover()
+    await page.mouse.down()
+    await link.locator('[data-slot="ripple"]').waitFor({ state: 'attached' })
+    await page.mouse.move(600, 400)
+    await page.mouse.up()
+
+    const { raw, gzip } = await scriptSizes(scripts)
+    t.diagnostic(`Static Button page: ${raw} B raw, ${gzip} B gzip`)
+    assert.ok(gzip > 0 && gzip <= 3000, `Static Button loaded ${gzip} B gzip`)
+    assert.deepEqual(errors, [])
     await page.close()
   })
 

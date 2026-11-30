@@ -18,6 +18,7 @@ import { MenuItem as Root } from '@ui-sdk/vue/menu'
 import { computed, mergeProps, ref, useAttrs } from 'vue'
 import Primitive from '../../lib/Primitive.vue'
 import InertMenuItem from './InertMenuItem'
+import { useRipple } from '../../lib/useRipple'
 
 defineOptions({ inheritAttrs: false })
 
@@ -34,6 +35,8 @@ function select(event: Event) {
   localChecked.value = checked.value === 'indeterminate' || !checked.value
   emit('update:modelValue', localChecked.value)
 }
+
+useRipple()
 </script>
 
 <template>

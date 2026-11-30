@@ -10,10 +10,13 @@ export interface SheetCloseProps extends ModalPartProps {
 import { cn } from '@southneuhof/loom-m3-core'
 import { DialogClose as Root } from '@ui-sdk/vue/dialog'
 import Primitive from '../../lib/Primitive.vue'
+import { useRipple } from '../../lib/useRipple'
 
 defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(defineProps<SheetCloseProps>(), { as: 'button' })
+
+useRipple()
 </script>
 
 <template>

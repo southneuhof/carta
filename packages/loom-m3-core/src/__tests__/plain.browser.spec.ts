@@ -1,7 +1,7 @@
-import { commands, page } from 'vitest/browser'
+import { commands, page, userEvent } from 'vitest/browser'
 import { afterEach, expect, it } from 'vitest'
 
-import { syncTriggerWidth } from '../index'
+import { installRipple, syncTriggerWidth } from '../index'
 import base from '@southneuhof/loom-m3-core/styles/base.css?inline'
 import containment from '@southneuhof/loom-m3-core/styles/components/containment.css?inline'
 import menus from '@southneuhof/loom-m3-core/styles/components/menus.css?inline'
@@ -10,6 +10,7 @@ import core from '@southneuhof/loom-m3-core/styles/core.css?inline'
 
 declare module 'vitest/browser' {
   interface BrowserCommands {
+    swipeUp: (selector: string) => Promise<void>
     actionPointer: (action: 'down' | 'up') => Promise<void>
     setReducedMotion: (reduced: boolean) => Promise<void>
   }
@@ -434,4 +435,120 @@ it('fits progress, chip, and slider parts to the component that owns their size'
   expect(style('nested-wave')).toMatchObject({ width: '124px', height: '10px' })
   expect(style('nested-remove').height).toBe('30px')
   expect(style('nested-range').height).toBe('16px')
+})
+
+function rippleOrigin(host: HTMLElement) {
+  const ripple = host.querySelector('[data-slot="ripple"]')
+  if (!ripple) throw new Error('Expected a ripple')
+  const growth = ripple.getAnimations().find(animation => animation.effect?.getTiming().duration === 450)
+  if (!growth) throw new Error('Expected a growth animation')
+  growth.pause()
+  growth.currentTime = 0
+
+  const paint = getComputedStyle(ripple)
+  const [left = 0, top = 0] = paint.backgroundPosition.split(' ').map(parseFloat)
+  const [width = 0, height = 0] = paint.backgroundSize.split(' ').map(parseFloat)
+  growth.play()
+  return { x: left + width / 2, y: top + height / 2 }
+}
+
+it('starts one ripple at the pointer and removes it after release outside', async () => {
+  mount(`
+    <button id="press" data-slot="button" data-disabled="false">Press</button>
+    <button id="outside" style="margin-left: 80px">Outside</button>
+  `)
+  installRipple(document)
+  installRipple(document)
+
+  const host = element('press')
+  let clicks = 0
+  host.addEventListener('click', () => { clicks++ })
+  await page.getByRole('button', { name: 'Press' }).hover({ position: { x: 20, y: 12 } })
+  await commands.actionPointer('down')
+  try {
+    const ripples = host.querySelectorAll(':scope > [data-slot="ripple"][aria-hidden="true"]')
+    expect(ripples).toHaveLength(1)
+    const origin = rippleOrigin(host)
+    expect(origin.x).toBeCloseTo(20, 0)
+    expect(origin.y).toBeCloseTo(12, 0)
+    await page.getByRole('button', { name: 'Outside' }).hover()
+  } finally {
+    await commands.actionPointer('up')
+  }
+  expect(clicks).toBe(0)
+  expect(host.querySelector('[data-slot="ripple"]')).not.toBeNull()
+  await expect.poll(() => host.querySelector('[data-slot="ripple"]')).toBeNull()
+})
+
+it('starts a centered keyboard ripple and retains the focus-visible state layer', async () => {
+  mount('<button id="press" data-slot="button">Press</button>')
+  installRipple(document)
+  const host = element('press')
+
+  await userEvent.tab()
+  await expect.element(page.getByRole('button', { name: 'Press' })).toHaveFocus()
+  await userEvent.keyboard('{Enter}')
+  const origin = rippleOrigin(host)
+  expect(origin.x).toBeCloseTo(host.getBoundingClientRect().width / 2)
+  expect(origin.y).toBeCloseTo(host.getBoundingClientRect().height / 2)
+  await expect.poll(() => style('press', '::before').opacity).toBe('0.1')
+  await expect.poll(() => host.querySelector('[data-slot="ripple"]')).toBeNull()
+})
+
+it.each(['disabled', 'aria-disabled="true"', 'data-disabled', 'data-ripple="off"'])(
+  'skips a host with %s',
+  attribute => {
+    mount(`<button id="blocked" data-slot="button" ${attribute}>Blocked</button>`)
+    installRipple(document)
+    const host = element('blocked')
+    host.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, isPrimary: true, pointerType: 'mouse' }))
+    host.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, isPrimary: true, pointerType: 'mouse' }))
+    host.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 0 }))
+    expect(host.querySelector('[data-slot="ripple"]')).toBeNull()
+  },
+)
+
+it('cancels a touch press when Chromium scrolls', async () => {
+  mount(`
+    <div id="scroll" style="height: 240px; overflow: auto">
+      <div style="height: 960px; padding-top: 140px">
+        <button id="press" data-slot="button">Press</button>
+      </div>
+    </div>
+  `)
+  installRipple(document)
+  let ripples = 0
+  const observer = new MutationObserver(records => {
+    for (const record of records) {
+      ripples += Array.from(record.addedNodes).filter(node => node instanceof Element && node.matches('[data-slot="ripple"]')).length
+    }
+  })
+  observer.observe(element('press'), { childList: true })
+  try {
+    await commands.swipeUp('#press')
+    await expect.poll(() => element('scroll').scrollTop).toBeGreaterThan(0)
+    await new Promise(resolve => setTimeout(resolve, 200))
+    expect(ripples).toBe(0)
+  } finally {
+    observer.disconnect()
+  }
+})
+
+it('shows the pressed color without growth when reduced motion is requested', async () => {
+  await commands.setReducedMotion(true)
+  try {
+    mount('<button id="press" data-slot="button" data-variant="filled">Press</button>')
+    installRipple(document)
+    await userEvent.tab()
+    await userEvent.keyboard('{Enter}')
+    const ripple = element('press').querySelector('[data-slot="ripple"]')
+    if (!ripple) throw new Error('Expected a ripple')
+    const paint = getComputedStyle(ripple)
+    expect(paint.opacity).toBe('0.1')
+    expect(paint.backgroundImage).toBe('none')
+    expect(paint.backgroundColor).toBe('rgb(255, 255, 255)')
+    expect(ripple.getAnimations()).toHaveLength(1)
+  } finally {
+    await commands.setReducedMotion(false)
+  }
 })

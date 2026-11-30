@@ -17,12 +17,15 @@ import { cn } from '@southneuhof/loom-m3-core'
 import { TabsTab as Root } from '@ui-sdk/vue/tabs'
 import Primitive from '../../lib/Primitive.vue'
 import { tabKey } from './context'
+import { useRipple } from '../../lib/useRipple'
 
 const props = withDefaults(defineProps<TabsTriggerProps>(), { as: 'button' })
 
 function triggerAttributes(part: Record<string, unknown>): Record<string, unknown> {
   return { ...part, disabled: props.disabled || undefined }
 }
+
+useRipple()
 </script>
 
 <template>

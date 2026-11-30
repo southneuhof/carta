@@ -13,6 +13,7 @@ export interface FabMenuProps {
 import { onMounted, onUnmounted, provide, useId, useTemplateRef } from 'vue'
 import { cn } from '@southneuhof/loom-m3-core'
 import { fabMenuContext } from './context'
+import { useRipple } from '../../lib/useRipple'
 
 const props = withDefaults(defineProps<FabMenuProps>(), {
   color: 'primary',
@@ -48,6 +49,8 @@ function onOutsideClick(event: MouseEvent) {
 onMounted(() => document.addEventListener('click', onOutsideClick, true))
 onUnmounted(() => document.removeEventListener('click', onOutsideClick, true))
 provide(fabMenuContext, closeAndFocus)
+
+useRipple()
 </script>
 
 <template>

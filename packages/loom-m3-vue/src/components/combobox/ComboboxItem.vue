@@ -20,10 +20,13 @@ import Primitive from '../../lib/Primitive.vue'
 import { useOptionSelection, type OptionSelectEvent } from '../../lib/option-selection'
 import ComboboxItemIndicator from './ComboboxItemIndicator.vue'
 import { comboboxItemsKey } from './context'
+import { useRipple } from '../../lib/useRipple'
 
 const props = defineProps<ComboboxItemProps<T>>()
 const emit = defineEmits<{ select: [event: OptionSelectEvent<T>] }>()
 useOptionSelection(comboboxItemsKey, () => props.value, event => emit('select', event))
+
+useRipple()
 </script>
 
 <template>

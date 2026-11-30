@@ -18,6 +18,7 @@ import { inject, mergeProps } from 'vue'
 import { asHTMLElement } from '../../lib/floating'
 import { menuContext } from '../menu/context'
 import Primitive from '../../lib/Primitive.vue'
+import { useRipple } from '../../lib/useRipple'
 
 defineOptions({ inheritAttrs: false })
 
@@ -27,6 +28,8 @@ const context = inject(menuContext)
 function setTrigger(value: unknown) {
   if (context) context.trigger.value = asHTMLElement(value)
 }
+
+useRipple()
 </script>
 
 <template>

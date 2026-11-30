@@ -18,6 +18,7 @@ export interface SliderProps {
 import { cn } from '@southneuhof/loom-m3-core'
 import { Slider as SdkSlider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from '@ui-sdk/vue/slider'
 import { computed, mergeProps } from 'vue'
+import { useRipple } from '../../lib/useRipple'
 
 defineOptions({ inheritAttrs: false })
 
@@ -40,6 +41,8 @@ const stops = computed(() => {
 })
 const activeStart = computed(() => modelValue.value.length > 1 ? Math.min(...modelValue.value) : props.min)
 const activeEnd = computed(() => Math.max(...modelValue.value))
+
+useRipple()
 </script>
 
 <template>

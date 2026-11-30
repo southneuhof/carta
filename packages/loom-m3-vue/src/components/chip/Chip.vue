@@ -16,6 +16,7 @@ import { computed, inject, useSlots } from 'vue'
 import type { FunctionalComponent } from 'vue'
 import { cn } from '@southneuhof/loom-m3-core'
 import { chipGroupContext } from './context'
+import { useRipple } from '../../lib/useRipple'
 
 defineOptions({ inheritAttrs: false })
 
@@ -50,6 +51,8 @@ function handleClick(event: MouseEvent) {
   }
   emit('click', event)
 }
+
+useRipple()
 </script>
 
 <template>

@@ -50,3 +50,7 @@ const showCheck = variant === 'filter' && selected
   <span data-slot="chip-label"><slot /></span>
   {Astro.slots.has('trailing') && <span data-slot="chip-trailing" aria-hidden="true"><slot name="trailing" /></span>}
 </Tag>
+
+<script>
+  import './ripple'
+</script>

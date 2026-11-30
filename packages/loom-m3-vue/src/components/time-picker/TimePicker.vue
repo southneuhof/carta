@@ -45,6 +45,7 @@ import { Button as SdkButton } from '@ui-sdk/vue/button'
 import { IconButton } from '../icon-button'
 import TimePickerDial from './TimePickerDial.vue'
 import TimePickerWheel from './TimePickerWheel.vue'
+import { useRipple } from '../../lib/useRipple'
 
 const props = withDefaults(defineProps<TimePickerProps>(), {
   orientation: 'vertical',
@@ -183,6 +184,8 @@ const pairClass = 'grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_1rem_minmax(0,1f
 const modeToggleLabel = computed(() => mode.value !== 'input' ? 'Switch to keyboard input'
   : visualMode.value === 'scroll' ? 'Switch to scroll picker' : 'Switch to clock dial')
 const toggleAttrs = computed(() => ({ 'aria-label': modeToggleLabel.value }))
+
+useRipple()
 </script>
 
 <template>

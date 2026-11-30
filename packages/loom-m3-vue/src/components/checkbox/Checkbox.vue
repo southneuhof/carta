@@ -18,6 +18,7 @@ import { cn } from '@southneuhof/loom-m3-core'
 import { Checkbox as SdkCheckbox, CheckboxIndicator } from '@ui-sdk/vue/checkbox'
 import { computed, useId } from 'vue'
 import type { FunctionalComponent } from 'vue'
+import { useRipple } from '../../lib/useRipple'
 
 defineOptions({ inheritAttrs: false })
 
@@ -30,6 +31,8 @@ const hasLabel = computed(() => Boolean(props.label || slots.default))
 const checkMask = `checkbox-${uid}-check`
 const dashMask = `checkbox-${uid}-dash`
 const fieldChildren: FunctionalComponent = (_, { slots }) => slots.default?.()
+
+useRipple()
 </script>
 
 <template>

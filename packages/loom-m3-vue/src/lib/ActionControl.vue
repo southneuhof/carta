@@ -20,6 +20,7 @@ import { Button as SdkButton } from '@ui-sdk/vue/button'
 import { onMounted, onUpdated, ref, useTemplateRef } from 'vue'
 import type { ComponentPublicInstance } from 'vue'
 import Primitive from './Primitive.vue'
+import { useRipple } from './useRipple'
 
 defineOptions({ inheritAttrs: false })
 
@@ -46,6 +47,8 @@ function blockDisabledClick(event: MouseEvent) {
   event.preventDefault()
   event.stopImmediatePropagation()
 }
+
+useRipple()
 </script>
 
 <template>

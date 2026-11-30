@@ -13,6 +13,7 @@ export interface SnackbarProps {
 <script setup lang="ts">
 import { onMounted, watch } from 'vue'
 import { cn } from '@southneuhof/loom-m3-core'
+import { useRipple } from '../../lib/useRipple'
 
 const props = withDefaults(defineProps<SnackbarProps>(), { duration: 4000 })
 const open = defineModel<boolean>('open', { default: false })
@@ -35,6 +36,8 @@ function onClose() {
   open.value = false
   emit('close')
 }
+
+useRipple()
 </script>
 
 <template>

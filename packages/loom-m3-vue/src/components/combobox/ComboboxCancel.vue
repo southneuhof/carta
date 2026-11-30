@@ -16,10 +16,13 @@ import { Button as SdkButton } from '@ui-sdk/vue/button'
 import { inject } from 'vue'
 import Primitive from '../../lib/Primitive.vue'
 import { comboboxFieldKey, comboboxKey } from './context'
+import { useRipple } from '../../lib/useRipple'
 
 const props = defineProps<ComboboxCancelProps>()
 const field = inject(comboboxFieldKey)
 const root = inject(comboboxKey)
+
+useRipple()
 </script>
 
 <template>

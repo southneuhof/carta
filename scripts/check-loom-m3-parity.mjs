@@ -30,7 +30,16 @@ function readSource(file) {
   return sources.get(file)
 }
 
-for (const { id, family, variants, replacedBy } of manifest) {
+const rippleFile = 'packages/loom-m3-core/src/dom/ripple.ts'
+const rippleSource = readSource(rippleFile) ?? ''
+const rippleFamilies = new Set(Array.from(
+  rippleSource.matchAll(/^\s*'[^']+':\s*\['([^']+)',\s*'[^']+',\s*'(?:un)?bounded'\],?$/gm),
+  ([, family]) => family,
+))
+const missingRipple = new Set()
+
+for (const { id, family, variants, replacedBy, ripple } of manifest) {
+  if (ripple && !rippleFamilies.has(family)) missingRipple.add(`${family}:ripple`)
   if (variants.length === 0 && !replacedBy) {
     throw new Error(`Missing variants for ${id}`)
   }
@@ -57,6 +66,8 @@ for (const { id, family, variants, replacedBy } of manifest) {
     }
   }
 }
+
+if (missingRipple.size) missingByPackage.get('core').set(rippleFile, missingRipple)
 
 for (const [target, files] of missingByPackage) {
   if (files.size === 0) continue

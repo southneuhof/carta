@@ -12,6 +12,7 @@ export interface SearchBarProps {
 
 <script setup lang="ts">
 import { useAttrs, useTemplateRef } from 'vue'
+import { useRipple } from '../../lib/useRipple'
 
 defineOptions({ inheritAttrs: false })
 
@@ -47,6 +48,8 @@ function clear() {
   input.value?.focus()
   emit('clear')
 }
+
+useRipple()
 </script>
 
 <template>

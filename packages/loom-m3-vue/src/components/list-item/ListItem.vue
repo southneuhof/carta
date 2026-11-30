@@ -16,8 +16,11 @@ export interface ListItemProps {
 <script setup lang="ts">
 import Primitive from '../../lib/Primitive.vue'
 import { cn } from '@southneuhof/loom-m3-core'
+import { useRipple } from '../../lib/useRipple'
 
 const props = withDefaults(defineProps<ListItemProps>(), { lines: 1, interactive: false, selected: false, disabled: false, as: 'div' })
+
+useRipple()
 </script>
 
 <template>

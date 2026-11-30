@@ -21,3 +21,7 @@ const { align = 'top', expanded, ariaLabel = 'Primary navigation', 'aria-label':
   <div data-slot="navigation-rail-items"><slot /></div>
   {Astro.slots.has('footer') && <div data-slot="navigation-rail-footer"><slot name="footer" /></div>}
 </nav>
+
+<script>
+  import './ripple'
+</script>

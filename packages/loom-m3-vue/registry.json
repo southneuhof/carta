@@ -84,6 +84,11 @@
           "path": "src/lib/option-selection.ts",
           "type": "registry:lib",
           "target": "src/lib/option-selection.ts"
+        },
+        {
+          "path": "src/lib/useRipple.ts",
+          "type": "registry:lib",
+          "target": "src/lib/useRipple.ts"
         }
       ]
     },
@@ -884,7 +889,8 @@
         "@ui-sdk/vue@0.1.0-beta.19"
       ],
       "registryDependencies": [
-        "@loom-m3/theme"
+        "@loom-m3/theme",
+        "@loom-m3/utils"
       ],
       "files": [
         {
@@ -909,7 +915,8 @@
         "@ui-sdk/vue@0.1.0-beta.19"
       ],
       "registryDependencies": [
-        "@loom-m3/theme"
+        "@loom-m3/theme",
+        "@loom-m3/utils"
       ],
       "files": [
         {
@@ -944,7 +951,8 @@
         "@ui-sdk/vue@0.1.0-beta.19"
       ],
       "registryDependencies": [
-        "@loom-m3/theme"
+        "@loom-m3/theme",
+        "@loom-m3/utils"
       ],
       "files": [
         {
@@ -968,7 +976,8 @@
         "@southneuhof/loom-m3-core@0.1.0"
       ],
       "registryDependencies": [
-        "@loom-m3/theme"
+        "@loom-m3/theme",
+        "@loom-m3/utils"
       ],
       "files": [
         {
@@ -1181,7 +1190,8 @@
         "@southneuhof/loom-m3-core@0.1.0"
       ],
       "registryDependencies": [
-        "@loom-m3/theme"
+        "@loom-m3/theme",
+        "@loom-m3/utils"
       ],
       "files": [
         {
@@ -1269,7 +1279,8 @@
         "@ui-sdk/vue@0.1.0-beta.19"
       ],
       "registryDependencies": [
-        "@loom-m3/theme"
+        "@loom-m3/theme",
+        "@loom-m3/utils"
       ],
       "files": [
         {
@@ -1391,7 +1402,8 @@
         "@southneuhof/loom-m3-core@0.1.0"
       ],
       "registryDependencies": [
-        "@loom-m3/theme"
+        "@loom-m3/theme",
+        "@loom-m3/utils"
       ],
       "files": [
         {
@@ -1415,7 +1427,8 @@
         "@southneuhof/loom-m3-core@0.1.0"
       ],
       "registryDependencies": [
-        "@loom-m3/theme"
+        "@loom-m3/theme",
+        "@loom-m3/utils"
       ],
       "files": [
         {

@@ -18,6 +18,7 @@ import { Switch as SdkSwitch, SwitchThumb } from '@ui-sdk/vue/switch'
 import { computed, useId } from 'vue'
 import type { FunctionalComponent } from 'vue'
 import { cn } from '@southneuhof/loom-m3-core'
+import { useRipple } from '../../lib/useRipple'
 
 defineOptions({ inheritAttrs: false })
 
@@ -36,6 +37,8 @@ const fieldChildren: FunctionalComponent = (_, { slots }) => slots.default?.()
 function toggleFromEnter(event: KeyboardEvent) {
   if (!event.repeat && event.currentTarget instanceof HTMLElement) event.currentTarget.click()
 }
+
+useRipple()
 </script>
 
 <template>

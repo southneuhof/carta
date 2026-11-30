@@ -6,6 +6,7 @@ import {
 } from '@ui-sdk/vue/calendar'
 import { computed, h, nextTick, ref } from 'vue'
 import type { DatePickerRange } from './calendar'
+import { useRipple } from '../../lib/useRipple'
 
 const props = defineProps<{
   range: boolean
@@ -80,6 +81,8 @@ function menuKeydown(event: KeyboardEvent) {
   event.preventDefault()
   options.value?.querySelector<HTMLButtonElement>(`button[value="${value + offset}"]:enabled`)?.focus()
 }
+
+useRipple()
 </script>
 
 <template>
@@ -163,6 +166,7 @@ function menuKeydown(event: KeyboardEvent) {
       :key="option"
       :value="option"
       type="button"
+      data-slot="date-picker-option"
       :disabled="menu === 'month' && monthUnavailable(option)"
       :aria-pressed="option === (menu === 'year' ? visibleDay.year : visibleDay.month)"
       :tabindex="option === (menu === 'year' ? visibleDay.year : visibleDay.month) ? 0 : -1"
