@@ -1,4 +1,5 @@
 ---
+import { inferTimeStep } from '@southneuhof/loom-m3-core/time-picker'
 import type { ComponentProps } from 'astro/types'
 import Button from './Button.astro'
 import Dialog from './Dialog.astro'
@@ -17,7 +18,7 @@ const {
   open, cancelLabel = 'Cancel', confirmLabel = 'OK', name, form, label = 'Select time',
   modelValue = typeof Astro.props.value === 'string' ? Astro.props.value : '00:00',
   id = `m3-time-dialog-${crypto.randomUUID()}`, disabled, value, min, max, required,
-  step = modelValue.length < 8 ? undefined : modelValue.length === 8 ? 1 : 'any',
+  step = inferTimeStep(modelValue),
   ...attributes
 } = Astro.props
 const fieldId = `${id}-value`

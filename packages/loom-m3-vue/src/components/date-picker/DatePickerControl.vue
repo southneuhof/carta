@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { calendar, edit } from '@southneuhof/loom-m3-core/icons'
 import { computed, h, onBeforeUnmount, onMounted, ref, shallowRef, useAttrs, useId, useSlots, watch } from 'vue'
-import { dateFieldValue, formatDatePickerSummary, parseDatePickerInput, requiresDatePickerConfirmation } from '@southneuhof/loom-m3-core'
+import {
+  dateFieldValue, formatDatePickerSummary, isISODate, normalizeDatePickerValue, parseDatePickerInput, requiresDatePickerConfirmation,
+} from '@southneuhof/loom-m3-core/date-picker'
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { Button } from '../button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '../dialog'
@@ -10,7 +12,7 @@ import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '../popov
 import { TextField } from '../text-field'
 import DatePickerCalendar from './DatePickerCalendar.vue'
 import {
-  type DatePickerOptions, type DatePickerValue, type DateSelection, readDate,
+  type DatePickerOptions, type DatePickerValue, type DateSelection,
 } from './calendar'
 import { useRipple } from '../../lib/useRipple'
 
@@ -48,16 +50,17 @@ const needsConfirmation = computed(() => requiresDatePickerConfirmation(props))
 const fullscreen = computed(() => compact.value && props.mode === 'modal')
 const label = computed(() => props.label ?? (isDate.value ? 'Select date' : 'Select date range'))
 const placeholder = computed(() => props.placeholder ?? (isDate.value ? 'YYYY-MM-DD' : 'YYYY-MM-DD – YYYY-MM-DD'))
-const min = computed(() => readDate(props.minValue))
-const max = computed(() => readDate(props.maxValue))
+const min = computed(() => isISODate(props.minValue) ? props.minValue : undefined)
+const max = computed(() => isISODate(props.maxValue) ? props.maxValue : undefined)
 const invalid = computed(() => fieldInvalid.value || props.error || Boolean(props.errorText) || Boolean(attrs['aria-invalid'] && attrs['aria-invalid'] !== 'false'))
 const supporting = computed(() => props.errorText || props.supportingText)
 const fieldValue = computed(() => focused.value || dirty.value ? fieldText.value : props.displayValue ?? dateFieldValue(modelValue.value))
+const constraints = computed(() => ({ selection: props.selection, locale: props.locale, min: min.value, max: max.value }))
 const manualValue = computed(() => parseEntry(manualStart.value, manualEnd.value))
 const candidate = computed(() => {
   if (keyboard.value) return manualValue.value
   if (pending.value || !draft.value) return
-  return Array.isArray(draft.value) ? parseEntry(...draft.value) : parseEntry(draft.value)
+  return normalizeDatePickerValue(draft.value, constraints.value)
 })
 const summary = computed(() => formatDatePickerSummary(draft.value, props.selection, props.locale))
 
@@ -121,12 +124,7 @@ function pressableAttributes() {
 }
 
 function parseField(text: string) {
-  return parseDatePickerInput(text, {
-    selection: props.selection,
-    locale: props.locale,
-    min: min.value?.toString(),
-    max: max.value?.toString(),
-  }) ?? undefined
+  return parseDatePickerInput(text, constraints.value) ?? undefined
 }
 
 function parseEntry(first: string, last?: string) {
@@ -341,7 +339,7 @@ useRipple()
             :label="isDate ? 'Date' : 'Start date'"
             placeholder="YYYY-MM-DD"
             autocomplete="off"
-            :error="Boolean(manualStart && !readDate(manualStart))"
+            :error="Boolean(manualStart && !isISODate(manualStart))"
           />
           <TextField
             v-if="!isDate && selection !== 'week'"
@@ -352,7 +350,7 @@ useRipple()
             :error="Boolean(manualStart && manualEnd && !manualValue)"
             :error-text="manualStart && manualEnd && !manualValue ? 'Enter a valid date range.' : undefined"
           />
-          <p v-if="isDate && manualStart && readDate(manualStart) && !manualValue" data-date-validation role="status">Choose a date within the allowed range.</p>
+          <p v-if="isDate && manualStart && isISODate(manualStart) && !manualValue" data-date-validation role="status">Choose a date within the allowed range.</p>
         </div>
         <div v-else data-date-calendar-panel>
           <Calendar />

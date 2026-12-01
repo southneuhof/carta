@@ -1486,7 +1486,6 @@
       "title": "Date picker",
       "description": "Inline, docked, and modal pickers for dates and date ranges, with keyboard entry.",
       "dependencies": [
-        "@internationalized/date@3.12.1",
         "@southneuhof/loom-m3-core@0.1.0",
         "@ui-sdk/core@0.1.0-beta.19",
         "@ui-sdk/vue@0.1.0-beta.19",

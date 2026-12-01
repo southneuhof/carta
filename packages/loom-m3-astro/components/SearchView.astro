@@ -90,6 +90,7 @@ const labelId = labelledBy ?? `m3-search-view-${crypto.randomUUID()}`
 </loom-sdk-slots>
 
 <script>
+  import { shouldPreventSearchTriggerLink } from '@southneuhof/loom-m3-core/dom/search-bar'
   import { defineSdkSlots } from '@southneuhof/loom-m3-web/sdk-slots'
   import '@ui-sdk/web/dialog'
   import { defineDockedSearch } from '@southneuhof/loom-m3-web/search-view'
@@ -101,8 +102,7 @@ const labelId = labelledBy ?? `m3-search-view-${crypto.randomUUID()}`
 
   bindOnPage('[data-search-view-trigger]', trigger => {
     const preventFallback = (event: MouseEvent) => {
-      if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
-      if (event.target instanceof Element && event.target.closest('a[href]')) event.preventDefault()
+      if (shouldPreventSearchTriggerLink(event)) event.preventDefault()
     }
     trigger.addEventListener('click', preventFallback)
     return () => trigger.removeEventListener('click', preventFallback)

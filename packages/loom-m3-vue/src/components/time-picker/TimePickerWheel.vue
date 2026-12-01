@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, useTemplateRef, watch } from 'vue'
+import { moveTimeChoice, timeNumberFormat, wheelIndex, wheelOptions } from '@southneuhof/loom-m3-core/time-picker'
 
 const props = defineProps<{
   label: string
@@ -10,19 +11,15 @@ const props = defineProps<{
 }>()
 const value = defineModel<number>({ required: true })
 const wheel = useTemplateRef('wheel')
-const number = computed(() => new Intl.NumberFormat(props.locale, {
-  minimumIntegerDigits: 2,
-  useGrouping: false,
-}))
-const choices = computed(() => Array.from({ length: props.max - props.min + 1 }, (_, index) => props.min + index))
+const number = computed(() => timeNumberFormat(props.locale))
+const choices = computed(() => wheelOptions([props.min, props.max]))
 
 function stepSize() {
   return wheel.value?.firstElementChild?.getBoundingClientRect().height ?? 0
 }
 
 function indexAtCenter() {
-  const step = stepSize()
-  return wheel.value && step ? Math.round(wheel.value.scrollTop / step) : 0
+  return wheelIndex(wheel.value?.scrollTop ?? 0, stepSize(), choices.value.length)
 }
 
 function align() {
@@ -32,7 +29,7 @@ function align() {
 }
 
 function select(next: number) {
-  if (!props.disabled) value.value = Math.min(props.max, Math.max(props.min, next))
+  if (!props.disabled) value.value = next
 }
 
 function onScroll() {
@@ -41,24 +38,9 @@ function onScroll() {
 
 function onKeyDown(event: KeyboardEvent) {
   if (props.disabled) return
-  switch (event.key) {
-    case 'ArrowUp':
-    case 'ArrowRight':
-      select(value.value + 1)
-      break
-    case 'ArrowDown':
-    case 'ArrowLeft':
-      select(value.value - 1)
-      break
-    case 'Home':
-      select(props.min)
-      break
-    case 'End':
-      select(props.max)
-      break
-    default:
-      return
-  }
+  const next = moveTimeChoice(event.key, value.value, [props.min, props.max])
+  if (next === undefined) return
+  select(next)
   event.preventDefault()
 }
 

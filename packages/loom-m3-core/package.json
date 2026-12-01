@@ -10,6 +10,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./date-picker": {
+      "types": "./dist/date-picker.d.ts",
+      "default": "./dist/date-picker.js"
+    },
     "./icons": {
       "types": "./dist/icons.d.ts",
       "default": "./dist/icons.js"
@@ -21,6 +25,10 @@
     "./contracts": {
       "types": "./dist/contracts.d.ts",
       "default": "./dist/contracts.js"
+    },
+    "./time-picker": {
+      "types": "./dist/time-picker.d.ts",
+      "default": "./dist/time-picker.js"
     },
     "./types": {
       "types": "./dist/types.d.ts",
@@ -42,6 +50,10 @@
       "types": "./dist/math/slider.d.ts",
       "default": "./dist/math/slider.js"
     },
+    "./dom/accordion-keyboard": {
+      "types": "./dist/dom/accordion-keyboard.d.ts",
+      "default": "./dist/dom/accordion-keyboard.js"
+    },
     "./dom/app-bar": {
       "types": "./dist/dom/app-bar.d.ts",
       "default": "./dist/dom/app-bar.js"
@@ -62,6 +74,10 @@
       "types": "./dist/dom/menu-motion.d.ts",
       "default": "./dist/dom/menu-motion.js"
     },
+    "./dom/offscreen-pause": {
+      "types": "./dist/dom/offscreen-pause.d.ts",
+      "default": "./dist/dom/offscreen-pause.js"
+    },
     "./dom/outside-guard": {
       "types": "./dist/dom/outside-guard.d.ts",
       "default": "./dist/dom/outside-guard.js"
@@ -69,6 +85,10 @@
     "./dom/ripple": {
       "types": "./dist/dom/ripple.d.ts",
       "default": "./dist/dom/ripple.js"
+    },
+    "./dom/search-bar": {
+      "types": "./dist/dom/search-bar.d.ts",
+      "default": "./dist/dom/search-bar.js"
     },
     "./dom/search-view": {
       "types": "./dist/dom/search-view.d.ts",

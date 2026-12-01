@@ -1,6 +1,9 @@
-import { isISODate } from '@ui-sdk/core/date'
 import type { UiCalendarElement } from '@ui-sdk/web/calendar'
-import { dateFieldValue, datePickerWeek, formatDatePickerSummary, parseDatePickerInput, type DatePickerValue } from '@southneuhof/loom-m3-core'
+import type { DateSelection } from '@southneuhof/loom-m3-core/types'
+import {
+  availableDatePickerWeek, dateFieldValue, datePickerMonth, formatDatePickerSummary, isISODate,
+  normalizeDatePickerValue, parseDatePickerInput, type DatePickerValue,
+} from '@southneuhof/loom-m3-core/date-picker'
 
 type Dates = DatePickerValue | null
 
@@ -38,14 +41,10 @@ export async function defineDatePicker() {
 
       this.#events = new AbortController()
       const { signal } = this.#events
-      const selection = this.dataset.selection === 'week' ? 'week' : fields.length === 2 ? 'range' : 'date'
+      const selection: DateSelection = this.dataset.selection === 'week' ? 'week' : fields.length === 2 ? 'range' : 'date'
       const startsInInput = this.dataset.mode === 'modal-input'
-      const parseInput = (text: string) => parseDatePickerInput(text, {
-        selection,
-        locale: this.lang,
-        min: start.min,
-        max: start.max,
-      })
+      const constraints = () => ({ selection, locale: this.lang, min: start.min, max: start.max })
+      const parseInput = (text: string) => parseDatePickerInput(text, constraints())
       const invalidMessage = selection === 'date' ? 'Enter a valid date.' : 'Enter a valid date range.'
       let inputView = startsInInput
       let editing = false
@@ -197,7 +196,7 @@ export async function defineDatePicker() {
           clearValidation()
           draft = value
           setDraft(value)
-          if (calendar && value) calendar.month = (Array.isArray(value) ? value[0] : value).slice(0, 7)
+          if (calendar && value) calendar.month = datePickerMonth(Array.isArray(value) ? value[0] : value)
           editing = true
           commit(value)
           editing = false
@@ -216,7 +215,7 @@ export async function defineDatePicker() {
         if (dockedContent && reason === 'trigger-press') dockedContent.initialFocus = 'auto'
         setInputView(startsInInput)
         resetDraft()
-        if (calendar && start.value) calendar.month = start.value.slice(0, 7)
+        if (calendar && start.value) calendar.month = datePickerMonth(start.value)
       }, { signal })
       modeToggle?.addEventListener('click', () => {
         if (inputView) {
@@ -251,9 +250,9 @@ export async function defineDatePicker() {
         }
 
         event.preventDefault()
-        const [first, last] = datePickerWeek(date, this.lang)
-        if ((start.min && first < start.min) || (start.max && last > start.max)) return
-        draft = [first, last]
+        const week = availableDatePickerWeek(date, this.lang, start.min, start.max)
+        if (!week) return
+        draft = week
         setDraft(draft)
         if (!confirm) {
           commit(draft)
@@ -262,10 +261,9 @@ export async function defineDatePicker() {
       }, { signal })
       calendar?.addEventListener('valuechange', event => {
         if (start.disabled || !event.detail) return
-        const value = event.detail.value
-        if (Array.isArray(value) && value.length !== 2) return
-        draft = typeof value === 'string' || value === null ? value :
-          typeof value[0] === 'string' && typeof value[1] === 'string' ? [value[0], value[1]] : null
+        const value = normalizeDatePickerValue(event.detail.value, constraints())
+        if (value === undefined) return
+        draft = value
         if (confirm) setCandidate(draft)
         else if (draft) {
           commit(draft)

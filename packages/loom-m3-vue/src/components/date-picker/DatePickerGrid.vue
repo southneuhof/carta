@@ -1,43 +1,45 @@
 <script setup lang="ts">
-import { getLocalTimeZone, today, type CalendarDate } from '@internationalized/date'
+import {
+  addMonths, addYears, datePickerKeyOffset, datePickerMonth, datePickerYear, datePickerYearChoices,
+  formatDatePickerHeading, isDateInWeek, todayISODate, type DatePickerRange, type ISODate,
+} from '@southneuhof/loom-m3-core/date-picker'
 import {
   CalendarDay, CalendarGrid, CalendarHeading, CalendarNext, CalendarPrevious,
   CalendarWeekday, CalendarWeekdays, CalendarWeeks,
 } from '@ui-sdk/vue/calendar'
 import { computed, nextTick, ref } from 'vue'
-import type { DatePickerRange } from './calendar'
 import { useRipple } from '../../lib/useRipple'
 
 const props = defineProps<{
   range: boolean
   preview: boolean
   week?: DatePickerRange
-  visibleDay: CalendarDate
-  min?: CalendarDate
-  max?: CalendarDate
+  visibleDay: ISODate
+  min?: ISODate
+  max?: ISODate
   locale: string
   disabled: boolean
   docked?: boolean
   multiMonth?: boolean
 }>()
 
-const emit = defineEmits<{ navigate: [date: CalendarDate] }>()
+const emit = defineEmits<{ navigate: [date: ISODate] }>()
 type DateMenu = 'year' | 'month'
 
 const menu = ref<DateMenu>()
 const options = ref<HTMLElement>()
 let menuButton: HTMLButtonElement | undefined
-const currentYear = today(getLocalTimeZone()).year
-const years = computed(() => {
-  const first = props.min?.year ?? Math.max(1, Math.min(props.visibleDay.year, props.max?.year ?? currentYear, currentYear) - 100)
-  const last = props.max?.year ?? Math.min(9999, Math.max(props.visibleDay.year, props.min?.year ?? currentYear, currentYear) + 100)
-  return Array.from({ length: Math.max(0, last - first + 1) }, (_, index) => first + index)
-})
+const today = todayISODate()
+const years = computed(() => datePickerYearChoices({ visible: props.visibleDay, current: today, min: props.min, max: props.max }))
+const visibleYear = computed(() => datePickerYear(props.visibleDay))
+const visibleMonth = computed(() => Number(props.visibleDay.slice(5, 7)))
+const minYear = computed(() => props.min ? datePickerYear(props.min) : 1)
+const maxYear = computed(() => props.max ? datePickerYear(props.max) : 9999)
+const monthHeading = computed(() => formatDatePickerHeading(props.visibleDay, props.locale, 'month'))
+const yearHeading = computed(() => formatDatePickerHeading(props.visibleDay, props.locale, 'year'))
 
-const monthFormat = computed(() => new Intl.DateTimeFormat(props.locale, { month: 'short' }))
-const monthHeading = computed(() => monthFormat.value.format(props.visibleDay.toDate(getLocalTimeZone())))
-function inWeek(day: string) {
-  return props.week && day >= props.week[0] && day <= props.week[1]
+function monthDate(month: number) {
+  return addMonths(`${datePickerMonth(props.visibleDay)}-01`, month - visibleMonth.value)
 }
 
 async function toggleMenu(kind: DateMenu, event: Event) {
@@ -50,22 +52,23 @@ async function toggleMenu(kind: DateMenu, event: Event) {
 }
 
 async function choose(value: number) {
-  emit('navigate', menu.value === 'year' ? props.visibleDay.set({ year: value }) : props.visibleDay.set({ month: value, day: 1 }))
+  emit('navigate', menu.value === 'year' ? addYears(props.visibleDay, value - visibleYear.value) : monthDate(value))
   menu.value = undefined
   await nextTick()
   menuButton?.focus()
 }
 
 function monthUnavailable(month: number) {
-  return (props.min?.year === props.visibleDay.year && month < props.min.month)
-    || (props.max?.year === props.visibleDay.year && month > props.max.month)
+  const candidate = datePickerMonth(monthDate(month))
+  return Boolean((props.min && candidate < datePickerMonth(props.min)) ||
+    (props.max && candidate > datePickerMonth(props.max)))
 }
 
 function menuKeydown(event: KeyboardEvent) {
   const target = event.target
   if (!(target instanceof HTMLButtonElement)) return
   const value = Number(target.value)
-  const offset = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -3, ArrowDown: 3 }[event.key]
+  const offset = datePickerKeyOffset(event.key, 3)
   if (offset === undefined) return
   event.preventDefault()
   options.value?.querySelector<HTMLButtonElement>(`button[value="${value + offset}"]:enabled`)?.focus()
@@ -120,25 +123,25 @@ useRipple()
     <div v-if="docked" data-slot="date-picker-calendar-controls">
       <button
         type="button"
-        :disabled="disabled || (min && visibleDay.year <= min.year)"
+        :disabled="disabled || visibleYear <= minYear"
         aria-label="Previous year"
         data-slot="date-picker-prev" data-m3-action="date-picker-prev"
-        @click="emit('navigate', visibleDay.subtract({ years: 1 }))"
+        @click="emit('navigate', addYears(visibleDay, -1))"
       ><span data-date-chevron="previous" aria-hidden="true" /></button>
       <button
         type="button"
         :disabled="disabled"
         :aria-expanded="menu === 'year'"
-        :aria-label="`Choose year, ${visibleDay.year}`"
+        :aria-label="`Choose year, ${visibleYear}`"
         data-slot="date-picker-year-toggle"
         @click="toggleMenu('year', $event)"
-      >{{ visibleDay.year.toLocaleString(locale, { useGrouping: false }) }}<span data-date-chevron="down" aria-hidden="true" /></button>
+      >{{ yearHeading }}<span data-date-chevron="down" aria-hidden="true" /></button>
       <button
         type="button"
-        :disabled="disabled || (max && visibleDay.year >= max.year)"
+        :disabled="disabled || visibleYear >= maxYear"
         aria-label="Next year"
         data-slot="date-picker-next" data-m3-action="date-picker-next"
-        @click="emit('navigate', visibleDay.add({ years: 1 }))"
+        @click="emit('navigate', addYears(visibleDay, 1))"
       ><span data-date-chevron="next" aria-hidden="true" /></button>
     </div>
   </div>
@@ -157,10 +160,10 @@ useRipple()
       type="button"
       data-slot="date-picker-option"
       :disabled="menu === 'month' && monthUnavailable(option)"
-      :aria-pressed="option === (menu === 'year' ? visibleDay.year : visibleDay.month)"
-      :tabindex="option === (menu === 'year' ? visibleDay.year : visibleDay.month) ? 0 : -1"
+      :aria-pressed="option === (menu === 'year' ? visibleYear : visibleMonth)"
+      :tabindex="option === (menu === 'year' ? visibleYear : visibleMonth) ? 0 : -1"
       @click="choose(option)"
-    >{{ menu === 'year' ? option.toLocaleString(locale, { useGrouping: false }) : monthFormat.format(visibleDay.set({ month: option }).toDate(getLocalTimeZone())) }}</button>
+    >{{ menu === 'year' ? option.toLocaleString(locale, { useGrouping: false }) : formatDatePickerHeading(monthDate(option), locale, 'month') }}</button>
   </div>
   <div v-else data-slot="date-picker-grids" :data-multi-month="multiMonth || undefined">
     <CalendarGrid
@@ -184,7 +187,7 @@ useRipple()
                 <td
                   data-slot="date-picker-grid-cell"
                   role="gridcell"
-                  :aria-selected="state.outside ? undefined : (state.selected && !preview) || Boolean(inWeek(cell.date))"
+                  :aria-selected="state.outside ? undefined : (state.selected && !preview) || isDateInWeek(cell.date, week)"
                   :data-range-cell="range || week ? '' : undefined"
                 >
                   <button
@@ -200,7 +203,7 @@ useRipple()
                     :data-highlighted="state.inRange && preview || undefined"
                     :data-highlighted-start="state.rangeStart && preview || undefined"
                     :data-highlighted-end="state.rangeEnd && preview || undefined"
-                    :data-in-week="inWeek(cell.date) || undefined"
+                    :data-in-week="isDateInWeek(cell.date, week) || undefined"
                     :data-week-start="week?.[0] === cell.date || undefined"
                     :data-week-end="week?.[1] === cell.date || undefined"
                   >{{ state.label }}</button>

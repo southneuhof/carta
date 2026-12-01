@@ -7,11 +7,10 @@ export interface LoadingIndicatorProps {
   label?: string
   class?: ClassValue
 }
-
-let visibilityObserver: IntersectionObserver | undefined
 </script>
 
 <script setup lang="ts">
+import { bindOffscreenPause } from '@southneuhof/loom-m3-core/dom/offscreen-pause'
 import { loadingIndicator } from '@southneuhof/loom-m3-core/icons'
 import { onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
@@ -19,19 +18,13 @@ import { cn } from '@southneuhof/loom-m3-core/tailwind'
 const props = withDefaults(defineProps<LoadingIndicatorProps>(), { size: 'md', label: 'Loading' })
 const indicator = useTemplateRef<HTMLDivElement>('indicator')
 
+let cleanup: (() => void) | undefined
+
 onMounted(() => {
-  if (!indicator.value || typeof IntersectionObserver === 'undefined') return
-  visibilityObserver ??= new IntersectionObserver((entries) => {
-    for (const { target, isIntersecting } of entries) {
-      target.toggleAttribute('data-offscreen', !isIntersecting)
-    }
-  })
-  visibilityObserver.observe(indicator.value)
+  if (indicator.value) cleanup = bindOffscreenPause(indicator.value)
 })
 
-onBeforeUnmount(() => {
-  if (indicator.value) visibilityObserver?.unobserve(indicator.value)
-})
+onBeforeUnmount(() => cleanup?.())
 </script>
 
 <template>

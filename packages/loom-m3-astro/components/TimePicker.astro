@@ -1,5 +1,6 @@
 ---
 import { timePickerMode } from '@southneuhof/loom-m3-core/icons'
+import { inferTimeStep, timeParts } from '@southneuhof/loom-m3-core/time-picker'
 import type { HTMLAttributes } from 'astro/types'
 import type { Orientation, TimePickerMode } from '@southneuhof/loom-m3-core'
 import IconButton from './IconButton.astro'
@@ -19,9 +20,8 @@ const {
   modelValue = Astro.props.value ?? '00:00', label = 'Time picker', locale, hourCycle, mode = 'dial',
   orientation = 'vertical', id = `m3-time-${crypto.randomUUID()}`, class: className, value, disabled, ...attributes
 } = Astro.props
-const step = attributes.step ?? (typeof modelValue !== 'string' || modelValue.length < 8 ? undefined : modelValue.length === 8 ? 1 : 'any')
+const step = attributes.step ?? inferTimeStep(modelValue)
 const errorId = `${id}-error`
-const parts = ['hour', 'minute'] as const
 ---
 <loom-time-picker class={className} lang={locale} role="group" aria-label={label}
   data-slot="time-picker" data-mode={mode} data-time-mode={mode} data-orientation={orientation} data-hour-cycle={hourCycle}>
@@ -32,7 +32,7 @@ const parts = ['hour', 'minute'] as const
   <div data-slot="time-picker-content" data-time-enhanced hidden>
     <div data-slot="time-picker-controls">
       <div data-slot="time-picker-pair" data-time-entry hidden>
-        {parts.map((part, index) => (
+        {timeParts.map((part, index) => (
           <Fragment>
             {index === 1 && <span data-slot="time-picker-separator" aria-hidden="true">:</span>}
             <input type="text" inputmode="numeric" maxlength="2" autocomplete="off" spellcheck="false"
@@ -43,7 +43,7 @@ const parts = ['hour', 'minute'] as const
       </div>
       {mode !== 'input' && (
         <div data-slot="time-picker-pair" data-time-visual hidden>
-          {parts.map((part, index) => (
+          {timeParts.map((part, index) => (
             <Fragment>
               {index === 1 && <span data-slot="time-picker-separator" aria-hidden="true">:</span>}
               {mode === 'dial' ? (

@@ -17,10 +17,11 @@ export interface TimePickerDialogProps {
 </script>
 
 <script setup lang="ts">
+import { normalizeTime } from '@southneuhof/loom-m3-core/time-picker'
 import { ref, watch } from 'vue'
 import { Button } from '../button'
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from '../dialog'
-import TimePicker, { normalizeTime } from './TimePicker.vue'
+import TimePicker from './TimePicker.vue'
 
 const props = withDefaults(defineProps<TimePickerDialogProps>(), {
   mode: 'dial',
@@ -32,7 +33,7 @@ const props = withDefaults(defineProps<TimePickerDialogProps>(), {
 const modelValue = defineModel<string>()
 const open = defineModel<boolean>('open', { default: false })
 const emit = defineEmits<{ cancel: []; confirm: [value: string] }>()
-const draft = ref('00:00:00')
+const draft = ref(normalizeTime())
 const valid = ref(true)
 const activeMode = ref<TimePickerMode>(props.mode)
 

@@ -49,6 +49,7 @@ const {
 </div>
 
 <script>
+  import { clearSearchInput } from '@southneuhof/loom-m3-core/dom/search-bar'
   import './ripple'
 
   document.addEventListener('click', event => {
@@ -56,9 +57,6 @@ const {
     const clear = event.target.closest('button[data-slot="search-bar-clear"]')
     if (!(clear instanceof HTMLButtonElement) || clear.disabled) return
     const input = clear.previousElementSibling
-    if (!(input instanceof HTMLInputElement) || input.disabled || input.readOnly) return
-    input.value = ''
-    input.focus()
-    input.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true }))
+    if (input instanceof HTMLInputElement) clearSearchInput(input)
   })
 </script>

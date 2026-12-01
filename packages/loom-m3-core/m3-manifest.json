@@ -683,7 +683,7 @@
         ],
         "astro": [
           { "file": "packages/loom-m3-astro/components/SearchView.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bvariant\\?\\s*:\\s*SearchViewVariant\\b(?=[\\s\\S]*?\\bPopoverContent\\b)(?=[\\s\\S]*?<loom-docked-search\\b[\\s\\S]*?aria-controls=\\{resultsId\\})(?=[\\s\\S]*?\\bdata-slot=\"search-view-results\")" },
-          { "file": "packages/loom-m3-astro/components/SearchBar.astro", "match": "<input\\b[^>]*type=\"search\"[^>]*\\bdata-slot=\"search-bar-input\"[\\s\\S]*?<button\\b[^>]*\\bdata-slot=\"search-bar-clear\"[\\s\\S]*?input\\.dispatchEvent\\(new InputEvent\\('input'" },
+          { "file": "packages/loom-m3-astro/components/SearchBar.astro", "match": "<input\\b[^>]*type=\"search\"[^>]*\\bdata-slot=\"search-bar-input\"[\\s\\S]*?<button\\b[^>]*\\bdata-slot=\"search-bar-clear\"[\\s\\S]*?\\bclearSearchInput\\(input\\)" },
           { "file": "packages/loom-m3-astro/index.ts", "match": "export \\{ default as SearchView \\} from '\\./components/SearchView\\.astro'" }
         ]
       },

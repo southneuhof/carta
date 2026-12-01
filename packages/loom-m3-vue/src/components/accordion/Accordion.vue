@@ -18,6 +18,7 @@ export interface AccordionProps {
 </script>
 
 <script setup lang="ts">
+import { handleAccordionKeydown } from '@southneuhof/loom-m3-core/dom/accordion-keyboard'
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { Accordion as Root } from '@ui-sdk/vue/accordion'
 import { computed, provide, ref, watch } from 'vue'
@@ -52,35 +53,7 @@ function updateValue(values: string[]) {
 }
 
 function navigate(event: KeyboardEvent) {
-  const root = event.currentTarget
-  const trigger = event.target
-  if (
-    event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey
-    || !(root instanceof HTMLElement) || !(trigger instanceof HTMLElement)
-    || !trigger.matches('[data-slot="accordion-trigger"]')
-    || trigger.closest('[data-slot="accordion"]') !== root
-  ) return
-
-  const items = Array.from(root.querySelectorAll<HTMLElement>('[data-slot="accordion-trigger"]:not([data-disabled])'))
-    .filter(item => item.closest('[data-slot="accordion"]') === root)
-  const index = items.indexOf(trigger)
-  if (index < 0) return
-
-  const vertical = props.orientation === 'vertical'
-  const rtl = !vertical && getComputedStyle(root).direction === 'rtl'
-  const next = vertical ? 'ArrowDown' : rtl ? 'ArrowLeft' : 'ArrowRight'
-  const previous = vertical ? 'ArrowUp' : rtl ? 'ArrowRight' : 'ArrowLeft'
-
-  let target: HTMLElement | undefined
-  switch (event.key) {
-    case 'Home': target = items[0]; break
-    case 'End': target = items.at(-1); break
-    case next: target = items[(index + 1) % items.length]; break
-    case previous: target = items[(index + items.length - 1) % items.length]; break
-  }
-  if (!target) return
-  event.preventDefault()
-  target.focus()
+  if (event.currentTarget instanceof Element) handleAccordionKeydown(event, event.currentTarget, props)
 }
 </script>
 

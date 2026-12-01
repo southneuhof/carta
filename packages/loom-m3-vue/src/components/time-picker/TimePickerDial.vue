@@ -1,57 +1,36 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import {
+  dialGeometry, dialPointerValue, dialTicks, moveTimeChoice, timeNumberFormat, timePartLimits, type HourCycle, type TimePart,
+} from '@southneuhof/loom-m3-core/time-picker'
 
 const props = defineProps<{
-  part: 'hour' | 'minute'
+  part: TimePart
   value: number
-  hourCycle: 12 | 24
+  hourCycle: HourCycle
   locale: string
   disabled?: boolean
 }>()
 const emit = defineEmits<{ select: [value: number]; next: [] }>()
 const isHour = computed(() => props.part === 'hour')
-const is24HourDial = computed(() => isHour.value && props.hourCycle === 24)
-const minimum = computed(() => isHour.value && props.hourCycle === 12 ? 1 : 0)
-const maximum = computed(() => isHour.value ? props.hourCycle === 24 ? 23 : 12 : 59)
-const steps = computed(() => isHour.value ? 12 : 60)
-const number = computed(() => new Intl.NumberFormat(props.locale, {
-  minimumIntegerDigits: isHour.value && !is24HourDial.value ? 1 : 2,
-  useGrouping: false,
-}))
-const ariaNumber = computed(() => new Intl.NumberFormat(props.locale, { useGrouping: false }))
-const labels = computed(() => {
-  if (!isHour.value) return Array.from({ length: 12 }, (_, index) => index * 5)
-  if (is24HourDial.value) return Array.from({ length: 24 }, (_, index) => index)
-  return Array.from({ length: 12 }, (_, index) => index + 1)
-})
-
-function dialAngle(value: number) {
-  return value % steps.value / steps.value * Math.PI * 2
-}
-
-function dialRadius(value: number) {
-  return is24HourDial.value && value >= 12 ? 26 : 40
-}
+const limits = computed(() => timePartLimits(props.part, props.hourCycle))
+const number = computed(() => timeNumberFormat(props.locale, isHour.value && props.hourCycle === 12 ? 1 : 2))
+const ariaNumber = computed(() => timeNumberFormat(props.locale, 1))
+const labels = computed(() => dialTicks(props.part, props.hourCycle))
+const hand = computed(() => dialGeometry(props.value, props.part, props.hourCycle))
 
 function dialPosition(value: number) {
-  const angle = dialAngle(value)
-  const radius = dialRadius(value)
-  return {
-    left: `${50 + Math.sin(angle) * radius}%`,
-    top: `${50 - Math.cos(angle) * radius}%`,
-  }
+  const { left, top } = dialGeometry(value, props.part, props.hourCycle)
+  return { left, top }
 }
 
 function readPointer(event: PointerEvent, face: HTMLElement) {
   const bounds = face.getBoundingClientRect()
   const x = (event.clientX - bounds.left) / bounds.width - 0.5
   const y = (event.clientY - bounds.top) / bounds.height - 0.5
-  const radius = Math.hypot(x, y)
-  if (radius < 0.1) return false
-  const rotation = Math.atan2(x, -y) / (2 * Math.PI) * steps.value
-  const step = (Math.round(rotation) + steps.value) % steps.value
-  if (is24HourDial.value && radius < 0.33) emit('select', step + 12)
-  else emit('select', step < minimum.value ? 12 : step)
+  const value = dialPointerValue(x, y, props.part, props.hourCycle)
+  if (value === undefined) return false
+  emit('select', value)
   return true
 }
 
@@ -74,28 +53,11 @@ function onPointerUp(event: PointerEvent) {
 
 function onKeyDown(event: KeyboardEvent) {
   if (props.disabled) return
-  switch (event.key) {
-    case 'ArrowUp':
-    case 'ArrowRight':
-      emit('select', props.value < maximum.value ? props.value + 1 : minimum.value)
-      break
-    case 'ArrowDown':
-    case 'ArrowLeft':
-      emit('select', props.value > minimum.value ? props.value - 1 : maximum.value)
-      break
-    case 'Home':
-      emit('select', minimum.value)
-      break
-    case 'End':
-      emit('select', maximum.value)
-      break
-    case 'Enter':
-    case ' ':
-      if (isHour.value) emit('next')
-      break
-    default:
-      return
-  }
+  const next = moveTimeChoice(event.key, props.value, limits.value, true)
+  if (next !== undefined) emit('select', next)
+  else if (event.key === 'Enter' || event.key === ' ') {
+    if (isHour.value) emit('next')
+  } else return
   event.preventDefault()
 }
 </script>
@@ -107,8 +69,8 @@ function onKeyDown(event: KeyboardEvent) {
     :data-part="part"
     :tabindex="disabled ? -1 : 0"
     :aria-label="isHour ? 'Clock hours' : 'Clock minutes'"
-    :aria-valuemin="minimum"
-    :aria-valuemax="maximum"
+    :aria-valuemin="limits[0]"
+    :aria-valuemax="limits[1]"
     :aria-valuenow="value"
     :aria-valuetext="ariaNumber.format(value)"
     :aria-disabled="disabled || undefined"
@@ -121,11 +83,11 @@ function onKeyDown(event: KeyboardEvent) {
       <span data-slot="time-picker-dial-center" />
       <span
         data-slot="time-picker-dial-arm"
-        :style="{ height: `${dialRadius(value)}%`, transform: `rotate(${dialAngle(value)}rad)` }"
+        :style="{ height: `${hand.radius}%`, transform: `rotate(${hand.angle}rad)` }"
       />
       <span
         data-slot="time-picker-dial-indicator"
-        :style="dialPosition(value)"
+        :style="{ left: hand.left, top: hand.top }"
       >
         <span v-if="!labels.includes(value)" data-slot="time-picker-dial-tick" />
       </span>

@@ -10,36 +10,14 @@ export interface TimePickerProps {
   disabled?: boolean
   class?: ClassValue
 }
-
-interface ClockTime {
-  hour: number
-  minute: number
-  second: number
-}
-
-const zeroTime: ClockTime = { hour: 0, minute: 0, second: 0 }
-const pad = (value: number) => String(value).padStart(2, '0')
-
-function parseTime(value: string | undefined): ClockTime {
-  const match = /^(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?$/.exec(value ?? '')
-  if (!match) return zeroTime
-  const hour = Number(match[1])
-  const minute = Number(match[2])
-  const second = Number(match[3] ?? 0)
-  return hour < 24 && minute < 60 && second < 60 ? { hour, minute, second } : zeroTime
-}
-
-function formatTime({ hour, minute, second }: ClockTime) {
-  return `${pad(hour)}:${pad(minute)}:${pad(second)}`
-}
-
-export function normalizeTime(value: string | undefined) {
-  return formatTime(parseTime(value))
-}
 </script>
 
 <script setup lang="ts">
 import { timePickerMode } from '@southneuhof/loom-m3-core/icons'
+import {
+  displayHour, formatTime, padTimePart, parseTime, parseTimePart, resolveHourCycle, resolveTimeLocale, storedHour,
+  timeDigitNormalizer, timeNumberFormat, timePartLimits, timePeriodLabels, type ClockTime, type TimePart,
+} from '@southneuhof/loom-m3-core/time-picker'
 import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue'
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { Button as SdkButton } from '@ui-sdk/vue/button'
@@ -55,43 +33,24 @@ const modelValue = defineModel<string>()
 const mode = defineModel<TimePickerMode>('mode', { default: 'dial' })
 const emit = defineEmits<{ 'update:valid': [value: boolean] }>()
 const time = computed(() => parseTime(modelValue.value))
-const locale = computed(() => {
-  try {
-    return Intl.getCanonicalLocales(props.locale)[0] ?? new Intl.DateTimeFormat().resolvedOptions().locale
-  } catch {
-    return new Intl.DateTimeFormat().resolvedOptions().locale
-  }
-})
-const hourCycle = computed(() => props.hourCycle ?? (
-  new Intl.DateTimeFormat(locale.value, { hour: 'numeric' }).resolvedOptions().hour12 ? 12 : 24
-))
-const periodNames = computed(() => {
-  const formatter = new Intl.DateTimeFormat(locale.value, { hour: 'numeric', hourCycle: 'h12', timeZone: 'UTC' })
-  return [0, 12].map((hour, index) => formatter.formatToParts(Date.UTC(1970, 0, 1, hour))
-    .find(part => part.type === 'dayPeriod')?.value ?? (index ? 'PM' : 'AM'))
-})
-const number = computed(() => new Intl.NumberFormat(locale.value, { minimumIntegerDigits: 2, useGrouping: false }))
-const digits = computed(() => new Intl.NumberFormat(locale.value, { useGrouping: false }))
-const minimumHour = computed(() => hourCycle.value === 12 ? 1 : 0)
-const maximumHour = computed(() => hourCycle.value === 12 ? 12 : 23)
-const part = ref<'hour' | 'minute'>('hour')
+const locale = computed(() => resolveTimeLocale(props.locale))
+const hourCycle = computed(() => resolveHourCycle(locale.value, props.hourCycle))
+const periodNames = computed(() => timePeriodLabels(locale.value))
+const number = computed(() => timeNumberFormat(locale.value))
+const normalizeDigits = computed(() => timeDigitNormalizer(locale.value))
+const hourLimits = computed(() => timePartLimits('hour', hourCycle.value))
+const minimumHour = computed(() => hourLimits.value[0])
+const maximumHour = computed(() => hourLimits.value[1])
+const part = ref<TimePart>('hour')
 const visualMode = ref<Exclude<TimePickerMode, 'input'>>()
 const uid = useId()
 const hourInput = useTemplateRef('hourInput')
 const inputErrorId = `time-picker-${uid}-error`
 const entry = ref({ hour: '', minute: '', pm: false })
 
-function toShownHour(hour: number) {
-  return hourCycle.value === 12 ? hour % 12 || 12 : hour
-}
-
-function toStoredHour(hour: number, pm: boolean) {
-  return hourCycle.value === 12 ? hour % 12 + (pm ? 12 : 0) : hour
-}
-
 const shownHour = computed({
-  get: () => toShownHour(time.value.hour),
-  set: (hour: number) => update({ hour: toStoredHour(hour, time.value.hour >= 12) }),
+  get: () => displayHour(time.value.hour, hourCycle.value),
+  set: (hour: number) => update({ hour: storedHour(hour, hourCycle.value, time.value.hour >= 12) }),
 })
 const minuteSelection = computed({
   get: () => time.value.minute,
@@ -99,12 +58,8 @@ const minuteSelection = computed({
 })
 const pm = computed(() => mode.value === 'input' ? entry.value.pm : time.value.hour >= 12)
 
-function numberFromEntry(value: string) {
-  return /^\d{1,2}$/.test(value) ? Number(value) : Number.NaN
-}
-
-const entryHour = computed(() => numberFromEntry(entry.value.hour))
-const entryMinute = computed(() => numberFromEntry(entry.value.minute))
+const entryHour = computed(() => parseTimePart(entry.value.hour))
+const entryMinute = computed(() => parseTimePart(entry.value.minute))
 const validHour = computed(() => entryHour.value >= minimumHour.value && entryHour.value <= maximumHour.value)
 const validMinute = computed(() => entryMinute.value >= 0 && entryMinute.value <= 59)
 const isValid = computed(() => mode.value !== 'input' || validHour.value && validMinute.value)
@@ -115,9 +70,9 @@ function update(change: Partial<ClockTime>) {
 
 function textTime(): ClockTime {
   return {
-    hour: toStoredHour(entryHour.value, entry.value.pm),
+    ...time.value,
+    hour: storedHour(entryHour.value, hourCycle.value, entry.value.pm),
     minute: entryMinute.value,
-    second: time.value.second,
   }
 }
 
@@ -125,22 +80,18 @@ function publishEntry() {
   if (validHour.value && validMinute.value) modelValue.value = formatTime(textTime())
 }
 
-function editEntry(field: 'hour' | 'minute', event: Event) {
+function editEntry(field: TimePart, event: Event) {
   if (!(event.target instanceof HTMLInputElement)) return
   const value = event.target.value
-  const normalized = Array.from(value, (character) => {
-    if (/\d/.test(character)) return character
-    const digit = Array.from({ length: 10 }, (_, index) => digits.value.format(index)).indexOf(character)
-    return digit === -1 ? character : String(digit)
-  }).join('')
+  const normalized = normalizeDigits.value(value)
   entry.value[field] = normalized
   if (value !== normalized) event.target.value = normalized
   publishEntry()
 }
 
-function padEntry(field: 'hour' | 'minute') {
-  if (field === 'hour' && validHour.value) entry.value.hour = pad(entryHour.value)
-  if (field === 'minute' && validMinute.value) entry.value.minute = pad(entryMinute.value)
+function padEntry(field: TimePart) {
+  if (field === 'hour' && validHour.value) entry.value.hour = padTimePart(entryHour.value)
+  if (field === 'minute' && validMinute.value) entry.value.minute = padTimePart(entryMinute.value)
 }
 
 function selectPeriod(value: boolean) {
@@ -148,7 +99,7 @@ function selectPeriod(value: boolean) {
     entry.value.pm = value
     publishEntry()
   } else {
-    update({ hour: time.value.hour % 12 + (value ? 12 : 0) })
+    update({ hour: storedHour(time.value.hour, hourCycle.value, value) })
   }
 }
 
@@ -174,7 +125,7 @@ watch([time, hourCycle, mode], ([next, nextCycle, nextMode], previous) => {
   if (nextMode === 'dial' && previous?.[2] !== nextMode) part.value = 'hour'
   if (previous?.[2] === 'input' && nextMode === 'input' && previous[1] === nextCycle &&
     validHour.value && validMinute.value && formatTime(textTime()) === formatTime(next)) return
-  entry.value = { hour: pad(toShownHour(next.hour)), minute: pad(next.minute), pm: next.hour >= 12 }
+  entry.value = { hour: padTimePart(displayHour(next.hour, nextCycle)), minute: padTimePart(next.minute), pm: next.hour >= 12 }
 }, { immediate: true })
 
 watch(isValid, value => emit('update:valid', value), { immediate: true })

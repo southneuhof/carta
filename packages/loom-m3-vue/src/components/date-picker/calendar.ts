@@ -1,8 +1,6 @@
-import { parseDate, type CalendarDate } from '@internationalized/date'
 import type { ClassValue, DatePickerMode } from '@southneuhof/loom-m3-core'
 
-export type { DatePickerMode, DatePickerValue, DateSelection } from '@southneuhof/loom-m3-core'
-export type DatePickerRange = [string, string]
+export type { DatePickerMode, DatePickerRange, DatePickerValue, DateSelection } from '@southneuhof/loom-m3-core'
 
 export interface DatePickerOptions {
   mode?: DatePickerMode
@@ -22,18 +20,4 @@ export interface DatePickerOptions {
   teleport?: boolean | string | HTMLElement
   displayValue?: string
   confirmDocked?: boolean
-}
-
-export function readDate(value?: string): CalendarDate | undefined {
-  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined
-  try {
-    const date = parseDate(value)
-    return date.toString() === value ? date : undefined
-  } catch {
-    return undefined
-  }
-}
-
-export function withinBounds(date: CalendarDate, min?: CalendarDate, max?: CalendarDate) {
-  return (!min || date.compare(min) >= 0) && (!max || date.compare(max) <= 0)
 }

@@ -11,6 +11,7 @@ export interface SearchBarProps {
 </script>
 
 <script setup lang="ts">
+import { clearSearchInput } from '@southneuhof/loom-m3-core/dom/search-bar'
 import { close, search } from '@southneuhof/loom-m3-core/icons'
 import { useAttrs, useTemplateRef } from 'vue'
 import { useRipple } from '../../lib/useRipple'
@@ -45,9 +46,7 @@ function submitOnEnter(event: KeyboardEvent) {
 }
 
 function clear() {
-  modelValue.value = ''
-  input.value?.focus()
-  emit('clear')
+  if (input.value && clearSearchInput(input.value)) emit('clear')
 }
 
 useRipple()

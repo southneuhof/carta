@@ -23,3 +23,10 @@ const { size = 'md', contained, label = 'Loading', 'aria-label': ariaLabel, ...a
     <path {...loadingIndicator.path} />
   </svg>
 </div>
+
+<script>
+  import { bindOffscreenPause } from '@southneuhof/loom-m3-core/dom/offscreen-pause'
+  import { bindOnPage } from './bind-on-page'
+
+  bindOnPage('[data-slot="loading-indicator"]', bindOffscreenPause)
+</script>

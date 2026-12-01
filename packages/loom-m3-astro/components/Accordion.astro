@@ -17,4 +17,14 @@ const { defaultValue, collapsible, ...attributes } = Astro.props
 
 <script>
   import '@ui-sdk/web/accordion'
+  import { handleAccordionKeydown } from '@southneuhof/loom-m3-core/dom/accordion-keyboard'
+  import { bindOnPage } from './bind-on-page'
+
+  bindOnPage('ui-accordion[data-slot="accordion"]', root => {
+    const onKeydown = (event: KeyboardEvent) => {
+      handleAccordionKeydown(event, root, { orientation: root.dataset.orientation === 'horizontal' ? 'horizontal' : 'vertical' })
+    }
+    root.addEventListener('keydown', onKeydown)
+    return () => root.removeEventListener('keydown', onKeydown)
+  })
 </script>
