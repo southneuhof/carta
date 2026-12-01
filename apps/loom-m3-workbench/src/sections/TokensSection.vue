@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ShapeGallery from '../shape-library/Gallery.vue'
 import { reactive, ref } from 'vue'
 
 const colorGroups = [
@@ -232,6 +233,11 @@ function toggleSpring(key: string): void {
         </figcaption>
       </figure>
     </div>
+  </section>
+
+  <section id="shape-library" class="token-section" aria-labelledby="shape-library-title">
+    <h2 id="shape-library-title" class="m3-headline-large-emphasized">Shape library</h2>
+    <ShapeGallery />
   </section>
 
   <section id="elevation" class="token-section" aria-labelledby="elevation-title">

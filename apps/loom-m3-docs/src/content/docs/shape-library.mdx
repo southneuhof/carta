@@ -1,0 +1,103 @@
+---
+title: Shape library
+description: Use and morph the 35 Material 3 Expressive shapes in Vue, React, and Astro.
+---
+
+import ShapeGallery from '../../components/ShapeGallery.astro'
+
+## Explore the shapes
+
+Choose two shapes and drag the **Morph progress** slider. Select **Play morph** to use the M3 Expressive fast spatial spring. The web curve settles in 350 ms.
+
+<ShapeGallery />
+
+## API
+
+Import the shape library from `@southneuhof/loom-m3-core/shapes`. The functions return SVG path data and work during server rendering.
+
+| Export | Use |
+| --- | --- |
+| `materialShapeNames` | The 35 names in the same order as Google's `MaterialShapes` catalog. |
+| `MaterialShapeName` | The TypeScript union of the supported names. |
+| `materialShapeViewBox` | The SVG view box, `0 0 1 1`. |
+| `materialShapePath(name)` | The path for one shape. |
+| `createMaterialShapeMorph({ from, to })` | A function that returns the path at a progress value from `0` to `1`. Create it once per pair and reuse it for each frame. |
+
+Progress values outside `0` to `1` extend the morph for spring overshoot.
+
+Render each path inside a square SVG to keep its proportions. Use the path in a `clipPath` with `clipPathUnits="objectBoundingBox"` to crop content. For decorative SVGs, set `aria-hidden="true"`. For a meaningful shape, give the SVG an accessible name.
+
+## Vue
+
+Use a computed path when the morph progress changes.
+
+```vue
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { createMaterialShapeMorph, materialShapeViewBox } from '@southneuhof/loom-m3-core/shapes'
+
+const progress = ref(0)
+const morph = createMaterialShapeMorph({ from: 'Sunny', to: 'Cookie4Sided' })
+const path = computed(() => morph(progress.value))
+</script>
+
+<template>
+	<label>Morph progress <input v-model.number="progress" type="range" min="0" max="1" step="0.01"></label>
+	<svg :viewBox="materialShapeViewBox" width="64" height="64" aria-hidden="true">
+		<path :d="path" fill="currentColor" />
+	</svg>
+</template>
+```
+
+## React
+
+Create the morph outside the component when the shape pair is constant.
+
+```tsx
+import { createMaterialShapeMorph, materialShapeViewBox } from '@southneuhof/loom-m3-core/shapes'
+
+const morph = createMaterialShapeMorph({ from: 'Sunny', to: 'Cookie4Sided' })
+
+export function Shape({ progress }: { progress: number }) {
+	return (
+		<svg viewBox={materialShapeViewBox} width={64} height={64} aria-hidden="true">
+			<path d={morph(progress)} fill="currentColor" />
+		</svg>
+	)
+}
+```
+
+## Astro
+
+Render the first shape on the server. Use a client script to update the SVG path when the slider changes.
+
+```astro
+---
+import { Slider } from '@southneuhof/loom-m3-astro'
+import { materialShapePath, materialShapeViewBox } from '@southneuhof/loom-m3-core/shapes'
+---
+
+<Slider id="shape-progress" ariaLabel="Morph progress" min={0} max={100} modelValue={[0]} />
+<svg viewBox={materialShapeViewBox} width="64" height="64" aria-hidden="true">
+	<path id="shape-path" d={materialShapePath('Sunny')} fill="currentColor" />
+</svg>
+
+<script>
+import { createMaterialShapeMorph } from '@southneuhof/loom-m3-core/shapes'
+
+const slider = document.getElementById('shape-progress')
+const path = document.querySelector('#shape-path')
+const morph = createMaterialShapeMorph({ from: 'Sunny', to: 'Cookie4Sided' })
+
+if (slider && path) {
+	slider.addEventListener('valuechange', event => {
+		if (!(event instanceof CustomEvent)) return
+		const value: unknown = event.detail.value
+		const percent: unknown = Array.isArray(value) ? value[0] : value
+		if (typeof percent === 'number') path.setAttribute('d', morph(percent / 100))
+	})
+}
+</script>
+```
+
+The path geometry and morph matching come from the AndroidX shape library's TypeScript port. [Material 3 shape guidance](https://m3.material.io/styles/shape/overview-principles) · [Google's MaterialShapes reference](https://developer.android.com/reference/kotlin/androidx/compose/material3/MaterialShapes)

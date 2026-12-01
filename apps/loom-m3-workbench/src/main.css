@@ -25,7 +25,7 @@
   }
 }
 
-:is(#actions, #containment, #navigation, #selection, #pickers, #communication, #color, #typography, #shape, #elevation, #motion, #states) {
+:is(#actions, #containment, #navigation, #selection, #pickers, #communication, #color, #typography, #shape, #shape-library, #elevation, #motion, #states) {
   scroll-margin-top: 96px;
 }
 

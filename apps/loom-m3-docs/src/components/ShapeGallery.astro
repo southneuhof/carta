@@ -1,0 +1,71 @@
+---
+import { materialShapePath, materialShapeViewBox } from '@southneuhof/loom-m3-core/shapes'
+import { Button, Select, SelectContent, SelectItem, SelectTrigger, Slider } from '@southneuhof/loom-m3-astro'
+import { initialPair, shapeSamples } from '../../../loom-m3-workbench/src/shape-library/preview'
+import '../../../loom-m3-workbench/src/shape-library/gallery.css'
+
+const samples = shapeSamples()
+const choices = [
+  { name: 'from', label: 'From', value: initialPair.from },
+  { name: 'to', label: 'To', value: initialPair.to },
+]
+---
+
+<loom-shape-gallery class="m3-shape-library">
+  <div data-shape-preview>
+    <div data-shape-stage>
+      <svg viewBox={materialShapeViewBox} data-shape-morph aria-hidden="true" fill="currentColor">
+        <path d={materialShapePath(initialPair.from)} />
+      </svg>
+    </div>
+    <fieldset data-shape-controls disabled>
+      {choices.map(({ name, label, value }) => (
+        <div data-shape-field>
+          <span>{label}</span>
+          <Select {name} defaultValue={value} data-shape-select>
+            <SelectTrigger aria-label={label} />
+            <SelectContent style="max-block-size: 320px;">
+              {samples.map(shape => <SelectItem value={shape.name} data-ripple="off">{shape.label}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
+      ))}
+      <div data-shape-scrubber>
+        <div data-shape-field>
+          <span>Morph progress</span>
+          <Slider ariaLabel="Morph progress" min={0} max={100} modelValue={[0]} data-shape-slider />
+        </div>
+        <span data-shape-progress aria-hidden="true">0%</span>
+      </div>
+      <Button variant="tonal" data-shape-play>Play morph</Button>
+    </fieldset>
+  </div>
+  <ul data-shape-catalog aria-label="Material shapes">
+    {samples.map(shape => (
+      <li data-shape-name={shape.name}>
+        <svg viewBox={materialShapeViewBox} aria-hidden="true" fill="currentColor"><path d={shape.path} /></svg>
+        <span>{shape.label}</span>
+      </li>
+    ))}
+  </ul>
+</loom-shape-gallery>
+
+<script>
+  import { bindShapePreview } from '../../../loom-m3-workbench/src/shape-library/preview'
+
+  class ShapeGallery extends HTMLElement {
+    cleanup: ReturnType<typeof bindShapePreview>
+
+    async connectedCallback() {
+      await Promise.all([customElements.whenDefined('ui-select'), customElements.whenDefined('ui-slider')])
+      if (this.isConnected && !this.cleanup) this.cleanup = bindShapePreview(this)
+    }
+
+    disconnectedCallback() {
+      this.cleanup?.()
+      this.cleanup = undefined
+    }
+  }
+
+  if (!customElements.get('loom-shape-gallery')) customElements.define('loom-shape-gallery', ShapeGallery)
+</script>

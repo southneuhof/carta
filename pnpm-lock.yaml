@@ -614,6 +614,9 @@ importers:
 
   packages/loom-m3-core:
     dependencies:
+      '@kyralabs/m3e-shapes':
+        specifier: 1.8.0
+        version: 1.8.0
       '@ui-sdk/core':
         specifier: 0.1.0-beta.19
         version: 0.1.0-beta.19
@@ -2133,6 +2136,9 @@ packages:
 
   '@kurkle/color@0.3.4':
     resolution: {integrity: sha512-M5UknZPHRu3DEDWoipU6sE8PdkZ6Z/S+v4dD+Ke8IaNlpdSQah50lz1KtcFBa2vsdOnwbbnxJwVM4wty6udA5w==}
+
+  '@kyralabs/m3e-shapes@1.8.0':
+    resolution: {integrity: sha512-4MI268JK/A1gat0ujv5BpPNV9qpEj9myJOrb+ysEBFx3uHaHcZLOTBeU+LI2UpIub9vl+E4Eh5RUWMrxzOy54g==}
 
   '@mdx-js/mdx@3.1.1':
     resolution: {integrity: sha512-f6ZO2ifpwAQIpzGWaBQT2TXxPv6z3RBzQKpVftEWN78Vl/YweF1uwussDx8ECAXVtr3Rs89fKyG9YlzUs9DyGQ==}
@@ -9227,6 +9233,8 @@ snapshots:
       jsbi: 4.3.2
 
   '@kurkle/color@0.3.4': {}
+
+  '@kyralabs/m3e-shapes@1.8.0': {}
 
   '@mdx-js/mdx@3.1.1(supports-color@8.1.1)':
     dependencies:

@@ -17,6 +17,10 @@ The light palette applies by default. Add one of these classes to the root HTML 
 
 Set custom color roles after the theme import. Set the corresponding `on-*` role with each surface or action color so text remains legible.
 
+## Shape
+
+The corner-radius tokens set the corner shape of components. Use the [shape library](/shape-library/) for named outlines and morphs.
+
 ## Motion
 
 Vue, React, and Astro use the motion rules in Loom M3 Core. The component pattern determines which motion rules apply.

@@ -25,7 +25,7 @@
   }
 }
 
-:is(#actions, #containment, #navigation, #selection, #pickers, #communication, #color, #typography, #shape, #elevation, #motion, #states),
+:is(#actions, #containment, #navigation, #selection, #pickers, #communication, #color, #typography, #shape, #shape-library, #elevation, #motion, #states),
 .workbench-main :is(h1, h2, h3, h4)[id] {
   scroll-margin-top: 96px;
 }

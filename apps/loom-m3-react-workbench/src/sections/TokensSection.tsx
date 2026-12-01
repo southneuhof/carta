@@ -1,3 +1,4 @@
+import ShapeLibraryDemo from '../demos/shape-library'
 import { useState } from 'react'
 import { cn } from '@southneuhof/loom-m3-core'
 import './TokensSection.css'
@@ -335,6 +336,10 @@ export default function TokensSection() {
             </figure>
           ))}
         </div>
+      </section>
+      <section id="shape-library" className="token-section" aria-labelledby="shape-library-title">
+        <h2 id="shape-library-title" className="m3-headline-large-emphasized">Shape library</h2>
+        <ShapeLibraryDemo />
       </section>
       <section id="elevation" className="token-section" aria-labelledby="elevation-title">
         <h2 id="elevation-title" className="m3-headline-large-emphasized">
