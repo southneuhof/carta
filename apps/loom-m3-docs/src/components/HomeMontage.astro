@@ -11,6 +11,18 @@ const { description } = Astro.props
 ---
 
 <home-montage>
+  <script is:inline data-astro-rerun>
+    {
+      const hero = document.currentScript?.closest('home-montage')
+      if (hero && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        hero.dataset.wordmarkMotion = 'pending'
+        const readyEvent = document.readyState === 'loading' ? 'DOMContentLoaded' : 'astro:page-load'
+        document.addEventListener(readyEvent, () => {
+          if (!hero.matches(':defined')) delete hero.dataset.wordmarkMotion
+        }, { once: true })
+      }
+    }
+  </script>
   <canvas class="home-stage" aria-hidden="true"></canvas>
   <div class="home-copy">
     <h1><LoomWordmark write /> M3</h1>
@@ -51,7 +63,13 @@ const { description } = Astro.props
 
     connectedCallback() {
       const canvas = this.querySelector('canvas')
-      if (!canvas) return
+      const showStaticWordmark = () => {
+        if (this.dataset.wordmarkMotion === 'pending') delete this.dataset.wordmarkMotion
+      }
+      if (!canvas) {
+        showStaticWordmark()
+        return
+      }
 
       const controller = new AbortController()
       const { signal } = controller
@@ -74,12 +92,16 @@ const { description } = Astro.props
         select.value = scene
       }
 
-      const onTime = range && readout
-        ? (time: number) => {
-            range.valueAsNumber = time
-            readout.value = `${time.toFixed(2)} s`
-          }
-        : undefined
+      let playing = false
+      const onTime = (time: number) => {
+        if (playing && time > 0 && this.dataset.wordmarkMotion === 'pending') {
+          this.dataset.wordmarkMotion = 'playing'
+        }
+        if (range && readout) {
+          range.valueAsNumber = time
+          readout.value = `${time.toFixed(2)} s`
+        }
+      }
       let visible = false
       let requested = false
       let createLoop: typeof createHomeLoop | undefined
@@ -87,9 +109,10 @@ const { description } = Astro.props
       let active: { scene: HomeScene; loop: HomeLoop } | undefined
 
       const updatePlayback = () => {
-        const onScreen = visible && !document.hidden
+        const tabVisible = !document.hidden
+        const onScreen = visible && tabVisible
         const canPlay = motion.matches && onScreen
-        if (onScreen && (canPlay || authoring) && !requested) {
+        if (tabVisible && (motion.matches || authoring) && !requested) {
           requested = true
           void Promise.all([
             import('../lib/home-montage'),
@@ -101,6 +124,7 @@ const { description } = Astro.props
             updatePlayback()
           }).catch(() => {
             if (select) select.disabled = true
+            showStaticWordmark()
           })
         }
 
@@ -110,17 +134,19 @@ const { description } = Astro.props
           const loop = createLoop({ canvas, scene: definition, onTime })
           active = loop ? { scene, loop } : undefined
           if (loop) this.dataset.scene = scene
+          else showStaticWordmark()
           if (range && loop) range.max = String(loop.duration)
           if (select) select.disabled = !loop
         }
         const loop = active?.loop
         const showControls = Boolean(loop && motion.matches)
-        if (scrubber) scrubber.hidden = !showControls || !onTime
+        if (scrubber) scrubber.hidden = !showControls
         if (button) {
           button.hidden = !showControls
           button.textContent = userPaused ? 'Play motion' : 'Pause motion'
         }
-        if (motion.matches) loop?.setPlayback(canPlay && !(authoring && userPaused) ? 'play' : 'pause')
+        playing = canPlay && !(authoring && userPaused)
+        if (motion.matches) loop?.setPlayback(playing ? 'play' : 'pause')
         else loop?.setPlayback('still')
       }
 
@@ -148,6 +174,7 @@ const { description } = Astro.props
         active?.loop.seek(range.valueAsNumber)
         updatePlayback()
       }, { signal })
+      updatePlayback()
 
       this.cleanup = () => {
         controller.abort()
