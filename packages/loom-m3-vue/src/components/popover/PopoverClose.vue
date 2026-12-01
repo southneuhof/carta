@@ -10,7 +10,7 @@ export interface PopoverCloseProps {
 </script>
 
 <script setup lang="ts">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { PopoverClose as Root } from '@ui-sdk/vue/popover'
 import { mergeProps } from 'vue'
 import Primitive from '../../lib/Primitive.vue'

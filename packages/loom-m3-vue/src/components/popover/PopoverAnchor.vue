@@ -12,7 +12,7 @@ export interface PopoverAnchorProps {
 </script>
 
 <script setup lang="ts">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { inject, onScopeDispose, shallowRef, watchEffect } from 'vue'
 import Primitive from '../../lib/Primitive.vue'
 import { asHTMLElement } from '../../lib/floating'

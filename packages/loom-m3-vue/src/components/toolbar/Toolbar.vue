@@ -14,7 +14,7 @@ export interface ToolbarProps {
 </script>
 
 <script setup lang="ts">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { Toolbar as Root } from '@ui-sdk/vue/toolbar'
 import Primitive from '../../lib/Primitive.vue'
 

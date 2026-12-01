@@ -11,7 +11,7 @@ export interface ComboboxItemIndicatorProps {
 </script>
 
 <script setup lang="ts">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { ComboboxItemIndicator as SdkIndicator } from '@ui-sdk/vue/combobox'
 import Primitive from '../../lib/Primitive.vue'
 

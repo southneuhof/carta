@@ -17,7 +17,7 @@ export interface ComboboxInputProps {
 </script>
 
 <script setup lang="ts">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { ComboboxInput as SdkInput } from '@ui-sdk/vue/combobox'
 import { computed, inject, onMounted, onScopeDispose } from 'vue'
 import { asHTMLElement } from '../../lib/floating'

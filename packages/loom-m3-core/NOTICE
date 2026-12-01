@@ -1,0 +1,11 @@
+Loom M3 Core
+
+The press ripple adapts the state machine and geometry of the @material/web
+ripple. Copyright 2022 Google LLC. Licensed under the Apache License,
+Version 2.0.
+https://github.com/material-components/material-web/tree/main/ripple
+
+The shape library uses @kyralabs/m3e-shapes, a TypeScript port of AndroidX
+graphics-shapes and Compose MaterialShapes. The port and its AndroidX
+sources are licensed under the Apache License, Version 2.0.
+https://github.com/kyra-labs/m3exp-web/tree/main/packages/m3e-shapes

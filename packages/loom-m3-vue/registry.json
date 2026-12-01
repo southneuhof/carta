@@ -42,7 +42,8 @@
       "dependencies": [
         "@southneuhof/loom-m3-core@0.1.0",
         "@ui-sdk/core@0.1.0-beta.19",
-        "@ui-sdk/vue@0.1.0-beta.19"
+        "@ui-sdk/vue@0.1.0-beta.19",
+        "tailwind-merge@^3.7.1"
       ],
       "files": [
         {
@@ -98,7 +99,8 @@
       "title": "Button",
       "description": "A Material 3 Expressive action or toggle button.",
       "dependencies": [
-        "@southneuhof/loom-m3-core@0.1.0"
+        "@southneuhof/loom-m3-core@0.1.0",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme",
@@ -123,7 +125,8 @@
       "title": "Icon button",
       "description": "A Material 3 Expressive icon action or toggle button.",
       "dependencies": [
-        "@southneuhof/loom-m3-core@0.1.0"
+        "@southneuhof/loom-m3-core@0.1.0",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme",
@@ -149,7 +152,8 @@
       "description": "A Material 3 Expressive group of actions or toggles.",
       "dependencies": [
         "@southneuhof/loom-m3-core@0.1.0",
-        "@ui-sdk/vue@0.1.0-beta.19"
+        "@ui-sdk/vue@0.1.0-beta.19",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme",
@@ -184,7 +188,8 @@
       "title": "Split button",
       "description": "A Material 3 Expressive primary action with a dropdown menu.",
       "dependencies": [
-        "@southneuhof/loom-m3-core@0.1.0"
+        "@southneuhof/loom-m3-core@0.1.0",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme",
@@ -216,7 +221,8 @@
       "title": "Card",
       "description": "Group related content in an elevated, filled, or outlined container.",
       "dependencies": [
-        "@southneuhof/loom-m3-core@0.1.0"
+        "@southneuhof/loom-m3-core@0.1.0",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme",
@@ -242,7 +248,8 @@
       "description": "Separate content with a horizontal or vertical line.",
       "dependencies": [
         "@southneuhof/loom-m3-core@0.1.0",
-        "@ui-sdk/vue@0.1.0-beta.19"
+        "@ui-sdk/vue@0.1.0-beta.19",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme",
@@ -267,7 +274,8 @@
       "title": "Badge",
       "description": "Show a count, label, or status dot.",
       "dependencies": [
-        "@southneuhof/loom-m3-core@0.1.0"
+        "@southneuhof/loom-m3-core@0.1.0",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme"
@@ -291,7 +299,8 @@
       "title": "Skeleton",
       "description": "Show a placeholder while content loads.",
       "dependencies": [
-        "@southneuhof/loom-m3-core@0.1.0"
+        "@southneuhof/loom-m3-core@0.1.0",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme"
@@ -315,7 +324,8 @@
       "title": "List item",
       "description": "Display one to three lines of content with optional leading and trailing parts.",
       "dependencies": [
-        "@southneuhof/loom-m3-core@0.1.0"
+        "@southneuhof/loom-m3-core@0.1.0",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme",
@@ -341,7 +351,8 @@
       "description": "Show a modal surface in a basic or fullscreen layout.",
       "dependencies": [
         "@southneuhof/loom-m3-core@0.1.0",
-        "@ui-sdk/vue@0.1.0-beta.19"
+        "@ui-sdk/vue@0.1.0-beta.19",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme",
@@ -402,7 +413,8 @@
       "description": "Show a modal surface at the left, right, or bottom edge.",
       "dependencies": [
         "@southneuhof/loom-m3-core@0.1.0",
-        "@ui-sdk/vue@0.1.0-beta.19"
+        "@ui-sdk/vue@0.1.0-beta.19",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme",
@@ -464,7 +476,8 @@
       "dependencies": [
         "@southneuhof/loom-m3-core@0.1.0",
         "@ui-sdk/core@0.1.0-beta.19",
-        "@ui-sdk/vue@0.1.0-beta.19"
+        "@ui-sdk/vue@0.1.0-beta.19",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme",
@@ -560,7 +573,8 @@
       "description": "Show actions and choices at the pointer.",
       "dependencies": [
         "@southneuhof/loom-m3-core@0.1.0",
-        "@ui-sdk/vue@0.1.0-beta.19"
+        "@ui-sdk/vue@0.1.0-beta.19",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme",
@@ -648,7 +662,8 @@
       "dependencies": [
         "@southneuhof/loom-m3-core@0.1.0",
         "@ui-sdk/core@0.1.0-beta.19",
-        "@ui-sdk/vue@0.1.0-beta.19"
+        "@ui-sdk/vue@0.1.0-beta.19",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme",
@@ -700,7 +715,8 @@
       "dependencies": [
         "@southneuhof/loom-m3-core@0.1.0",
         "@ui-sdk/core@0.1.0-beta.19",
-        "@ui-sdk/vue@0.1.0-beta.19"
+        "@ui-sdk/vue@0.1.0-beta.19",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme",
@@ -746,7 +762,8 @@
       "description": "Switch between panels with primary or secondary tabs.",
       "dependencies": [
         "@southneuhof/loom-m3-core@0.1.0",
-        "@ui-sdk/vue@0.1.0-beta.19"
+        "@ui-sdk/vue@0.1.0-beta.19",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme",
@@ -792,7 +809,8 @@
       "description": "Expand and collapse sections.",
       "dependencies": [
         "@southneuhof/loom-m3-core@0.1.0",
-        "@ui-sdk/vue@0.1.0-beta.19"
+        "@ui-sdk/vue@0.1.0-beta.19",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme",
@@ -837,7 +855,8 @@
       "title": "Text Field",
       "description": "A Material 3 Expressive single-line field with filled and outlined variants.",
       "dependencies": [
-        "@southneuhof/loom-m3-core@0.1.0"
+        "@southneuhof/loom-m3-core@0.1.0",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme"
@@ -861,7 +880,8 @@
       "title": "Textarea",
       "description": "A Material 3 Expressive multiline field with an optional auto-resize mode.",
       "dependencies": [
-        "@southneuhof/loom-m3-core@0.1.0"
+        "@southneuhof/loom-m3-core@0.1.0",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme"
@@ -886,7 +906,8 @@
       "description": "A Material 3 Expressive checkbox with checked and indeterminate states.",
       "dependencies": [
         "@southneuhof/loom-m3-core@0.1.0",
-        "@ui-sdk/vue@0.1.0-beta.19"
+        "@ui-sdk/vue@0.1.0-beta.19",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme",
@@ -912,7 +933,8 @@
       "description": "Material 3 Expressive radio controls for single selection.",
       "dependencies": [
         "@southneuhof/loom-m3-core@0.1.0",
-        "@ui-sdk/vue@0.1.0-beta.19"
+        "@ui-sdk/vue@0.1.0-beta.19",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme",
@@ -948,7 +970,8 @@
       "description": "A Material 3 Expressive switch with optional thumb icons.",
       "dependencies": [
         "@southneuhof/loom-m3-core@0.1.0",
-        "@ui-sdk/vue@0.1.0-beta.19"
+        "@ui-sdk/vue@0.1.0-beta.19",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme",
@@ -973,7 +996,8 @@
       "title": "Chip and Chip Group",
       "description": "Material 3 Expressive chips for actions, filters, input, and suggestions.",
       "dependencies": [
-        "@southneuhof/loom-m3-core@0.1.0"
+        "@southneuhof/loom-m3-core@0.1.0",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme",
@@ -1010,7 +1034,8 @@
       "dependencies": [
         "@southneuhof/loom-m3-core@0.1.0",
         "@ui-sdk/core@0.1.0-beta.19",
-        "@ui-sdk/vue@0.1.0-beta.19"
+        "@ui-sdk/vue@0.1.0-beta.19",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme",
@@ -1077,7 +1102,8 @@
       "dependencies": [
         "@southneuhof/loom-m3-core@0.1.0",
         "@ui-sdk/core@0.1.0-beta.19",
-        "@ui-sdk/vue@0.1.0-beta.19"
+        "@ui-sdk/vue@0.1.0-beta.19",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme",
@@ -1162,7 +1188,8 @@
       "title": "FAB",
       "description": "A floating action button with three sizes and an extended layout.",
       "dependencies": [
-        "@southneuhof/loom-m3-core@0.1.0"
+        "@southneuhof/loom-m3-core@0.1.0",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme",
@@ -1187,7 +1214,8 @@
       "title": "FAB menu",
       "description": "A floating action button that expands to reveal related actions.",
       "dependencies": [
-        "@southneuhof/loom-m3-core@0.1.0"
+        "@southneuhof/loom-m3-core@0.1.0",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme",
@@ -1222,7 +1250,8 @@
       "title": "Loading indicator",
       "description": "A morphing Material 3 Expressive loading indicator.",
       "dependencies": [
-        "@southneuhof/loom-m3-core@0.1.0"
+        "@southneuhof/loom-m3-core@0.1.0",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme"
@@ -1246,7 +1275,8 @@
       "title": "Progress indicators",
       "description": "Linear and circular progress indicators for determinate and indeterminate tasks.",
       "dependencies": [
-        "@southneuhof/loom-m3-core@0.1.0"
+        "@southneuhof/loom-m3-core@0.1.0",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme"
@@ -1276,7 +1306,8 @@
       "description": "A single-value or range slider with stop dots and value indicators.",
       "dependencies": [
         "@southneuhof/loom-m3-core@0.1.0",
-        "@ui-sdk/vue@0.1.0-beta.19"
+        "@ui-sdk/vue@0.1.0-beta.19",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme",
@@ -1302,7 +1333,8 @@
       "description": "A docked or floating toolbar for related actions.",
       "dependencies": [
         "@southneuhof/loom-m3-core@0.1.0",
-        "@ui-sdk/vue@0.1.0-beta.19"
+        "@ui-sdk/vue@0.1.0-beta.19",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme",
@@ -1333,7 +1365,8 @@
       "description": "A vertical navigation surface with collapsed, expanded, and modal expanded layouts.",
       "dependencies": [
         "@southneuhof/loom-m3-core@0.1.0",
-        "@ui-sdk/vue@0.1.0-beta.19"
+        "@ui-sdk/vue@0.1.0-beta.19",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme",
@@ -1370,7 +1403,8 @@
       "description": "A horizontal navigation bar with destination indicators.",
       "dependencies": [
         "@southneuhof/loom-m3-core@0.1.0",
-        "@ui-sdk/vue@0.1.0-beta.19"
+        "@ui-sdk/vue@0.1.0-beta.19",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme",
@@ -1400,7 +1434,8 @@
       "title": "Search bar",
       "description": "A search field with submit and clear actions.",
       "dependencies": [
-        "@southneuhof/loom-m3-core@0.1.0"
+        "@southneuhof/loom-m3-core@0.1.0",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme",
@@ -1425,7 +1460,8 @@
       "title": "Snackbar",
       "description": "A temporary notification with optional action and dismiss controls.",
       "dependencies": [
-        "@southneuhof/loom-m3-core@0.1.0"
+        "@southneuhof/loom-m3-core@0.1.0",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme",
@@ -1453,7 +1489,8 @@
         "@internationalized/date@3.12.1",
         "@southneuhof/loom-m3-core@0.1.0",
         "@ui-sdk/core@0.1.0-beta.19",
-        "@ui-sdk/vue@0.1.0-beta.19"
+        "@ui-sdk/vue@0.1.0-beta.19",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme",
@@ -1508,7 +1545,8 @@
       "description": "Dial, keyboard, and scroll time entry with an optional confirming dialog.",
       "dependencies": [
         "@southneuhof/loom-m3-core@0.1.0",
-        "@ui-sdk/vue@0.1.0-beta.19"
+        "@ui-sdk/vue@0.1.0-beta.19",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme",
@@ -1550,7 +1588,8 @@
       "title": "App bar",
       "description": "Show a screen title, navigation, and actions at the top of a page.",
       "dependencies": [
-        "@southneuhof/loom-m3-core@0.1.0"
+        "@southneuhof/loom-m3-core@0.1.0",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme"
@@ -1574,7 +1613,8 @@
       "title": "Carousel",
       "description": "Browse visual items with scroll-dependent previews, free scrolling, or vertical paging.",
       "dependencies": [
-        "@southneuhof/loom-m3-core@0.1.0"
+        "@southneuhof/loom-m3-core@0.1.0",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme",
@@ -1604,7 +1644,8 @@
       "title": "Search view",
       "description": "Open a search field and results in a docked or full-screen view.",
       "dependencies": [
-        "@southneuhof/loom-m3-core@0.1.0"
+        "@southneuhof/loom-m3-core@0.1.0",
+        "tailwind-merge@^3.7.1"
       ],
       "registryDependencies": [
         "@loom-m3/theme",

@@ -1,5 +1,5 @@
 import { endOfWeek, firstDayOfWeek, formatDate, isISODate, startOfWeek } from '@ui-sdk/core/date'
-import type { DatePickerMode, DateSelection } from './types'
+import type { DatePickerMode, DateSelection } from './types.js'
 
 export type DatePickerValue = string | [string, string]
 

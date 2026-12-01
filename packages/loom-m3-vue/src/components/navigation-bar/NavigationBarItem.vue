@@ -12,7 +12,7 @@ export interface NavigationBarItemProps {
 </script>
 
 <script setup lang="ts">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import ActionControl from '../../lib/ActionControl.vue'
 
 const props = withDefaults(defineProps<NavigationBarItemProps>(), { as: 'button' })

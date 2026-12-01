@@ -12,7 +12,7 @@ export interface MenuItemProps {
 </script>
 
 <script setup lang="ts">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { MenuItem as Root } from '@ui-sdk/vue/menu'
 import { mergeProps, useAttrs } from 'vue'
 import Primitive from '../../lib/Primitive.vue'

@@ -11,7 +11,7 @@ export interface PopoverTriggerProps {
 </script>
 
 <script setup lang="ts">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { PopoverTrigger as Root } from '@ui-sdk/vue/popover'
 import { inject, mergeProps } from 'vue'
 import { asHTMLElement } from '../../lib/floating'

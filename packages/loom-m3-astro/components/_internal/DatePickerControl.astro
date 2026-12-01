@@ -1,17 +1,17 @@
 ---
 import type { ComponentProps } from 'astro/types'
 import { dateFieldValue, requiresDatePickerConfirmation, type DatePickerValue, type DateSelection } from '@southneuhof/loom-m3-core'
-import DatePicker from './DatePicker.astro'
+import DatePicker from '../DatePicker.astro'
 import DatePickerCalendar from './DatePickerCalendar.astro'
 import CalendarIcon from './CalendarIcon.astro'
-import Button from './Button.astro'
-import IconButton from './IconButton.astro'
-import Dialog from './Dialog.astro'
-import DialogContent from './DialogContent.astro'
-import DialogTitle from './DialogTitle.astro'
-import Popover from './Popover.astro'
-import PopoverContent from './PopoverContent.astro'
-import TextField from './TextField.astro'
+import Button from '../Button.astro'
+import IconButton from '../IconButton.astro'
+import Dialog from '../Dialog.astro'
+import DialogContent from '../DialogContent.astro'
+import DialogTitle from '../DialogTitle.astro'
+import Popover from '../Popover.astro'
+import PopoverContent from '../PopoverContent.astro'
+import TextField from '../TextField.astro'
 import '@southneuhof/loom-m3-web/styles.css'
 
 interface Props extends Omit<ComponentProps<typeof DatePicker>, 'modelValue'> {
@@ -129,7 +129,7 @@ const draftValues = selection === 'week' ? values.slice(0, 1) : values
 
 <script>
   import { defineDatePicker } from '@southneuhof/loom-m3-web/date-picker'
-  import './ripple'
+  import '../ripple'
 
   void defineDatePicker()
 </script>

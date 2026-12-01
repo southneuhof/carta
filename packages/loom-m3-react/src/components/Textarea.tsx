@@ -1,6 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { FieldVariant } from '@southneuhof/loom-m3-core'
-import { resizeTextarea } from '@southneuhof/loom-m3-core/dom/textarea.ts'
+import { resizeTextarea } from '@southneuhof/loom-m3-core/dom/textarea'
 import { type HTMLAttributes } from '../lib/parts'
 export interface TextareaProps extends HTMLAttributes<
   'textarea',

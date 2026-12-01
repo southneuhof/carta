@@ -7,7 +7,7 @@ export interface SheetTriggerProps extends ModalPartProps {
 </script>
 
 <script setup lang="ts">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { DialogTrigger as Root } from '@ui-sdk/vue/dialog'
 import Primitive from '../../lib/Primitive.vue'
 

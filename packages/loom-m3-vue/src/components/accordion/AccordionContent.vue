@@ -11,7 +11,7 @@ export interface AccordionContentProps {
 </script>
 
 <script setup lang="ts">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { AccordionPanel as Root } from '@ui-sdk/vue/accordion'
 import { inject, mergeProps, onMounted, type VNode } from 'vue'
 import Primitive from '../../lib/Primitive.vue'

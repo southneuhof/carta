@@ -14,7 +14,7 @@ export interface ChipProps {
 <script setup lang="ts">
 import { computed, inject, useSlots } from 'vue'
 import type { FunctionalComponent } from 'vue'
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { chipGroupContext } from './context'
 import { useRipple } from '../../lib/useRipple'
 

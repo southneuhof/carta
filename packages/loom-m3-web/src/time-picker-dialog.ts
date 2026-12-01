@@ -1,5 +1,5 @@
 import type { UiDialogElement } from '@ui-sdk/web/dialog'
-import { defineTimePicker, type TimePicker } from './time-picker'
+import { defineTimePicker, type TimePicker } from './time-picker.js'
 
 export async function defineTimePickerDialog() {
   await import('@ui-sdk/web/dialog')

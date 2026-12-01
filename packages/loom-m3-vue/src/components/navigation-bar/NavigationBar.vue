@@ -9,7 +9,7 @@ export interface NavigationBarProps {
 </script>
 
 <script setup lang="ts">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 
 const props = withDefaults(defineProps<NavigationBarProps>(), { ariaLabel: 'Primary navigation', itemLayout: 'vertical' })
 </script>

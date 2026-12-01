@@ -14,7 +14,7 @@ export interface ComboboxItemProps<T extends ComboboxValue = ComboboxValue> {
 </script>
 
 <script setup lang="ts" generic="T extends ComboboxValue = ComboboxValue">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { ComboboxItem as SdkItem, ComboboxItemText } from '@ui-sdk/vue/combobox'
 import Primitive from '../../lib/Primitive.vue'
 import { useOptionSelection, type OptionSelectEvent } from '../../lib/option-selection'

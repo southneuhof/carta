@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from 'react'
 import type { CarouselLayout } from '@southneuhof/loom-m3-core'
 import { IconButton } from './IconButton'
-import { bindCarouselNavigation } from '@southneuhof/loom-m3-core/dom/carousel.ts'
+import { bindCarouselNavigation } from '@southneuhof/loom-m3-core/dom/carousel'
 import { type HTMLAttributes, useBinding } from '../lib/parts'
 export interface CarouselProps extends HTMLAttributes<
   'div',

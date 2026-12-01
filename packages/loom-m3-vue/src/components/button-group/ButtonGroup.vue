@@ -11,7 +11,7 @@ export interface ButtonGroupProps extends Partial<ButtonGroupContext> {
 </script>
 
 <script setup lang="ts">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { ToggleGroup } from '@ui-sdk/vue/toggle'
 import { computed, provide } from 'vue'
 import Primitive from '../../lib/Primitive.vue'

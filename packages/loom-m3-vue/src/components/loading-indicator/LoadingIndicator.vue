@@ -13,7 +13,7 @@ let visibilityObserver: IntersectionObserver | undefined
 
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 
 const props = withDefaults(defineProps<LoadingIndicatorProps>(), { size: 'md', label: 'Loading' })
 const indicator = useTemplateRef<HTMLDivElement>('indicator')

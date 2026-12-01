@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, h, onBeforeUnmount, onMounted, ref, shallowRef, useAttrs, useId, useSlots, watch } from 'vue'
-import { cn, dateFieldValue, formatDatePickerSummary, parseDatePickerInput, requiresDatePickerConfirmation } from '@southneuhof/loom-m3-core'
+import { dateFieldValue, formatDatePickerSummary, parseDatePickerInput, requiresDatePickerConfirmation } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { Button } from '../button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '../dialog'
 import { IconButton } from '../icon-button'

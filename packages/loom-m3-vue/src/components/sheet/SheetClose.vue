@@ -7,7 +7,7 @@ export interface SheetCloseProps extends ModalPartProps {
 </script>
 
 <script setup lang="ts">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { DialogClose as Root } from '@ui-sdk/vue/dialog'
 import Primitive from '../../lib/Primitive.vue'
 import { useRipple } from '../../lib/useRipple'

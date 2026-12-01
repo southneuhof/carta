@@ -14,7 +14,8 @@ export interface CircularProgressProps {
 
 <script setup lang="ts">
 import { computed, useTemplateRef, watchPostEffect } from 'vue'
-import { bindCircularProgress, cn, circularProgress, circularWave } from '@southneuhof/loom-m3-core'
+import { bindCircularProgress, circularProgress, circularWave } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 
 const props = withDefaults(defineProps<CircularProgressProps>(), {
   modelValue: null,

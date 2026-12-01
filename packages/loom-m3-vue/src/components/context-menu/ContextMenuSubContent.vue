@@ -13,7 +13,8 @@ export interface ContextMenuSubContentProps extends FloatingPositionProps, Float
 </script>
 
 <script setup lang="ts">
-import { cn, animateMenuItems } from '@southneuhof/loom-m3-core'
+import { animateMenuItems } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { MenuSubContent as Root } from '@ui-sdk/vue/menu'
 import { computed, inject, mergeProps, onScopeDispose } from 'vue'
 import { floatingHostAttrs, menuSurfaceName } from '../../lib/floating'

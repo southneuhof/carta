@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "dev": "vite",
+    "dev": "pnpm --filter @southneuhof/loom-m3-core build && vite",
     "build": "run-s type-check build-only",
     "preview": "vite preview",
     "test": "NODE_ENV=test vitest run --environment jsdom --root src/",

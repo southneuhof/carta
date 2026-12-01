@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { DialogBackdrop, DialogContent } from '@ui-sdk/vue/dialog'
 import Primitive from './Primitive.vue'
 import { useModalSurface } from './modal'

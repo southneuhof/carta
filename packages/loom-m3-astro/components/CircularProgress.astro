@@ -66,7 +66,7 @@ const wave = wavy ? circularWave(size, strokeWidth)(percent) : undefined
 </svg>
 
 <script>
-  import { bindCircularProgress } from '@southneuhof/loom-m3-core/dom/circular-progress.ts'
+  import { bindCircularProgress } from '@southneuhof/loom-m3-core/dom/circular-progress'
   import { bindOnPage } from './bind-on-page'
 
   bindOnPage('[data-slot="circular-progress"][data-wavy]', bindCircularProgress)

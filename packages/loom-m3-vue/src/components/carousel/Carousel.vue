@@ -11,7 +11,8 @@ export interface CarouselProps {
 </script>
 
 <script setup lang="ts">
-import { bindCarouselNavigation, cn } from '@southneuhof/loom-m3-core'
+import { bindCarouselNavigation } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { useId, useTemplateRef, watch } from 'vue'
 import IconButton from '../icon-button/IconButton.vue'
 

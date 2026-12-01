@@ -26,7 +26,7 @@ export interface TextFieldProps {
 
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue'
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 
 defineOptions({ inheritAttrs: false })
 

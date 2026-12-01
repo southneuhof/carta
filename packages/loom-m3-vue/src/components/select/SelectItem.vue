@@ -13,7 +13,7 @@ export interface SelectItemProps {
 </script>
 
 <script setup lang="ts">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { SelectItem as SdkItem, SelectItemIndicator, SelectItemText } from '@ui-sdk/vue/select'
 import Primitive from '../../lib/Primitive.vue'
 import { useOptionSelection, type OptionSelectEvent } from '../../lib/option-selection'

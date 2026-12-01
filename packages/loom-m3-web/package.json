@@ -6,29 +6,85 @@
   "license": "Apache-2.0",
   "description": "Material 3 Expressive styles and browser bindings for custom elements.",
   "exports": {
-    ".": "./src/index.ts",
-    "./styles.css": "./src/styles.css",
-    "./action-toggle": "./src/action-toggle.ts",
-    "./button-group-selection": "./src/button-group-selection.ts",
-    "./combobox-behavior": "./src/combobox-behavior.ts",
-    "./date-picker": "./src/date-picker.ts",
-    "./fab-menu": "./src/fab-menu.ts",
-    "./menu-viewport": "./src/menu-viewport.ts",
-    "./navigation-rail-expand": "./src/navigation-rail-expand.ts",
-    "./removable-chip": "./src/removable-chip.ts",
-    "./sdk-slots": "./src/sdk-slots.ts",
-    "./search-view": "./src/search-view.ts",
-    "./sheet-content": "./src/sheet-content.ts",
-    "./slider-display": "./src/slider-display.ts",
-    "./snackbar": "./src/snackbar.ts",
-    "./tabs-scroll": "./src/tabs-scroll.ts",
-    "./text-field-counter": "./src/text-field-counter.ts",
-    "./time-picker": "./src/time-picker.ts",
-    "./time-picker-dialog": "./src/time-picker-dialog.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./action-toggle": {
+      "types": "./dist/action-toggle.d.ts",
+      "default": "./dist/action-toggle.js"
+    },
+    "./button-group-selection": {
+      "types": "./dist/button-group-selection.d.ts",
+      "default": "./dist/button-group-selection.js"
+    },
+    "./combobox-behavior": {
+      "types": "./dist/combobox-behavior.d.ts",
+      "default": "./dist/combobox-behavior.js"
+    },
+    "./date-picker": {
+      "types": "./dist/date-picker.d.ts",
+      "default": "./dist/date-picker.js"
+    },
+    "./fab-menu": {
+      "types": "./dist/fab-menu.d.ts",
+      "default": "./dist/fab-menu.js"
+    },
+    "./menu-viewport": {
+      "types": "./dist/menu-viewport.d.ts",
+      "default": "./dist/menu-viewport.js"
+    },
+    "./navigation-rail-expand": {
+      "types": "./dist/navigation-rail-expand.d.ts",
+      "default": "./dist/navigation-rail-expand.js"
+    },
+    "./removable-chip": {
+      "types": "./dist/removable-chip.d.ts",
+      "default": "./dist/removable-chip.js"
+    },
+    "./sdk-slots": {
+      "types": "./dist/sdk-slots.d.ts",
+      "default": "./dist/sdk-slots.js"
+    },
+    "./search-view": {
+      "types": "./dist/search-view.d.ts",
+      "default": "./dist/search-view.js"
+    },
+    "./sheet-content": {
+      "types": "./dist/sheet-content.d.ts",
+      "default": "./dist/sheet-content.js"
+    },
+    "./slider-display": {
+      "types": "./dist/slider-display.d.ts",
+      "default": "./dist/slider-display.js"
+    },
+    "./snackbar": {
+      "types": "./dist/snackbar.d.ts",
+      "default": "./dist/snackbar.js"
+    },
+    "./tabs-scroll": {
+      "types": "./dist/tabs-scroll.d.ts",
+      "default": "./dist/tabs-scroll.js"
+    },
+    "./text-field-counter": {
+      "types": "./dist/text-field-counter.d.ts",
+      "default": "./dist/text-field-counter.js"
+    },
+    "./time-picker": {
+      "types": "./dist/time-picker.d.ts",
+      "default": "./dist/time-picker.js"
+    },
+    "./time-picker-dialog": {
+      "types": "./dist/time-picker-dialog.d.ts",
+      "default": "./dist/time-picker-dialog.js"
+    }
   },
   "files": [
-    "src/*.ts",
-    "src/styles.css"
+    "dist",
+    "LICENSE",
+    "NOTICE",
+    "README.md"
   ],
   "sideEffects": [
     "**/*.css"
@@ -50,6 +106,8 @@
     "vitest": "^4.1.10"
   },
   "scripts": {
+    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.build.json && node -e \"require('node:fs').copyFileSync('src/styles.css', 'dist/styles.css')\"",
+    "prepack": "pnpm run build",
     "type-check": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "test:browser": "vitest run --config vitest.browser.config.ts"

@@ -14,7 +14,7 @@ export interface CheckboxProps {
 </script>
 
 <script setup lang="ts">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { Checkbox as SdkCheckbox, CheckboxIndicator } from '@ui-sdk/vue/checkbox'
 import { computed, useId } from 'vue'
 import type { FunctionalComponent } from 'vue'

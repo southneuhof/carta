@@ -16,7 +16,7 @@
     "vue-tsc": "^3.3.11"
   },
   "scripts": {
-    "dev": "vite --port 5179",
+    "dev": "pnpm --filter @southneuhof/loom-m3-core build && vite --port 5179",
     "build": "vue-tsc --noEmit && vite build",
     "type-check": "vue-tsc --noEmit",
     "preview": "vite preview --port 5179"

@@ -3,9 +3,11 @@
   "version": "0.1.0",
   "private": false,
   "type": "module",
+  "license": "Apache-2.0",
   "description": "Material 3 Expressive React components built on Loom M3 Core and UI SDK.",
   "exports": {
     ".": "./src/index.ts",
+    "./components/_internal/*": null,
     "./components/*": "./src/components/*.tsx"
   },
   "files": ["src"],

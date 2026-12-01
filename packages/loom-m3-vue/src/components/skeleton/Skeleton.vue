@@ -8,7 +8,7 @@ export interface SkeletonProps {
 </script>
 
 <script setup lang="ts">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 
 const props = withDefaults(defineProps<SkeletonProps>(), { shape: 'md' })
 </script>

@@ -40,7 +40,7 @@ export function normalizeTime(value: string | undefined) {
 
 <script setup lang="ts">
 import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue'
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { Button as SdkButton } from '@ui-sdk/vue/button'
 import { IconButton } from '../icon-button'
 import TimePickerDial from './TimePickerDial.vue'

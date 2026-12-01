@@ -42,7 +42,7 @@ const trackId = `m3-carousel-${crypto.randomUUID()}`
 </div>
 
 <script>
-  import { bindCarouselNavigation } from '@southneuhof/loom-m3-core/dom/carousel.ts'
+  import { bindCarouselNavigation } from '@southneuhof/loom-m3-core/dom/carousel'
   import { bindOnPage } from './bind-on-page'
 
   bindOnPage('[data-slot="carousel"]', bindCarouselNavigation)

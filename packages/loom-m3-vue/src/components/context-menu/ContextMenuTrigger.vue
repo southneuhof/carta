@@ -11,7 +11,7 @@ export interface ContextMenuTriggerProps {
 </script>
 
 <script setup lang="ts">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { MenuContextTrigger as Root } from '@ui-sdk/vue/menu'
 import { inject, mergeProps, onScopeDispose } from 'vue'
 import { asHTMLElement } from '../../lib/floating'

@@ -3,20 +3,95 @@
   "version": "0.1.0",
   "private": false,
   "type": "module",
+  "license": "Apache-2.0",
   "description": "Framework-agnostic Material 3 Expressive design tokens, semantic CSS, types, and DOM helpers.",
   "exports": {
-    ".": "./src/index.ts",
-    "./cn": "./src/cn.ts",
-    "./types": "./src/types.ts",
-    "./shapes": "./src/shapes.ts",
-    "./dom/*": "./src/dom/*",
-    "./math/*": "./src/math/*",
-    "./styles/*": "./src/styles/*"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./cn": {
+      "types": "./dist/cn.d.ts",
+      "default": "./dist/cn.js"
+    },
+    "./types": {
+      "types": "./dist/types.d.ts",
+      "default": "./dist/types.js"
+    },
+    "./shapes": {
+      "types": "./dist/shapes.d.ts",
+      "default": "./dist/shapes.js"
+    },
+    "./tailwind": {
+      "types": "./dist/tailwind.d.ts",
+      "default": "./dist/tailwind.js"
+    },
+    "./math/progress": {
+      "types": "./dist/math/progress.d.ts",
+      "default": "./dist/math/progress.js"
+    },
+    "./dom/app-bar": {
+      "types": "./dist/dom/app-bar.d.ts",
+      "default": "./dist/dom/app-bar.js"
+    },
+    "./dom/carousel-keylines": {
+      "types": "./dist/dom/carousel-keylines.d.ts",
+      "default": "./dist/dom/carousel-keylines.js"
+    },
+    "./dom/carousel": {
+      "types": "./dist/dom/carousel.d.ts",
+      "default": "./dist/dom/carousel.js"
+    },
+    "./dom/circular-progress": {
+      "types": "./dist/dom/circular-progress.d.ts",
+      "default": "./dist/dom/circular-progress.js"
+    },
+    "./dom/menu-motion": {
+      "types": "./dist/dom/menu-motion.d.ts",
+      "default": "./dist/dom/menu-motion.js"
+    },
+    "./dom/outside-guard": {
+      "types": "./dist/dom/outside-guard.d.ts",
+      "default": "./dist/dom/outside-guard.js"
+    },
+    "./dom/ripple": {
+      "types": "./dist/dom/ripple.d.ts",
+      "default": "./dist/dom/ripple.js"
+    },
+    "./dom/search-view": {
+      "types": "./dist/dom/search-view.d.ts",
+      "default": "./dist/dom/search-view.js"
+    },
+    "./dom/textarea": {
+      "types": "./dist/dom/textarea.d.ts",
+      "default": "./dist/dom/textarea.js"
+    },
+    "./dom/trigger-width": {
+      "types": "./dist/dom/trigger-width.d.ts",
+      "default": "./dist/dom/trigger-width.js"
+    },
+    "./styles/*": "./dist/styles/*"
   },
+  "files": [
+    "dist",
+    "LICENSE",
+    "NOTICE",
+    "README.md"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
   "dependencies": {
     "@kyralabs/m3e-shapes": "1.8.0",
-    "@ui-sdk/core": "0.1.0-beta.19",
+    "@ui-sdk/core": "0.1.0-beta.19"
+  },
+  "peerDependencies": {
     "tailwind-merge": "^3.7.1"
+  },
+  "peerDependenciesMeta": {
+    "tailwind-merge": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
@@ -24,12 +99,15 @@
     "@vitest/browser-playwright": "4.1.10",
     "jsdom": "^20.0.3",
     "playwright": "^1.62.0",
+    "tailwind-merge": "^3.7.1",
     "tailwindcss": "^4.3.5",
     "typescript": "6.0.2",
     "vite": "^8.1.4",
     "vitest": "^4.1.10"
   },
   "scripts": {
+    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.build.json && node -e \"require('node:fs').cpSync('src/styles', 'dist/styles', { recursive: true })\"",
+    "prepack": "pnpm run build",
     "type-check": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "test:browser": "vitest run --config vitest.browser.config.ts"

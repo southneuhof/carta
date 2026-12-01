@@ -10,7 +10,7 @@ export interface ComboboxAnchorProps {
 </script>
 
 <script setup lang="ts">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { computed, inject, provide } from 'vue'
 import { asHTMLElement } from '../../lib/floating'
 import { comboboxFieldKey, comboboxKey } from './context'

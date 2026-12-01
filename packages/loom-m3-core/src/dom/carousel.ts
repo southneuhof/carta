@@ -1,5 +1,5 @@
-import type { CarouselLayout } from '../types'
-import { carouselSpan, measureCarouselKeylines, type CarouselKeylines } from './carousel-keylines'
+import type { CarouselLayout } from '../types.js'
+import { carouselSpan, measureCarouselKeylines, type CarouselKeylines } from './carousel-keylines.js'
 
 type ScrollStrategy =
   | { kind: 'keylines'; measure: (width: number, count: number) => CarouselKeylines }

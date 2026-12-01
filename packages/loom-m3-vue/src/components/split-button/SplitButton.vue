@@ -17,7 +17,7 @@ export interface SplitButtonProps {
 </script>
 
 <script setup lang="ts">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { computed } from 'vue'
 import Button from '../button/Button.vue'
 import { Menu, MenuContent, MenuTrigger } from '../menu'

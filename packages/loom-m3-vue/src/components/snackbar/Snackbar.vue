@@ -12,7 +12,7 @@ export interface SnackbarProps {
 
 <script setup lang="ts">
 import { onMounted, watch } from 'vue'
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { useRipple } from '../../lib/useRipple'
 
 const props = withDefaults(defineProps<SnackbarProps>(), { duration: 4000 })

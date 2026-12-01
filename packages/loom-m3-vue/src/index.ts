@@ -1,4 +1,4 @@
-export { cn, type ClassValue } from '@southneuhof/loom-m3-core'
+export { cn, type ClassValue } from '@southneuhof/loom-m3-core/tailwind'
 export type {
   ActionShape,
   ActionSize,

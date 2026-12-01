@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react'
 import type { DatePickerMode } from '@southneuhof/loom-m3-core'
-import { DatePickerControl } from './DatePickerControl'
+import { DatePickerControl } from './_internal/DatePickerControl'
 import { type HTMLAttributes } from '../lib/parts'
 export interface DatePickerProps extends HTMLAttributes<
   'div',

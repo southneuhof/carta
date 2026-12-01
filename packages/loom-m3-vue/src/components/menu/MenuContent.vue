@@ -14,7 +14,8 @@ export interface MenuContentProps extends FloatingPositionProps, FloatingInterac
 </script>
 
 <script setup lang="ts">
-import { cn, animateMenuItems } from '@southneuhof/loom-m3-core'
+import { animateMenuItems } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { MenuContent as Root } from '@ui-sdk/vue/menu'
 import { computed, inject, mergeProps, onScopeDispose } from 'vue'
 import { floatingHostAttrs, menuSurfaceName, useTriggerWidth } from '../../lib/floating'

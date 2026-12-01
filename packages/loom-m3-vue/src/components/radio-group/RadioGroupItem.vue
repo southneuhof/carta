@@ -12,7 +12,7 @@ export interface RadioGroupItemProps {
 </script>
 
 <script setup lang="ts">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { Radio } from '@ui-sdk/vue/radio'
 import { computed, inject, useId } from 'vue'
 import type { FunctionalComponent } from 'vue'

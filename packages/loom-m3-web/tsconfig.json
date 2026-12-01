@@ -2,7 +2,6 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "strict": true,
-    "allowImportingTsExtensions": true,
     "module": "esnext",
     "paths": {},
     "types": ["node", "vite/client"]

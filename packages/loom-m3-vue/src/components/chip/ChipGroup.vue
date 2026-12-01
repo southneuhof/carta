@@ -10,7 +10,7 @@ export interface ChipGroupProps {
 
 <script setup lang="ts">
 import { provide, toRefs } from 'vue'
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { chipGroupContext } from './context'
 
 const props = withDefaults(defineProps<ChipGroupProps>(), { selection: 'none' })

@@ -18,7 +18,7 @@ export interface AccordionProps {
 </script>
 
 <script setup lang="ts">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { Accordion as Root } from '@ui-sdk/vue/accordion'
 import { computed, provide, ref, watch } from 'vue'
 import Primitive from '../../lib/Primitive.vue'

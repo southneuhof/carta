@@ -1,6 +1,6 @@
 import { useCallback, useEffect } from 'react'
 import type { ComponentPropsWithoutRef, CSSProperties, DOMAttributes, HTMLAttributes as ReactHTMLAttributes, JSX, Ref } from 'react'
-import { installRipple } from '@southneuhof/loom-m3-core/dom/ripple.ts'
+import { installRipple } from '@southneuhof/loom-m3-core/dom/ripple'
 
 type DataValue = string | number | boolean | undefined
 type DataAttributes = { [name: `data-${string}`]: DataValue }

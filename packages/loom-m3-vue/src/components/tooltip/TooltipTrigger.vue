@@ -12,7 +12,7 @@ export interface TooltipTriggerProps {
 </script>
 
 <script setup lang="ts">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { TooltipTrigger as Root } from '@ui-sdk/vue/tooltip'
 import { inject, mergeProps, onScopeDispose, watchEffect } from 'vue'
 import Primitive from '../../lib/Primitive.vue'

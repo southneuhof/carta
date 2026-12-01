@@ -11,7 +11,7 @@ Use Node.js 22.12 or later. The server runs on `http://localhost:5181`.
 Build the site and open the local production preview.
 
 ```sh
-pnpm --filter @southneuhof/loom-m3-docs build
+pnpm --filter '@southneuhof/loom-m3-docs...' build
 pnpm --filter @southneuhof/loom-m3-docs preview
 ```
 

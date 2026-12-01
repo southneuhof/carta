@@ -12,7 +12,7 @@ export interface NavigationRailItemProps {
 </script>
 
 <script setup lang="ts">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { inject } from 'vue'
 import ActionControl from '../../lib/ActionControl.vue'
 import { navigationRailContext } from './context'

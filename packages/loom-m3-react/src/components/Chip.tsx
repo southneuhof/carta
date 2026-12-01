@@ -1,7 +1,7 @@
 import { useContext, type ReactNode } from 'react'
 import type { ChipVariant } from '@southneuhof/loom-m3-core'
 import type { ActionAttributes } from '../lib/action-attributes'
-import { ChipField, type ChipFieldProps } from './ChipField'
+import { ChipField, type ChipFieldProps } from './_internal/ChipField'
 import { ChipSelectionContext } from './ChipGroup'
 import { useRipple } from '../lib/parts'
 export interface ChipProps extends ActionAttributes {

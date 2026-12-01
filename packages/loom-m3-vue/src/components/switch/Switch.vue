@@ -17,7 +17,7 @@ export interface SwitchProps {
 import { Switch as SdkSwitch, SwitchThumb } from '@ui-sdk/vue/switch'
 import { computed, useId } from 'vue'
 import type { FunctionalComponent } from 'vue'
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { useRipple } from '../../lib/useRipple'
 
 defineOptions({ inheritAttrs: false })

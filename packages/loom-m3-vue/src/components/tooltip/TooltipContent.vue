@@ -15,7 +15,7 @@ export interface TooltipContentProps {
 </script>
 
 <script setup lang="ts">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { TooltipContent as Content } from '@ui-sdk/vue/tooltip'
 import { computed, inject } from 'vue'
 import { tooltipContext, tooltipProvider } from './context'

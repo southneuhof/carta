@@ -19,9 +19,13 @@ function move(key: string, value: number, [min, max]: readonly [number, number],
   }
 }
 
-export type TimePicker = InstanceType<ReturnType<typeof timePickerClass>>
+export interface TimePicker extends HTMLElement {
+  reset(): void
+  connectedCallback(): void
+  disconnectedCallback(): void
+}
 
-function timePickerClass() {
+function timePickerClass(): new () => TimePicker {
   return class TimePicker extends HTMLElement {
     #events?: AbortController
     #reset?: () => void

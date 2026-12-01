@@ -10,7 +10,7 @@ export interface NavigationRailProps {
 </script>
 
 <script setup lang="ts">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { computed, provide } from 'vue'
 import { Dialog, DialogTrigger } from '../dialog'
 import ModalSurface from '../../lib/ModalSurface.vue'

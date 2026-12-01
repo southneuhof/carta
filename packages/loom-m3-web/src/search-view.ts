@@ -1,5 +1,5 @@
 import type { UiPopoverElement } from '@ui-sdk/web'
-import { bindDockedSearch, isDockedSearchInteraction } from '@southneuhof/loom-m3-core/dom/search-view.ts'
+import { bindDockedSearch, isDockedSearchInteraction } from '@southneuhof/loom-m3-core/dom/search-view'
 
 export async function defineDockedSearch() {
   await import('@ui-sdk/web/popover')

@@ -1,4 +1,4 @@
-import { circularWave, hasCircularWave } from '../math/progress'
+import { circularWave, hasCircularWave } from '../math/progress.js'
 
 export function bindCircularProgress(element: SVGSVGElement) {
   const track = element.querySelector('[data-slot="circular-progress-track"]')

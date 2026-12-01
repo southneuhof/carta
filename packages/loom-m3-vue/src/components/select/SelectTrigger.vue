@@ -14,7 +14,7 @@ export interface SelectTriggerProps {
 </script>
 
 <script setup lang="ts">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { SelectTrigger as SdkTrigger } from '@ui-sdk/vue/select'
 import { computed, inject, useAttrs, useId } from 'vue'
 import { asHTMLElement } from '../../lib/floating'

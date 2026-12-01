@@ -13,7 +13,7 @@ export interface TabsTriggerProps {
 </script>
 
 <script setup lang="ts">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { TabsTab as Root } from '@ui-sdk/vue/tabs'
 import Primitive from '../../lib/Primitive.vue'
 import { tabKey } from './context'

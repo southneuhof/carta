@@ -10,7 +10,7 @@ export interface SelectGroupProps {
 </script>
 
 <script setup lang="ts">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { SelectGroup as SdkPart } from '@ui-sdk/vue/select'
 import Primitive from '../../lib/Primitive.vue'
 

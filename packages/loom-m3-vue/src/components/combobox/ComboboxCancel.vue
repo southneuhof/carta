@@ -11,7 +11,7 @@ export interface ComboboxCancelProps {
 </script>
 
 <script setup lang="ts">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { Button as SdkButton } from '@ui-sdk/vue/button'
 import { inject } from 'vue'
 import Primitive from '../../lib/Primitive.vue'

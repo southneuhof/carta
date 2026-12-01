@@ -12,7 +12,7 @@ export interface BadgeProps {
 </script>
 
 <script setup lang="ts">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 
 const props = withDefaults(defineProps<BadgeProps>(), { max: 999, showZero: false, dot: false })
 </script>

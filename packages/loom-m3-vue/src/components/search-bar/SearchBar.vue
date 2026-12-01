@@ -1,5 +1,5 @@
 <script lang="ts">
-import { cn, type ClassValue } from '@southneuhof/loom-m3-core'
+import { cn, type ClassValue } from '@southneuhof/loom-m3-core/tailwind'
 
 export interface SearchBarProps {
   placeholder?: string

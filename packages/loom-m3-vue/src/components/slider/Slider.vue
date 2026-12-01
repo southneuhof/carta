@@ -17,7 +17,7 @@ export interface SliderProps {
 </script>
 
 <script setup lang="ts">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { Slider as SdkSlider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from '@ui-sdk/vue/slider'
 import { computed, mergeProps } from 'vue'
 import { useRipple } from '../../lib/useRipple'

@@ -11,7 +11,7 @@ export interface ContextMenuSubTriggerProps {
 </script>
 
 <script setup lang="ts">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { MenuSubTrigger as Root } from '@ui-sdk/vue/menu'
 import { inject, mergeProps } from 'vue'
 import { asHTMLElement } from '../../lib/floating'

@@ -13,7 +13,7 @@ export interface DividerProps {
 </script>
 
 <script setup lang="ts">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { Separator } from '@ui-sdk/vue/separator'
 import Primitive from '../../lib/Primitive.vue'
 

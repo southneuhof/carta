@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react'
 import type { AppBarVariant } from '@southneuhof/loom-m3-core'
-import { bindAppBarScroll } from '@southneuhof/loom-m3-core/dom/app-bar.ts'
+import { bindAppBarScroll } from '@southneuhof/loom-m3-core/dom/app-bar'
 import { type HTMLAttributes, useBinding } from '../lib/parts'
 export interface AppBarProps extends HTMLAttributes<
   'header',

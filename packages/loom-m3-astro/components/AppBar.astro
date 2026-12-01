@@ -24,7 +24,7 @@ const { variant = 'small', title, subtitle, ...attributes } = Astro.props
 </header>
 
 <script>
-  import { bindAppBarScroll } from '@southneuhof/loom-m3-core/dom/app-bar.ts'
+  import { bindAppBarScroll } from '@southneuhof/loom-m3-core/dom/app-bar'
   import { bindOnPage } from './bind-on-page'
 
   bindOnPage('[data-slot="app-bar"]', bindAppBarScroll)

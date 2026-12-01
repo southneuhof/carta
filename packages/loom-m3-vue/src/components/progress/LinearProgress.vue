@@ -12,7 +12,8 @@ export interface LinearProgressProps {
 
 <script setup lang="ts">
 import { computed, useId } from 'vue'
-import { cn, progress } from '@southneuhof/loom-m3-core'
+import { progress } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 
 const props = withDefaults(defineProps<LinearProgressProps>(), {
   modelValue: null,

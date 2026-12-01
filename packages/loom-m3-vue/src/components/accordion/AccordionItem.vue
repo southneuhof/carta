@@ -13,7 +13,7 @@ export interface AccordionItemProps {
 </script>
 
 <script setup lang="ts">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { AccordionItem as Root } from '@ui-sdk/vue/accordion'
 import { inject, provide } from 'vue'
 import Primitive from '../../lib/Primitive.vue'

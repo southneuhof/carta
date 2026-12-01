@@ -9,7 +9,7 @@ export interface FabMenuItemProps {
 
 <script setup lang="ts">
 import { inject } from 'vue'
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { fabMenuContext } from './context'
 import { useRipple } from '../../lib/useRipple'
 

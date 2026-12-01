@@ -13,7 +13,7 @@ export interface TabsContentProps {
 </script>
 
 <script setup lang="ts">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { TabsPanel as Root } from '@ui-sdk/vue/tabs'
 import { inject } from 'vue'
 import Primitive from '../../lib/Primitive.vue'

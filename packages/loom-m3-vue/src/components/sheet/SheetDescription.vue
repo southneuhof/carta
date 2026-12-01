@@ -5,7 +5,7 @@ export interface SheetDescriptionProps extends ModalPartProps {}
 </script>
 
 <script setup lang="ts">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { DialogDescription as Root } from '@ui-sdk/vue/dialog'
 import Primitive from '../../lib/Primitive.vue'
 

@@ -24,7 +24,8 @@ export interface TextareaProps {
 
 <script setup lang="ts">
 import { computed, ref, useId, useTemplateRef, watch } from 'vue'
-import { cn, resizeTextarea } from '@southneuhof/loom-m3-core'
+import { resizeTextarea } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 
 defineOptions({ inheritAttrs: false })
 

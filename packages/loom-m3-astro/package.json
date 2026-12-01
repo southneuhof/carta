@@ -3,9 +3,12 @@
   "version": "0.1.0",
   "private": false,
   "type": "module",
+  "license": "Apache-2.0",
   "description": "Material 3 Expressive Astro components built on @southneuhof/loom-m3-core and @ui-sdk/web.",
   "exports": {
     ".": "./index.ts",
+    "./components/_internal/*": null,
+    "./_internal/*": null,
     "./components/*.astro": "./components/*.astro",
     "./components/*": "./components/*.astro",
     "./*.astro": "./components/*.astro",

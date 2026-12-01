@@ -19,7 +19,7 @@
     "vite": "^8.1.4"
   },
   "scripts": {
-    "dev": "vite --port 5180",
+    "dev": "pnpm --filter '@southneuhof/loom-m3-web...' build && vite --port 5180",
     "build": "tsc --noEmit && vite build",
     "type-check": "tsc --noEmit",
     "preview": "vite preview --port 5180",

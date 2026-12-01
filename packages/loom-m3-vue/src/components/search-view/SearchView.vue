@@ -16,7 +16,8 @@ export interface SearchViewProps {
 </script>
 
 <script setup lang="ts">
-import { animateMenuItems, bindDockedSearch, cn, isDockedSearchInteraction } from '@southneuhof/loom-m3-core'
+import { animateMenuItems, bindDockedSearch, isDockedSearchInteraction } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import type { ChangeDetails } from '@ui-sdk/core'
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from '@ui-sdk/vue/dialog'
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from '@ui-sdk/vue/popover'

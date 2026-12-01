@@ -10,7 +10,8 @@ export interface AppBarProps {
 </script>
 
 <script setup lang="ts">
-import { bindAppBarScroll, cn } from '@southneuhof/loom-m3-core'
+import { bindAppBarScroll } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { useTemplateRef, watch } from 'vue'
 
 const props = withDefaults(defineProps<AppBarProps>(), { variant: 'small' })

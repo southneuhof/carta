@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import type { DateRangeUnit } from '@southneuhof/loom-m3-core'
 import type { DatePickerProps } from './DatePicker'
-import { DatePickerControl } from './DatePickerControl'
+import { DatePickerControl } from './_internal/DatePickerControl'
 export interface DateRangePickerProps extends Omit<DatePickerProps, 'modelValue' | 'defaultValue' | 'onValueChange'> {
   modelValue?: [string, string] | null
   defaultValue?: [string, string]

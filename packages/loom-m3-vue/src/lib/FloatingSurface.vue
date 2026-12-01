@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import type { ClassValue } from '@southneuhof/loom-m3-core'
 
 defineOptions({ inheritAttrs: false })

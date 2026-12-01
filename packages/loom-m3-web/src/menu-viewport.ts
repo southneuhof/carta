@@ -1,5 +1,5 @@
-import { animateMenuItems } from '@southneuhof/loom-m3-core/dom/menu-motion.ts'
-import { syncTriggerWidth } from '@southneuhof/loom-m3-core/dom/trigger-width.ts'
+import { animateMenuItems } from '@southneuhof/loom-m3-core/dom/menu-motion'
+import { syncTriggerWidth } from '@southneuhof/loom-m3-core/dom/trigger-width'
 
 export function defineMenuViewport() {
   if (customElements.get('loom-menu-viewport')) return

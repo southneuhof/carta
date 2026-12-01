@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react'
 import '@southneuhof/loom-m3-web/styles.css'
-import { useRipple, useWebParts } from '../lib/parts'
+import { useRipple, useWebParts } from '../../lib/parts'
 export interface DatePickerCalendarProps {
   modelValue?: string | [string, string]
   min?: string

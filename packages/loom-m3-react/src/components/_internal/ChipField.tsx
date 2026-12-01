@@ -1,5 +1,5 @@
 import { useState, type MouseEvent, type ReactNode } from 'react'
-import type { ActionAttributes } from '../lib/action-attributes'
+import type { ActionAttributes } from '../../lib/action-attributes'
 
 export interface ChipFieldProps extends Pick<ActionAttributes, 'className' | 'disabled' | 'aria-disabled'> {
   removable?: boolean

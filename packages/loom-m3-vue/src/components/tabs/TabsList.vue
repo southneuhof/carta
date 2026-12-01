@@ -11,7 +11,7 @@ export interface TabsListProps {
 </script>
 
 <script setup lang="ts">
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { TabsIndicator, TabsList as Root } from '@ui-sdk/vue/tabs'
 import { inject, watchEffect } from 'vue'
 import Primitive from '../../lib/Primitive.vue'

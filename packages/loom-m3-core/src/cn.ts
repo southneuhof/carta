@@ -1,5 +1,3 @@
-import { twMerge } from 'tailwind-merge'
-
 export type ClassValue =
   | string
   | number
@@ -27,5 +25,5 @@ export function cn(...inputs: ClassValue[]): string {
   }
 
   inputs.forEach(collect)
-  return twMerge(classes.join(' '))
+  return classes.join(' ')
 }

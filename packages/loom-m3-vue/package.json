@@ -3,10 +3,10 @@
   "version": "0.1.0",
   "private": false,
   "type": "module",
+  "license": "Apache-2.0",
   "description": "Material 3 Expressive Vue 3 components built on @southneuhof/loom-m3-core and @ui-sdk/vue.",
   "exports": {
     ".": "./src/index.ts",
-    "./components/*.vue": "./src/components/*.vue",
     "./components/*/index": "./src/components/*/index.ts",
     "./components/*": "./src/components/*/index.ts",
     "./styles/*": "./src/styles/*"
@@ -15,7 +15,8 @@
     "@internationalized/date": "3.12.1",
     "@southneuhof/loom-m3-core": "workspace:*",
     "@ui-sdk/core": "0.1.0-beta.19",
-    "@ui-sdk/vue": "0.1.0-beta.19"
+    "@ui-sdk/vue": "0.1.0-beta.19",
+    "tailwind-merge": "^3.7.1"
   },
   "peerDependencies": {
     "vue": "^3.5.39"
