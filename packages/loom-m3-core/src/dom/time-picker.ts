@@ -49,7 +49,7 @@ export class TimePicker extends HTMLElement {
     const wheels = this.querySelectorAll<HTMLElement>('[data-slot="time-picker-wheel"]')
     const periodGroup = this.querySelector<HTMLElement>('[data-slot="time-picker-period-group"]')
     const periods = this.querySelectorAll<HTMLButtonElement>('[data-slot="time-picker-period"]')
-    const toggle = this.querySelector<HTMLButtonElement>('[data-slot="time-picker-mode-toggle"]')
+    const toggle = this.querySelector<HTMLButtonElement>('[data-time-mode-toggle]')
     const icon = toggle?.querySelector('svg')
     let locale: string | undefined
     try {

@@ -77,7 +77,7 @@ useRipple()
       @keydown="submitOnEnter"
     >
     <button
-      v-if="clearable && modelValue"
+      v-if="clearable"
       type="button"
       aria-label="Clear search"
       :disabled="disabled"

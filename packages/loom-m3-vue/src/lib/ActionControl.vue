@@ -66,6 +66,7 @@ useRipple()
         :as="as"
         :as-child="asChild"
         :data-slot="slotName"
+        :data-m3-action="slotName"
       >
         <slot />
       </Primitive>

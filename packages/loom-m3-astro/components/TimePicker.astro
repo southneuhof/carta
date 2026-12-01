@@ -1,6 +1,8 @@
 ---
 import type { HTMLAttributes } from 'astro/types'
 import type { Orientation, TimePickerMode } from '@southneuhof/loom-m3-core'
+import IconButton from './IconButton.astro'
+import '@southneuhof/loom-m3-core/web/styles.css'
 
 interface Props extends HTMLAttributes<'input'> {
   modelValue?: string
@@ -73,53 +75,19 @@ const parts = ['hour', 'minute'] as const
   {mode !== 'input' || Astro.slots.has('actions') ? (
     <div data-slot={Astro.slots.has('actions') ? 'time-picker-actions' : undefined}>
       {mode !== 'input' && (
-        <button type="button" data-slot="time-picker-mode-toggle" {disabled} hidden>
+        <IconButton data-time-mode-toggle {disabled} hidden>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path data-time-icon="keyboard" d="M3 5h18v14H3zM7 9h.01M11 9h.01M15 9h.01M19 9h.01M7 12h.01M11 12h.01M15 12h.01M19 12h.01M8 16h8" />
             <path data-time-icon="dial" d="M12 7v5l3 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0" />
             <path data-time-icon="scroll" d="M6 8l3-3 3 3M9 5v14m3-3 3 3 3-3m-3 3V5" />
           </svg>
-        </button>
+        </IconButton>
       )}
       <slot name="actions" />
     </div>
   ) : null}
 </loom-time-picker>
-
-<style>
-  [hidden] {
-    display: none;
-  }
-  input[type="time"] {
-    box-sizing: border-box;
-    min-height: 56px;
-    height: auto;
-    padding: 8px 12px;
-    font-size: 32px;
-    border: 1px solid var(--md-sys-color-outline);
-  }
-  [data-slot="time-picker-actions"] {
-    display: flex;
-    align-items: center;
-    justify-content: end;
-    gap: 8px;
-  }
-  [data-slot="time-picker-mode-toggle"] {
-    display: inline-grid;
-    width: 40px;
-    height: 40px;
-    margin-inline-end: auto;
-    place-items: center;
-    border-radius: var(--md-sys-shape-corner-full);
-  }
-  [data-slot="time-picker-mode-toggle"][hidden],
-  :not([data-mode="input"]) > [data-time-icon]:not([data-time-icon="keyboard"]),
-  [data-mode="input"][data-visual-mode="dial"] > [data-time-icon]:not([data-time-icon="dial"]),
-  [data-mode="input"][data-visual-mode="scroll"] > [data-time-icon]:not([data-time-icon="scroll"]) {
-    display: none;
-  }
-</style>
 
 <script>
   import '@southneuhof/loom-m3-core/dom/time-picker.ts'

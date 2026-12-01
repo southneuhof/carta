@@ -1,5 +1,5 @@
 ---
-import '@southneuhof/loom-m3-core/styles/sdk-slots.css'
+import '@southneuhof/loom-m3-core/web/styles.css'
 import type { HTMLAttributes } from 'astro/types'
 
 interface Props extends HTMLAttributes<'div'> {
@@ -39,14 +39,8 @@ const {
   </loom-combobox-behavior>
 </loom-sdk-slots>
 
-<style>
-  loom-combobox-behavior {
-    display: contents;
-  }
-</style>
-
 <script>
   import '@southneuhof/loom-m3-core/dom/sdk-slots.ts'
   import '@ui-sdk/web/combobox'
-  import '@southneuhof/loom-m3-core/dom/combobox-behavior.ts'
+  import '@southneuhof/loom-m3-core/web/combobox-behavior.ts'
 </script>

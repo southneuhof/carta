@@ -1,5 +1,5 @@
 ---
-import '@southneuhof/loom-m3-core/styles/web-hidden.css'
+import '@southneuhof/loom-m3-core/web/styles.css'
 import type { HTMLAttributes } from 'astro/types'
 import type { Alignment, Side, TooltipVariant } from '@southneuhof/loom-m3-core/types'
 
@@ -14,12 +14,8 @@ interface Props extends HTMLAttributes<'div'> {
 const { sideOffset = 4, alignOffset, variant = 'plain', class: className, style, ...attributes } = Astro.props
 ---
 
-<ui-tooltip-content {...attributes} data-slot="tooltip-content" side-offset={sideOffset} align-offset={alignOffset} data-variant={variant} data-menu-shadow hidden>
-  <div data-menu-reveal>
-    <div data-menu-surface class={className} style={style}>
-      {Astro.slots.has('title') && <div data-slot="tooltip-title"><slot name="title" /></div>}
-      <div data-slot="tooltip-body"><slot /></div>
-      {Astro.slots.has('actions') && <div data-slot="tooltip-actions"><slot name="actions" /></div>}
-    </div>
-  </div>
+<ui-tooltip-content {...attributes} data-slot="tooltip-content" side-offset={sideOffset} align-offset={alignOffset} data-variant={variant} class={className} {style} hidden>
+  {Astro.slots.has('title') && <div data-slot="tooltip-title"><slot name="title" /></div>}
+  <div data-slot="tooltip-body"><slot /></div>
+  {Astro.slots.has('actions') && <div data-slot="tooltip-actions"><slot name="actions" /></div>}
 </ui-tooltip-content>

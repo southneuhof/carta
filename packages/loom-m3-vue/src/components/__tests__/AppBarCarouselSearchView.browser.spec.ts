@@ -309,3 +309,21 @@ it.each(['docked', 'full-screen'] as const)('focuses search and returns focus on
   await expect.element(dialog).not.toBeInTheDocument()
   await expect.element(trigger).toHaveFocus()
 })
+
+it('uses the docked search field before, during, and after showing results', async () => {
+  mount(() => h(SearchView, { ariaLabel: 'Find trails' }, {
+    default: ({ query }: { query: string }) => h('p', query ? `Results for ${query}` : 'Recent trails'),
+  }))
+
+  const input = page.getByRole('searchbox', { name: 'Find trails' })
+  const results = page.getByRole('dialog', { name: 'Find trails' })
+  await userEvent.tab()
+  await expect.element(input).toHaveFocus()
+  await userEvent.keyboard('Lake')
+  await expect.element(results.getByText('Results for Lake')).toBeVisible()
+  await expect.element(results.getByRole('searchbox')).not.toBeInTheDocument()
+  await page.getByRole('button', { name: 'Close search' }).click()
+  await expect.element(results).not.toBeInTheDocument()
+  await expect.element(input).toHaveFocus()
+  await expect.element(input).toHaveValue('Lake')
+})

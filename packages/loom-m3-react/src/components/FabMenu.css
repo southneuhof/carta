@@ -1,6 +1,0 @@
-[data-loom-fab-menu][data-state="open"]
-  > [data-loom-fab-menu][data-fab-icon="add"],
-[data-loom-fab-menu][data-state="closed"]
-  > [data-loom-fab-menu][data-fab-icon="close"] {
-  display: none;
-}

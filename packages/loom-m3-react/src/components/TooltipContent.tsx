@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react'
-import '@southneuhof/loom-m3-core/styles/web-hidden.css'
+import '@southneuhof/loom-m3-core/web/styles.css'
 import type { Alignment, Side, TooltipVariant } from '@southneuhof/loom-m3-core/types'
 import { type HTMLAttributes } from '../lib/parts'
 export interface TooltipContentProps extends HTMLAttributes<
@@ -26,16 +26,13 @@ export function TooltipContent({ title, children, actions, ...props }: TooltipCo
       side-offset={sideOffset}
       align-offset={alignOffset}
       data-variant={variant}
-      data-menu-shadow=""
+      className={className}
+      style={style}
       hidden
     >
-      <div data-menu-reveal="">
-        <div data-menu-surface="" className={className} style={style}>
-          {Boolean(title) && <div data-slot="tooltip-title">{title}</div>}
-          <div data-slot="tooltip-body">{children}</div>
-          {Boolean(actions) && <div data-slot="tooltip-actions">{actions}</div>}
-        </div>
-      </div>
+      {Boolean(title) && <div data-slot="tooltip-title">{title}</div>}
+      <div data-slot="tooltip-body">{children}</div>
+      {Boolean(actions) && <div data-slot="tooltip-actions">{actions}</div>}
     </ui-tooltip-content>
   )
 }

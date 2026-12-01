@@ -13,7 +13,7 @@ import type { DatePickerRange, DatePickerValue } from './calendar'
 
 defineOptions({ inheritAttrs: false })
 
-const { unit, ...options } = defineProps<DateRangePickerProps>()
+const { unit, confirmDocked = undefined, ...options } = defineProps<DateRangePickerProps>()
 const model = defineModel<DatePickerRange | undefined>()
 const emit = defineEmits<{ blur: [event: FocusEvent]; invalid: [invalid: boolean] }>()
 
@@ -26,6 +26,7 @@ function update(value: DatePickerValue | undefined) {
   <DatePickerControl
     v-bind="{ ...options, ...$attrs }"
     :selection="unit === 'week' ? 'week' : 'range'"
+    :confirm-docked="confirmDocked"
     :model-value="model"
     @update:model-value="update"
     @blur="emit('blur', $event)"

@@ -42,6 +42,7 @@ export function Fab({ icon, children, label, ...props }: FabProps) {
       aria-label={ariaLabelAttribute ?? ariaLabel}
       aria-disabled={ariaDisabled ?? (Tag !== 'button' && disabled ? true : undefined)}
       data-slot="fab"
+      data-m3-action="fab"
       data-size={size}
       data-color={color}
       data-lowered={lowered ? '' : undefined}

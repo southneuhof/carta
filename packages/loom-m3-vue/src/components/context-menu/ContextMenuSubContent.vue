@@ -13,7 +13,7 @@ export interface ContextMenuSubContentProps extends FloatingPositionProps, Float
 </script>
 
 <script setup lang="ts">
-import { cn, setMenuItemMotionPositions } from '@southneuhof/loom-m3-core'
+import { cn, animateMenuItems } from '@southneuhof/loom-m3-core'
 import { MenuSubContent as Root } from '@ui-sdk/vue/menu'
 import { computed, inject, mergeProps, onScopeDispose } from 'vue'
 import { floatingHostAttrs, menuSurfaceName } from '../../lib/floating'
@@ -48,7 +48,7 @@ onScopeDispose(() => {
   >
     <template #render="{ props: bindings, state }">
       <Primitive
-        v-bind="mergeProps(bindings, { dir: context?.direction() }, childHost ? $attrs : floatingHostAttrs($attrs), { onTransitionstart: setMenuItemMotionPositions })"
+        v-bind="mergeProps(bindings, { dir: context?.direction() }, childHost ? $attrs : floatingHostAttrs($attrs), { onTransitionrun: animateMenuItems })"
         :as="as"
         :as-child="asChild"
         :data-slot="$attrs['data-slot'] ?? 'context-menu-sub-content'"

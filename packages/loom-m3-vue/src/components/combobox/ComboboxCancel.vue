@@ -28,14 +28,14 @@ useRipple()
 <template>
   <SdkButton
     type="button"
-    data-slot="combobox-cancel"
+    data-slot="combobox-cancel" data-m3-action="combobox-cancel"
     :disabled="disabled || field?.disabled || root?.disabled()"
     :aria-label="typeof $attrs['aria-label'] === 'string' ? $attrs['aria-label'] : 'Clear search'"
     :class="cn('m3-state-layer m3-focus-ring', props.class)"
     @click="root?.clearSearch"
   >
     <template #render="{ props: bindings }">
-      <Primitive v-bind="bindings" :as="as ?? 'button'" :as-child="asChild" data-slot="combobox-cancel">
+      <Primitive v-bind="bindings" :as="as ?? 'button'" :as-child="asChild" data-slot="combobox-cancel" data-m3-action="combobox-cancel">
         <slot>
           <slot name="icon">
             <svg data-slot="combobox-close" viewBox="0 -960 960 960" width="20" height="20" fill="currentColor" aria-hidden="true">

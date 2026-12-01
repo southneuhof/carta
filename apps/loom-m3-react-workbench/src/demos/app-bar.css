@@ -20,12 +20,16 @@
   padding: 8px 16px;
 }
 
-.trail-stops li,
 .trail-results li {
-  padding: 16px;
-  border-block-end: 1px solid var(--md-sys-color-outline-variant);
+  padding: 12px 8px;
+}
+
+.trail-results li + li {
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .trail-stops li {
+  padding: 16px;
+  border-block-end: 1px solid var(--md-sys-color-outline-variant);
   min-block-size: 6rem;
 }

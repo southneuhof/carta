@@ -78,8 +78,6 @@ watch([value, () => props.min], align, { flush: 'post' })
     :aria-valuenow="value"
     :aria-valuetext="number.format(value)"
     :aria-disabled="disabled || undefined"
-    class="relative h-35 min-w-0 snap-y snap-mandatory overscroll-y-contain rounded-m3-lg bg-surface-container-lowest py-10.5 [scrollbar-width:none] m3-focus-ring"
-    :class="disabled ? 'overflow-hidden opacity-38' : 'overflow-y-auto'"
     @scroll.passive="onScroll"
     @keydown="onKeyDown"
   >
@@ -87,8 +85,8 @@ watch([value, () => props.min], align, { flush: 'post' })
       v-for="candidate in choices"
       :key="candidate"
       aria-hidden="true"
-      class="flex h-14 snap-center items-center justify-center tabular-nums"
-      :class="[candidate === value ? 'text-on-surface m3-display-large' : 'text-on-surface-variant m3-display-medium', !disabled && 'cursor-pointer']"
+      data-slot="time-picker-wheel-option"
+      :aria-selected="candidate === value"
       @click="select(candidate)"
     >{{ number.format(candidate) }}</div>
   </div>

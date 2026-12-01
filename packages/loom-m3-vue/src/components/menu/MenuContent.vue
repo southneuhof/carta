@@ -14,7 +14,7 @@ export interface MenuContentProps extends FloatingPositionProps, FloatingInterac
 </script>
 
 <script setup lang="ts">
-import { cn, setMenuItemMotionPositions } from '@southneuhof/loom-m3-core'
+import { cn, animateMenuItems } from '@southneuhof/loom-m3-core'
 import { MenuContent as Root } from '@ui-sdk/vue/menu'
 import { computed, inject, mergeProps, onScopeDispose } from 'vue'
 import { floatingHostAttrs, menuSurfaceName, useTriggerWidth } from '../../lib/floating'
@@ -28,10 +28,6 @@ const props = withDefaults(defineProps<MenuContentProps>(), {
   as: 'div', layout: 'standard', autoFocusOnOpen: true, restoreFocusOnClose: true, side: 'bottom', align: 'start', sideOffset: 0,
 })
 const childHost = computed(() => props.asChild || props.as === 'template')
-const matchWidthStyle = computed(() => props.matchWidth ? {
-  minWidth: 'min(176px, var(--m3-trigger-width))',
-  maxWidth: 'max(280px, var(--m3-trigger-width))',
-} : undefined)
 const context = inject(menuContext)
 if (context) context.interaction.value = props
 onScopeDispose(() => {
@@ -55,7 +51,7 @@ const setContent = useTriggerWidth(() => context?.trigger.value ?? null)
     <template #render="{ props: bindings, state }">
       <Primitive
         :ref="setContent"
-        v-bind="mergeProps(bindings, { dir: context?.direction() }, childHost ? $attrs : floatingHostAttrs($attrs), { onTransitionstart: setMenuItemMotionPositions })"
+        v-bind="mergeProps(bindings, { dir: context?.direction() }, childHost ? $attrs : floatingHostAttrs($attrs), { onTransitionrun: animateMenuItems })"
         :as="as"
         :as-child="asChild"
         :data-slot="$attrs['data-slot'] ?? 'menu-content'"
@@ -63,15 +59,13 @@ const setContent = useTriggerWidth(() => context?.trigger.value ?? null)
         :data-surface="menuSurfaceName(layout, vibrant)"
         :data-state="state.open ? 'open' : 'closed'"
         :class="cn('m3-menu-motion', childHost && props.class)"
-        :data-match-width="matchWidth || undefined"
-        :style="childHost ? matchWidthStyle : undefined"
+        :data-match-width="matchWidth ? 'expand' : undefined"
       >
         <slot v-if="childHost" />
         <FloatingSurface
           v-else
           v-bind="{ style: $attrs.style }"
           :class="props.class"
-          :style="matchWidthStyle"
         >
           <slot />
         </FloatingSurface>

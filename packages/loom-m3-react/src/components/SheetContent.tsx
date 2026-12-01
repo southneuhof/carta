@@ -1,8 +1,7 @@
 import { type ReactNode } from 'react'
-import '@southneuhof/loom-m3-core/styles/web-hidden.css'
+import '@southneuhof/loom-m3-core/web/styles.css'
 import type { SheetSide } from '@southneuhof/loom-m3-core'
 import { SheetClose } from './SheetClose'
-import './SheetContent.css'
 import { type HTMLAttributes, useWebParts } from '../lib/parts'
 export interface SheetContentProps extends HTMLAttributes<
   'div',

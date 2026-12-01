@@ -1,5 +1,4 @@
 ---
-import '@southneuhof/loom-m3-core/styles/sdk-slots.css'
 import type { HTMLAttributes } from 'astro/types'
 
 interface Props extends HTMLAttributes<'div'> {
@@ -9,19 +8,17 @@ interface Props extends HTMLAttributes<'div'> {
 }
 
 const { textValue, 'data-slot': dataSlot = 'menu-sub-trigger', ...attributes } = Astro.props
+const action = dataSlot === 'context-menu-sub-trigger' ? dataSlot : 'menu-sub-trigger'
 ---
-<loom-sdk-slots>
-  <ui-menu-sub-trigger {...attributes} data-slot={dataSlot} data-loom-slot={dataSlot} label={textValue}>
-    {Astro.slots.has('leading') && <span data-slot="menu-sub-trigger-leading" aria-hidden="true"><slot name="leading" /></span>}
-    <slot />
-    {Astro.slots.has('trailing') && <span data-slot="menu-sub-trigger-trailing"><slot name="trailing" /></span>}
-    <span data-slot="menu-sub-trigger-icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="m9 6 6 6-6 6z" /></svg>
-    </span>
-  </ui-menu-sub-trigger>
-</loom-sdk-slots>
+<ui-menu-sub-trigger {...attributes} data-slot={dataSlot} data-m3-action={action} label={textValue}>
+  {Astro.slots.has('leading') && <span data-slot="menu-sub-trigger-leading" aria-hidden="true"><slot name="leading" /></span>}
+  <slot />
+  {Astro.slots.has('trailing') && <span data-slot="menu-sub-trigger-trailing"><slot name="trailing" /></span>}
+  <span data-slot="menu-sub-trigger-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="m9 6 6 6-6 6z" /></svg>
+  </span>
+</ui-menu-sub-trigger>
 
 <script>
-  import '@southneuhof/loom-m3-core/dom/sdk-slots.ts'
   import './ripple'
 </script>

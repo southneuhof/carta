@@ -5,7 +5,7 @@ interface Props extends HTMLAttributes<'button'> {}
 
 const { disabled, ...attributes } = Astro.props
 ---
-<button {...attributes} type="button" disabled={disabled} data-slot="fab-menu-item" data-disabled={disabled ? '' : undefined}>
+<button {...attributes} type="button" disabled={disabled} data-slot="fab-menu-item" data-m3-action="fab-menu-item" data-disabled={disabled ? '' : undefined}>
   {Astro.slots.has('icon') && <span data-slot="fab-menu-item-icon" aria-hidden="true"><slot name="icon" /></span>}
   <slot />
 </button>

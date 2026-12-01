@@ -1,7 +1,10 @@
 import { type ComponentProps, useId, useRef, type ReactNode } from 'react'
 import { Button } from './Button'
+import { Dialog } from './Dialog'
+import { DialogClose } from './DialogClose'
+import { DialogContent } from './DialogContent'
+import { DialogFooter } from './DialogFooter'
 import { TimePicker } from './TimePicker'
-import './TimePickerDialog.css'
 import { useWebParts } from '../lib/parts'
 import { isBoolean, useNativeValues, useWebValue, type WebValueChangeHandler } from '../lib/use-web-value'
 
@@ -17,7 +20,7 @@ export interface TimePickerDialogProps extends Omit<ComponentProps<typeof TimePi
   trigger?: ReactNode
 }
 async function register() {
-  await import('@southneuhof/loom-m3-core/dom/time-picker-dialog.ts')
+  await import('@southneuhof/loom-m3-core/web/time-picker-dialog.ts')
 }
 export function TimePickerDialog({ trigger, ...props }: TimePickerDialogProps) {
   const reactId = useId()
@@ -62,27 +65,9 @@ export function TimePickerDialog({ trigger, ...props }: TimePickerDialogProps) {
       onconfirm={(event: CustomEvent<{ value: string }>) => onConfirm?.(event.detail.value)}
       oncancel={onCancel}
       data-default-open={(open ?? defaultOpen) ? '' : undefined}
-      data-loom-time-picker-dialog=""
     >
-      <div className="time-picker-trigger" hidden data-loom-time-picker-dialog="">
-        {trigger ?? (
-          <>
-            <Button
-              commandFor={id}
-              command="show-modal"
-              aria-haspopup="dialog"
-              disabled={disabled}
-              data-loom-time-picker-dialog=""
-            >
-              {label}
-            </Button>
-          </>
-        )}
-      </div>
-      <div data-time-committed="" data-loom-time-picker-dialog="">
-        <label htmlFor={fieldId} data-loom-time-picker-dialog="">
-          {label}
-        </label>
+      <div data-time-committed="">
+        <label htmlFor={fieldId}>{label}</label>
         <input
           id={fieldId}
           type="time"
@@ -95,46 +80,36 @@ export function TimePickerDialog({ trigger, ...props }: TimePickerDialogProps) {
           required={required}
           disabled={disabled}
           readOnly={attributes.readOnly}
-          data-loom-time-picker-dialog=""
         />
       </div>
-      <dialog
-        id={id}
-        aria-label={label}
-        data-slot="dialog-content"
-        data-variant="basic"
-        data-picker="time"
-        data-loom-time-picker-dialog=""
-      >
-        <TimePicker
-          {...attributes}
-          defaultValue={initial}
-          label={label}
-          disabled={disabled}
-          min={min}
-          max={max}
-          step={timeStep}
-          required
-          form=""
-          actions={
-            <>
-              <Button
-                variant="text"
-                commandFor={id}
-                command="close"
-                data-time-cancel=""
-                data-loom-time-picker-dialog=""
-              >
-                {cancelLabel}
-              </Button>
-              <Button variant="text" data-time-confirm="" disabled={disabled} data-loom-time-picker-dialog="">
-                {confirmLabel}
-              </Button>
-            </>
-          }
-          data-loom-time-picker-dialog=""
-        />
-      </dialog>
+      <Dialog>
+        <div hidden data-time-trigger="">
+          <ui-dialog-trigger disabled={disabled}>
+            {trigger ?? <Button disabled={disabled}>{label}</Button>}
+          </ui-dialog-trigger>
+        </div>
+        <DialogContent id={id} aria-label={label} data-picker="time">
+          <TimePicker
+            {...attributes}
+            defaultValue={initial}
+            label={label}
+            disabled={disabled}
+            min={min}
+            max={max}
+            step={timeStep}
+            required
+            form=""
+            actions={
+              <DialogFooter>
+                <DialogClose>{cancelLabel}</DialogClose>
+                <Button variant="text" data-time-confirm="" disabled={disabled}>
+                  {confirmLabel}
+                </Button>
+              </DialogFooter>
+            }
+          />
+        </DialogContent>
+      </Dialog>
     </loom-time-picker-dialog>
   )
 }

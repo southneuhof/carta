@@ -1,6 +1,0 @@
-[data-loom-icon-button][data-selected="true"]
-  > [data-loom-icon-button][data-action-default],
-[data-loom-icon-button][data-selected="false"]
-  > [data-loom-icon-button][data-action-selected] {
-  display: none;
-}

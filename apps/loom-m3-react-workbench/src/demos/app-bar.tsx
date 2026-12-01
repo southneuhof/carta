@@ -19,6 +19,7 @@ export default function AppBarDemo() {
 
   const stops = ['Pine footbridge', 'North shore', 'Meadow lookout']
   const [query, setQuery] = useState('')
+  const results = stops.filter(stop => stop.toLowerCase().includes(query.trim().toLowerCase()))
 
   return (
     <div id="trail-guide" className="grid gap-5">
@@ -35,7 +36,7 @@ export default function AppBarDemo() {
               variant={variant}
               title={title}
               subtitle={subtitle}
-              navigation={
+              navigation={variant !== 'search' && (
                 <IconButton as="a" href="#trail-guide" ariaLabel="Trail guide examples">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
                     <path
@@ -47,23 +48,22 @@ export default function AppBarDemo() {
                     />
                   </svg>
                 </IconButton>
-              }
+              )}
               search={
                 variant === 'search' ? (
                   <SearchView
                     placeholder="Find a trail"
-                    triggerLabel="Find a trail"
                     ariaLabel="Find a trail"
                     modelValue={query}
                     onValueChange={setQuery}
                   >
-                    <ul className="trail-results">
-                      {stops
-                        .filter(stop => stop.toLowerCase().includes(query.toLowerCase()))
-                        .map(stop => (
-                          <li key={stop}>{stop}</li>
-                        ))}
-                    </ul>
+                    {results.length > 0 ? (
+                      <ul className="trail-results">
+                        {results.map(stop => <li key={stop}>{stop}</li>)}
+                      </ul>
+                    ) : (
+                      <p className="trail-results">No trails found.</p>
+                    )}
                   </SearchView>
                 ) : undefined
               }

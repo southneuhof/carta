@@ -1,6 +1,6 @@
 ---
 import type { HTMLAttributes } from 'astro/types'
-import { progressMax, progressValue } from '@southneuhof/loom-m3-core'
+import { circularProgress, circularWave } from '@southneuhof/loom-m3-core'
 
 interface Props extends HTMLAttributes<'svg'> {
   value?: number | null
@@ -19,13 +19,11 @@ const {
   wavy,
   ariaLabel = 'Progress',
   'aria-label': ariaLabelAttribute,
+  style: customStyle,
   ...attributes
 } = Astro.props
-const maximum = progressMax(max)
-const value = progressValue(input, maximum)
-const center = size / 2
-const radius = Math.max(0, (size - strokeWidth) / 2)
-const percent = value === null ? 30 : value / maximum * 100
+const { maximum, value, state, center, radius, percent, indicatorDash, indicatorOffset } = circularProgress(input, max, size, strokeWidth)
+const wave = wavy ? circularWave(size, strokeWidth)(percent) : undefined
 ---
 <svg
   {...attributes}
@@ -36,23 +34,19 @@ const percent = value === null ? 30 : value / maximum * 100
   aria-valuenow={value ?? undefined}
   data-slot="circular-progress"
   data-wavy={wavy ? '' : undefined}
-  data-state={value === null ? 'indeterminate' : value === maximum ? 'complete' : 'loading'}
+  data-state={state}
   width={size}
   height={size}
   viewBox={`0 0 ${size} ${size}`}
   stroke-width={strokeWidth}
   fill="none"
+  style={customStyle}
 >
-  {wavy ? (
-    <svg data-slot="circular-progress-wave-ring" viewBox="0 0 44 44" aria-hidden="true"
-      style={{ '--m3-circular-progress-stroke': `${strokeWidth}px` }}>
-      {percent < 94 && <circle data-slot="circular-progress-track" pathLength={100}
-        stroke-dasharray={percent ? `${94 - percent} 100` : undefined}
-        stroke-dashoffset={percent ? -(percent + 3) : undefined}
-        vector-effect="non-scaling-stroke" />}
-      {percent > 0 && <path data-slot="circular-progress-indicator" pathLength={100}
-        stroke-dasharray={`${percent} 100`} vector-effect="non-scaling-stroke" />}
-    </svg>
+  {wave ? (
+    <g data-slot="circular-progress-wave-ring" aria-hidden="true">
+      <path data-slot="circular-progress-track" d={wave.track} />
+      <path data-slot="circular-progress-indicator" d={wave.indicator} />
+    </g>
   ) : (
     <>
       <circle data-slot="circular-progress-track" cx={center} cy={center} r={radius} />
@@ -63,10 +57,17 @@ const percent = value === null ? 30 : value / maximum * 100
           cy={center}
           r={radius}
           pathLength={100}
-          stroke-dasharray={value === null ? '30 70' : 100}
-          stroke-dashoffset={value === null ? 0 : 100 - percent}
+          stroke-dasharray={indicatorDash}
+          stroke-dashoffset={indicatorOffset}
         />
       )}
     </>
   )}
 </svg>
+
+<script>
+  import { bindCircularProgress } from '@southneuhof/loom-m3-core/dom/circular-progress.ts'
+  import { bindOnPage } from './bind-on-page'
+
+  bindOnPage('[data-slot="circular-progress"][data-wavy]', bindCircularProgress)
+</script>

@@ -1,5 +1,5 @@
-import { progressMax, progressValue } from '@southneuhof/loom-m3-core'
-import { type HTMLAttributes, type Style } from '../lib/parts'
+import { bindCircularProgress, circularProgress, circularWave } from '@southneuhof/loom-m3-core'
+import { type HTMLAttributes, useBinding } from '../lib/parts'
 export interface CircularProgressProps extends HTMLAttributes<
   'svg',
   'value' | 'max' | 'size' | 'strokeWidth' | 'wavy' | 'ariaLabel'
@@ -21,13 +21,12 @@ export function CircularProgress(props: CircularProgressProps) {
     wavy,
     ariaLabel = 'Progress',
     'aria-label': ariaLabelAttribute,
+    style: customStyle,
     ...attributes
   } = props
-  const maximum = progressMax(max)
-  const value = progressValue(input, maximum)
-  const center = size / 2
-  const radius = Math.max(0, (size - strokeWidth) / 2)
-  const percent = value === null ? 30 : (value / maximum) * 100
+  const { maximum, value, state, center, radius, percent, indicatorDash, indicatorOffset } = circularProgress(input, max, size, strokeWidth)
+  const wave = wavy ? circularWave(size, strokeWidth)(percent) : undefined
+  const binding = useBinding(bindCircularProgress)
   return (
     <svg
       {...attributes}
@@ -38,38 +37,20 @@ export function CircularProgress(props: CircularProgressProps) {
       aria-valuenow={value ?? undefined}
       data-slot="circular-progress"
       data-wavy={wavy ? '' : undefined}
-      data-state={value === null ? 'indeterminate' : value === maximum ? 'complete' : 'loading'}
+      data-state={state}
       width={size}
       height={size}
       viewBox={`0 0 ${size} ${size}`}
       strokeWidth={strokeWidth}
       fill="none"
+      style={customStyle}
+      ref={wavy ? binding : undefined}
     >
-      {wavy ? (
-        <svg
-          data-slot="circular-progress-wave-ring"
-          viewBox="0 0 44 44"
-          aria-hidden="true"
-          style={{ '--m3-circular-progress-stroke': `${strokeWidth}px` } as Style}
-        >
-          {percent < 94 && (
-            <circle
-              data-slot="circular-progress-track"
-              pathLength={100}
-              strokeDasharray={percent ? `${94 - percent} 100` : undefined}
-              strokeDashoffset={percent ? -(percent + 3) : undefined}
-              vectorEffect="non-scaling-stroke"
-            />
-          )}
-          {percent > 0 && (
-            <path
-              data-slot="circular-progress-indicator"
-              pathLength={100}
-              strokeDasharray={`${percent} 100`}
-              vectorEffect="non-scaling-stroke"
-            />
-          )}
-        </svg>
+      {wave ? (
+        <g data-slot="circular-progress-wave-ring" aria-hidden="true">
+          <path data-slot="circular-progress-track" d={wave.track} />
+          <path data-slot="circular-progress-indicator" d={wave.indicator} />
+        </g>
       ) : (
         <>
           <circle data-slot="circular-progress-track" cx={center} cy={center} r={radius} />
@@ -80,8 +61,8 @@ export function CircularProgress(props: CircularProgressProps) {
               cy={center}
               r={radius}
               pathLength={100}
-              strokeDasharray={value === null ? '30 70' : 100}
-              strokeDashoffset={value === null ? 0 : 100 - percent}
+              strokeDasharray={indicatorDash}
+              strokeDashoffset={indicatorOffset}
             />
           )}
         </>

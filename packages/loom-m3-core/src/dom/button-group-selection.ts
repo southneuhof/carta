@@ -17,7 +17,9 @@ class ButtonGroup extends HTMLElement {
 
     this.#events = new AbortController()
     const { signal } = this.#events
-    const items = () => [...this.querySelectorAll<HTMLButtonElement>('button[data-slot="button-group-item"]')]
+    const items = () => [...this.querySelectorAll<HTMLButtonElement>(
+      'button:is([data-m3-action="button-group-item"], [data-slot="button-group-item"]:not([data-m3-action]))',
+    )]
       .filter(item => item.closest('loom-button-group') === this)
     const enabled = () => items().filter(item => !item.matches(':disabled, [aria-disabled="true"]'))
     const selectionValue = (item: HTMLButtonElement) => item.dataset.selectionValue ?? item.value

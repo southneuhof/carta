@@ -1,7 +1,7 @@
 import { type ReactNode } from 'react'
-import '@southneuhof/loom-m3-core/styles/web-hidden.css'
+import '@southneuhof/loom-m3-core/web/styles.css'
 import type { Alignment, Side } from '@southneuhof/loom-m3-core/types'
-import { type HTMLAttributes } from '../lib/parts'
+import { type HTMLAttributes, useWebParts } from '../lib/parts'
 export interface PopoverContentProps extends HTMLAttributes<
   'div',
   'side' | 'align' | 'sideOffset' | 'alignOffset' | 'children'
@@ -14,7 +14,12 @@ export interface PopoverContentProps extends HTMLAttributes<
   children?: ReactNode
 }
 
+async function register() {
+  await import('@southneuhof/loom-m3-core/dom/menu-viewport.ts')
+}
+
 export function PopoverContent({ children, ...props }: PopoverContentProps) {
+  useWebParts(register)
   const { sideOffset = 4, alignOffset, className, style, ...attributes } = props
   return (
     <ui-popover-content
@@ -26,9 +31,9 @@ export function PopoverContent({ children, ...props }: PopoverContentProps) {
       hidden
     >
       <div data-menu-reveal="">
-        <div data-menu-surface="" className={className} style={style}>
+        <loom-menu-viewport data-menu-surface="" className={className} style={style}>
           {children}
-        </div>
+        </loom-menu-viewport>
       </div>
     </ui-popover-content>
   )

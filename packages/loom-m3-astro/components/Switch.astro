@@ -32,10 +32,3 @@ const { checked, showIcons, ...attributes } = Astro.props
   import './ripple'
   import '@ui-sdk/web/switch'
 </script>
-
-<style>
-  [data-slot="switch"][aria-checked="true"] [data-slot="switch-thumb-off-icon"],
-  [data-slot="switch"]:not([aria-checked="true"]) [data-slot="switch-thumb-on-icon"] {
-    display: none;
-  }
-</style>

@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react'
-import '@southneuhof/loom-m3-core/styles/web-tabs.css'
+import '@southneuhof/loom-m3-core/web/styles.css'
 import { type HTMLAttributes, useWebParts } from '../lib/parts'
 export interface TabsListProps extends HTMLAttributes<'div', 'scrollable' | 'children'> {
   scrollable?: boolean

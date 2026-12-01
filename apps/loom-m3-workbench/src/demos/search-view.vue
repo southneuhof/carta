@@ -16,7 +16,7 @@ function findTrails(query: string) {
 
 <template>
   <div class="grid justify-items-start gap-3 sm:grid-cols-[minmax(0,18rem)_auto] sm:items-center">
-    <SearchView v-model="dockedQuery" trigger-label="Docked search" ariaLabel="Find trails" placeholder="Find a trail">
+    <SearchView v-model="dockedQuery" ariaLabel="Find trails" placeholder="Find a trail">
       <ul v-if="dockedResults.length" class="search-trails" aria-label="Trails">
         <li v-for="trail in dockedResults" :key="trail">{{ trail }}</li>
       </ul>

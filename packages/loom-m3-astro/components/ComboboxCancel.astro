@@ -1,25 +1,16 @@
 ---
-import '@southneuhof/loom-m3-core/styles/web-hidden.css'
+import '@southneuhof/loom-m3-core/web/styles.css'
 import type { HTMLAttributes } from 'astro/types'
 
 interface Props extends HTMLAttributes<'button'> {}
 
 const { disabled, 'aria-label': ariaLabel = 'Clear search', ...attributes } = Astro.props
 ---
-<ui-combobox-clear>
-  <button {...attributes} type="button" data-slot="combobox-cancel" data-loom-slot="combobox-cancel" aria-label={ariaLabel} disabled={disabled}>
+<ui-combobox-clear data-loom-combobox-part="">
+  <button {...attributes} type="button" data-slot="combobox-cancel" data-m3-action="combobox-cancel" aria-label={ariaLabel} disabled={disabled}>
     <slot><svg data-slot="combobox-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></slot>
   </button>
 </ui-combobox-clear>
-
-<style>
-  ui-combobox-clear {
-    display: contents;
-  }
-  ui-combobox-clear:not(:defined) {
-    display: none;
-  }
-</style>
 
 <script>
   import './ripple'

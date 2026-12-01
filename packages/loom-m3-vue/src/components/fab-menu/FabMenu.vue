@@ -65,19 +65,23 @@ useRipple()
     <button
       ref="trigger"
       type="button"
-      data-slot="fab-menu-trigger"
+      data-slot="fab-menu-trigger" data-m3-action="fab-menu-trigger"
       :data-state="open ? 'open' : 'closed'"
       :aria-label="open ? closeAriaLabel : ariaLabel"
       :aria-expanded="open"
       :aria-controls="listId"
       @click="toggle"
     >
-      <slot v-if="open" name="close-icon">
-        <svg data-slot="fab-menu-close" width="24" height="24" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z" /></svg>
-      </slot>
-      <slot v-else name="icon">
-        <svg data-slot="fab-menu-add" width="24" height="24" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M440-440H240q-17 0-28.5-11.5T200-480q0-17 11.5-28.5T240-520h200v-200q0-17 11.5-28.5T480-760q17 0 28.5 11.5T520-720v200h200q17 0 28.5 11.5T760-480q0 17-11.5 28.5T720-440H520v200q0 17-11.5 28.5T480-200q-17 0-28.5-11.5T440-240v-200Z" /></svg>
-      </slot>
+      <span data-fab-icon="add" aria-hidden="true">
+        <slot name="icon">
+          <svg data-slot="fab-menu-add" width="24" height="24" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M440-440H240q-17 0-28.5-11.5T200-480q0-17 11.5-28.5T240-520h200v-200q0-17 11.5-28.5T480-760q17 0 28.5 11.5T520-720v200h200q17 0 28.5 11.5T760-480q0 17-11.5 28.5T720-440H520v200q0 17-11.5 28.5T480-200q-17 0-28.5-11.5T440-240v-200Z" /></svg>
+        </slot>
+      </span>
+      <span data-fab-icon="close" aria-hidden="true">
+        <slot name="close-icon">
+          <svg data-slot="fab-menu-close" width="24" height="24" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z" /></svg>
+        </slot>
+      </span>
     </button>
     <div
       :hidden="!open"

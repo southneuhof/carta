@@ -2,7 +2,6 @@ import { isBoolean, useWebValue } from '../lib/use-web-value'
 import { useRef } from 'react'
 import { ControlField } from '../lib/control-field'
 import { type ReactNode } from 'react'
-import './Switch.css'
 import { type HTMLAttributes, useRipple, useWebParts } from '../lib/parts'
 export interface SwitchProps extends HTMLAttributes<
   'div',
@@ -39,17 +38,15 @@ export function Switch({ thumbOnIcon, thumbOffIcon, ...props }: SwitchProps) {
       default-checked={initial?.toString()}
       aria-checked={initial ? 'true' : 'false'}
       role="switch"
-      data-loom-switch=""
     >
       <ui-switch-thumb
         data-slot="switch-thumb"
         aria-hidden="true"
         data-icon={String(Boolean(showIcons || Boolean(thumbOffIcon)))}
-        data-loom-switch=""
       >
-        <span data-slot="switch-thumb-shape" data-loom-switch="" />
+        <span data-slot="switch-thumb-shape" />
         {(showIcons || Boolean(thumbOnIcon)) && (
-          <span data-slot="switch-thumb-on-icon" data-loom-switch="">
+          <span data-slot="switch-thumb-on-icon">
             {thumbOnIcon ?? (
               <>
                 <svg
@@ -60,16 +57,15 @@ export function Switch({ thumbOnIcon, thumbOffIcon, ...props }: SwitchProps) {
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2"
-                  data-loom-switch=""
                 >
-                  <path d="m5 12 4 4 10-10" data-loom-switch="" />
+                  <path d="m5 12 4 4 10-10" />
                 </svg>
               </>
             )}
           </span>
         )}
         {(showIcons || Boolean(thumbOffIcon)) && (
-          <span data-slot="switch-thumb-off-icon" data-loom-switch="">
+          <span data-slot="switch-thumb-off-icon">
             {thumbOffIcon ?? (
               <>
                 <svg
@@ -80,9 +76,8 @@ export function Switch({ thumbOnIcon, thumbOffIcon, ...props }: SwitchProps) {
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2"
-                  data-loom-switch=""
                 >
-                  <path d="m6 6 12 12M18 6 6 18" data-loom-switch="" />
+                  <path d="m6 6 12 12M18 6 6 18" />
                 </svg>
               </>
             )}

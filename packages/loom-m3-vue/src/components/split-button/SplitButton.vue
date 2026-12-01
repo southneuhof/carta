@@ -57,10 +57,10 @@ const segmentClass = 'm3-state-layer m3-focus-ring m3-touch-target'
         as-child
         @click="emit('click', $event)"
       >
-        <Primitive v-if="$slots.primary" as-child data-slot="split-button-leading">
+        <Primitive v-if="$slots.primary" as-child data-slot="split-button-leading" data-m3-action="split-button-leading">
           <slot name="primary" :class="segmentClass" />
         </Primitive>
-        <button v-else data-slot="split-button-leading">
+        <button v-else data-slot="split-button-leading" data-m3-action="split-button-leading">
           <span v-if="$slots.leading" data-slot="split-button-leading-icon" aria-hidden="true">
             <slot name="leading" />
           </span>
@@ -75,10 +75,10 @@ const segmentClass = 'm3-state-layer m3-focus-ring m3-touch-target'
         v-bind="menuAttributes"
       >
         <Button :variant="variant" :size="size" :tone="tone" :disabled="disabled" as-child>
-          <Primitive v-if="$slots.trailing" as-child data-slot="split-button-trailing">
+          <Primitive v-if="$slots.trailing" as-child data-slot="split-button-trailing" data-m3-action="split-button-trailing">
             <slot name="trailing" :class="segmentClass" />
           </Primitive>
-          <button v-else data-slot="split-button-trailing">
+          <button v-else data-slot="split-button-trailing" data-m3-action="split-button-trailing">
             <span data-slot="split-button-trailing-icon" aria-hidden="true">
               <slot name="trailing-icon">
                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

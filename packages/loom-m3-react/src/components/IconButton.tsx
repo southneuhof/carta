@@ -8,7 +8,6 @@ import type {
   IconButtonWidth,
 } from '@southneuhof/loom-m3-core'
 import type { ActionAttributes } from '../lib/action-attributes'
-import './IconButton.css'
 import { useRipple } from '../lib/parts'
 export interface IconButtonProps extends ActionAttributes {
   as?: 'button' | 'a' | 'span'
@@ -71,6 +70,7 @@ export function IconButton({ children, selectedIcon, ...props }: IconButtonProps
         if (!event.defaultPrevented && toggle && Tag === 'button' && !disabled) changeSelected()
       }}
       data-slot="icon-button"
+      data-m3-action="icon-button"
       data-variant={variant}
       data-size={size}
       data-shape={shape}
@@ -78,24 +78,22 @@ export function IconButton({ children, selectedIcon, ...props }: IconButtonProps
       data-width={width}
       data-disabled={disabled ? '' : undefined}
       data-selected={toggle ? String(selected ?? false) : selected === undefined ? undefined : String(selected)}
-      data-loom-icon-button=""
     >
-      {toggle && Boolean(selected) ? (
+      {toggle && selectedIcon != null ? (
         <>
-          <span data-slot="icon-button-icon" data-action-default="" aria-hidden="true" data-loom-icon-button="">
+          <span data-slot="icon-button-icon" data-action-default="" aria-hidden="true">
             {children}
           </span>
           <span
             data-slot="icon-button-icon"
             data-action-selected=""
             aria-hidden="true"
-            data-loom-icon-button=""
           >
             {selectedIcon}
           </span>
         </>
       ) : (
-        <span data-slot="icon-button-icon" aria-hidden="true" data-loom-icon-button="">
+        <span data-slot="icon-button-icon" aria-hidden="true">
           {children}
         </span>
       )}

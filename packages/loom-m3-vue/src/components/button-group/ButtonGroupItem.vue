@@ -32,6 +32,7 @@ const id = useId()
 const disabled = computed(() => props.disabled || group.disabled)
 const itemAttrs = computed(() => ({
   'data-slot': 'button-group-item',
+  'data-m3-action': 'button-group-item',
   'data-variant': group.variant,
   'data-size': group.size,
   'data-orientation': group.orientation,

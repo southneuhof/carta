@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from 'react'
-import '@southneuhof/loom-m3-core/styles/sdk-slots.css'
+import '@southneuhof/loom-m3-core/web/styles.css'
 import { type HTMLAttributes, useWebParts } from '../lib/parts'
 import { isBoolean, type WebValueChangeHandler, useWebValue } from '../lib/use-web-value'
 export interface SheetProps extends HTMLAttributes<

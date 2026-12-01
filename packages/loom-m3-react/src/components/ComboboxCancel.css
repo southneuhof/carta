@@ -1,6 +1,0 @@
-ui-combobox-clear[data-loom-combobox-cancel] {
-  display: contents;
-}
-ui-combobox-clear[data-loom-combobox-cancel]:not(:defined) {
-  display: none;
-}

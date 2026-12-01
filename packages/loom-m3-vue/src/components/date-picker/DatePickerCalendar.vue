@@ -2,10 +2,11 @@
 import { getLocalTimeZone, today } from '@internationalized/date'
 import type { CalendarDate } from '@internationalized/date'
 import { Calendar } from '@ui-sdk/vue/calendar'
+import { datePickerWeek } from '@southneuhof/loom-m3-core'
 import type { CalendarValue } from '@ui-sdk/core/calendar'
 import { computed, ref, watch } from 'vue'
 import DatePickerGrid from './DatePickerGrid.vue'
-import { readDate, weekOf, withinBounds } from './calendar'
+import { readDate, withinBounds } from './calendar'
 import type { DatePickerValue, DateSelection } from './calendar'
 
 const props = defineProps<{
@@ -18,7 +19,6 @@ const props = defineProps<{
   disabled: boolean
   docked?: boolean
   multiMonth?: boolean
-  inline?: boolean
 }>()
 const emit = defineEmits<{
   select: [value: DatePickerValue]
@@ -52,7 +52,7 @@ function clampDate(date: CalendarDate) {
 function weekIsUnavailable(value: string) {
   const date = readDate(value)
   if (!date) return true
-  return weekOf(date, props.locale).some(value => {
+  return datePickerWeek(value, props.locale).some(value => {
     const endpoint = readDate(value)
     return !endpoint || !withinBounds(endpoint, props.min, props.max)
   })
@@ -61,7 +61,7 @@ function weekIsUnavailable(value: string) {
 function select(value: CalendarValue) {
   if (typeof value === 'string') {
     const date = readDate(value)
-    if (date) emit('select', props.selection === 'week' ? weekOf(date, props.locale) : value)
+    if (date) emit('select', props.selection === 'week' ? datePickerWeek(value, props.locale) : value)
   } else if (range.value && Array.isArray(value) && value.length === 2) {
     emit('select', [value[0], value[1]])
   }
@@ -88,7 +88,7 @@ function select(value: CalendarValue) {
     @anchor-change="emit('pending', $event !== null)"
   >
     <template #render="{ props: bindings, state }">
-      <div v-bind="bindings" data-slot="date-picker-calendar" class="w-full min-w-0" :class="!inline && 'bg-transparent p-0'">
+      <div v-bind="bindings" data-slot="date-picker-calendar">
         <DatePickerGrid
           :visible-day="visibleDay"
           :min="min"

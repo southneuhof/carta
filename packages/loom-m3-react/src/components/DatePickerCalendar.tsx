@@ -1,6 +1,5 @@
 import { type ReactNode } from 'react'
-import '@southneuhof/loom-m3-core/styles/sdk-slots.css'
-import './DatePickerCalendar.css'
+import '@southneuhof/loom-m3-core/web/styles.css'
 import { useRipple, useWebParts } from '../lib/parts'
 export interface DatePickerCalendarProps {
   modelValue?: string | [string, string]
@@ -9,6 +8,7 @@ export interface DatePickerCalendarProps {
   locale: string
   disabled?: boolean
   range?: boolean
+  multiMonth?: boolean
 
   prevIcon?: ReactNode
   nextIcon?: ReactNode
@@ -20,67 +20,58 @@ async function register() {
 export function DatePickerCalendar({ prevIcon, nextIcon, ...props }: DatePickerCalendarProps) {
   useRipple()
   useWebParts(register)
-  const { modelValue, min, max, locale, disabled, range } = props
+  const { modelValue, min, max, locale, disabled, range, multiMonth } = props
+  const months = multiMonth ? [0, 1, 2] : [0]
   return (
-    <loom-sdk-slots data-loom-date-picker-calendar="">
-      <div data-slot="date-picker-calendar" data-loom-date-picker-calendar="">
+    <loom-sdk-slots>
+      <div data-slot="date-picker-calendar">
         <ui-calendar
           min={min}
           max={max}
           locale={locale}
           disabled={disabled}
           mode={range ? 'range' : 'single'}
+          months={months.length}
+          page-by={multiMonth ? 'page' : 'month'}
+          fixed-weeks={!multiMonth}
           default-value={Array.isArray(modelValue) ? modelValue.join(',') : modelValue}
-          data-loom-date-picker-calendar=""
         >
-          <div data-slot="date-picker-calendar-header" data-loom-date-picker-calendar="">
-            <ui-calendar-previous data-loom-date-picker-calendar="">
+          <div data-slot="date-picker-calendar-header">
+            <ui-calendar-previous>
               <button
                 type="button"
                 data-slot="date-picker-prev"
-                data-loom-slot="date-picker-prev"
-                data-loom-date-picker-calendar=""
+                data-m3-action="date-picker-prev"
               >
-                {prevIcon ?? <>‹</>}
+                {prevIcon ?? <span data-date-chevron="previous" aria-hidden="true" />}
               </button>
             </ui-calendar-previous>
             <ui-calendar-heading
               data-slot="date-picker-heading"
               data-loom-slot="date-picker-heading"
-              data-loom-date-picker-calendar=""
             />
-            <ui-calendar-next data-loom-date-picker-calendar="">
+            <ui-calendar-next>
               <button
                 type="button"
                 data-slot="date-picker-next"
-                data-loom-slot="date-picker-next"
-                data-loom-date-picker-calendar=""
+                data-m3-action="date-picker-next"
               >
-                {nextIcon ?? <>›</>}
+                {nextIcon ?? <span data-date-chevron="next" aria-hidden="true" />}
               </button>
             </ui-calendar-next>
           </div>
-          <ui-calendar-grid
-            className="date-grid"
-            data-slot="date-picker-grid"
-            data-loom-slot="date-picker-grid"
-            data-loom-date-picker-calendar=""
-          >
-            <ui-calendar-weekdays
-              data-slot="date-picker-grid-head"
-              data-loom-slot="date-picker-grid-head"
-              data-loom-date-picker-calendar=""
-            >
-              <template data-loom-date-picker-calendar="" dangerouslySetInnerHTML={{ __html: '<ui-calendar-weekday data-slot="date-picker-weekday" data-loom-slot="date-picker-weekday" data-loom-date-picker-calendar></ui-calendar-weekday>' }} />
-            </ui-calendar-weekdays>
-            <ui-calendar-weeks
-              data-slot="date-picker-grid-body"
-              data-loom-slot="date-picker-grid-body"
-              data-loom-date-picker-calendar=""
-            >
-              <template data-loom-date-picker-calendar="" dangerouslySetInnerHTML={{ __html: '<ui-calendar-day data-slot="date-picker-cell" data-loom-slot="date-picker-cell" data-loom-date-picker-calendar></ui-calendar-day>' }} />
-            </ui-calendar-weeks>
-          </ui-calendar-grid>
+          <div data-slot="date-picker-grids" data-multi-month={multiMonth ? '' : undefined}>
+            {months.map(offset => (
+              <ui-calendar-grid key={offset} offset={offset} data-slot="date-picker-grid" data-loom-slot="date-picker-grid">
+                <ui-calendar-weekdays data-slot="date-picker-grid-head" data-loom-slot="date-picker-grid-head">
+                  <template dangerouslySetInnerHTML={{ __html: '<ui-calendar-weekday data-slot="date-picker-weekday" data-loom-slot="date-picker-weekday"></ui-calendar-weekday>' }} />
+                </ui-calendar-weekdays>
+                <ui-calendar-weeks data-slot="date-picker-grid-body" data-loom-slot="date-picker-grid-body">
+                  <template dangerouslySetInnerHTML={{ __html: '<ui-calendar-day data-slot="date-picker-cell" data-m3-action="date-picker-cell"></ui-calendar-day>' }} />
+                </ui-calendar-weeks>
+              </ui-calendar-grid>
+            ))}
+          </div>
         </ui-calendar>
       </div>
     </loom-sdk-slots>

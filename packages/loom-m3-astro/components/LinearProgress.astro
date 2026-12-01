@@ -1,6 +1,6 @@
 ---
 import type { HTMLAttributes } from 'astro/types'
-import { progressMax, progressValue } from '@southneuhof/loom-m3-core'
+import { progress } from '@southneuhof/loom-m3-core'
 
 interface Props extends HTMLAttributes<'div'> {
   value?: number | null
@@ -15,12 +15,11 @@ const {
   wavy,
   ariaLabel = 'Progress',
   'aria-label': ariaLabelAttribute,
+  style: customStyle,
   ...attributes
 } = Astro.props
-const maximum = progressMax(max)
-const value = progressValue(input, maximum)
-const percent = (value ?? 0) / maximum * 100
-const trackStart = percent > 0 ? `min(100%, calc(${percent}% + 4px))` : '0px'
+const { maximum, value, percent, state } = progress(input, max)
+const width = `${percent ?? 0}%`
 const waveId = wavy ? `m3-progress-wave-${crypto.randomUUID()}` : undefined
 ---
 <div
@@ -31,11 +30,13 @@ const waveId = wavy ? `m3-progress-wave-${crypto.randomUUID()}` : undefined
   aria-valuemax={maximum}
   aria-valuenow={value ?? undefined}
   data-slot="linear-progress"
-  data-state={value === null ? 'indeterminate' : value === maximum ? 'complete' : 'loading'}
+  data-state={state}
+  data-value={value ?? undefined}
   data-wavy={wavy ? '' : undefined}
+  style={typeof customStyle === 'string' ? `${customStyle};--m3-progress-width:${width}` : { ...customStyle, '--m3-progress-width': width }}
 >
-  <span data-slot="linear-progress-track" style={{ '--m3-progress-track-start': trackStart }}></span>
-  <span data-slot="linear-progress-indicator" style={{ '--m3-progress-width': `${percent}%` }}>
+  <span data-slot="linear-progress-track"></span>
+  <span data-slot="linear-progress-indicator">
     {waveId && (
       <svg data-slot="linear-progress-wave" aria-hidden="true">
         <defs>

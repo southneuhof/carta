@@ -10,7 +10,8 @@
     "./types": "./src/types.ts",
     "./dom/*": "./src/dom/*",
     "./math/*": "./src/math/*",
-    "./styles/*": "./src/styles/*"
+    "./styles/*": "./src/styles/*",
+    "./web/*": "./src/web/*"
   },
   "dependencies": {
     "@ui-sdk/core": "0.1.0-beta.19",

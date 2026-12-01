@@ -1,16 +1,18 @@
 import { globSync, readFileSync } from 'node:fs'
-import { basename, dirname, resolve } from 'node:path'
+import { basename, dirname, resolve, sep } from 'node:path'
 import ts from 'typescript'
 import { expect, it } from 'vitest'
 
 const root = resolve('src')
+const webRoot = resolve(root, 'web')
 const forbiddenFramework = /^(?:vue|react|react-dom|reka(?:-ui)|astro|@ui-sdk\/(?:vue|react|web))(?:\/|$)/
 const bridges = new Set(['tokens.css', 'theme.css', 'tailwind.css'])
 
-it('keeps framework imports out of the published source', () => {
+it('keeps framework and Web integration imports out of neutral Core', () => {
   const imports: string[] = []
 
   for (const path of globSync('**/*.{ts,tsx,cts,mts,js,jsx,cjs,mjs}', { cwd: root })) {
+    if (path.startsWith(`web${sep}`)) continue
     const file = ts.createSourceFile(path, readFileSync(resolve(root, path), 'utf8'), ts.ScriptTarget.Latest, true)
 
     function visit(node: ts.Node): void {
@@ -23,8 +25,11 @@ it('keeps framework imports out of the published source', () => {
         specifier = node.arguments[0]
       }
 
-      if (specifier && ts.isStringLiteralLike(specifier) && forbiddenFramework.test(specifier.text)) {
-        imports.push(`${path} imports ${specifier.text}`)
+      if (specifier && ts.isStringLiteralLike(specifier)) {
+        const target = resolve(root, dirname(path), specifier.text)
+        const webIntegration = specifier.text.startsWith('@southneuhof/loom-m3-core/web/')
+          || (specifier.text.startsWith('.') && (target === webRoot || target.startsWith(`${webRoot}${sep}`)))
+        if (webIntegration || forbiddenFramework.test(specifier.text)) imports.push(`${path} imports ${specifier.text}`)
       }
       ts.forEachChild(node, visit)
     }

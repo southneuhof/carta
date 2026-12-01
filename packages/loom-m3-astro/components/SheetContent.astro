@@ -1,5 +1,5 @@
 ---
-import '@southneuhof/loom-m3-core/styles/web-hidden.css'
+import '@southneuhof/loom-m3-core/web/styles.css'
 import type { HTMLAttributes } from 'astro/types'
 import type { SheetSide } from '@southneuhof/loom-m3-core'
 import SheetClose from './SheetClose.astro'
@@ -31,25 +31,6 @@ const {
     )}
   </loom-sheet-content>
 </ui-dialog-content>
-
-<style>
-  ui-dialog-content[data-loom-slot="sheet-content"] {
-    position: fixed;
-    inset: 0 auto 0 0;
-    margin: 0;
-    transform: none;
-  }
-  ui-dialog-content[data-side="right"] {
-    inset: 0 0 0 auto;
-  }
-  ui-dialog-content[data-side="bottom"] {
-    inset: auto 0 0;
-    margin-inline: auto;
-  }
-  loom-sheet-content {
-    display: contents;
-  }
-</style>
 
 <script>
   import '@southneuhof/loom-m3-core/dom/sheet-content.ts'

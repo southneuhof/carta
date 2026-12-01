@@ -24,7 +24,7 @@ export interface TextareaProps {
 
 <script setup lang="ts">
 import { computed, ref, useId, useTemplateRef, watch } from 'vue'
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn, resizeTextarea } from '@southneuhof/loom-m3-core'
 
 defineOptions({ inheritAttrs: false })
 
@@ -39,18 +39,8 @@ const isInvalid = computed(() => Boolean(props.error || props.errorText))
 const isFloated = computed(() => focused.value || modelValue.value.length > 0 || Boolean(props.placeholder))
 const supporting = computed(() => props.errorText || props.supportingText)
 
-watch([input, modelValue, () => props.autoResize, () => props.rows], () => {
-  const element = input.value
-  if (!element) return
-
-  element.style.height = ''
-  if (props.autoResize) {
-    element.style.minHeight = `${props.rows}lh`
-    element.style.height = '0px'
-    element.style.height = `${element.scrollHeight}px`
-  } else {
-    element.style.minHeight = ''
-  }
+watch([input, modelValue, () => props.autoResize, () => props.rows], (_, __, cleanup) => {
+  if (input.value && props.autoResize) cleanup(resizeTextarea(input.value, props.rows))
 }, { flush: 'post' })
 </script>
 

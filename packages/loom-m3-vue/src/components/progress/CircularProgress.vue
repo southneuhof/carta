@@ -13,8 +13,8 @@ export interface CircularProgressProps {
 </script>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { cn, progressMax, progressValue } from '@southneuhof/loom-m3-core'
+import { computed, useTemplateRef, watchPostEffect } from 'vue'
+import { bindCircularProgress, cn, circularProgress, circularWave } from '@southneuhof/loom-m3-core'
 
 const props = withDefaults(defineProps<CircularProgressProps>(), {
   modelValue: null,
@@ -23,64 +23,53 @@ const props = withDefaults(defineProps<CircularProgressProps>(), {
   strokeWidth: 4,
   ariaLabel: 'Progress',
 })
-const maximum = computed(() => progressMax(props.max))
-const value = computed(() => progressValue(props.modelValue, maximum.value))
-const center = computed(() => props.size / 2)
-const radius = computed(() => Math.max(0, (props.size - props.strokeWidth) / 2))
-const percent = computed(() => value.value === null ? 30 : value.value / maximum.value * 100)
+const geometry = computed(() => circularProgress(props.modelValue, props.max, props.size, props.strokeWidth))
+const root = useTemplateRef<SVGSVGElement>('root')
+const wave = computed(() => props.wavy ? circularWave(props.size, props.strokeWidth)(geometry.value.percent) : undefined)
+
+watchPostEffect(cleanup => {
+  if (props.wavy && root.value) cleanup(bindCircularProgress(root.value))
+})
 </script>
 
 <template>
   <svg
+    ref="root"
     role="progressbar"
     :aria-label="ariaLabel"
-    :aria-valuenow="value ?? undefined"
+    :aria-valuenow="geometry.value ?? undefined"
     aria-valuemin="0"
-    :aria-valuemax="maximum"
+    :aria-valuemax="geometry.maximum"
     data-slot="circular-progress"
     :data-wavy="wavy || undefined"
-    :data-state="value === null ? 'indeterminate' : value === maximum ? 'complete' : 'loading'"
+    :data-state="geometry.state"
     :viewBox="`0 0 ${size} ${size}`"
     :width="size"
     :height="size"
     :stroke-width="strokeWidth"
     fill="none"
     :class="cn(props.class)"
-    :style="wavy ? { '--m3-circular-progress-stroke': `${strokeWidth}px` } : undefined"
   >
-    <svg v-if="wavy" data-slot="circular-progress-wave-ring" viewBox="0 0 44 44" aria-hidden="true">
-      <circle
-        v-if="percent < 94"
-        data-slot="circular-progress-track"
-        pathLength="100"
-        :stroke-dasharray="percent ? `${94 - percent} 100` : undefined"
-        :stroke-dashoffset="percent ? -(percent + 3) : undefined"
-        vector-effect="non-scaling-stroke"
-      />
-      <path
-        v-if="percent > 0"
-        data-slot="circular-progress-indicator"
-        pathLength="100"
-        :stroke-dasharray="`${percent} 100`"
-        vector-effect="non-scaling-stroke"
-      />
-    </svg>
+    <g v-if="wave" data-slot="circular-progress-wave-ring" aria-hidden="true">
+      <path data-slot="circular-progress-track" :d="wave.track" />
+      <path data-slot="circular-progress-indicator" :d="wave.indicator" />
+    </g>
     <template v-else>
       <circle
         data-slot="circular-progress-track"
-        :cx="center"
-        :cy="center"
-        :r="radius"
+        :cx="geometry.center"
+        :cy="geometry.center"
+        :r="geometry.radius"
       />
       <circle
-        v-if="value !== 0"
+        v-if="geometry.value !== 0"
         data-slot="circular-progress-indicator"
-        :cx="center"
-        :cy="center"
-        :r="radius"
+        :cx="geometry.center"
+        :cy="geometry.center"
+        :r="geometry.radius"
         pathLength="100"
-        :stroke-dasharray="value === null ? '30 70' : 100"
-        :stroke-dashoffset="value === null ? 0 : 100 - percent"
+        :stroke-dasharray="geometry.indicatorDash"
+        :stroke-dashoffset="geometry.indicatorOffset"
         stroke-linecap="round"
       />
     </template>

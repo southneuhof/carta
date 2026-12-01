@@ -17,7 +17,7 @@ import { SplitButton, SplitButtonMenuItem } from '../split-button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../tooltip'
 import { mount } from './mount'
 
-it('flips a menu above its trigger, matches its changing width, and orders the menu items during motion', async () => {
+it('flips a menu above its trigger, matches its changing width, and runs its exit motion', async () => {
   const width = ref(317)
   const transitions: string[] = []
   let opened = false
@@ -54,13 +54,6 @@ it('flips a menu above its trigger, matches its changing width, and orders the m
   expect(getComputedStyle(menu.element()).getPropertyValue('--m3-trigger-width')).toBe('317px')
   await expect.poll(() => opened).toBe(true)
   expect(transitions).toContain('open')
-  const firstElement = first.element()
-  const lastElement = last.element()
-  const positions = () => [firstElement, lastElement].map(element =>
-    element instanceof HTMLElement ? element.style.getPropertyValue('--m3-menu-item-position') : '',
-  )
-  expect(positions()).toEqual([String(2 / 3), '0'])
-
   width.value = 201
   await expect.element(menu).toHaveStyle({ width: '201px' })
   expect(getComputedStyle(menu.element()).getPropertyValue('--m3-trigger-width')).toBe('201px')
@@ -69,7 +62,6 @@ it('flips a menu above its trigger, matches its changing width, and orders the m
   await userEvent.keyboard('{Escape}')
   await expect.element(trigger).toHaveFocus()
   await expect.poll(() => transitions).toContain('closed')
-  expect(positions()).toEqual(['0', String(2 / 3)])
   await expect.element(menu).not.toBeInTheDocument()
 })
 

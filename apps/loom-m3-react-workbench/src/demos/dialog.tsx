@@ -30,7 +30,7 @@ export default function DialogDemo({ asContents = false }: { asContents?: boolea
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
-              <DialogClose>Done</DialogClose>
+              <DialogClose variant="filled">Done</DialogClose>
             </DialogFooter>
           </DialogContent>
         </Dialog>

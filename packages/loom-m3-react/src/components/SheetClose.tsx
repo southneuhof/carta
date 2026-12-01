@@ -16,7 +16,7 @@ export function SheetClose({ children, ...props }: SheetCloseProps) {
         {...attributes}
         type="button"
         data-slot="sheet-close"
-        data-loom-slot="sheet-close"
+        data-m3-action="sheet-close"
         aria-label={ariaLabelAttribute}
       >
         {children}

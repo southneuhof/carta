@@ -41,6 +41,7 @@ useRipple()
         :as="as"
         :as-child="asChild"
         :data-slot="$attrs['data-slot'] ?? 'context-menu-sub-trigger'"
+        data-m3-action="context-menu-sub-trigger"
         :data-state="state.open ? 'open' : 'closed'"
         :class="cn(props.class)"
       >

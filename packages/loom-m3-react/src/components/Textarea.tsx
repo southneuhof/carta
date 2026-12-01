@@ -1,5 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { FieldVariant } from '@southneuhof/loom-m3-core'
+import { resizeTextarea } from '@southneuhof/loom-m3-core/dom/textarea.ts'
 import { type HTMLAttributes } from '../lib/parts'
 export interface TextareaProps extends HTMLAttributes<
   'textarea',
@@ -50,15 +51,7 @@ export function Textarea({ trailing, ...props }: TextareaProps) {
   const count = modelValue?.length ?? length
 
   useLayoutEffect(() => {
-    const field = input.current
-    if (!field || !autoResize) return
-    field.style.height = '0px'
-    field.style.minHeight = rows + 'lh'
-    field.style.height = field.scrollHeight + 'px'
-    return () => {
-      field.style.height = ''
-      field.style.minHeight = ''
-    }
+    if (input.current && autoResize) return resizeTextarea(input.current, rows)
   }, [autoResize, count, rows, modelValue])
 
   const supporting = errorText || supportingText

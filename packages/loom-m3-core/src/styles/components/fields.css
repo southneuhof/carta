@@ -3,7 +3,7 @@
 @layer components {
   :where(
     [data-slot="text-field-input"], [data-slot="textarea-input"], [data-slot="select-trigger"],
-    [data-slot="combobox-input"], [data-slot="combobox-trigger"], [data-slot="combobox-cancel"],
+    [data-slot="combobox-input"], [data-slot="combobox-trigger"], :is([data-m3-action="combobox-cancel"], [data-slot="combobox-cancel"]:not([data-m3-action])),
     [data-slot="search-bar-input"], [data-slot="search-bar-clear"]
   ) {
     box-sizing: border-box;
@@ -114,11 +114,13 @@
       &:where(:has(> :is(
         [data-slot="text-field-label"], [data-slot="select-label-field"],
         [data-slot="combobox-label-field"], [data-slot="search-bar-label"]
-      ))) > :where(
-        [data-slot="text-field-content"], [data-slot="select-trigger"],
-        [data-slot="combobox-input"], [data-slot="search-bar-input"]
-      ) {
-        padding-top: 16px;
+      ))) {
+        :where(
+          & > :is([data-slot="text-field-content"], [data-slot="search-bar-input"]),
+          & :is([data-slot="select-trigger"], [data-slot="combobox-input"])
+        ) {
+          padding-top: 16px;
+        }
       }
     }
 
@@ -153,7 +155,9 @@
       ) > *,
       :has(:is(input, textarea)[placeholder]:not(:placeholder-shown)),
       :has(:is(input, textarea, [data-slot="select-trigger"]):is([data-filled]:not([data-filled="false"]), [data-floated]:not([data-floated="false"]))),
-      :has(> [data-slot="select-trigger"]:is([aria-expanded="true"], :not([data-placeholder])))
+      :is([data-slot="select-trigger-container"], [data-slot="select-field"]):has(
+        [data-slot="select-trigger"][aria-expanded]:is([aria-expanded="true"], :not([data-placeholder]))
+      )
     ) {
       --m3-field-label-top: var(--m3-field-floated-top);
       --m3-field-label-translate: var(--m3-field-floated-translate);
@@ -427,7 +431,7 @@
     --m3-field-arrow: 180deg;
   }
 
-  :where([data-slot="combobox-trigger"], [data-slot="combobox-cancel"], [data-slot="search-bar-clear"]) {
+  :where([data-slot="combobox-trigger"], :is([data-m3-action="combobox-cancel"], [data-slot="combobox-cancel"]:not([data-m3-action])), [data-slot="search-bar-clear"]) {
     position: relative;
     isolation: isolate;
     display: inline-flex;
@@ -487,7 +491,7 @@
     height: 24px;
   }
 
-  :where([data-slot="combobox-cancel"] > svg) {
+  :where(:is([data-m3-action="combobox-cancel"], [data-slot="combobox-cancel"]:not([data-m3-action])) > svg) {
     width: 20px;
     height: 20px;
   }
@@ -527,11 +531,15 @@
     display: none;
   }
 
+  :where([data-slot="search-bar-input"]:placeholder-shown + [data-slot="search-bar-clear"]) {
+    display: none;
+  }
+
   :where(
     [data-slot="text-field-content"], [data-slot="text-field-input"], [data-slot="text-field-supporting-row"],
     [data-slot="textarea-input"], [data-slot="textarea-supporting-row"],
     [data-slot="select-supporting"], [data-slot="select-trigger"], [data-slot="combobox-input"],
-    [data-slot="combobox-trigger"], [data-slot="combobox-cancel"],
+    [data-slot="combobox-trigger"], :is([data-m3-action="combobox-cancel"], [data-slot="combobox-cancel"]:not([data-m3-action])),
     [data-slot="search-bar-input"], [data-slot="search-bar-clear"], [data-slot="search-bar-supporting-row"]
   ):where([hidden]) {
     display: none;
@@ -539,7 +547,47 @@
 }
 
 @layer components {
-  :where([data-slot="search-view-trigger"], [data-slot="search-view-close"]) {
+  :where([data-search-view-frame="docked"]) {
+    --m3-menu-bg: var(--md-sys-color-surface-container-high);
+    --m3-menu-clip-radius: var(--md-sys-shape-corner-extra-large);
+    overflow: visible;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  :where([data-search-view-inline]) {
+    --m3-search-docked-width: var(--anchor-width, 20rem);
+  }
+
+  :where([data-search-view-frame="docked"] > [data-menu-reveal] > [data-menu-surface]) {
+    border-radius: inherit;
+    padding: 0;
+  }
+
+  :where([data-search-anchor]) {
+    display: block;
+    position: relative;
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  :where([data-search-anchor] > [data-search-view-dismiss]) {
+    position: absolute;
+    z-index: 1;
+    inset-inline-start: 4px;
+    inset-block-start: 50%;
+    translate: 0 -50%;
+  }
+
+  :where(
+    [data-search-anchor]:not([data-search-open]) > [data-search-view-dismiss],
+    [data-search-anchor][data-search-open] [data-slot="search-bar-leading"]
+  ) {
+    visibility: hidden;
+  }
+
+  :where(:is([data-m3-action="search-view-trigger"], [data-slot="search-view-trigger"]:not([data-m3-action])), :is([data-m3-action="search-view-close"], [data-slot="search-view-close"]:not([data-m3-action]))) {
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
@@ -553,7 +601,7 @@
     border-radius: var(--md-sys-shape-corner-full);
   }
 
-  :where([data-slot="search-view-trigger"]) {
+  :where(:is([data-m3-action="search-view-trigger"], [data-slot="search-view-trigger"]:not([data-m3-action]))) {
     inline-size: 100%;
     min-block-size: 56px;
     padding-inline: 16px;
@@ -566,7 +614,7 @@
     }
   }
 
-  :where([data-slot="search-view-close"]) {
+  :where(:is([data-m3-action="search-view-close"], [data-slot="search-view-close"]:not([data-m3-action]))) {
     flex: 0 0 48px;
     inline-size: 48px;
     block-size: 48px;
@@ -574,7 +622,7 @@
     padding: 0;
   }
 
-  :where([data-slot="search-view-close"]:dir(rtl) svg) {
+  :where(:is([data-m3-action="search-view-close"], [data-slot="search-view-close"]:not([data-m3-action])):dir(rtl) svg) {
     scale: -1 1;
   }
 
@@ -593,10 +641,10 @@
   }
 
   :where([data-slot="search-view"][data-variant="docked"]) {
-    inline-size: min(32rem, calc(100dvw - 16px));
+    inline-size: min(var(--m3-search-docked-width, 32rem), calc(100dvw - 16px));
     max-block-size: min(32rem, var(--available-height, calc(100dvh - 16px)));
     border-radius: var(--md-sys-shape-corner-extra-large);
-    box-shadow: var(--md-sys-elevation-level-3);
+    background: transparent;
   }
 
   :where([data-slot="search-view"][data-variant="full-screen"]) {
@@ -607,6 +655,11 @@
     max-inline-size: none;
     max-block-size: none;
     background: var(--md-sys-color-surface);
+  }
+
+  :where([data-search-view-frame="full-screen"] > [data-slot="search-view"]) {
+    position: relative;
+    flex: 1;
   }
 
   :where([data-slot="search-view-header"]) {
@@ -623,6 +676,10 @@
     & :where([data-slot="search-bar-leading"]) {
       display: none;
     }
+  }
+
+  :where([data-slot="search-view"][data-variant="docked"] [data-slot="search-view-header"] [data-slot="search-bar"]:focus-within) {
+    outline-offset: -2px;
   }
 
   :where([data-slot="search-view-results"]) {

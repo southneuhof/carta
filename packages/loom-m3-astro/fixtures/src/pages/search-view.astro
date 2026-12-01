@@ -7,16 +7,16 @@ import { SearchView } from '@southneuhof/loom-m3-astro'
   <head><meta charset="utf-8" /><title>Search views</title></head>
   <body>
     <main>
-      <form action="/search-view/" method="get">
-        <SearchView ariaLabel="Library search" triggerLabel="Search library" name="q">
+      <form action="./" method="get">
+        <SearchView ariaLabel="Library search" name="q">
           <button type="submit" slot="trailing">Find books</button>
           <span slot="clear-icon">×</span>
-          <a href="/static/">Browse library</a>
+          <a href="../static/">Browse library</a>
         </SearchView>
       </form>
       <SearchView variant="full-screen" ariaLabel="Archive search" value="Maps">
-        <a href="/static/" slot="trigger">Search archive</a>
-        <a href="/static/">Browse archive</a>
+        <a href="../static/" slot="trigger">Search archive</a>
+        <a href="../static/">Browse archive</a>
       </SearchView>
       <SearchView ariaLabel="Disabled search" triggerLabel="Search locked collection" disabled />
     </main>

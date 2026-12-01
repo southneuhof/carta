@@ -21,6 +21,7 @@ export function FabMenuItem({ icon, children, onSelect, ...props }: FabMenuItemP
       type="button"
       disabled={disabled}
       data-slot="fab-menu-item"
+      data-m3-action="fab-menu-item"
       data-disabled={disabled ? '' : undefined}
     >
       {Boolean(icon) && (

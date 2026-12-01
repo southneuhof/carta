@@ -31,14 +31,106 @@ async function valueAt(locator, expected) {
   await element.dispose()
 }
 
-async function stayingFocused(opener, surface) {
+async function stayingFocused(opener, surface, inspect) {
   await opener.press('Enter')
   await surface.waitFor()
   const focusedDescendant = surface.locator(':focus').or(surface.and(opener.page().locator(':focus')))
   await focusedDescendant.waitFor()
+  await inspect?.(surface)
   await opener.page().keyboard.press('Escape')
   await surface.waitFor({ state: 'hidden' })
   await focused(opener)
+}
+
+function actionStyle(action) {
+  return action.evaluate(element => {
+    const style = getComputedStyle(element)
+    return [element.offsetHeight, style.borderTopLeftRadius, style.borderTopWidth, style.backgroundColor]
+  })
+}
+
+async function keepingActionPaint(action, interact) {
+  const recorder = await action.evaluateHandle(element => {
+    const samples = []
+    const events = ['pointerdown', 'pointerup', 'click', 'focus', 'blur']
+    let pending
+    function read(event) {
+      const style = getComputedStyle(element)
+      const { width, height } = element.getBoundingClientRect()
+      samples.push({
+        phase: event?.type ?? 'frame',
+        paint: [width, height, style.paddingInlineStart, style.borderTopWidth],
+        radius: parseFloat(style.borderTopLeftRadius),
+      })
+    }
+    function frame() {
+      read()
+      pending = requestAnimationFrame(frame)
+    }
+    for (const event of events) element.addEventListener(event, read)
+    frame()
+    return {
+      stop() {
+        cancelAnimationFrame(pending)
+        for (const event of events) element.removeEventListener(event, read)
+        return samples
+      },
+    }
+  })
+  let samples
+  try {
+    await interact()
+  } finally {
+    samples = await recorder.evaluate(recorder => recorder.stop())
+    await recorder.dispose()
+  }
+  const rest = samples[0]
+  assert.ok(samples.some(sample => sample.phase === 'click'))
+  for (const { phase, paint, radius } of samples) {
+    assert.deepEqual(paint, rest.paint, `The opener must keep its size, padding, and border during ${phase}`)
+    assert.ok(radius > 0, `The opener must keep a rounded corner during ${phase}`)
+  }
+}
+
+async function overlayMotion(element, open, close, { axis, direction, checkPosition }) {
+  const recorder = await element.evaluateHandle(element => {
+    const frames = []
+    let pending
+    function sample() {
+      const style = getComputedStyle(element)
+      if (style.display !== 'none' && style.visibility === 'visible' && Number(style.opacity) > 0.05) {
+        const { x, y } = element.getBoundingClientRect()
+        frames.push({ x, y })
+      }
+      pending = requestAnimationFrame(sample)
+    }
+    sample()
+    return { frames, stop: () => cancelAnimationFrame(pending) }
+  })
+  try {
+    await open()
+    await element.waitFor()
+    await element.evaluate(async element => {
+      await new Promise(requestAnimationFrame)
+      await new Promise(requestAnimationFrame)
+      await Promise.allSettled(element.getAnimations().map(animation => animation.finished))
+    })
+    const settled = await element.boundingBox()
+    await checkPosition(settled)
+    const entrance = await recorder.evaluate(({ frames }) => frames.length)
+    await close()
+    await element.waitFor({ state: 'hidden' })
+    const frames = await recorder.evaluate(({ frames }) => frames)
+    const intermediate = frame => {
+      const offset = (frame[axis] - settled[axis]) * direction
+      return offset > 2 && offset < settled[axis === 'x' ? 'width' : 'height'] - 2
+    }
+    assert.ok(frames.slice(0, entrance).some(intermediate), 'The overlay must move into place before it settles')
+    assert.ok(frames.slice(entrance).some(intermediate), 'The overlay must move on exit before it disappears')
+  } finally {
+    await recorder.evaluate(({ stop }) => stop())
+    await recorder.dispose()
+  }
 }
 
 async function serve(t, options = {}) {
@@ -215,12 +307,25 @@ test('built Loom M3 workbench in Chromium', async t => {
   })
 
   await scenario('select and combobox commit options', async page => {
-    const selection = panel(page, 'selects').getByRole('combobox', { name: 'Delivery method' })
+    const selects = panel(page, 'selects')
+    const selection = selects.getByRole('combobox', { name: 'Delivery method' })
     await selection.press('Enter')
     const express = page.getByRole('option', { name: 'Express', exact: true })
     await express.click()
     assert.match(await selection.innerText(), /Express/)
     await focused(selection)
+    const digest = selects.getByRole('combobox', { name: 'Digest frequency' })
+    const label = selects.getByText('Digest frequency', { exact: true })
+    const value = digest.getByText('Weekly', { exact: true })
+    const [labelBox, valueBox] = await Promise.all([label.boundingBox(), value.boundingBox()])
+    assert.ok(labelBox.y + labelBox.height <= valueBox.y, 'The filled label must clear the selected value')
+    await digest.press('Enter')
+    const list = page.getByRole('listbox', { name: 'Digest frequency' })
+    await list.waitFor()
+    const listWidth = Math.max(176, Math.min(280, (await digest.boundingBox()).width))
+    assert.ok(Math.abs((await list.boundingBox()).width - listWidth) <= 1)
+    await page.getByRole('option', { name: 'Daily', exact: true }).click()
+    await digest.getByText('Daily', { exact: true }).waitFor()
     const city = panel(page, 'comboboxes').getByPlaceholder('Search cities')
     await city.fill('Copen')
     const option = page.getByRole('option', { name: 'Copenhagen', exact: true })
@@ -246,18 +351,66 @@ test('built Loom M3 workbench in Chromium', async t => {
     await valueAt(centered, '100')
   })
 
-  await scenario('dialog, sheet and popover close with Escape and restore focus', async page => {
+  await scenario('dialogs align their actions and sheets move to their viewport edge', async page => {
     const surfaces = panel(page, 'surfaces')
-    await stayingFocused(surfaces.getByRole('button', { name: /^basic dialog$/i }), page.getByRole('dialog', { name: 'Review changes' }))
+    const filled = await actionStyle(panel(page, 'button').getByRole('button', { name: /^filled$/i }))
+    for (const [variant, title] of [['basic', 'Review changes'], ['fullscreen', 'Project settings']]) {
+      const opener = surfaces.getByRole('button', { name: new RegExp(`^${variant} dialog$`, 'i') })
+      await stayingFocused(opener, page.getByRole('dialog', { name: title }), async dialog => {
+        const heading = await dialog.getByRole('heading', { name: title }).boundingBox()
+        const close = await button(dialog, 'Close').boundingBox()
+        assert.ok(close.x >= heading.x + heading.width && close.y < heading.y + heading.height
+          && close.y + close.height > heading.y, 'The close button must sit beside the title')
+        assert.deepEqual(await actionStyle(button(dialog, 'Done')), filled)
+      })
+    }
+    const outlined = await actionStyle(panel(page, 'button').getByRole('button', { name: /^outlined$/i }))
+    const { width, height } = page.viewportSize()
     for (const side of ['left', 'right', 'bottom']) {
-      await stayingFocused(surfaces.getByRole('button', { name: new RegExp(`^${side} sheet$`, 'i') }), page.getByRole('dialog', { name: 'Filters' }))
+      const opener = surfaces.getByRole('button', { name: new RegExp(`^${side} sheet$`, 'i') })
+      assert.deepEqual(await actionStyle(opener), outlined)
+      const element = page.locator(`${slot('sheet-content')}[data-side="${side}"]`)
+      await overlayMotion(element, () => opener.press('Enter'), async () => {
+        const dialog = page.getByRole('dialog', { name: 'Filters' })
+        await dialog.locator(':focus').or(dialog.and(page.locator(':focus'))).waitFor()
+        assert.deepEqual(await actionStyle(button(dialog, 'Done')), filled)
+        await page.keyboard.press('Escape')
+      }, {
+        axis: side === 'bottom' ? 'y' : 'x',
+        direction: side === 'left' ? -1 : 1,
+        checkPosition(box) {
+          if (side === 'left') assert.equal(box.x, 0)
+          if (side === 'right') assert.equal(box.x + box.width, width)
+          if (side === 'bottom') assert.equal(box.y + box.height, height)
+        },
+      })
+      await focused(opener)
     }
     await stayingFocused(button(panel(page, 'popover-tooltip'), 'Project details'), page.getByRole('dialog', { name: 'Project details' }))
     await button(panel(page, 'popover-tooltip'), 'Plain tooltip').hover()
     await page.getByRole('tooltip').getByText('Copy the project link', { exact: true }).waitFor()
   })
 
-  await scenario('accordion default, rounded state layer and group handoff', async page => {
+  await scenario('wrapped actions keep their paint through a pointer press and focus restore', async page => {
+    const cases = [
+      ['Bottom Sheet', 'Filters'],
+      ['Open navigation', 'Project navigation'],
+      ['Full-screen search', 'Find trails'],
+    ]
+    for (const [name, dialogName] of cases) {
+      const action = page.getByRole('button', { name: new RegExp(`^${name}$`, 'i') })
+      const dialog = page.getByRole('dialog', { name: dialogName, exact: true })
+      await keepingActionPaint(action, async () => {
+        await action.click({ delay: 80 })
+        await dialog.waitFor()
+        await page.keyboard.press('Escape')
+        await dialog.waitFor({ state: 'hidden' })
+        await focused(action)
+      })
+    }
+  })
+
+  await scenario('accordion corners and panels spring through a group handoff', async page => {
     const accordion = panel(page, 'accordion')
     const first = button(accordion, 'Notifications')
     const second = button(accordion, 'Project access')
@@ -286,13 +439,21 @@ test('built Loom M3 workbench in Chromium', async t => {
     const samples = await accordion.evaluate(async section => {
       const bodies = [...section.querySelectorAll('[data-slot="accordion-content"]')]
       const panels = bodies.map(element => element.closest('[data-slot="accordion-panel"]') ?? element)
-      const button = section.querySelectorAll('button')[1]
+      const [outgoing, incoming] = panels.map(panel => panel.closest('[data-slot="accordion-item"]'))
+      const button = incoming.querySelector('[data-slot="accordion-trigger"]')
       const start = panels[0].getBoundingClientRect().height
       const frames = []
+      const deadline = performance.now() + 500
       const watch = new Promise(resolve => {
         const collect = () => {
-          frames.push(panels.map(element => element.getBoundingClientRect().height))
-          if (frames.length < 40) requestAnimationFrame(collect)
+          frames.push({
+            closing: panels[0].getBoundingClientRect().height,
+            opening: panels[1].getBoundingClientRect().height,
+            closingRadius: parseFloat(getComputedStyle(outgoing).borderBottomLeftRadius),
+            openingRadius: parseFloat(getComputedStyle(incoming).borderTopLeftRadius),
+            highlightRadius: parseFloat(getComputedStyle(button, '::before').borderTopLeftRadius),
+          })
+          if (performance.now() < deadline) requestAnimationFrame(collect)
           else resolve()
         }
         requestAnimationFrame(collect)
@@ -301,8 +462,15 @@ test('built Loom M3 workbench in Chromium', async t => {
       await watch
       return { start, frames }
     })
-    const end = samples.frames.at(-1)[1]
-    assert.ok(samples.frames.some(([a, b]) => a > 1 && a < samples.start - 1 && b > 1 && b < end - 1))
+    const end = samples.frames.at(-1).opening
+    assert.ok(samples.frames.some(({ closing, opening }) =>
+      closing > 1 && closing < samples.start - 1 && opening > 1 && opening < end - 1))
+    assert.ok(samples.frames.some(({ closingRadius, openingRadius, highlightRadius }) =>
+      closingRadius > 4 && closingRadius < 16 && openingRadius > 4 && openingRadius < 16
+      && Math.abs(openingRadius - highlightRadius) < 0.1))
+    assert.ok(samples.frames.some(({ opening }) => opening > end * 1.06))
+    const closed = samples.frames.findIndex(({ closing }) => closing === 0)
+    assert.ok(closed > 0 && samples.frames.slice(closed).every(({ closing }) => closing === 0))
     await attribute(first, 'aria-expanded', 'false')
     await attribute(second, 'aria-expanded', 'true')
     await secondBody.waitFor()
@@ -390,9 +558,16 @@ test('built Loom M3 workbench in Chromium', async t => {
     const trigger = button(menus, 'Standard menu')
     await trigger.press('Enter')
     const submenu = page.getByRole('menuitem', { name: 'Export as' })
+    const submenuPaint = () => submenu.evaluate(element => {
+      const style = getComputedStyle(element)
+      return [style.height, style.paddingInlineStart, style.borderRadius]
+    })
+    const middleRow = ['44px', '16px', '4px']
+    assert.deepEqual(await submenuPaint(), middleRow)
     await submenu.press('ArrowRight')
     const pdf = page.getByRole('menuitem', { name: 'PDF', exact: true })
     await focused(pdf)
+    assert.deepEqual(await submenuPaint(), middleRow)
     await pdf.press('Enter')
     await menus.getByText('Selected Export as PDF', { exact: true }).waitFor()
     await focused(trigger)
@@ -432,7 +607,10 @@ test('built Loom M3 workbench in Chromium', async t => {
     await attribute(button(bar, 'Files'), 'aria-current', 'page')
     await button(bar, 'Members').click()
     await attribute(button(rail, 'Members'), 'aria-current', 'page')
-    await stayingFocused(button(container, 'Open navigation'), page.getByRole('dialog', { name: 'Project navigation' }))
+    const opener = button(container, 'Open navigation')
+    const tonal = await actionStyle(panel(page, 'button').getByRole('button', { name: /^tonal$/i }))
+    assert.deepEqual(await actionStyle(opener), tonal)
+    await stayingFocused(opener, page.getByRole('dialog', { name: 'Project navigation' }))
     await button(rail, 'Collapse').click()
     await attribute(button(rail, 'Expand'), 'aria-expanded', 'false')
   })
@@ -448,21 +626,35 @@ test('built Loom M3 workbench in Chromium', async t => {
     await search.getByText('Search for “Launch”', { exact: true }).waitFor({ state: 'detached' })
 
     const views = panel(page, 'search-view')
-    for (const name of ['Docked search', 'Full-screen search']) {
-      const opener = button(views, name)
-      await opener.press('Enter')
-      const dialog = page.getByRole('dialog', { name: 'Find trails' })
-      const input = dialog.getByRole('searchbox')
-      await focused(input)
-      await input.fill('pine')
-      await dialog.getByText('Pine forest walk', { exact: true }).waitFor()
-      assert.equal(await dialog.getByText('Meadow path', { exact: true }).isVisible(), false)
-      await input.fill('unlisted')
-      await dialog.getByText('No trails found.', { exact: true }).waitFor()
-      await input.press('Escape')
-      await dialog.waitFor({ state: 'hidden' })
-      await focused(opener)
-    }
+    const tonal = await actionStyle(panel(page, 'button').getByRole('button', { name: /^tonal$/i }))
+    assert.deepEqual(await actionStyle(button(views, 'Full-screen search')), tonal)
+    const dockedInput = views.getByRole('searchbox', { name: 'Find trails' })
+    const dockedField = await dockedInput.elementHandle()
+    await dockedInput.fill('pine')
+    const results = page.getByRole('dialog', { name: 'Find trails' })
+    await results.getByText('Pine forest walk', { exact: true }).waitFor()
+    assert.equal(await results.getByRole('searchbox').count(), 0)
+    assert.equal(await dockedField.evaluate(el => el === document.activeElement), true)
+    await dockedInput.fill('unlisted')
+    await results.getByText('No trails found.', { exact: true }).waitFor()
+    await dockedInput.press('Escape')
+    await results.waitFor({ state: 'hidden' })
+    await focused(dockedInput)
+    await dockedField.dispose()
+
+    const opener = button(views, 'Full-screen search')
+    await opener.press('Enter')
+    const dialog = page.getByRole('dialog', { name: 'Find trails' })
+    const input = dialog.getByRole('searchbox')
+    await focused(input)
+    await input.fill('pine')
+    await dialog.getByText('Pine forest walk', { exact: true }).waitFor()
+    assert.equal(await dialog.getByText('Meadow path', { exact: true }).isVisible(), false)
+    await input.fill('unlisted')
+    await dialog.getByText('No trails found.', { exact: true }).waitFor()
+    await input.press('Escape')
+    await dialog.waitFor({ state: 'hidden' })
+    await focused(opener)
   })
 
   await scenario('app bar collapses on scroll and toolbar moves keyboard focus', async page => {
@@ -477,6 +669,8 @@ test('built Loom M3 workbench in Chromium', async t => {
       return style.clipPath !== initial[0] && style.backgroundColor !== initial[1]
     }, { element, initial })
     const toolbar = panel(page, 'toolbar').getByRole('toolbar', { name: 'Edit selection' })
+    const textAction = await actionStyle(panel(page, 'button').getByRole('button', { name: /^text$/i }))
+    assert.deepEqual(await actionStyle(button(toolbar, 'Cut')), textAction)
     await button(toolbar, 'Cut').press('ArrowRight')
     await focused(button(toolbar, 'Copy'))
     await button(toolbar, 'Copy').press('ArrowRight')
@@ -486,7 +680,7 @@ test('built Loom M3 workbench in Chromium', async t => {
   await scenario('date and date range pickers commit only confirmed drafts', async page => {
     const dates = panel(page, 'date-pickers')
     const docked = dates.getByRole('button', { name: /^(?:Choose )?Docked date$/i })
-    const field = dates.getByLabel('Docked date', { exact: true }).and(page.locator('input'))
+    const field = dates.getByRole('textbox', { name: 'Docked date', exact: true })
     await docked.press('Enter')
     const calendar = page.getByRole('dialog', { name: 'Docked date' })
     await calendar.getByRole('gridcell', { name: /November 15, 2026/ }).click()
@@ -510,6 +704,8 @@ test('built Loom M3 workbench in Chromium', async t => {
     assert.match(await modalTrigger.innerText(), /2026-11-16/)
 
     const ranges = panel(page, 'range-pickers')
+    assert.equal(await ranges.getByRole('textbox').count(), 2)
+    assert.equal(await ranges.getByRole('textbox', { name: 'Docked date range', exact: true }).inputValue(), '2026-11-12 – 2026-11-18')
     const rangeTrigger = ranges.getByRole('button', { name: /^(?:Choose )?Modal range input(?:,|$)/i })
     await rangeTrigger.press('Enter')
     const range = page.getByRole('dialog', { name: 'Modal range input', exact: true })
@@ -525,7 +721,20 @@ test('built Loom M3 workbench in Chromium', async t => {
     const opener = button(times, 'Choose time')
     const confirmation = times.getByRole('status', { name: 'Confirmed dial time' })
     const initial = await confirmation.innerText()
-    const dialog = page.getByRole('dialog')
+    const dialog = page.getByRole('dialog', { name: 'Select time', exact: true })
+    const viewport = page.viewportSize()
+    await opener.press('Enter')
+    await attribute(dialog, 'aria-modal', 'true')
+    await focused(button(dialog, 'Hour 14'))
+    await page.keyboard.press('Shift+Tab')
+    await focused(button(dialog, 'OK'))
+    await dialog.evaluate(element => Promise.allSettled(element.getAnimations().map(animation => animation.finished)))
+    const { x, y, width, height } = await dialog.boundingBox()
+    assert.ok(Math.abs(x + width / 2 - viewport.width / 2) <= 1, 'The time dialog must center horizontally')
+    assert.ok(Math.abs(y + height / 2 - viewport.height / 2) <= 1, 'The time dialog must center vertically')
+    await page.mouse.click(8, 8)
+    await dialog.waitFor({ state: 'hidden' })
+    await focused(opener)
     const edit = async value => {
       await opener.press('Enter')
       await dialog.getByRole('button', { name: 'Switch to keyboard input' }).click()

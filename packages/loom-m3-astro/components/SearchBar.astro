@@ -47,12 +47,6 @@ const {
   {Astro.slots.has('trailing') && <span data-slot="search-bar-trailing"><slot name="trailing" /></span>}
 </div>
 
-<style>
-  [data-slot="search-bar-input"]:placeholder-shown + [data-slot="search-bar-clear"] {
-    display: none;
-  }
-</style>
-
 <script>
   import './ripple'
 

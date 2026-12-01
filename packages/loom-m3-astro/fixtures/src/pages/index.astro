@@ -1,7 +1,7 @@
 ---
 import {
   Accordion, AccordionContent, AccordionItem, AccordionTrigger,
-  Button, Checkbox, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter,
+  Button, Checkbox, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, IconButton,
   DialogHeader, DialogTitle, DialogTrigger, Menu, MenuContent, MenuGroup, MenuItem,
   MenuLabel, MenuSeparator, MenuTrigger, Popover, PopoverContent, PopoverTrigger,
   RadioGroup, RadioGroupItem, Select, SelectContent, SelectItem, SelectTrigger,
@@ -40,12 +40,12 @@ import '../fixture.css'
 
       <Dialog>
         <DialogTrigger>Open details</DialogTrigger>
-        <DialogContent>
+        <DialogContent showClose>
           <DialogHeader>
             <DialogTitle>Plan details</DialogTitle>
             <DialogDescription>Review your plan.</DialogDescription>
           </DialogHeader>
-          <DialogFooter><DialogClose>Done</DialogClose></DialogFooter>
+          <DialogFooter><DialogClose variant="filled">Done</DialogClose></DialogFooter>
         </DialogContent>
       </Dialog>
 
@@ -82,7 +82,14 @@ import '../fixture.css'
       </Popover>
 
       <Tooltip delay={0}>
-        <TooltipTrigger><Button>Help</Button></TooltipTrigger>
+        <TooltipTrigger>
+          <IconButton variant="outlined" ariaLabel="Help">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M9.75 9.5a2.25 2.25 0 1 1 3.6 1.8C12.5 12 12 12.5 12 14m0 2.5h.01" />
+            </svg>
+          </IconButton>
+        </TooltipTrigger>
         <TooltipContent>Contact support.</TooltipContent>
       </Tooltip>
     </main>

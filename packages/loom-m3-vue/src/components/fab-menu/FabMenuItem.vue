@@ -30,7 +30,7 @@ useRipple()
   <button
     type="button"
     :disabled="disabled"
-    data-slot="fab-menu-item"
+    data-slot="fab-menu-item" data-m3-action="fab-menu-item"
     :data-disabled="disabled ? '' : undefined"
     :class="cn(props.class)"
     @click="select"

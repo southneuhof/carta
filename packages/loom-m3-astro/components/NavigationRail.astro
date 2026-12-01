@@ -1,6 +1,5 @@
 ---
-import '@southneuhof/loom-m3-core/styles/web-hidden.css'
-import '@southneuhof/loom-m3-core/styles/sdk-slots.css'
+import '@southneuhof/loom-m3-core/web/styles.css'
 import type { HTMLAttributes } from 'astro/types'
 import type { NavigationRailAlignment } from '@southneuhof/loom-m3-core'
 
@@ -50,5 +49,5 @@ const dialogId = modal ? `m3-rail-${crypto.randomUUID()}` : undefined
   import '@ui-sdk/web/dialog'
   import '@southneuhof/loom-m3-core/dom/sdk-slots.ts'
   import './ripple'
-  import '@southneuhof/loom-m3-core/dom/navigation-rail-expand.ts'
+  import '@southneuhof/loom-m3-core/web/navigation-rail-expand.ts'
 </script>

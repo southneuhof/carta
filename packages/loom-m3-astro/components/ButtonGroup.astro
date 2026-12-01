@@ -1,4 +1,5 @@
 ---
+import '@southneuhof/loom-m3-core/web/styles.css'
 import type { HTMLAttributes } from 'astro/types'
 import type { ActionSize, ButtonGroupType, ButtonGroupVariant, Orientation } from '@southneuhof/loom-m3-core'
 
@@ -13,7 +14,7 @@ interface Props extends HTMLAttributes<'div'> {
 
 const { variant = 'standard', size = 'sm', orientation = 'horizontal', type = 'single', modelValue, disabled, ...attributes } = Astro.props
 ---
-<fieldset disabled={disabled} class="button-group-field">
+<fieldset disabled={disabled} data-loom-button-group>
   <loom-button-group
     role="group"
     {...attributes}
@@ -28,12 +29,6 @@ const { variant = 'standard', size = 'sm', orientation = 'horizontal', type = 's
     <slot />
   </loom-button-group>
 </fieldset>
-
-<style>
-  .button-group-field {
-    display: contents;
-  }
-</style>
 
 <script>
   import '@southneuhof/loom-m3-core/dom/button-group-selection.ts'

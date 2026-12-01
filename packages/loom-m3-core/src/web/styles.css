@@ -1,0 +1,59 @@
+@layer ui-sdk, theme, base, components, utilities;
+
+:where(
+  loom-sdk-slots,
+  loom-combobox-behavior,
+  loom-slider-display,
+  fieldset[data-loom-button-group],
+  :is(ui-combobox-input, ui-combobox-trigger, ui-combobox-clear)[data-loom-combobox-part],
+  [data-slot="split-button"] > [data-loom-split-trigger],
+  ui-slider-indicator[data-loom-slider-centered]
+) {
+  display: contents;
+}
+
+:where(
+  ui-menu-content,
+  ui-menu-sub-content,
+  ui-combobox-content,
+  ui-combobox-empty,
+  ui-combobox-item,
+  ui-combobox-item-indicator,
+  ui-combobox-clear,
+  ui-select-content,
+  ui-dialog-backdrop,
+  ui-dialog-content,
+  ui-popover-content,
+  ui-tooltip-content,
+  ui-tabs-panel,
+  ui-accordion-panel,
+  loom-snackbar
+)[hidden],
+ui-combobox-clear[data-loom-combobox-part]:not(:defined),
+loom-date-picker:not([data-ready]) > [data-date-enhanced],
+loom-date-picker[data-ready] > [data-date-committed],
+loom-date-picker > [data-date-validation]:empty,
+:where(loom-time-picker) :where(
+  [data-time-native],
+  [data-time-enhanced],
+  [data-time-entry],
+  [data-time-visual],
+  [data-time-mode-toggle],
+  [data-slot="time-picker-period-group"],
+  [data-slot="time-picker-dial"],
+  [data-slot="time-picker-dial-tick"],
+  [data-slot="time-picker-input-error"]
+)[hidden] {
+  display: none;
+}
+
+@layer components {
+  :where(ui-slider[data-slot="slider"] ui-slider-indicator) {
+    --m3-slider-range-start: var(--slider-indicator-start);
+    --m3-slider-range-size: var(--slider-indicator-size);
+  }
+
+  :where(ui-slider[data-slot="slider"] ui-slider-thumb) {
+    --m3-slider-thumb-position: var(--slider-thumb-position);
+  }
+}

@@ -1,5 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react'
-import './SearchBar.css'
+import { useRef, type ReactNode } from 'react'
 import { type HTMLAttributes, useRipple } from '../lib/parts'
 export interface SearchBarProps extends Omit<
   HTMLAttributes<'input', 'ariaLabel' | 'inputClass' | 'clearable' | 'leading' | 'clearIcon' | 'trailing'>,
@@ -32,11 +31,9 @@ export function SearchBar({ leading, clearIcon, trailing, ...props }: SearchBarP
     'aria-labelledby': labelledBy,
     ...attributes
   } = props
-  const [uncontrolledValue, setUncontrolledValue] = useState(String(defaultValue ?? value ?? ''))
-  const hasValue = Boolean(modelValue ?? uncontrolledValue)
   return (
-    <div role="search" className={className} data-slot="search-bar" data-loom-search-bar="">
-      <span data-slot="search-bar-leading" aria-hidden="true" data-loom-search-bar="">
+    <div role="search" className={className} data-slot="search-bar">
+      <span data-slot="search-bar-leading" aria-hidden="true">
         {leading ?? (
           <>
             <svg
@@ -47,10 +44,9 @@ export function SearchBar({ leading, clearIcon, trailing, ...props }: SearchBarP
               stroke="currentColor"
               strokeWidth="2"
               strokeLinecap="round"
-              data-loom-search-bar=""
             >
-              <circle cx="10" cy="10" r="6" data-loom-search-bar="" />
-              <path d="m14.5 14.5 5 5" data-loom-search-bar="" />
+              <circle cx="10" cy="10" r="6" />
+              <path d="m14.5 14.5 5 5" />
             </svg>
           </>
         )}
@@ -62,7 +58,6 @@ export function SearchBar({ leading, clearIcon, trailing, ...props }: SearchBarP
         defaultValue={defaultValue ?? value}
         onChange={event => {
           const next = event.currentTarget.value
-          setUncontrolledValue(next)
           onChange?.(event)
           onValueChange?.(next)
         }}
@@ -76,22 +71,19 @@ export function SearchBar({ leading, clearIcon, trailing, ...props }: SearchBarP
         aria-label={ariaLabelAttribute ?? ariaLabel ?? (labelledBy ? undefined : 'Search')}
         aria-labelledby={labelledBy}
         data-slot="search-bar-input"
-        data-loom-search-bar=""
       />
-      {clearable && hasValue && (
+      {clearable && (
         <button
           type="button"
           aria-label="Clear search"
           onClick={() => {
             if (input.current && modelValue === undefined) input.current.value = ''
-            setUncontrolledValue('')
             onValueChange?.('')
             onClear?.()
             input.current?.focus()
           }}
           disabled={attributes.disabled}
           data-slot="search-bar-clear"
-          data-loom-search-bar=""
         >
           {clearIcon ?? (
             <>
@@ -102,14 +94,12 @@ export function SearchBar({ leading, clearIcon, trailing, ...props }: SearchBarP
                 viewBox="0 0 24 24"
                 fill="none"
                 aria-hidden="true"
-                data-loom-search-bar=""
               >
                 <path
                   d="m6 6 12 12M18 6 6 18"
                   stroke="currentColor"
                   strokeWidth="2"
                   strokeLinecap="round"
-                  data-loom-search-bar=""
                 />
               </svg>
             </>
@@ -117,7 +107,7 @@ export function SearchBar({ leading, clearIcon, trailing, ...props }: SearchBarP
         </button>
       )}
       {Boolean(trailing) && (
-        <span data-slot="search-bar-trailing" data-loom-search-bar="">
+        <span data-slot="search-bar-trailing">
           {trailing}
         </span>
       )}

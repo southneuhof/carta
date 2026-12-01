@@ -9,7 +9,7 @@ export interface PopoverContentProps extends FloatingPositionProps, FloatingInte
 </script>
 
 <script setup lang="ts">
-import { setMenuItemMotionPositions } from '@southneuhof/loom-m3-core'
+import { animateMenuItems } from '@southneuhof/loom-m3-core'
 import { PopoverContent as Content } from '@ui-sdk/vue/popover'
 import { inject, mergeProps, onScopeDispose, useTemplateRef } from 'vue'
 import { asHTMLElement, floatingHostAttrs, useTriggerWidth } from '../../lib/floating'
@@ -66,7 +66,7 @@ function container() {
           ...($attrs['aria-label'] != null && $attrs['aria-labelledby'] == null
             ? { 'aria-labelledby': undefined }
             : {}),
-          onTransitionstart: setMenuItemMotionPositions,
+          onTransitionrun: animateMenuItems,
         })"
         :data-slot="$attrs['data-slot'] ?? 'popover-content'"
         data-menu-shadow

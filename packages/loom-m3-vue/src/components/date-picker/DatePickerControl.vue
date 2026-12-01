@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { getLocalTimeZone } from '@internationalized/date'
 import { computed, h, onBeforeUnmount, onMounted, ref, shallowRef, useAttrs, useId, useSlots, watch } from 'vue'
-import { cn } from '@southneuhof/loom-m3-core'
+import { cn, dateFieldValue, formatDatePickerSummary, parseDatePickerInput, requiresDatePickerConfirmation } from '@southneuhof/loom-m3-core'
 import { Button } from '../button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '../dialog'
 import { IconButton } from '../icon-button'
@@ -9,8 +8,7 @@ import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '../popov
 import { TextField } from '../text-field'
 import DatePickerCalendar from './DatePickerCalendar.vue'
 import {
-  type DatePickerOptions, type DatePickerValue, type DateSelection, dateFieldValue,
-  readDate, weekOf, withinBounds,
+  type DatePickerOptions, type DatePickerValue, type DateSelection, readDate,
 } from './calendar'
 import { useRipple } from '../../lib/useRipple'
 
@@ -20,7 +18,7 @@ const props = withDefaults(defineProps<DatePickerOptions & { selection: DateSele
   mode: 'inline',
   locale: 'en-US',
   teleport: true,
-  confirmDocked: true,
+  confirmDocked: undefined,
 })
 const modelValue = defineModel<DatePickerValue | undefined>()
 const emit = defineEmits<{ blur: [event: FocusEvent]; invalid: [invalid: boolean] }>()
@@ -44,7 +42,7 @@ const supportingId = useId()
 const outsideAnchor = [`[data-date-picker-anchor="${supportingId}"]`]
 const isDate = computed(() => props.selection === 'date')
 const isModal = computed(() => props.mode === 'modal' || props.mode === 'modal-input')
-const needsConfirmation = computed(() => isModal.value || (props.mode === 'docked' && props.confirmDocked))
+const needsConfirmation = computed(() => requiresDatePickerConfirmation(props))
 const fullscreen = computed(() => compact.value && props.mode === 'modal')
 const label = computed(() => props.label ?? (isDate.value ? 'Select date' : 'Select date range'))
 const placeholder = computed(() => props.placeholder ?? (isDate.value ? 'YYYY-MM-DD' : 'YYYY-MM-DD – YYYY-MM-DD'))
@@ -59,7 +57,7 @@ const candidate = computed(() => {
   if (pending.value || !draft.value) return
   return Array.isArray(draft.value) ? parseEntry(...draft.value) : parseEntry(draft.value)
 })
-const summary = computed(() => formatSummary(draft.value))
+const summary = computed(() => formatDatePickerSummary(draft.value, props.selection, props.locale))
 
 const Calendar = () => h(DatePickerCalendar, {
   ...(props.mode === 'inline' ? pressableAttributes() : {}),
@@ -72,7 +70,6 @@ const Calendar = () => h(DatePickerCalendar, {
   disabled: Boolean(props.disabled),
   docked: props.mode === 'docked',
   multiMonth: props.selection === 'range' && isModal.value,
-  inline: props.mode === 'inline',
   'aria-describedby': props.mode === 'inline'
     ? [attrs['aria-describedby'], supporting.value && supportingId].filter(Boolean).join(' ') || undefined
     : undefined,
@@ -122,34 +119,17 @@ function pressableAttributes() {
   return bound
 }
 
-function formatSummary(value: DatePickerValue | undefined) {
-  if (!value) return isDate.value ? 'Choose date' : 'Start date – End date'
-  const formatter = new Intl.DateTimeFormat(props.locale, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
-  const format = (entry: string) => {
-    const date = readDate(entry)
-    return date ? formatter.format(date.toDate(getLocalTimeZone())) : entry
-  }
-  return Array.isArray(value) ? value.map(format).join(' – ') : format(value)
+function parseField(text: string) {
+  return parseDatePickerInput(text, {
+    selection: props.selection,
+    locale: props.locale,
+    min: min.value?.toString(),
+    max: max.value?.toString(),
+  }) ?? undefined
 }
 
-function parseEntry(first: string, last?: string): DatePickerValue | undefined {
-  const start = readDate(first.trim())
-  if (!start || !withinBounds(start, min.value, max.value)) return
-  if (isDate.value) return start.toString()
-  if (props.selection === 'week' && !last?.trim()) {
-    const week = weekOf(start, props.locale)
-    const weekStart = readDate(week[0])
-    const weekEnd = readDate(week[1])
-    if (weekStart && weekEnd && withinBounds(weekStart, min.value, max.value) && withinBounds(weekEnd, min.value, max.value)) return week
-    return
-  }
-  const end = readDate(last?.trim())
-  if (!end || end.compare(start) < 0 || !withinBounds(end, min.value, max.value)) return
-  if (props.selection === 'week') {
-    const week = weekOf(start, props.locale)
-    return week[0] === start.toString() && week[1] === end.toString() ? week : undefined
-  }
-  return [start.toString(), end.toString()]
+function parseEntry(first: string, last?: string) {
+  return parseField(last?.trim() ? `${first} – ${last}` : first)
 }
 
 function onFieldFocus() {
@@ -160,13 +140,11 @@ function onFieldFocus() {
 function onFieldInput(text: string) {
   dirty.value = true
   fieldText.value = text
-  const fields = text.split(/\s*[–—]\s*|\s+-\s+/)
-  const [first = '', last] = fields
-  const value = fields.length <= (isDate.value ? 1 : 2) ? parseEntry(first, last) : undefined
+  const value = parseField(text)
   fieldInvalid.value = Boolean(text.trim() && !value)
   emit('invalid', fieldInvalid.value)
   if (!fieldInvalid.value) {
-    if (props.mode === 'docked' && props.confirmDocked) draft.value = value
+    if (needsConfirmation.value) draft.value = value
     if (dateFieldValue(value) !== dateFieldValue(modelValue.value)) modelValue.value = value
   }
 }
@@ -254,7 +232,8 @@ useRipple()
     data-slot="date-picker"
     :data-mode="mode"
     :data-selection="selection"
-    :class="cn('grid max-w-full gap-1', mode === 'inline' ? 'w-82' : 'w-full', props.class)"
+    :data-invalid="invalid || undefined"
+    :class="cn(props.class)"
     :style="attrs.style"
     @focusout="onFocusOut"
   >
@@ -303,19 +282,14 @@ useRipple()
         :preserve-outside-interaction="outsideAnchor"
         :auto-focus-on-open="!keepFieldFocus"
         :restore-focus-on-close="!focused"
-        data-slot="date-picker-surface"
+        data-picker="date"
         data-mode="docked"
-        class="bg-surface-container-high"
       >
         <div ref="popupScope" @focusout="onFocusOut">
           <Calendar />
-          <div v-if="confirmDocked" data-slot="date-picker-actions">
-            <Button as-child variant="text" @click="onOpenChange(false)">
-              <button data-slot="date-picker-cancel">Cancel</button>
-            </Button>
-            <Button as-child variant="text" :disabled="!candidate" @click="confirm">
-              <button data-slot="date-picker-confirm">OK</button>
-            </Button>
+          <div v-if="needsConfirmation" data-slot="date-picker-actions">
+            <Button variant="text" data-date-cancel @click="onOpenChange(false)">Cancel</Button>
+            <Button variant="text" data-date-confirm :disabled="!candidate" @click="confirm">OK</Button>
           </div>
         </div>
       </PopoverContent>
@@ -332,42 +306,35 @@ useRipple()
           'aria-describedby': [attrs['aria-describedby'], supporting && supportingId].filter(Boolean).join(' ') || undefined,
         }"
         data-slot="date-picker-trigger"
-        :class="cn(
-          'relative flex h-14 w-full min-w-0 items-center justify-between gap-3 rounded-m3-xs border px-4 text-start m3-body-large m3-state-layer m3-focus-ring enabled:cursor-pointer disabled:opacity-38 [&>svg]:size-6 [&>svg]:shrink-0',
-          invalid ? 'border-error' : 'border-outline',
-        )"
+        data-m3-action="date-picker-trigger"
       >
         <span
           v-if="props.label"
           data-slot="date-picker-label"
-          :class="cn('absolute -top-2 start-3 bg-surface px-1 m3-body-small', invalid ? 'text-error' : 'text-on-surface-variant')"
         >{{ props.label }}</span>
-        <span data-slot="date-picker-value" :class="cn('truncate', modelValue ? 'text-on-surface' : 'text-on-surface-variant')">{{ props.displayValue ?? (dateFieldValue(modelValue) || placeholder) }}</span>
+        <span data-slot="date-picker-value" :data-placeholder="!props.displayValue && !modelValue ? '' : undefined">{{ props.displayValue ?? (dateFieldValue(modelValue) || placeholder) }}</span>
         <slot name="calendar-icon"><CalendarIcon /></slot>
       </DialogTrigger>
       <DialogContent
         :teleport="teleport"
         :variant="fullscreen ? 'fullscreen' : 'basic'"
         :show-close="fullscreen"
+        data-picker="date"
         :data-mode="mode"
+        :data-selection="selection"
         v-bind="{ 'aria-describedby': undefined }"
-        :class="cn(
-          'min-w-0 gap-3',
-          fullscreen ? 'p-6' : 'w-[calc(100vw-1rem)] max-w-[calc(100vw-1rem)] sm:w-82',
-          !fullscreen && !isDate && 'sm:w-96',
-        )"
       >
-        <DialogHeader class="gap-2">
-          <DialogTitle class="m3-label-large">{{ label }}</DialogTitle>
-          <div class="flex items-center justify-between gap-2">
-            <p class="min-w-0 m3-headline-small">{{ summary }}</p>
+        <DialogHeader>
+          <DialogTitle>{{ label }}</DialogTitle>
+          <div data-date-header-row>
+            <p data-date-summary>{{ summary }}</p>
             <IconButton :ariaLabel="keyboard ? 'Switch to calendar' : 'Switch to text input'" size="xs" @click="switchInput">
               <CalendarIcon v-if="keyboard" />
               <svg v-else viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25Zm17.71-10.04a.996.996 0 0 0 0-1.41l-2.51-2.51a.996.996 0 0 0-1.41 0L14.96 5.12l3.75 3.75 2-2.66Z" /></svg>
             </IconButton>
           </div>
         </DialogHeader>
-        <div v-if="keyboard" class="grid gap-3 border-t border-outline-variant pt-4" @keydown.enter.prevent.stop="confirm">
+        <div v-if="keyboard" data-date-input-panel @keydown.enter.prevent.stop="confirm">
           <TextField
             v-model="manualStart"
             :label="isDate ? 'Date' : 'Start date'"
@@ -384,17 +351,15 @@ useRipple()
             :error="Boolean(manualStart && manualEnd && !manualValue)"
             :error-text="manualStart && manualEnd && !manualValue ? 'Enter a valid date range.' : undefined"
           />
-          <p v-if="isDate && manualStart && readDate(manualStart) && !manualValue" class="m3-body-small text-error" role="status">Choose a date within the allowed range.</p>
+          <p v-if="isDate && manualStart && readDate(manualStart) && !manualValue" data-date-validation role="status">Choose a date within the allowed range.</p>
         </div>
-        <div v-else class="border-t border-outline-variant">
+        <div v-else data-date-calendar-panel>
           <Calendar />
         </div>
-        <DialogFooter class="w-full">
-          <Button as-child variant="text" @click="onOpenChange(false)">
-            <button data-slot="date-picker-cancel">Cancel</button>
-          </Button>
-          <Button as-child variant="text" :disabled="!candidate" @click="confirm">
-            <button data-slot="date-picker-confirm">{{ fullscreen && !isDate ? 'Save' : 'OK' }}</button>
+        <DialogFooter>
+          <Button variant="text" data-date-cancel @click="onOpenChange(false)">Cancel</Button>
+          <Button variant="text" data-date-confirm :disabled="!candidate" @click="confirm">
+            {{ fullscreen && !isDate ? 'Save' : 'OK' }}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -404,7 +369,6 @@ useRipple()
       v-if="mode !== 'docked' && supporting"
       :id="supportingId"
       data-slot="date-picker-supporting"
-      :class="cn('px-4 m3-body-small', invalid ? 'text-error' : 'text-on-surface-variant')"
     >{{ supporting }}</p>
   </div>
 </template>

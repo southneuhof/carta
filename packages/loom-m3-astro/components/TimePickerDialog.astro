@@ -1,6 +1,10 @@
 ---
 import type { ComponentProps } from 'astro/types'
 import Button from './Button.astro'
+import Dialog from './Dialog.astro'
+import DialogClose from './DialogClose.astro'
+import DialogContent from './DialogContent.astro'
+import DialogFooter from './DialogFooter.astro'
 import TimePicker from './TimePicker.astro'
 
 interface Props extends ComponentProps<typeof TimePicker> {
@@ -19,40 +23,30 @@ const {
 const fieldId = `${id}-value`
 ---
 <loom-time-picker-dialog data-slot="time-picker-dialog" data-default-open={open ? '' : undefined}>
-  <div class="time-picker-trigger" hidden>
-    <slot name="trigger">
-      <Button commandfor={id} command="show-modal" aria-haspopup="dialog" disabled={disabled}>{label}</Button>
-    </slot>
-  </div>
   <div data-time-committed>
     <label for={fieldId}>{label}</label>
     <input id={fieldId} type="time" {name} {form} value={modelValue} {min} {max} {step} {required} {disabled}
       readonly={attributes.readonly} />
   </div>
-  <dialog id={id} aria-label={label} data-slot="dialog-content" data-variant="basic" data-picker="time">
-    <TimePicker {...attributes} {modelValue} {label} {disabled} {min} {max} {step} required form="">
-      <Fragment slot="actions">
-        <Button variant="text" commandfor={id} command="close" data-time-cancel>{cancelLabel}</Button>
-        <Button variant="text" data-time-confirm disabled={disabled}>{confirmLabel}</Button>
-      </Fragment>
-    </TimePicker>
-  </dialog>
+  <Dialog>
+    <div hidden data-time-trigger>
+      <ui-dialog-trigger disabled={disabled}>
+        <slot name="trigger"><Button disabled={disabled}>{label}</Button></slot>
+      </ui-dialog-trigger>
+    </div>
+    <DialogContent {id} aria-label={label} data-picker="time">
+      <TimePicker {...attributes} {modelValue} {label} {disabled} {min} {max} {step} required form="">
+        <Fragment slot="actions">
+          <DialogFooter>
+            <DialogClose>{cancelLabel}</DialogClose>
+            <Button variant="text" data-time-confirm disabled={disabled}>{confirmLabel}</Button>
+          </DialogFooter>
+        </Fragment>
+      </TimePicker>
+    </DialogContent>
+  </Dialog>
 </loom-time-picker-dialog>
 
-<style>
-  dialog:not([open]) {
-    display: none;
-  }
-  dialog[open] {
-    inset: 0;
-    margin: auto;
-    width: fit-content;
-  }
-  dialog::backdrop {
-    background: rgb(0 0 0 / 0.32);
-  }
-</style>
-
 <script>
-  import '@southneuhof/loom-m3-core/dom/time-picker-dialog.ts'
+  import '@southneuhof/loom-m3-core/web/time-picker-dialog.ts'
 </script>

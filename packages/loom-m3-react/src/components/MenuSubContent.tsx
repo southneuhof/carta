@@ -1,5 +1,5 @@
 import { type ComponentProps, type ReactNode } from 'react'
-import '@southneuhof/loom-m3-core/styles/sdk-slots.css'
+import '@southneuhof/loom-m3-core/web/styles.css'
 import { MenuContent } from './MenuContent'
 import { useWebParts } from '../lib/parts'
 export type MenuSubContentProps = Omit<ComponentProps<typeof MenuContent>, 'sub'> & {

@@ -33,7 +33,6 @@ const props = withDefaults(defineProps<SliderProps>(), {
   size: 'xs',
 })
 const modelValue = defineModel<number[]>({ default: () => [0] })
-const horizontal = computed(() => props.orientation === 'horizontal')
 const centeredTrack = computed(() => props.centered && modelValue.value.length === 1)
 const centerValue = computed(() => (props.min + props.max) / 2)
 const stops = computed(() => {
@@ -41,7 +40,7 @@ const stops = computed(() => {
   if (!props.showStops || !Number.isFinite(steps) || steps <= 0 || steps > 25) return []
   return Array.from({ length: Math.floor(steps + 1e-10) + 1 }, (_, index) => ({
     value: props.min + index * props.step,
-    offset: `calc(2px + (100% - 4px) * ${Math.min(1, index / steps)})`,
+    position: Math.min(1, index / steps),
   }))
 })
 const activeStart = computed(() => centeredTrack.value
@@ -84,7 +83,7 @@ useRipple()
             v-bind="rangeProps"
             data-slot="slider-range"
             :data-inset-icon="!centeredTrack && modelValue.length === 1 && $slots['inset-icon'] ? '' : undefined"
-            :style="centeredTrack ? { width: '', height: '', 'inset-inline-start': '', bottom: '' } : undefined"
+            :style="centeredTrack ? { width: '', height: '', 'inset-inline-start': '', bottom: '', '--m3-slider-range-size': 'var(--slider-indicator-size)' } : undefined"
           >
             <span v-if="$slots['inset-icon']" data-slot="slider-inset-icon" aria-hidden="true">
               <slot name="inset-icon" />
@@ -98,7 +97,7 @@ useRipple()
         data-slot="slider-stop"
         aria-hidden="true"
         :data-active="(stop.value >= activeStart && stop.value <= activeEnd) || undefined"
-        :style="horizontal ? { insetInlineStart: stop.offset } : { bottom: stop.offset }"
+        :style="{ '--m3-slider-stop-position': stop.position }"
       />
     </SliderTrack>
     <SliderThumb

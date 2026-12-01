@@ -1,6 +1,6 @@
+import '@southneuhof/loom-m3-core/web/styles.css'
 import { useRef, type ReactNode } from 'react'
 import type { ActionSize, ButtonGroupType, ButtonGroupVariant, Orientation } from '@southneuhof/loom-m3-core'
-import './ButtonGroup.css'
 import { type HTMLAttributes, useWebParts } from '../lib/parts'
 import { isSelection, useWebValue } from '../lib/use-web-value'
 export interface ButtonGroupProps extends HTMLAttributes<
@@ -38,7 +38,7 @@ export function ButtonGroup({ children, ...props }: ButtonGroupProps) {
   const initial = modelValue === undefined ? defaultValue : modelValue
   useWebValue(host, 'value', modelValue, undefined, isSelection)
   return (
-    <fieldset disabled={disabled} className="button-group-field" data-loom-button-group="">
+    <fieldset disabled={disabled} data-loom-button-group="">
       <loom-button-group
         ref={host}
         role="group"
@@ -57,7 +57,6 @@ export function ButtonGroup({ children, ...props }: ButtonGroupProps) {
             : JSON.stringify(Array.isArray(initial) ? initial : initial === null ? [] : [initial])
         }
         data-disabled={disabled ? '' : undefined}
-        data-loom-button-group=""
       >
         {children}
       </loom-button-group>

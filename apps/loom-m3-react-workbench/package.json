@@ -23,6 +23,7 @@
     "type-check": "tsc --noEmit",
     "preview": "vite preview --port 5180",
     "test:browser": "pnpm run build && node --test scripts/browser.test.mjs",
+    "test:overlay-parity": "node scripts/overlay-parity.mjs",
     "test:parity": "node --test scripts/parity.test.mjs"
   }
 }

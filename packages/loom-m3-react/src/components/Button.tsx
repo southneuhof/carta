@@ -61,6 +61,7 @@ export function Button({ leading, children, trailing, ...props }: ButtonProps) {
         if (!event.defaultPrevented && toggle && Tag === 'button' && !disabled) changeSelected()
       }}
       data-slot="button"
+      data-m3-action="button"
       data-variant={variant}
       data-size={size}
       data-shape={shape}

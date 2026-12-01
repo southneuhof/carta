@@ -1,5 +1,5 @@
 ---
-import '@southneuhof/loom-m3-core/styles/sdk-slots.css'
+import '@southneuhof/loom-m3-core/web/styles.css'
 import type { HTMLAttributes } from 'astro/types'
 import type { ActionSize, ActionTone, Alignment, MenuLayout, SplitButtonVariant } from '@southneuhof/loom-m3-core'
 import Menu from './Menu.astro'
@@ -38,14 +38,14 @@ const Trailing = menuEnabled ? 'ui-menu-trigger' : 'span'
         disabled={Primary === 'button' && disabled}
         role={Primary === 'a' && disabled ? 'link' : undefined}
         aria-disabled={Primary === 'a' && disabled ? true : undefined}
-        data-slot="split-button-leading" data-variant={variant} data-size={size} data-tone={tone}
+        data-slot="split-button-leading" data-m3-action="split-button-leading" data-variant={variant} data-size={size} data-tone={tone}
       >
         {Astro.slots.has('leading') && <span data-slot="split-button-leading-icon" aria-hidden="true"><slot name="leading" /></span>}
         <slot name="primary"><slot /></slot>
       </Primary>
-      <Trailing {...triggerAttrs}>
+      <Trailing {...triggerAttrs} data-loom-split-trigger>
         <button
-          type="button" data-slot="split-button-trailing" data-loom-slot="split-button-trailing" disabled={disabled || !menuEnabled}
+          type="button" data-slot="split-button-trailing" data-m3-action="split-button-trailing" disabled={disabled || !menuEnabled}
           data-variant={variant} data-size={size} data-tone={tone}
           aria-label={menuAriaLabel} aria-expanded={menuEnabled ? Boolean(open) : undefined}
           aria-haspopup={menuEnabled ? 'menu' : undefined}
@@ -65,18 +65,6 @@ const Trailing = menuEnabled ? 'ui-menu-trigger' : 'span'
     </div>
   </Menu>
 </loom-sdk-slots>
-
-<style>
-  ui-menu-trigger, [data-slot="split-button"] > span {
-    display: contents;
-  }
-  [data-slot="split-button"][data-size="lg"] [data-loom-slot="split-button-trailing"] {
-    --m3-btn-width: 72px;
-  }
-  [data-slot="split-button"][data-size="xl"] [data-loom-slot="split-button-trailing"] {
-    --m3-btn-width: 88px;
-  }
-</style>
 
 <script>
   import '@southneuhof/loom-m3-core/dom/sdk-slots.ts'

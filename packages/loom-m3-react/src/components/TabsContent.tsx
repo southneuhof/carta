@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react'
-import '@southneuhof/loom-m3-core/styles/web-hidden.css'
+import '@southneuhof/loom-m3-core/web/styles.css'
 import { type HTMLAttributes } from '../lib/parts'
 export interface TabsContentProps extends HTMLAttributes<'div', 'value' | 'children'> {
   value: string

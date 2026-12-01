@@ -18,7 +18,6 @@ export interface TimePickerDialogProps {
 
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { cn } from '@southneuhof/loom-m3-core'
 import { Button } from '../button'
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from '../dialog'
 import TimePicker, { normalizeTime } from './TimePicker.vue'
@@ -64,7 +63,7 @@ function confirm() {
       data-picker="time"
       v-bind="{ 'aria-describedby': undefined }"
       :teleport="teleport"
-      :class="cn('w-fit min-w-0 max-w-[calc(100vw-2rem)] gap-3 p-3', props.class)"
+      :class="props.class"
     >
       <DialogTitle class="sr-only">{{ label }}</DialogTitle>
       <TimePicker
@@ -78,7 +77,7 @@ function confirm() {
         @update:valid="valid = $event"
       >
         <template #actions>
-          <DialogFooter class="ms-auto flex-wrap gap-2">
+          <DialogFooter>
             <Button variant="text" @click="updateOpen(false)">{{ cancelLabel }}</Button>
             <Button variant="text" :disabled="!valid || disabled" @click="confirm">{{ confirmLabel }}</Button>
           </DialogFooter>

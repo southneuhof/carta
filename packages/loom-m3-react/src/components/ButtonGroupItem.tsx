@@ -24,6 +24,7 @@ export function ButtonGroupItem({ leading, children, trailing, ...props }: Butto
       value={value}
       aria-pressed={ariaPressed ?? selected}
       data-slot="button-group-item"
+      data-m3-action="button-group-item"
       data-selection-value={value === undefined ? reactId : undefined}
       data-disabled={disabled ? '' : undefined}
       data-selected={selected === undefined ? undefined : String(selected)}

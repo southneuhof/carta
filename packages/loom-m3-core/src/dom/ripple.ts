@@ -53,7 +53,6 @@ export const rippleHosts: Readonly<Record<string, RippleHost>> = {
   'tabs-trigger': ['tabs', 'self', 'bounded'],
   'tabs-tab': ['tabs', 'self', 'bounded'],
   'time-picker-period': ['time-picker', 'self', 'bounded'],
-  'time-picker-mode-toggle': ['time-picker', 'self', 'bounded'],
   'time-picker-hour': ['time-picker', 'self', 'bounded'],
   'time-picker-minute': ['time-picker', 'self', 'bounded'],
   'toolbar-button': ['toolbar', 'self', 'bounded'],
@@ -68,7 +67,7 @@ type PressState =
   | { state: 'holding' | 'waiting-for-click'; press: PointerPress; ripple: VisibleRipple }
 
 const installed = new WeakSet<Document>()
-const hostSelector = Object.keys(rippleHosts).map(slot => `[data-slot="${slot}"]`).join(',')
+const hostSelector = ['[data-m3-action]', ...Object.keys(rippleHosts).map(slot => `[data-slot="${slot}"]`)].join(',')
 const disabledSelector = '[disabled], :disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"])'
 const expandedRail = '[data-slot="navigation-rail-item"][data-expanded]:not([data-expanded="false"]), [data-slot="navigation-rail"][data-expanded]:not([data-expanded="false"]) [data-slot="navigation-rail-item"]'
 const touchDelay = 150
@@ -83,7 +82,7 @@ function findTarget(element: Element | undefined): Target | undefined {
   if (!host || host.closest(disabledSelector) || host.matches('[data-ripple="off"]')) return
   if (host.matches(':is([data-slot="card"], [data-slot="list-item"]):not(button, a[href], [data-interactive]:not([data-interactive="false"]))')) return
 
-  const slot = host.getAttribute('data-slot') ?? ''
+  const slot = host.getAttribute('data-m3-action') ?? host.getAttribute('data-slot') ?? ''
   const entry = rippleHosts[slot]
   if (!entry) return
   const [, surfaceSlot, bounds] = entry

@@ -1,6 +1,7 @@
 import { Fragment, useId, useRef, type ReactNode } from 'react'
 import type { Orientation, TimePickerMode } from '@southneuhof/loom-m3-core'
-import './TimePicker.css'
+import { IconButton } from './IconButton'
+import '@southneuhof/loom-m3-core/web/styles.css'
 import { type HTMLAttributes, useRipple, useWebParts } from '../lib/parts'
 import { useNativeValues } from '../lib/use-web-value'
 export interface TimePickerProps extends HTMLAttributes<
@@ -66,10 +67,9 @@ export function TimePicker({ actions, ...props }: TimePickerProps) {
       data-time-mode={mode}
       data-orientation={orientation}
       data-hour-cycle={hourCycle}
-      data-loom-time-picker=""
     >
-      <div data-time-native="" data-loom-time-picker="">
-        <label htmlFor={id} data-loom-time-picker="">
+      <div data-time-native="">
+        <label htmlFor={id}>
           {label}
         </label>
         <input
@@ -80,16 +80,15 @@ export function TimePicker({ actions, ...props }: TimePickerProps) {
           step={step}
           disabled={disabled}
           data-slot="time-picker-hour-input"
-          data-loom-time-picker=""
         />
       </div>
-      <div data-slot="time-picker-content" data-time-enhanced="" hidden data-loom-time-picker="">
-        <div data-slot="time-picker-controls" data-loom-time-picker="">
-          <div data-slot="time-picker-pair" data-time-entry="" hidden data-loom-time-picker="">
+      <div data-slot="time-picker-content" data-time-enhanced="" hidden>
+        <div data-slot="time-picker-controls">
+          <div data-slot="time-picker-pair" data-time-entry="" hidden>
             {parts.map((part, index) => (
               <Fragment key={part}>
                 {index === 1 && (
-                  <span data-slot="time-picker-separator" aria-hidden="true" data-loom-time-picker="">
+                  <span data-slot="time-picker-separator" aria-hidden="true">
                     :
                   </span>
                 )}
@@ -106,17 +105,16 @@ export function TimePicker({ actions, ...props }: TimePickerProps) {
                   form=""
                   disabled={disabled}
                   readOnly={attributes.readOnly}
-                  data-loom-time-picker=""
                 />
               </Fragment>
             ))}
           </div>
           {mode !== 'input' && (
-            <div data-slot="time-picker-pair" data-time-visual="" hidden data-loom-time-picker="">
+            <div data-slot="time-picker-pair" data-time-visual="" hidden>
               {parts.map((part, index) => (
                 <Fragment key={part}>
                   {index === 1 && (
-                    <span data-slot="time-picker-separator" aria-hidden="true" data-loom-time-picker="">
+                    <span data-slot="time-picker-separator" aria-hidden="true">
                       :
                     </span>
                   )}
@@ -127,14 +125,12 @@ export function TimePicker({ actions, ...props }: TimePickerProps) {
                       aria-label={index ? 'Minute' : 'Hour'}
                       aria-pressed={index === 0}
                       disabled={disabled || attributes.readOnly}
-                      data-loom-time-picker=""
                     />
                   ) : (
                     <div
                       data-slot="time-picker-wheel"
                       role="spinbutton"
                       aria-label={index ? 'Minute' : 'Hour'}
-                      data-loom-time-picker=""
                     />
                   )}
                 </Fragment>
@@ -146,45 +142,40 @@ export function TimePicker({ actions, ...props }: TimePickerProps) {
             role="group"
             aria-label="Day period"
             hidden
-            data-loom-time-picker=""
           >
             <button
               type="button"
               data-slot="time-picker-period"
               disabled={disabled || attributes.readOnly}
-              data-loom-time-picker=""
             />
             <button
               type="button"
               data-slot="time-picker-period"
               disabled={disabled || attributes.readOnly}
-              data-loom-time-picker=""
             />
           </div>
         </div>
         {mode === 'dial' && (
-          <div data-slot="time-picker-dial" role="slider" hidden data-loom-time-picker="">
-            <div data-slot="time-picker-dial-hand" aria-hidden="true" data-loom-time-picker="">
-              <span data-slot="time-picker-dial-center" data-loom-time-picker="" />
-              <span data-slot="time-picker-dial-arm" data-loom-time-picker="" />
-              <span data-slot="time-picker-dial-indicator" data-loom-time-picker="">
-                <span data-slot="time-picker-dial-tick" data-loom-time-picker="" />
+          <div data-slot="time-picker-dial" role="slider" hidden>
+            <div data-slot="time-picker-dial-hand" aria-hidden="true">
+              <span data-slot="time-picker-dial-center" />
+              <span data-slot="time-picker-dial-arm" />
+              <span data-slot="time-picker-dial-indicator">
+                <span data-slot="time-picker-dial-tick" />
               </span>
-              <span data-time-dial-labels="" data-loom-time-picker="" />
+              <span data-time-dial-labels="" />
             </div>
           </div>
         )}
       </div>
-      <p id={errorId} data-slot="time-picker-input-error" role="status" hidden data-loom-time-picker="" />
+      <p id={errorId} data-slot="time-picker-input-error" role="status" hidden />
       {mode !== 'input' || Boolean(actions) ? (
-        <div data-slot={Boolean(actions) ? 'time-picker-actions' : undefined} data-loom-time-picker="">
+        <div data-slot={Boolean(actions) ? 'time-picker-actions' : undefined}>
           {mode !== 'input' && (
-            <button
-              type="button"
-              data-slot="time-picker-mode-toggle"
+            <IconButton
+              data-time-mode-toggle=""
               disabled={disabled}
               hidden
-              data-loom-time-picker=""
             >
               <svg
                 width="24"
@@ -196,25 +187,21 @@ export function TimePicker({ actions, ...props }: TimePickerProps) {
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 aria-hidden="true"
-                data-loom-time-picker=""
               >
                 <path
                   data-time-icon="keyboard"
                   d="M3 5h18v14H3zM7 9h.01M11 9h.01M15 9h.01M19 9h.01M7 12h.01M11 12h.01M15 12h.01M19 12h.01M8 16h8"
-                  data-loom-time-picker=""
                 />
                 <path
                   data-time-icon="dial"
                   d="M12 7v5l3 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0"
-                  data-loom-time-picker=""
                 />
                 <path
                   data-time-icon="scroll"
                   d="M6 8l3-3 3 3M9 5v14m3-3 3 3 3-3m-3 3V5"
-                  data-loom-time-picker=""
                 />
               </svg>
-            </button>
+            </IconButton>
           )}
           {actions}
         </div>

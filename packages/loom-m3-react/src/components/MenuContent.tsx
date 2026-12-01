@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react'
-import '@southneuhof/loom-m3-core/styles/web-hidden.css'
+import '@southneuhof/loom-m3-core/web/styles.css'
 import type { Alignment, MenuLayout, MenuSurface, Side } from '@southneuhof/loom-m3-core/types'
 import { type HTMLAttributes, useWebParts } from '../lib/parts'
 export interface MenuContentProps extends HTMLAttributes<

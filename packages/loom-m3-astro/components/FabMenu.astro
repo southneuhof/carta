@@ -15,7 +15,7 @@ const listId = `m3-fab-menu-${crypto.randomUUID()}`
 const state = open ? 'open' : 'closed'
 ---
 <loom-fab-menu {...attributes} data-slot="fab-menu" data-state={state} data-color={color} data-close-label={closeAriaLabel}>
-  <button type="button" disabled={disabled} data-slot="fab-menu-trigger" data-state={state}
+  <button type="button" disabled={disabled} data-slot="fab-menu-trigger" data-m3-action="fab-menu-trigger" data-state={state}
     aria-label={open ? closeAriaLabel : ariaLabel} aria-expanded={open} aria-controls={listId}>
     <span data-fab-icon="add" aria-hidden="true">
       <slot name="icon"><svg data-slot="fab-menu-add" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5v14" /></svg></slot>
@@ -26,13 +26,6 @@ const state = open ? 'open' : 'closed'
   </button>
   <div id={listId} role="group" aria-label={ariaLabel} data-slot="fab-menu-list" hidden={!open}><slot /></div>
 </loom-fab-menu>
-
-<style>
-  [data-state="open"] > [data-fab-icon="add"],
-  [data-state="closed"] > [data-fab-icon="close"] {
-    display: none;
-  }
-</style>
 
 <script>
   import '@southneuhof/loom-m3-core/dom/fab-menu.ts'

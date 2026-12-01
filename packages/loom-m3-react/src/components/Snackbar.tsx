@@ -1,5 +1,5 @@
+import '@southneuhof/loom-m3-core/web/styles.css'
 import { type ReactNode } from 'react'
-import './Snackbar.css'
 import { type HTMLAttributes, useRipple, useWebParts } from '../lib/parts'
 export interface SnackbarProps extends HTMLAttributes<
   'div',
@@ -34,13 +34,12 @@ export function Snackbar({ children, action, closeIcon, ...props }: SnackbarProp
       onclose={() => onOpenChange?.(false)}
       onaction={() => { onOpenChange?.(false); onAction?.() }}
       data-duration={duration}
-      data-loom-snackbar=""
     >
-      <div data-slot="snackbar-message" data-loom-snackbar="">
+      <div data-slot="snackbar-message">
         {children ?? <>{message}</>}
       </div>
       {(actionLabel || Boolean(action)) && (
-        <button type="button" data-slot="snackbar-action" data-loom-snackbar="">
+        <button type="button" data-slot="snackbar-action">
           {action ?? <>{actionLabel}</>}
         </button>
       )}
@@ -49,7 +48,6 @@ export function Snackbar({ children, action, closeIcon, ...props }: SnackbarProp
           type="button"
           data-slot="snackbar-close"
           aria-label="Dismiss notification"
-          data-loom-snackbar=""
         >
           {closeIcon ?? (
             <>
@@ -62,9 +60,8 @@ export function Snackbar({ children, action, closeIcon, ...props }: SnackbarProp
                 stroke="currentColor"
                 strokeWidth="2"
                 aria-hidden="true"
-                data-loom-snackbar=""
               >
-                <path d="m6 6 12 12M18 6 6 18" data-loom-snackbar="" />
+                <path d="m6 6 12 12M18 6 6 18" />
               </svg>
             </>
           )}

@@ -1,133 +1,133 @@
 ---
 import type { ComponentProps } from 'astro/types'
-import type { DateSelection } from '@southneuhof/loom-m3-core'
+import { dateFieldValue, requiresDatePickerConfirmation, type DatePickerValue, type DateSelection } from '@southneuhof/loom-m3-core'
 import DatePicker from './DatePicker.astro'
 import DatePickerCalendar from './DatePickerCalendar.astro'
 import CalendarIcon from './CalendarIcon.astro'
+import Button from './Button.astro'
+import IconButton from './IconButton.astro'
+import Dialog from './Dialog.astro'
+import DialogContent from './DialogContent.astro'
+import DialogTitle from './DialogTitle.astro'
+import Popover from './Popover.astro'
+import PopoverContent from './PopoverContent.astro'
+import TextField from './TextField.astro'
+import '@southneuhof/loom-m3-core/web/styles.css'
 
 interface Props extends Omit<ComponentProps<typeof DatePicker>, 'modelValue'> {
-  modelValue?: string | [string, string]
+  modelValue?: DatePickerValue
   selection: DateSelection
 }
 
 const {
   modelValue, selection, mode = 'inline', label = selection === 'date' ? 'Date' : 'Date range',
-  placeholder, displayValue, minValue, maxValue, locale = 'en-US', disabled, error, supportingText, errorText,
-  name, required, id = `m3-date-${crypto.randomUUID()}`, confirmDocked = true, ...attributes
+  placeholder = selection === 'date' ? 'YYYY-MM-DD' : 'YYYY-MM-DD – YYYY-MM-DD',
+  displayValue, minValue, maxValue, locale = 'en-US', disabled, error, supportingText, errorText,
+  name, required, id = `m3-date-${crypto.randomUUID()}`, confirmDocked, 'aria-describedby': describedBy,
+  ...attributes
 } = Astro.props
 const range = selection !== 'date'
 const values = Array.isArray(modelValue) ? modelValue : range ? [modelValue, undefined] : [modelValue]
 const supporting = errorText || supportingText
 const invalid = error || Boolean(errorText)
 const popupId = `${id}-calendar`
+const validationId = `${id}-validation`
 const supportingId = supporting ? `${id}-supporting` : undefined
+const description = [describedBy, supportingId, validationId].filter(Boolean).join(' ')
 const modal = mode === 'modal' || mode === 'modal-input'
 const typed = mode === 'modal-input'
-const confirm = modal || (mode === 'docked' && confirmDocked)
-const Popup = modal ? 'dialog' : 'div'
+const confirm = requiresDatePickerConfirmation({ mode, selection, confirmDocked })
+const docked = mode === 'docked'
+const Overlay = modal ? Dialog : docked ? Popover : 'div'
+const Surface = modal ? DialogContent : docked ? PopoverContent : 'div'
+const anchor = `m3-date-anchor-${crypto.randomUUID()}`
+const display = displayValue ?? dateFieldValue(modelValue)
+const draftValues = selection === 'week' ? values.slice(0, 1) : values
 ---
 <loom-date-picker {...attributes} data-slot="date-picker" data-mode={mode} data-selection={selection}
-  data-placeholder={placeholder ?? label} data-display-value={displayValue} data-invalid={invalid ? '' : undefined} lang={locale}>
+  data-placeholder={placeholder} data-display-value={displayValue} data-invalid={invalid ? '' : undefined} lang={locale}>
   {values.map((value, index) => {
-    const inputId = index ? `${id}-end` : id
+    const inputId = `${id}-native-${index}`
     return (
-      <div class="date-field" data-date-committed>
-        <label for={inputId} data-slot="date-picker-label">{range ? `${label} ${index ? 'end' : 'start'}` : label}</label>
+      <div data-date-native data-date-committed>
+        <label for={inputId}>{range ? `${label} ${index ? 'end' : 'start'}` : label}</label>
         <input id={inputId} data-date-input type="date" value={value} name={name} min={minValue} max={maxValue}
-          disabled={disabled} required={required} aria-invalid={invalid || undefined} aria-describedby={supportingId}
-          aria-label={placeholder && !label ? placeholder : undefined} />
+          disabled={disabled} required={required} aria-invalid={invalid || undefined} aria-describedby={description} />
       </div>
     )
   })}
-  {mode !== 'inline' && (
-    <button type="button" data-slot="date-picker-trigger" data-date-enhanced disabled={disabled}
-      aria-label={`Choose ${label.toLowerCase()}`} aria-haspopup="dialog" aria-expanded="false" aria-controls={popupId}
-      commandfor={modal ? popupId : undefined} command={modal ? 'show-modal' : undefined}
-      popovertarget={!modal ? popupId : undefined}>
-      <slot name="calendar-icon"><CalendarIcon /></slot>
-      <span data-slot="date-picker-value">{displayValue ?? (modelValue ? values.join(' – ') : placeholder ?? label)}</span>
-    </button>
-  )}
-  <Popup id={popupId} data-date-enhanced data-date-popup data-slot={mode === 'inline' ? undefined : 'date-picker-surface'}
-    data-mode={mode} popover={mode === 'docked' ? 'auto' : undefined}
-    role={mode === 'docked' ? 'dialog' : undefined} aria-label={mode === 'inline' ? undefined : label}>
-    {typed ? (
-      <div class="date-field">
-        {values.map((value, index) => (
-          <label>
-            {range ? `${label} ${index ? 'end' : 'start'}` : label}
-            <input data-date-draft type="date" value={value} min={minValue} max={maxValue} {disabled} required form="" />
-          </label>
-        ))}
-      </div>
-    ) : (
-      <DatePickerCalendar {modelValue} min={minValue} max={maxValue} {locale} {disabled} {range}>
-        <Fragment slot="prev-icon"><slot name="prev-icon">‹</slot></Fragment>
-        <Fragment slot="next-icon"><slot name="next-icon">›</slot></Fragment>
-      </DatePickerCalendar>
-    )}
-    {confirm && (
-      <div data-slot="date-picker-actions">
-        <button type="button" data-slot="date-picker-cancel">Cancel</button>
-        <button type="button" data-slot="date-picker-confirm" disabled={disabled || !values[0] || (range && !values[1])}>OK</button>
+  <Overlay data-date-enhanced>
+    {docked && (
+      <div id={anchor} data-date-anchor>
+        <TextField {id} {label} {placeholder} value={display} {disabled} aria-required={required || undefined} error={invalid}
+          aria-describedby={description} autocomplete="off" data-date-entry>
+          <ui-popover-trigger slot="trailing" {disabled}>
+            <IconButton size="xs" {disabled} aria-label={`Choose ${label.toLowerCase()}`} data-date-trigger>
+              <slot name="calendar-icon"><CalendarIcon /></slot>
+            </IconButton>
+          </ui-popover-trigger>
+        </TextField>
       </div>
     )}
-  </Popup>
+    {modal && (
+      <ui-dialog-trigger {disabled}>
+        <button {id} type="button" data-slot="date-picker-trigger" data-m3-action="date-picker-trigger" data-date-trigger {disabled}
+          aria-label={`Choose ${label.toLowerCase()}`} aria-invalid={invalid || undefined} aria-describedby={description}>
+          {label && <span data-slot="date-picker-label">{label}</span>}
+          <span data-slot="date-picker-value" data-placeholder={display ? undefined : ''}>{display || placeholder}</span>
+          <slot name="calendar-icon"><CalendarIcon /></slot>
+        </button>
+      </ui-dialog-trigger>
+    )}
+    <Surface {...(modal ? { showClose: true } : docked ? { anchor: `#${anchor}`, side: 'bottom', align: 'start', 'collision-padding': 8 } : {})}
+      id={popupId} data-date-popup data-picker={mode === 'inline' ? undefined : 'date'} data-selection={selection} data-mode={mode} data-date-view={modal ? (typed ? 'input' : 'calendar') : undefined}
+      aria-label={mode === 'inline' ? undefined : label} aria-labelledby={docked ? `${popupId}-label` : undefined}>
+      {docked && <span id={`${popupId}-label`} hidden>{label}</span>}
+      {modal && (
+        <header data-slot="dialog-header">
+          <DialogTitle>{label}</DialogTitle>
+          <div data-date-header-row>
+            <p data-date-summary aria-live="polite"></p>
+            <IconButton size="xs" aria-label={typed ? 'Switch to calendar' : 'Switch to text input'} data-date-mode-toggle>
+              <span data-date-show-calendar><CalendarIcon /></span>
+              <svg data-date-show-input viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25Zm17.71-10.04a.996.996 0 0 0 0-1.41l-2.51-2.51a.996.996 0 0 0-1.41 0L14.96 5.12l3.75 3.75 2-2.66Z" />
+              </svg>
+            </IconButton>
+          </div>
+        </header>
+      )}
+      <div data-date-calendar-panel hidden={typed}>
+        <DatePickerCalendar {modelValue} min={minValue} max={maxValue} {locale} {disabled} {range}
+          multiMonth={modal && selection === 'range'}>
+          <Fragment slot="prev-icon"><slot name="prev-icon">‹</slot></Fragment>
+          <Fragment slot="next-icon"><slot name="next-icon">›</slot></Fragment>
+        </DatePickerCalendar>
+      </div>
+      {modal && (
+        <div data-date-input-panel hidden={!typed}>
+          {draftValues.map((value, index) => (
+            <TextField label={range ? `${label} ${index ? 'end' : 'start'}` : label}
+              {value} placeholder="YYYY-MM-DD" {disabled} autocomplete="off" form="" data-date-draft />
+          ))}
+        </div>
+      )}
+      {confirm && (
+        <div data-slot={modal ? 'dialog-footer' : 'date-picker-actions'}>
+          <Button variant="text" data-date-cancel>Cancel</Button>
+          <Button variant="text" data-date-confirm>
+            <span data-date-regular-confirm>OK</span>
+            {range && mode === 'modal' && <span data-date-fullscreen-confirm>Save</span>}
+          </Button>
+        </div>
+      )}
+    </Surface>
+  </Overlay>
   {supporting && <div id={supportingId} data-slot="date-picker-supporting">{supporting}</div>}
-  {typed && <div data-date-validation data-slot="date-picker-supporting" role="status"></div>}
+  <div id={validationId} data-date-validation data-slot="date-picker-supporting" role="status"></div>
 </loom-date-picker>
 
-<style>
-  [data-date-enhanced] {
-    display: none;
-  }
-  loom-date-picker[data-ready][data-mode="modal-input"] [data-date-committed] {
-    display: none;
-  }
-  [data-date-validation]:empty {
-    display: none;
-  }
-  loom-date-picker[data-ready] button[data-date-enhanced],
-  loom-date-picker[data-ready][data-mode="inline"] [data-date-popup],
-  loom-date-picker[data-ready] [data-date-popup]:is(:popover-open, [open]) {
-    display: revert-layer;
-  }
-  dialog[data-date-popup][open] {
-    inset: 0;
-    margin: auto;
-  }
-  dialog[data-date-popup]::backdrop {
-    background: rgb(0 0 0 / 0.32);
-  }
-  [data-date-popup]:popover-open {
-    inset: auto;
-    top: anchor(bottom);
-    left: anchor(left);
-    margin: 4px 0 0;
-  }
-  .date-field {
-    display: grid;
-    gap: 4px;
-  }
-  .date-field label {
-    position: static;
-    padding: 0;
-    background: none;
-  }
-  .date-field input {
-    box-sizing: border-box;
-    min-height: 48px;
-    padding-inline: 12px;
-    color: inherit;
-    border: 1px solid var(--md-sys-color-outline);
-    border-radius: var(--md-sys-shape-corner-extra-small);
-  }
-  .date-field input[aria-invalid="true"] {
-    border-color: var(--md-sys-color-error);
-  }
-</style>
-
 <script>
-  import '@southneuhof/loom-m3-core/dom/date-picker.ts'
+  import '@southneuhof/loom-m3-core/web/date-picker.ts'
   import './ripple'
 </script>

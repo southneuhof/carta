@@ -6,8 +6,8 @@
   :where(
     [data-slot="card"]:is(button, a[href], [data-interactive]:not([data-interactive="false"])),
     [data-slot="list-item"]:is(button, a[href], [data-interactive]:not([data-interactive="false"])),
-    [data-slot="dialog-close"],
-    [data-slot="sheet-close"],
+    :is([data-m3-action="dialog-close"], [data-slot="dialog-close"]:not([data-m3-action])),
+    :is([data-m3-action="sheet-close"], [data-slot="sheet-close"]:not([data-m3-action])),
     [data-slot="accordion-trigger"]
   ) {
     box-sizing: border-box;
@@ -66,7 +66,7 @@
     }
   }
 
-  :where([data-slot="dialog-close"], [data-slot="sheet-close"]) {
+  :where(:is([data-m3-action="dialog-close"], [data-slot="dialog-close"]:not([data-m3-action])), :is([data-m3-action="sheet-close"], [data-slot="sheet-close"]:not([data-m3-action]))) {
     position: relative;
     isolation: isolate;
 
@@ -107,7 +107,7 @@
     }
   }
 
-  :where([data-slot="dialog-close"], [data-slot="sheet-close"])::after {
+  :where(:is([data-m3-action="dialog-close"], [data-slot="dialog-close"]:not([data-m3-action])), :is([data-m3-action="sheet-close"], [data-slot="sheet-close"]:not([data-m3-action])))::after {
     content: '';
     position: absolute;
     left: 50%;
@@ -313,8 +313,8 @@
   :where(:is(
     [data-slot="card"],
     [data-slot="list-item"],
-    [data-slot="dialog-close"],
-    [data-slot="sheet-close"],
+    :is([data-m3-action="dialog-close"], [data-slot="dialog-close"]:not([data-m3-action])),
+    :is([data-m3-action="sheet-close"], [data-slot="sheet-close"]:not([data-m3-action])),
     [data-slot="accordion-trigger"]
   ):is(
     :disabled,
@@ -343,8 +343,8 @@
     [data-slot="list-item-leading"],
     [data-slot="list-item-trailing"],
     [data-slot="dialog-icon"],
-    [data-slot="dialog-close"],
-    [data-slot="sheet-close"],
+    :is([data-m3-action="dialog-close"], [data-slot="dialog-close"]:not([data-m3-action])),
+    :is([data-m3-action="sheet-close"], [data-slot="sheet-close"]:not([data-m3-action])),
     [data-slot="accordion-trigger-leading"],
     [data-slot="accordion-trigger-icon"]
   ) > svg) {
@@ -396,14 +396,14 @@
     font-weight: 400;
   }
 
-  :where(:is([data-slot="dialog-overlay"], [data-slot="dialog-backdrop"]), [data-slot="sheet-overlay"]) {
+  :where([data-slot="dialog-overlay"], [data-slot="dialog-backdrop"], [data-slot="sheet-overlay"], [data-loom-slot="sheet-overlay"]) {
     position: fixed;
     inset: 0;
     z-index: 50;
     background-color: color-mix(in srgb, var(--md-sys-color-scrim) 32%, transparent);
   }
 
-  :where([data-slot="dialog-content"]:not([data-variant="navigation-rail"])) {
+  :where([data-slot="dialog-content"]:not([data-variant="navigation-rail"], [data-loom-slot="sheet-content"])) {
     box-sizing: border-box;
     position: var(--m3-dialog-position, fixed);
     inset: var(--m3-dialog-inset-position, 50% auto auto 50%);
@@ -501,10 +501,13 @@
       padding-inline-end: calc(var(--m3-dialog-header-clearance) + 8px);
     }
 
-    :where(&, & > [data-slot="dialog-body"]):has(> :where([data-slot="dialog-header"]:not(.sr-only))) > :where([data-dialog-dismiss]) {
-      position: absolute;
-      inset-block-start: var(--m3-dialog-close-inset);
-      inset-inline-end: var(--m3-dialog-close-inset);
+    :where(&, & > [data-slot="dialog-body"]):has(> :where([data-slot="dialog-header"]:not(.sr-only))) {
+      > :where([data-dialog-dismiss]),
+      > :where(ui-dialog-close) > :where([data-dialog-dismiss]) {
+        position: absolute;
+        inset-block-start: var(--m3-dialog-close-inset);
+        inset-inline-end: var(--m3-dialog-close-inset);
+      }
     }
   }
 
@@ -542,7 +545,7 @@
     color: var(--md-sys-color-secondary);
   }
 
-  :where([data-slot="dialog-close"], [data-slot="sheet-close"]) {
+  :where(:is([data-m3-action="dialog-close"], [data-slot="dialog-close"]:not([data-m3-action])), :is([data-m3-action="sheet-close"], [data-slot="sheet-close"]:not([data-m3-action]))) {
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
@@ -554,18 +557,18 @@
     cursor: pointer;
   }
 
-  :where([data-slot="dialog-close"][data-dialog-dismiss]) {
+  :where(:is([data-m3-action="dialog-close"], [data-slot="dialog-close"]:not([data-m3-action]))[data-dialog-dismiss]) {
     order: -1;
     align-self: flex-end;
     width: var(--m3-dialog-close-size, 40px);
     height: var(--m3-dialog-close-size, 40px);
   }
 
-  :where([data-slot="sheet-content"]) {
+  :where([data-slot="sheet-content"], [data-loom-slot="sheet-content"]) {
     box-sizing: border-box;
     position: fixed;
-    inset-block: 0;
-    left: 0;
+    inset: 0 auto 0 0;
+    margin: 0;
     z-index: 50;
     display: flex;
     width: min(100vw - 48px, 400px);
@@ -578,7 +581,11 @@
     outline: none;
   }
 
-  :where([data-slot="sheet-content"][data-side="right"]) {
+  :where(loom-sheet-content) {
+    display: contents;
+  }
+
+  :where(:is([data-slot="sheet-content"], [data-loom-slot="sheet-content"])[data-side="right"]) {
     left: auto;
     right: 0;
     border-radius: 0;
@@ -586,7 +593,7 @@
     border-end-start-radius: var(--md-sys-shape-corner-large);
   }
 
-  :where([data-slot="sheet-content"][data-side="bottom"]) {
+  :where(:is([data-slot="sheet-content"], [data-loom-slot="sheet-content"])[data-side="bottom"]) {
     inset: auto 0 0;
     margin-inline: auto;
     width: 100%;
@@ -625,7 +632,7 @@
     background-color: color-mix(in srgb, var(--md-sys-color-on-surface-variant) 40%, transparent);
   }
 
-  :where([data-slot="sheet-close"]) {
+  :where(:is([data-m3-action="sheet-close"], [data-slot="sheet-close"]:not([data-m3-action]))) {
     position: absolute;
     top: 16px;
     right: 16px;
@@ -635,6 +642,17 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
+
+    @media (prefers-reduced-motion: no-preference) {
+      --m3-accordion-spatial: var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-default-spatial);
+
+      @supports (transition-timing-function: linear(0, 1)) {
+        --m3-accordion-spatial: var(--md-sys-motion-spring-fast-spatial-duration) linear(
+          0, 0.0995, 0.3174, 0.5613, 0.7754, 0.9342, 1.0338, 1.0827,
+          1.0947, 1.0842, 1.0632, 1.0401, 1.0201, 1.0054 65%, 1 68%, 1
+        );
+      }
+    }
   }
 
   :where([data-slot="accordion-item"]) {
@@ -643,6 +661,9 @@
     min-inline-size: 0;
     border-radius: var(--m3-accordion-start-corner) var(--m3-accordion-start-corner) var(--m3-accordion-end-corner) var(--m3-accordion-end-corner);
     background-color: var(--md-sys-color-surface-container-low);
+    transition:
+      border-radius var(--m3-accordion-spatial),
+      background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
   }
 
   :where([data-slot="accordion-item"]:first-child, [data-slot="accordion-item"]:is([data-open], [data-state="open"])) {
@@ -679,6 +700,7 @@
     line-height: 24px;
     letter-spacing: 0.15px;
     font-weight: 500;
+    transition: border-radius var(--m3-accordion-spatial);
 
     &:where(:focus-visible) {
       outline-offset: -3px;
@@ -702,7 +724,7 @@
     inline-size: 32px;
     block-size: 32px;
     color: var(--md-sys-color-on-surface-variant);
-    transition: rotate var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
+    transition: rotate var(--m3-accordion-spatial);
   }
 
   :where([data-slot="accordion-trigger-icon"] > svg) {
@@ -761,14 +783,7 @@
     }
 
     @media (prefers-reduced-motion: no-preference) {
-      transition: height var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial);
-
-      @supports (transition-timing-function: linear(0, 1)) {
-        transition-timing-function: linear(
-          0, 0.0913, 0.2802, 0.4832, 0.6598, 0.7958, 0.8912, 0.9526, 0.9883, 1.0066,
-          1.014, 1.0151, 1.0131, 1.0101, 1.0071, 1.0046, 1.0027, 1.0014, 1.0005, 1.0001, 1
-        );
-      }
+      transition: height var(--m3-accordion-spatial);
 
       &:where([data-starting-style]) {
         @starting-style {
@@ -786,8 +801,8 @@
     [data-slot="sheet-content"],
     :is([data-slot="dialog-overlay"], [data-slot="dialog-backdrop"]),
     [data-slot="sheet-overlay"],
-    [data-slot="dialog-close"],
-    [data-slot="sheet-close"],
+    :is([data-m3-action="dialog-close"], [data-slot="dialog-close"]:not([data-m3-action])),
+    :is([data-m3-action="sheet-close"], [data-slot="sheet-close"]:not([data-m3-action])),
     [data-slot="accordion-content"]:not([hidden="until-found"])
   )[hidden]) {
     display: none;

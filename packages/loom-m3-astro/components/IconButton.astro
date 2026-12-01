@@ -44,6 +44,7 @@ const {
   aria-disabled={ariaDisabled ?? (Tag !== 'button' && disabled ? true : undefined)}
   aria-pressed={toggle && Tag === 'button' ? (selected ?? false) : ariaPressed ?? (Tag === 'button' ? selected : undefined)}
   data-slot="icon-button"
+  data-m3-action="icon-button"
   data-variant={variant}
   data-size={size}
   data-shape={shape}
@@ -65,10 +66,3 @@ const {
   import './ripple'
   import '@southneuhof/loom-m3-core/dom/action-toggle.ts'
 </script>
-
-<style>
-  [data-selected="true"] > [data-action-default],
-  [data-selected="false"] > [data-action-selected] {
-    display: none;
-  }
-</style>

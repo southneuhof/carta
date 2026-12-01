@@ -231,32 +231,48 @@ it.each(palettes)('renders semantic Material 3 components in the $theme theme wi
 })
 
 it.each([
-  { side: 'top', state: 'data-open', edge: '100% 0% 0%' },
-  { side: 'bottom', state: 'data-state="open"', edge: '0% 0% 100%' },
-  { side: 'left', state: 'data-open', edge: '0% 0% 0% 100%' },
-  { side: 'right', state: 'data-state="open"', edge: '0% 100% 0% 0%' },
-])('reveals the surface and its shadow together from the $side side', ({ side, state, edge }) => {
+  { side: 'top', state: 'data-open', edge: '100% 0% 0%', axis: 'y', direction: -1 },
+  { side: 'bottom', state: 'data-state="open"', edge: '0% 0% 100%', axis: 'y', direction: 1 },
+  { side: 'left', state: 'data-open', edge: '0% 0% 0% 100%', axis: 'x', direction: -1 },
+  { side: 'right', state: 'data-state="open"', edge: '0% 100% 0% 0%', axis: 'x', direction: 1 },
+] as const)('reveals the surface from $side while the contents slide the other way', ({ side, state, edge, axis, direction }) => {
   mount(`
-    <div id="menu" data-menu-shadow data-slot="menu-content" data-side="${side}" ${state} popover="manual" data-starting-style>
+    <div id="menu" data-menu-shadow data-slot="menu-content" ${state} popover="manual" data-starting-style>
       <div id="reveal" data-menu-reveal>
-        <div data-menu-surface><div data-slot="menu-item" role="menuitem">Action</div></div>
+        <div id="surface" data-menu-surface><div id="row" data-slot="menu-item" role="menuitem">Action</div></div>
       </div>
     </div>
   `)
   const host = element('menu')
   host.showPopover()
+  expect(style('reveal').clipPath).toBe('inset(0% 0% 100% round 16px)')
+  host.dataset.side = side
   expect(style('menu').opacity).toBe('0')
   expect(style('menu').clipPath).toBe('none')
   expect(style('reveal').clipPath).toBe(`inset(${edge} round 16px)`)
   expect(style('menu').boxShadow).toBe('none')
   const shadow = () => getComputedStyle(host, '::before')
   const shadowInset = () => Number.parseFloat(shadow().getPropertyValue(side))
+  const rowPosition = () => element('row').getBoundingClientRect()[axis] - element('surface').getBoundingClientRect()[axis]
+  const startingPosition = rowPosition()
   const collapsed = shadowInset()
   expect(shadow().boxShadow).not.toBe('none')
   expect(collapsed).toBeGreaterThan(0)
   host.removeAttribute('data-starting-style')
   const [reveal] = element('reveal').getAnimations()
   reveal.currentTime = 110
+  const rowMotion = () => element('row').getAnimations().find(animation =>
+    animation instanceof CSSTransition && animation.transitionProperty === 'translate',
+  )
+  const entry = rowMotion()
+  if (!entry) throw new Error('Expected content to slide against the opening reveal')
+  entry.currentTime = 110
+  const middlePosition = rowPosition()
+  const clipBox = element('reveal').getBoundingClientRect()
+  const paintBox = element('surface').getBoundingClientRect()
+  expect([paintBox.left, paintBox.top, paintBox.right, paintBox.bottom]).toEqual([
+    clipBox.left, clipBox.top, clipBox.right, clipBox.bottom,
+  ])
   const shadowMotion = () => host.getAnimations({ subtree: true }).find(animation =>
     animation instanceof CSSTransition && animation.transitionProperty === side,
   )
@@ -268,6 +284,10 @@ it.each([
   expect(shadowInset()).toBeLessThan(collapsed)
   for (const animation of host.getAnimations({ subtree: true })) animation.finish()
   expect(shadowInset()).toBe(0)
+  const restingPosition = rowPosition()
+  expect((startingPosition - restingPosition) * direction).toBeCloseTo(40)
+  expect((middlePosition - restingPosition) * direction).toBeGreaterThan(0)
+  expect((middlePosition - restingPosition) * direction).toBeLessThan(40)
 
   if (host.hasAttribute('data-open')) host.setAttribute('data-ending-style', '')
   else host.dataset.state = 'closed'
@@ -276,6 +296,13 @@ it.each([
   const exitShadow = shadowMotion()
   if (!exitShadow) throw new Error('Expected the shadow to follow the closing surface')
   exitShadow.currentTime = 75
+  const rowExit = rowMotion()
+  if (!rowExit) throw new Error('Expected content to slide against the closing reveal')
+  rowExit.currentTime = 75
+  expect((rowPosition() - restingPosition) * direction).toBeGreaterThan(0)
+  expect((rowPosition() - restingPosition) * direction).toBeLessThan(4)
+  rowExit.finish()
+  expect((rowPosition() - restingPosition) * direction).toBeCloseTo(4)
   expect(shadowInset()).toBeGreaterThan(0)
   expect(shadowInset()).toBeLessThan(collapsed)
   const exit = host.getAnimations().find(animation => animation instanceof CSSTransition && animation.transitionProperty === 'visibility')
@@ -337,21 +364,68 @@ it('disables overlay motion and loading morphs when reduced motion is enabled', 
 
   try {
     mount(`
-      <div id="menu" data-slot="menu-content" data-open><div>Menu</div></div>
+      <div id="menu" data-slot="menu-content" data-menu-shadow data-open data-starting-style>
+        <div data-menu-reveal><div data-menu-surface><div id="row" data-slot="menu-item">Menu</div></div></div>
+      </div>
       <div id="loading" data-slot="loading-indicator" role="progressbar" aria-label="Loading">
         <svg id="shape" data-slot="loading-indicator-shape"><path id="path"></path></svg>
       </div>
     `)
     expect(style('menu').animationName).toBe('none')
+    expect(style('row').translate).toBe('none')
     expect(style('shape').animationName).toBe('none')
     expect(style('path').animationName).toBe('none')
     expect(style('menu').visibility).toBe('visible')
     element('menu').setAttribute('data-ending-style', '')
+    expect(style('row').translate).toBe('none')
     expect(style('menu').visibility).toBe('hidden')
     expect(style('menu').pointerEvents).toBe('none')
   } finally {
     await commands.setReducedMotion(false)
   }
+})
+
+it('preserves authored action styling when a behavior adapter writes its own part', async () => {
+  mount(`
+    <button id="label" data-slot="button" data-m3-action="button" data-variant="outlined">Details</button>
+    <button id="icon" data-slot="icon-button" data-m3-action="icon-button" data-variant="outlined">+</button>
+    <button id="fab" data-slot="fab" data-m3-action="fab" data-size="sm">+</button>
+    <button id="dismiss" data-slot="sheet-close" data-m3-action="sheet-close">Close</button>
+    <button id="clear" data-slot="combobox-cancel" data-m3-action="combobox-cancel">×</button>
+    <button id="next-month" data-slot="date-picker-next" data-m3-action="date-picker-next">›</button>
+    <button id="day" data-slot="date-picker-cell" data-m3-action="date-picker-cell">12</button>
+    <div data-slot="split-button" data-variant="filled">
+      <button id="split-start" data-slot="split-button-leading" data-m3-action="split-button-leading">Print</button>
+      <button id="split-end" data-slot="split-button-trailing" data-m3-action="split-button-trailing">+</button>
+    </div>
+  `)
+
+  expect(style('label').paddingInline).toBe('16px')
+  expect(style('icon').width).toBe('40px')
+  expect(style('fab').width).toBe('56px')
+  expect(style('dismiss').position).toBe('absolute')
+  expect(style('clear').width).toBe('32px')
+  expect(style('next-month').width).toBe('40px')
+  expect(style('day').height).toBe('40px')
+
+  function paint(id: string) {
+    const css = style(id)
+    return [css.width, css.height, css.padding, css.border, css.borderRadius, css.backgroundColor, css.position]
+  }
+
+  for (const [id, part] of [
+    ['label', 'dialog-close'], ['icon', 'button'], ['fab', 'dialog-trigger'],
+    ['dismiss', 'dialog-close'], ['split-start', 'button'], ['split-end', 'menu-trigger'],
+    ['clear', 'combobox-clear'], ['next-month', 'calendar-next'], ['day', 'calendar-day'],
+  ]) {
+    const authored = paint(id)
+    element(id).dataset.slot = part
+    expect(paint(id), id).toEqual(authored)
+  }
+
+  installRipple(document)
+  await page.getByRole('button', { name: 'Details' }).click()
+  expect(element('label').querySelector('[data-slot="ripple"]')).not.toBeNull()
 })
 
 it('morphs actions on press and keeps connected segments flush at their assigned size', async () => {

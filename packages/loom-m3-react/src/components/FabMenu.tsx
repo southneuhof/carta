@@ -1,6 +1,5 @@
 import { useId, useRef, type ReactNode } from 'react'
 import type { FabMenuColor } from '@southneuhof/loom-m3-core'
-import './FabMenu.css'
 import { type HTMLAttributes, useRipple, useWebParts } from '../lib/parts'
 import { isBoolean, useWebValue, type WebValueChangeHandler } from '../lib/use-web-value'
 export interface FabMenuProps extends HTMLAttributes<
@@ -49,19 +48,18 @@ export function FabMenu({ icon, closeIcon, children, ...props }: FabMenuProps) {
       data-state={state}
       data-color={color}
       data-close-label={closeAriaLabel}
-      data-loom-fab-menu=""
     >
       <button
         type="button"
         disabled={disabled}
         data-slot="fab-menu-trigger"
+        data-m3-action="fab-menu-trigger"
         data-state={state}
         aria-label={shown ? closeAriaLabel : ariaLabel}
         aria-expanded={shown}
         aria-controls={listId}
-        data-loom-fab-menu=""
       >
-        <span data-fab-icon="add" aria-hidden="true" data-loom-fab-menu="">
+        <span data-fab-icon="add" aria-hidden="true">
           {icon ?? (
             <>
               <svg
@@ -72,14 +70,13 @@ export function FabMenu({ icon, closeIcon, children, ...props }: FabMenuProps) {
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2"
-                data-loom-fab-menu=""
               >
-                <path d="M5 12h14M12 5v14" data-loom-fab-menu="" />
+                <path d="M5 12h14M12 5v14" />
               </svg>
             </>
           )}
         </span>
-        <span data-fab-icon="close" aria-hidden="true" data-loom-fab-menu="">
+        <span data-fab-icon="close" aria-hidden="true">
           {closeIcon ?? (
             <>
               <svg
@@ -90,9 +87,8 @@ export function FabMenu({ icon, closeIcon, children, ...props }: FabMenuProps) {
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2"
-                data-loom-fab-menu=""
               >
-                <path d="m6 6 12 12M18 6 6 18" data-loom-fab-menu="" />
+                <path d="m6 6 12 12M18 6 6 18" />
               </svg>
             </>
           )}
@@ -104,7 +100,6 @@ export function FabMenu({ icon, closeIcon, children, ...props }: FabMenuProps) {
         aria-label={ariaLabel}
         data-slot="fab-menu-list"
         hidden={!shown}
-        data-loom-fab-menu=""
       >
         {children}
       </div>

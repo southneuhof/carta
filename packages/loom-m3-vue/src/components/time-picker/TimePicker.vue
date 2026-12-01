@@ -178,9 +178,6 @@ watch([time, hourCycle, mode], ([next, nextCycle, nextMode], previous) => {
 
 watch(isValid, value => emit('update:valid', value), { immediate: true })
 
-const digitClass = 'block h-30 w-full min-w-0 rounded-m3-lg text-center tabular-nums m3-display-large m3-focus-ring disabled:opacity-38'
-const digitNeutral = 'bg-surface-container-lowest text-on-surface'
-const pairClass = 'grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_1rem_minmax(0,1fr)] items-start'
 const modeToggleLabel = computed(() => mode.value !== 'input' ? 'Switch to keyboard input'
   : visualMode.value === 'scroll' ? 'Switch to scroll picker' : 'Switch to clock dial')
 const toggleAttrs = computed(() => ({ 'aria-label': modeToggleLabel.value }))
@@ -189,20 +186,18 @@ useRipple()
 </script>
 
 <template>
-  <div data-slot="time-picker" :data-hour-cycle="hourCycle" :data-mode="mode" role="group" aria-label="Time picker" :class="cn(
-      'relative grid w-64 max-w-full min-w-0 gap-3',
-      hourCycle === 12 && 'w-70',
-      mode === 'scroll' && !$slots.actions && 'w-66',
-      mode === 'dial' && orientation === 'horizontal' && 'sm:w-[34.25rem]',
-      props.class,
-    )">
-    <div data-slot="time-picker-content" :class="cn('flex min-w-0 flex-col items-center gap-3', mode === 'dial' && orientation === 'horizontal' && 'sm:flex-row sm:items-start')">
-      <div data-slot="time-picker-controls" :class="cn(
-        'flex w-full max-w-70 min-w-0 items-start gap-2',
-        mode === 'scroll' && hourCycle === 24 && !$slots.actions && 'pe-12',
-        mode === 'dial' && orientation === 'horizontal' && 'sm:w-70',
-      )">
-        <div v-if="mode === 'scroll'" data-slot="time-picker-pair" :class="pairClass">
+  <div
+    data-slot="time-picker"
+    :data-hour-cycle="hourCycle"
+    :data-mode="mode"
+    :data-orientation="orientation"
+    role="group"
+    aria-label="Time picker"
+    :class="cn(props.class)"
+  >
+    <div data-slot="time-picker-content">
+      <div data-slot="time-picker-controls">
+        <div v-if="mode === 'scroll'" data-slot="time-picker-pair">
           <TimePickerWheel
             v-model="shownHour"
             label="Hour"
@@ -211,52 +206,46 @@ useRipple()
             :locale="locale"
             :disabled="disabled"
           />
-          <span data-slot="time-picker-separator" aria-hidden="true" class="self-center text-center m3-display-large">:</span>
+          <span data-slot="time-picker-separator" aria-hidden="true">:</span>
           <TimePickerWheel v-model="minuteSelection" label="Minute" :min="0" :max="59" :locale="locale" :disabled="disabled" />
         </div>
 
-        <div v-else-if="mode === 'input'" data-slot="time-picker-pair" :class="pairClass">
-          <label class="grid min-w-0 gap-1">
-            <input
-              type="text"
-              inputmode="numeric"
-              maxlength="2"
-              autocomplete="off"
-              spellcheck="false"
-              ref="hourInput"
-              data-slot="time-picker-hour-input"
-              :value="entry.hour"
-              :disabled="disabled"
-              :aria-invalid="!validHour || undefined"
-              :aria-describedby="!validHour ? inputErrorId : undefined"
-              :class="cn(digitClass, validHour ? digitNeutral : 'bg-error-container text-on-error-container')"
-              @input="editEntry('hour', $event)"
-              @blur="padEntry('hour')"
-            >
-            <span class="sr-only">Hour</span>
-          </label>
-          <span data-slot="time-picker-separator" aria-hidden="true" class="grid h-30 place-items-center m3-display-large">:</span>
-          <label class="grid min-w-0 gap-1">
-            <input
-              type="text"
-              inputmode="numeric"
-              maxlength="2"
-              autocomplete="off"
-              spellcheck="false"
-              data-slot="time-picker-minute-input"
-              :value="entry.minute"
-              :disabled="disabled"
-              :aria-invalid="!validMinute || undefined"
-              :aria-describedby="!validMinute ? inputErrorId : undefined"
-              :class="cn(digitClass, validMinute ? digitNeutral : 'bg-error-container text-on-error-container')"
-              @input="editEntry('minute', $event)"
-              @blur="padEntry('minute')"
-            >
-            <span class="sr-only">Minute</span>
-          </label>
+        <div v-else-if="mode === 'input'" data-slot="time-picker-pair">
+          <input
+            type="text"
+            inputmode="numeric"
+            maxlength="2"
+            autocomplete="off"
+            spellcheck="false"
+            ref="hourInput"
+            data-slot="time-picker-hour-input"
+            aria-label="Hour"
+            :value="entry.hour"
+            :disabled="disabled"
+            :aria-invalid="!validHour || undefined"
+            :aria-describedby="!validHour ? inputErrorId : undefined"
+            @input="editEntry('hour', $event)"
+            @blur="padEntry('hour')"
+          >
+          <span data-slot="time-picker-separator" aria-hidden="true">:</span>
+          <input
+            type="text"
+            inputmode="numeric"
+            maxlength="2"
+            autocomplete="off"
+            spellcheck="false"
+            data-slot="time-picker-minute-input"
+            aria-label="Minute"
+            :value="entry.minute"
+            :disabled="disabled"
+            :aria-invalid="!validMinute || undefined"
+            :aria-describedby="!validMinute ? inputErrorId : undefined"
+            @input="editEntry('minute', $event)"
+            @blur="padEntry('minute')"
+          >
         </div>
 
-        <div v-else data-slot="time-picker-pair" :class="pairClass" role="group" aria-label="Dial selection">
+        <div v-else data-slot="time-picker-pair" role="group" aria-label="Dial selection">
           <SdkButton type="button" :disabled="disabled" :aria-pressed="part === 'hour'" @click="part = 'hour'">
             <template #render="{ props: bindings }">
               <button v-bind="bindings" data-slot="time-picker-hour">
@@ -264,7 +253,7 @@ useRipple()
               </button>
             </template>
           </SdkButton>
-          <span data-slot="time-picker-separator" aria-hidden="true" class="grid h-30 place-items-center m3-display-large">:</span>
+          <span data-slot="time-picker-separator" aria-hidden="true">:</span>
           <SdkButton type="button" :disabled="disabled" :aria-pressed="part === 'minute'" @click="part = 'minute'">
             <template #render="{ props: bindings }">
               <button v-bind="bindings" data-slot="time-picker-minute">
@@ -276,7 +265,6 @@ useRipple()
 
         <div
           v-if="hourCycle === 12"
-          :class="cn('grid w-14 shrink-0 gap-2', mode === 'scroll' && !$slots.actions && 'w-10')"
           role="group"
           data-slot="time-picker-period-group"
           aria-label="Day period"
@@ -308,30 +296,27 @@ useRipple()
       />
     </div>
 
-    <p v-if="!isValid" :id="inputErrorId" role="status" class="text-error m3-body-small">
+    <p v-if="!isValid" :id="inputErrorId" data-slot="time-picker-input-error" role="status">
       {{ !validHour ? `Enter an hour from ${minimumHour} to ${maximumHour}.` : 'Enter a minute from 0 to 59.' }}
     </p>
 
     <div
       v-if="mode !== 'input' || visualMode || $slots.actions"
       :data-slot="$slots.actions ? 'time-picker-actions' : undefined"
-      class="flex items-center justify-between gap-2"
-      :class="mode === 'scroll' && !$slots.actions && 'absolute end-0 top-24'"
     >
       <IconButton
         v-if="mode !== 'input' || visualMode"
         variant="standard"
+        data-time-mode-toggle
         :disabled="disabled"
         v-bind="toggleAttrs"
         @click="toggleMode"
       >
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path v-if="mode !== 'input'" d="M3 5h18v14H3zM7 9h.01M11 9h.01M15 9h.01M19 9h.01M7 12h.01M11 12h.01M15 12h.01M19 12h.01M8 16h8" />
-          <path v-else-if="visualMode === 'scroll'" d="M6 8l3-3 3 3M9 5v14m3-3 3 3 3-3m-3 3V5" />
-          <template v-else>
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 7v5l3 2" />
-          </template>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" :data-mode="mode" :data-visual-mode="visualMode">
+          <path data-time-icon="keyboard" d="M3 5h18v14H3zM7 9h.01M11 9h.01M15 9h.01M19 9h.01M7 12h.01M11 12h.01M15 12h.01M19 12h.01M8 16h8" />
+          <path data-time-icon="dial" d="M12 7v5l3 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0" />
+          <path data-time-icon="scroll" d="M6 8l3-3 3 3M9 5v14m3-3 3 3 3-3m-3 3V5" />
         </svg>
       </IconButton>
       <slot name="actions" />

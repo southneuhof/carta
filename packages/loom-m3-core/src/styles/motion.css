@@ -41,7 +41,7 @@
 }
 
 @layer components {
-  :where(:is(.m3-action-motion, [data-slot="button"], [data-slot="icon-button"], [data-slot="button-group-item"], [data-slot="split-button-leading"], [data-slot="split-button-trailing"])) {
+  :where(:is(.m3-action-motion, :is([data-m3-action="button"], [data-slot="button"]:not([data-m3-action])), :is([data-m3-action="icon-button"], [data-slot="icon-button"]:not([data-m3-action])), :is([data-m3-action="button-group-item"], [data-slot="button-group-item"]:not([data-m3-action])), :is([data-m3-action="split-button-leading"], [data-slot="split-button-leading"]:not([data-m3-action])), :is([data-m3-action="split-button-trailing"], [data-slot="split-button-trailing"]:not([data-m3-action])))) {
     --m3-btn-width: var(--m3-btn-height);
     --m3-btn-radius-round: calc(min(var(--m3-btn-height), var(--m3-btn-width)) / 2);
     --m3-action-spatial: var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
@@ -56,13 +56,14 @@
       box-shadow var(--m3-action-effects);
   }
 
-  :where([data-menu-shadow], .m3-dialog-motion, [data-slot="dialog-content"], [data-slot="sheet-content"]):where([data-closed], [data-ending-style], [data-state="closed"]) {
+  :where([data-menu-shadow], .m3-dialog-motion, [data-slot="dialog-content"], [data-slot="sheet-content"], [data-loom-slot="sheet-content"]):where([data-closed], [data-ending-style], [data-state="closed"]) {
     --m3-ambient-animation-iterations: 0;
     --m3-ambient-animation-play-state: running;
   }
 
   :where(
     .m3-menu-motion,
+    [data-menu-shadow],
     [data-slot="menu-content"],
     [data-slot="menu-sub-content"],
     [data-slot="context-menu-content"],
@@ -70,13 +71,9 @@
     [data-slot="select-content"],
     [data-slot="combobox-content"],
     [data-slot="popover-content"],
-    [data-slot="split-button-menu"],
-    [data-slot="tooltip-content"],
-    [data-slot="date-picker-surface"][data-mode="docked"]
+    [data-slot="split-button-menu"]
   ) {
     @media (prefers-reduced-motion: no-preference) {
-      --m3-menu-motion-x: 0;
-      --m3-menu-motion-y: 1;
       --m3-menu-hidden-inset: 0% 0% 100% 0%;
       --m3-menu-reveal-inset: 0%;
       --m3-menu-reveal-radius: var(--m3-menu-clip-radius, var(--md-sys-shape-corner-large));
@@ -85,6 +82,8 @@
       --m3-menu-opacity-easing: linear(0, 1 40%, 1);
       --m3-menu-hide-duration: 0s;
       --m3-menu-content-offset: 0px;
+      --m3-menu-content-x: 0;
+      --m3-menu-content-y: 1;
 
       transition:
         opacity var(--m3-menu-duration) var(--m3-menu-opacity-easing),
@@ -96,25 +95,26 @@
 
       &:where([data-side="top"]) {
         --m3-menu-hidden-inset: 100% 0% 0% 0%;
-        --m3-menu-motion-y: -1;
+        --m3-menu-content-y: -1;
       }
 
       &:where([data-side="left"]) {
         --m3-menu-hidden-inset: 0% 0% 0% 100%;
-        --m3-menu-motion-x: -1;
-        --m3-menu-motion-y: 0;
+        --m3-menu-content-x: -1;
+        --m3-menu-content-y: 0;
       }
 
       &:where([data-side="right"]) {
         --m3-menu-hidden-inset: 0% 100% 0% 0%;
-        --m3-menu-motion-x: 1;
-        --m3-menu-motion-y: 0;
+        --m3-menu-content-x: 1;
+        --m3-menu-content-y: 0;
       }
 
       &:where([data-starting-style]) {
+        --m3-menu-duration: 0s;
+        --m3-menu-content-offset: 40px;
         opacity: 0;
         transition-property: none;
-        --m3-menu-content-offset: 40px;
       }
 
       &:where([data-starting-style], [data-closed], [data-ending-style], [data-state="closed"]) {
@@ -150,11 +150,16 @@
       }
 
       :where(&[data-menu-shadow] > [data-menu-reveal] > [data-menu-surface]) {
-        translate: calc(var(--m3-menu-motion-x) * var(--m3-menu-content-offset)) calc(var(--m3-menu-motion-y) * var(--m3-menu-content-offset));
-        transition: translate var(--m3-menu-duration) var(--m3-menu-clip-easing);
+        > :where(:not(ui-menu-sub)),
+        > :where(ui-menu-sub) > :where([role^="menuitem"]) {
+          --m3-menu-translate: translate var(--m3-menu-duration) var(--m3-menu-clip-easing);
+          translate: calc(var(--m3-menu-content-x) * var(--m3-menu-content-offset))
+            calc(var(--m3-menu-content-y) * var(--m3-menu-content-offset));
+          transition: var(--m3-menu-translate), var(--m3-menu-item-effects, color 0s);
 
-        @starting-style {
-          translate: calc(var(--m3-menu-motion-x) * 40px) calc(var(--m3-menu-motion-y) * 40px);
+          @starting-style {
+            --m3-menu-content-offset: 40px;
+          }
         }
       }
 
@@ -167,19 +172,56 @@
             transition: none;
           }
         }
+
+        > :where(:not(ui-menu-sub)),
+        > :where(ui-menu-sub) > :where([role^="menuitem"]) {
+          transition: var(--m3-menu-translate);
+        }
       }
     }
   }
 
-  :where(.m3-dialog-motion, [data-slot="dialog-content"], [data-slot="sheet-content"]):where([data-closed], [data-ending-style], [data-state="closed"]) {
+  :where([data-slot="tooltip-content"]) {
+    @media (prefers-reduced-motion: no-preference) {
+      scale: 1;
+      transition:
+        opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+        scale var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+        visibility 0s;
+
+      @starting-style {
+        opacity: 0;
+        scale: 0.8;
+      }
+
+      &:where([data-starting-style], [data-closed], [data-ending-style], [data-state="closed"]) {
+        opacity: 0;
+        scale: 0.8;
+      }
+
+      &:where([data-starting-style]) {
+        transition: none;
+      }
+
+      &:where([data-closed], [data-ending-style], [data-state="closed"]) {
+        visibility: hidden;
+        pointer-events: none;
+        transition-delay: 0s, 0s, var(--md-sys-motion-spring-fast-effects-duration);
+      }
+    }
+  }
+
+  :where(.m3-dialog-motion, [data-slot="dialog-content"], [data-slot="sheet-content"], [data-loom-slot="sheet-content"]):where([data-closed], [data-ending-style], [data-state="closed"]) {
     --m3-dialog-pointer-events: none;
     pointer-events: none;
   }
 
   @media (prefers-reduced-motion: no-preference) {
     :where(
-      .m3-dialog-motion, [data-slot="dialog-content"]:not([data-variant="fullscreen"]), [data-slot="sheet-content"],
-      .m3-scrim-motion, [data-slot="dialog-overlay"]:not([data-variant="fullscreen"]), [data-slot="sheet-overlay"]
+      .m3-dialog-motion, [data-slot="dialog-content"],
+      [data-slot="sheet-content"], [data-loom-slot="sheet-content"],
+      .m3-scrim-motion, [data-slot="dialog-overlay"], [data-slot="dialog-backdrop"],
+      [data-slot="sheet-overlay"], [data-loom-slot="sheet-overlay"]
     ) {
       --m3-overlay-duration: var(--md-sys-motion-overlay-enter-duration);
       --m3-overlay-easing: var(--md-sys-motion-overlay-enter-easing);
@@ -210,7 +252,10 @@
       }
     }
 
-    :where(.m3-dialog-motion, [data-slot="dialog-content"]:not([data-variant="fullscreen"]), [data-slot="sheet-content"]) {
+    :where(
+      .m3-dialog-motion, [data-slot="dialog-content"]:not([data-variant="fullscreen"]),
+      [data-slot="sheet-content"], [data-loom-slot="sheet-content"]
+    ) {
       --m3-overlay-slide: translateY(-50px);
       --m3-overlay-opacity-easing: var(--md-sys-motion-overlay-surface-enter-easing);
       transition:
@@ -223,15 +268,15 @@
       }
     }
 
-    :where([data-slot="sheet-content"], [data-slot="dialog-content"][data-variant="navigation-rail"]) {
+    :where([data-slot="sheet-content"], [data-loom-slot="sheet-content"], [data-slot="dialog-content"][data-variant="navigation-rail"]) {
       --m3-overlay-slide: translateX(-100%);
     }
 
-    :where([data-slot="sheet-content"][data-side="right"], [data-slot="dialog-content"][data-variant="navigation-rail"]:dir(rtl)) {
+    :where(:is([data-slot="sheet-content"], [data-loom-slot="sheet-content"])[data-side="right"], [data-slot="dialog-content"][data-variant="navigation-rail"]:dir(rtl)) {
       --m3-overlay-slide: translateX(100%);
     }
 
-    :where([data-slot="sheet-content"][data-side="bottom"]) {
+    :where(:is([data-slot="sheet-content"], [data-loom-slot="sheet-content"])[data-side="bottom"]) {
       --m3-overlay-slide: translateY(100%);
     }
 
@@ -301,12 +346,14 @@
 
   @media (prefers-reduced-motion: reduce) {
     :where(
-      .m3-menu-motion, .m3-dialog-motion, .m3-scrim-motion,
+      .m3-menu-motion, [data-menu-shadow], .m3-dialog-motion, .m3-scrim-motion,
       [data-slot="menu-content"], [data-slot="menu-sub-content"],
       [data-slot="context-menu-content"], [data-slot="context-menu-sub-content"],
       [data-slot="select-content"], [data-slot="combobox-content"],
       [data-slot="popover-content"], [data-slot="split-button-menu"], [data-slot="tooltip-content"],
-      [data-slot="date-picker-surface"][data-mode="docked"], [data-slot="dialog-content"], [data-slot="dialog-overlay"], [data-slot="sheet-content"], [data-slot="sheet-overlay"]
+      [data-slot="dialog-content"], [data-slot="dialog-overlay"],
+      [data-slot="dialog-backdrop"], [data-slot="sheet-content"], [data-slot="sheet-overlay"],
+      [data-loom-slot="sheet-content"], [data-loom-slot="sheet-overlay"]
     ):where([data-closed], [data-ending-style], [data-state="closed"]) {
       visibility: hidden;
       pointer-events: none;

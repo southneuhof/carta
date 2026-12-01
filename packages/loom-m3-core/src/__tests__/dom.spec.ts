@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { guardOutsidePress, isAllowedOutsideTarget, setMenuItemMotionPositions, syncTriggerWidth } from '../index'
+import { guardOutsidePress, isAllowedOutsideTarget, syncTriggerWidth } from '../index'
 
 afterEach(() => {
   document.body.replaceChildren()
@@ -88,50 +88,4 @@ it('synchronizes fractional trigger width and restores the previous value after 
   expect(panel.style.getPropertyValue(property)).toBe('320px')
   stopWithoutObserver()
   expect(panel.style.getPropertyValue(property)).toBe('80px')
-})
-
-function startOpacityTransition(element: HTMLElement) {
-  element.dispatchEvent(Object.assign(new Event('transitionstart', { bubbles: true }), {
-    propertyName: 'opacity',
-    pseudoElement: '',
-  }))
-}
-
-it('orders visible options from the reveal edge and from the opposite edge on dismissal', () => {
-  document.body.innerHTML = `
-    <div data-slot="menu-content" data-state="open" data-side="top">
-      <div role="menuitem">First</div>
-      <div role="menuitem" hidden>Hidden</div>
-      <div role="menuitemcheckbox">Second</div>
-      <div data-slot="menu-sub-content" role="menu" data-open data-side="bottom">
-        <div role="menuitem">Nested</div>
-        <div role="menuitemradio">Nested second</div>
-      </div>
-    </div>
-    <div data-slot="select-content" data-open data-side="bottom">
-      <div role="option">First option</div>
-      <div role="option">Second option</div>
-      <div role="option">Third option</div>
-    </div>
-    <div data-slot="popover-content" data-open></div>
-  `
-  const panels = document.querySelectorAll<HTMLElement>('[data-slot]')
-  for (const panel of panels) panel.addEventListener('transitionstart', setMenuItemMotionPositions)
-  const [menu, submenu, select, popover] = panels
-  const positions = (panel: HTMLElement) => Array.from(panel.querySelectorAll<HTMLElement>('[role^="menuitem"], [role="option"]'), item =>
-    item.style.getPropertyValue('--m3-menu-item-position'))
-
-  startOpacityTransition(submenu)
-  startOpacityTransition(menu)
-  startOpacityTransition(select)
-  startOpacityTransition(popover)
-  expect(positions(menu)).toEqual(['0.5', '', '0', '0', '0.5'])
-  expect(positions(select)).toEqual(['0', String(1 / 3), String(2 / 3)])
-
-  menu.dataset.state = 'closed'
-  select.setAttribute('data-ending-style', '')
-  startOpacityTransition(menu)
-  startOpacityTransition(select)
-  expect(positions(menu)).toEqual(['0', '', '0.5', '0', '0.5'])
-  expect(positions(select)).toEqual([String(2 / 3), String(1 / 3), '0'])
 })

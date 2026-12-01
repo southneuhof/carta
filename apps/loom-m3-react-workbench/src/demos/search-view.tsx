@@ -18,7 +18,6 @@ export default function SearchViewDemo() {
       <SearchView
         modelValue={dockedQuery}
         onValueChange={setDockedQuery}
-        triggerLabel="Docked search"
         ariaLabel="Find trails"
         placeholder="Find a trail"
       >

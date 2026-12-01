@@ -10,7 +10,7 @@ import type { DatePickerValue } from './calendar'
 
 defineOptions({ inheritAttrs: false })
 
-const props = withDefaults(defineProps<DatePickerProps>(), { teleport: true, confirmDocked: true })
+const props = withDefaults(defineProps<DatePickerProps>(), { teleport: true, confirmDocked: undefined })
 const model = defineModel<string | undefined>()
 const emit = defineEmits<{ blur: [event: FocusEvent]; invalid: [invalid: boolean] }>()
 

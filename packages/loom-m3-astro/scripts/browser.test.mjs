@@ -185,7 +185,14 @@ test('built Astro components work in Chromium', async t => {
       assert.equal(await layer.getAttribute('data-first-opacity'), '0')
     }
     const done = dialog.getByRole('button', { name: 'Done' })
+    const close = dialog.getByRole('button', { name: 'Close', exact: true })
+    const heading = await dialog.getByRole('heading', { name: 'Plan details' }).boundingBox()
+    const closeBox = await close.boundingBox()
+    assert.ok(closeBox.x >= heading.x + heading.width && closeBox.y < heading.y + heading.height
+      && closeBox.y + closeBox.height > heading.y, 'The close button must sit beside the title')
     await focusIs(done)
+    await page.keyboard.press('Tab')
+    await focusIs(close)
     await page.keyboard.press('Tab')
     await focusIs(done)
     await page.waitForFunction(() => Number(getComputedStyle(document.querySelector('ui-dialog-backdrop')).opacity) === 1)
@@ -274,12 +281,40 @@ test('built Astro components work in Chromium', async t => {
     await page.locator('ui-popover-content').waitFor({ state: 'hidden' })
     await focusIs(popover)
 
+    assert.deepEqual(errors, [])
+    await page.close()
+  })
+
+  await t.test('tooltip scales and fades on hover and dismissal', async () => {
+    const { page, errors } = await openPage(browser, origin, '/')
+    await page.waitForFunction(() => customElements.get('ui-tooltip'))
+    const tooltip = page.locator('[data-slot="tooltip-content"]')
+    await tooltip.evaluate(el => {
+      el.addEventListener('transitionrun', event => {
+        const state = el.hasAttribute('data-open') ? 'open' : 'closed'
+        const transitions = el.getAttribute('data-transitions') ?? ''
+        el.setAttribute('data-transitions', `${transitions} ${state}:${event.propertyName}`)
+      })
+    })
     const help = page.getByRole('button', { name: 'Help' })
-    await help.focus()
-    const tooltip = page.getByRole('tooltip')
+    await help.hover()
     await tooltip.waitFor()
-    await assertFloatingPaint(tooltip)
-    assert.ok(await help.evaluate(el => el.offsetHeight === 40))
+    const tip = await tooltip.elementHandle()
+    await page.waitForFunction(el => el.dataset.transitions?.includes('open:scale'), tip)
+    assert.deepEqual(await tooltip.evaluate(el => {
+      const css = getComputedStyle(el)
+      return [el.matches(':popover-open'), css.backgroundColor, css.clipPath]
+    }), [true, 'rgb(50, 47, 53)', 'none'])
+    await page.waitForFunction(el => getComputedStyle(el).scale === '1', tip)
+    await page.mouse.move(1, 1)
+    await tooltip.waitFor({ state: 'hidden' })
+    const transitions = await tooltip.getAttribute('data-transitions')
+    for (const expected of ['open:opacity', 'closed:opacity', 'closed:scale']) {
+      assert.ok(transitions?.includes(expected), transitions)
+    }
+    assert.deepEqual(await help.evaluate(el => [
+      el.offsetWidth, el.offsetHeight, getComputedStyle(el).borderInlineStartWidth,
+    ]), [40, 40, '1px'])
     assert.deepEqual(errors, [])
     await page.close()
   })
@@ -336,8 +371,9 @@ const families = {
     assert.equal(await page.getByRole('button', { name: 'Disabled details' }).isDisabled(), true)
     await trigger.press('Enter')
     const dialog = page.getByRole('dialog', { name: 'Order details' })
-    await dialog.waitFor()
-    assert.equal(await dialog.evaluate(el => Math.round(el.getBoundingClientRect().bottom)), page.viewportSize().height)
+    const surface = await dialog.elementHandle()
+    await page.waitForFunction(el => Math.round(el.getBoundingClientRect().bottom) === innerHeight, surface)
+    await surface.dispose()
     assert.equal(await dialog.evaluate(el => getComputedStyle(el).borderTopLeftRadius), '28px')
     const done = dialog.getByRole('button', { name: 'Done' })
     await focusIs(done)
@@ -483,7 +519,7 @@ const families = {
   },
   'date-picker': async page => {
     const form = page.locator('#dates')
-    const field = page.getByLabel('Appointment', { exact: true }).and(page.locator('input'))
+    const field = page.getByRole('textbox', { name: 'Appointment', exact: true })
     const trigger = page.getByRole('button', { name: 'Choose appointment' })
     const dialog = page.getByRole('dialog', { name: 'Appointment' })
     await trigger.press('Enter')
@@ -504,7 +540,12 @@ const families = {
     })
     assert.deepEqual(values, ['2026-10-17', '2026-10-12', '2026-10-16'])
     assert.equal(await page.getByLabel('Disabled date', { exact: true }).isDisabled(), true)
-    assert.equal(await field.evaluate(el => el.offsetHeight), 48)
+    await field.fill('2026-10-04')
+    assert.equal(await field.getAttribute('aria-invalid'), 'true')
+    assert.equal(await form.evaluate(el => new FormData(el).get('date')), '2026-10-17')
+    await field.fill('2026-10-19')
+    assert.equal(await field.getAttribute('aria-invalid'), 'false')
+    assert.equal(await form.evaluate(el => new FormData(el).get('date')), '2026-10-19')
 
     const week = page.locator('[data-selection="week"]')
     await week.getByRole('gridcell', { name: /22 October 2026/ }).click()
@@ -543,8 +584,16 @@ const families = {
     await visit.getByLabel('Visit start').fill('2026-10-20')
     assert.equal(await visit.getByRole('button', { name: 'OK' }).isDisabled(), true)
     await visit.getByLabel('Visit end').fill('2026-10-21')
+    await visit.getByRole('button', { name: 'Switch to calendar' }).click()
+    assert.equal(await visit.getByRole('grid').count(), 3)
+    await visit.getByRole('gridcell', { name: /October 30, 2026/ }).click()
+    await visit.getByRole('gridcell', { name: /November 2, 2026/ }).click()
+    await visit.getByRole('button', { name: 'Switch to text input' }).click()
+    assert.equal(await visit.getByLabel('Visit start').inputValue(), '2026-10-30')
+    assert.equal(await visit.getByLabel('Visit end').inputValue(), '2026-11-02')
+    assert.deepEqual(await form.evaluate(el => new FormData(el).getAll('visit')), ['2026-10-12', '2026-10-16'])
     await visit.getByRole('button', { name: 'OK' }).click()
-    assert.deepEqual(await form.evaluate(el => new FormData(el).getAll('visit')), ['2026-10-20', '2026-10-21'])
+    assert.deepEqual(await form.evaluate(el => new FormData(el).getAll('visit')), ['2026-10-30', '2026-11-02'])
   },
   'time-picker': async page => {
     const form = page.locator('#times')
@@ -607,6 +656,7 @@ const families = {
     await dialog.waitFor({ state: 'hidden' })
     assert.deepEqual(await form.evaluate(el => new FormData(el).getAll('end')), ['13:00'])
     await focusIs(trigger)
+    await page.locator('ui-dialog-backdrop:popover-open').waitFor({ state: 'detached' })
     await page.getByRole('button', { name: 'Reset times' }).click()
     await page.waitForFunction(element => element.value === '09', await hour.elementHandle())
     assert.equal(await readTime('start'), '09:30')
@@ -642,7 +692,7 @@ test('C5 families work through their published entries', async t => {
     t.after(() => Promise.all([date.page.close(), time.page.close(), split.page.close()]))
     await split.page.getByRole('link', { name: 'Back to static components' }).click()
     assert.equal(new URL(split.page.url()).pathname, '/static/')
-    await date.page.getByLabel('Appointment', { exact: true }).and(date.page.locator('input')).fill('2026-10-22')
+    await date.page.getByLabel('Appointment', { exact: true }).and(date.page.locator('input:visible')).fill('2026-10-22')
     assert.equal(await date.page.locator('form').evaluate(form => new FormData(form).get('date')), '2026-10-22')
     await time.page.getByLabel('Start time', { exact: true }).and(time.page.locator('input[name="start"]')).fill('17:30')
     assert.equal(await time.page.locator('form').evaluate(form => new FormData(form).get('start')), '17:30')
@@ -847,33 +897,33 @@ const expressiveFamilies = {
     assert.deepEqual(await carouselFrame(full, 'Birch').boundingBox(), await full.boundingBox())
   },
   'search-view': async page => {
-    const trigger = page.getByRole('button', { name: 'Search library' })
     const docked = page.getByRole('dialog', { name: 'Library search' })
-    const input = docked.getByRole('searchbox', { name: 'Library search' })
-    assert.equal(await page.getByRole('button', { name: 'Search locked collection' }).isDisabled(), true)
-    await trigger.press('Enter')
+    const input = page.getByRole('searchbox', { name: 'Library search' })
+    const form = page.locator('form')
+    assert.equal(await page.getByRole('searchbox', { name: 'Disabled search' }).isDisabled(), true)
+    await input.focus()
+    await docked.waitFor()
     await focusIs(input)
-    const openerBounds = await trigger.boundingBox()
+    assert.equal(await docked.getByRole('searchbox').count(), 0)
+    const openerBounds = await input.boundingBox()
     const dockedBounds = await docked.boundingBox()
-    assert.ok(Math.abs(dockedBounds.x - openerBounds.x) < 2)
     assert.ok(dockedBounds.y >= openerBounds.y + openerBounds.height)
     assert.ok(dockedBounds.width < page.viewportSize().width)
 
-    await docked.getByRole('button', { name: 'Find books' }).waitFor()
+    await form.getByRole('button', { name: 'Find books' }).waitFor()
     await input.fill('Birds')
-    await docked.getByRole('button', { name: 'Clear search' }).getByText('×').click()
+    await form.getByRole('button', { name: 'Clear search' }).getByText('×').click()
     assert.equal(await input.inputValue(), '')
     await focusIs(input)
     await input.fill('Moss')
     await page.keyboard.press('Escape')
     await docked.waitFor({ state: 'hidden' })
-    await focusIs(trigger)
-    await trigger.click()
     await focusIs(input)
+    await input.click()
+    await docked.waitFor()
     assert.equal(await input.inputValue(), 'Moss')
     await page.mouse.click(12, 12)
     await docked.waitFor({ state: 'hidden' })
-    await focusIs(trigger)
 
     const archive = page.getByText('Search archive', { exact: true })
     const fullScreen = page.getByRole('dialog', { name: 'Archive search' })
@@ -892,7 +942,7 @@ const expressiveFamilies = {
     await fullScreen.waitFor({ state: 'hidden' })
     await focusIs(archive)
 
-    await trigger.click()
+    await input.click()
     await input.fill('Forest moss')
     await Promise.all([
       page.waitForURL(url => url.searchParams.get('q') === 'Forest moss'),
@@ -914,15 +964,21 @@ const expressiveFamilies = {
     }
 
     const progress = name => page.getByRole('progressbar', { name })
-    const wave = name => progress(name).locator('path')
+    const wave = name => progress(name).locator('[data-slot="circular-progress-indicator"]')
+    const length = path => path.evaluate(el => el.getTotalLength())
     assert.equal(await progress('Upload').getAttribute('aria-valuenow'), '42')
     assert.equal(await progress('Upload').getAttribute('aria-valuemax'), '60')
-    assert.ok(await wave('Upload').evaluate(el => el.getTotalLength() > 100))
-    assert.equal(await wave('Upload').getAttribute('stroke-dasharray'), '70 100')
+    assert.ok(await length(wave('Upload')) > 100)
     assert.equal(await progress('Sync').getAttribute('aria-valuenow'), null)
-    assert.equal(await wave('Sync').evaluate(el => getComputedStyle(el.closest('svg')).animationName), 'm3-circular-spin')
-    assert.equal(await wave('Idle').count(), 0)
-    assert.equal(await progress('Finished').locator('circle').count(), 0)
+    await progress('Sync').scrollIntoViewIfNeeded()
+    const initialLength = await length(wave('Sync'))
+    await page.waitForFunction(
+      ({ path, initialLength }) => Math.abs(path.getTotalLength() - initialLength) > 30,
+      { path: await wave('Sync').elementHandle(), initialLength },
+    )
+    assert.equal(await wave('Sync').evaluate(el => getComputedStyle(el).strokeLinecap), 'round')
+    assert.equal(await length(wave('Idle')), 0)
+    assert.equal(await length(progress('Finished').locator('[data-slot="circular-progress-track"]')), 0)
     assert.equal(await progress('Download').locator('circle').count(), 2)
 
     const [standard, first, second] = await page.getByRole('listitem').evaluateAll(items => items.map(el => {
@@ -1027,6 +1083,11 @@ test('C6 families and variants work through their published entries', async t =>
       await new Promise(resolve => setTimeout(resolve, 40))
     }
     assert.deepEqual(await carouselFrame(viewport, 'Cedar').boundingBox(), await viewport.boundingBox())
+    await search.page.getByRole('searchbox', { name: 'Library search' }).fill('Forest moss')
+    await Promise.all([
+      search.page.waitForURL(url => url.searchParams.get('q') === 'Forest moss'),
+      search.page.getByRole('button', { name: 'Find books' }).click(),
+    ])
     await search.page.getByRole('link', { name: 'Search archive' }).click()
     assert.equal(new URL(search.page.url()).pathname, '/static/')
     assert.equal(appBar.scripts.size + carousel.scripts.size + search.scripts.size, 0)

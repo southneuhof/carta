@@ -1,8 +1,6 @@
 import { useRef, type ReactNode } from 'react'
-import '@southneuhof/loom-m3-core/styles/sdk-slots.css'
+import '@southneuhof/loom-m3-core/web/styles.css'
 import type { ActionSize, Orientation } from '@southneuhof/loom-m3-core'
-import './Slider.css'
-import { cn } from '@southneuhof/loom-m3-core'
 import { type HTMLAttributes, type Style, useRipple, useWebParts } from '../lib/parts'
 import { isNumberArray, type WebValueChangeHandler, useWebValue } from '../lib/use-web-value'
 
@@ -47,7 +45,7 @@ export interface SliderProps extends HTMLAttributes<
 async function register() {
   await import('@southneuhof/loom-m3-core/dom/sdk-slots.ts')
   await import('@ui-sdk/web/slider')
-  await import('@southneuhof/loom-m3-core/dom/slider-display.ts')
+  await import('@southneuhof/loom-m3-core/web/slider-display.ts')
 }
 export function Slider({ insetIcon, ...props }: SliderProps) {
   useRipple()
@@ -80,9 +78,9 @@ export function Slider({ insetIcon, ...props }: SliderProps) {
   const steps = (max - min) / step
   const stops =
     showStops && steps > 0 && steps <= 25
-      ? Array.from({ length: Math.floor(steps + 1e-10) + 1 }, (_, index) => ({
+      ? Array.from({ length: Math.floor(steps + 1e-10) + 1 }, (_, index): { value: number; style: Style } => ({
           value: min + index * step,
-          offset: `calc(2px + (100% - 4px) * ${Math.min(1, index / steps)})`,
+          style: { '--m3-slider-stop-position': Math.min(1, index / steps) },
         }))
       : []
   const start = values.length > 1 ? Math.min(...values) : min
@@ -91,10 +89,9 @@ export function Slider({ insetIcon, ...props }: SliderProps) {
   const activeStart = centeredTrack ? Math.min(center, end) : start
   const activeEnd = centeredTrack ? Math.max(center, end) : end
   const percent = (value: number) => (max > min ? ((value - min) / (max - min)) * 100 : 0)
-  const horizontal = orientation === 'horizontal'
   return (
-    <loom-sdk-slots data-loom-slider="">
-      <loom-slider-display data-loom-slider="">
+    <loom-sdk-slots>
+      <loom-slider-display>
         <ui-slider
           {...attributes}
           ref={host}
@@ -109,43 +106,40 @@ export function Slider({ insetIcon, ...props }: SliderProps) {
           data-disabled={disabled ? '' : undefined}
           data-size={size}
           data-centered={centeredTrack ? '' : undefined}
-          data-loom-slider=""
         >
-          <ui-slider-control as-child data-loom-slider="">
-            <div className="slider-control" data-loom-slider="">
-              <ui-slider-track data-slot="slider-track" data-loom-slider="">
+          <ui-slider-control as-child data-slot="slider-control">
+            <div data-slot="slider-control">
+              <ui-slider-track data-slot="slider-track">
                 <ui-slider-indicator
                   data-slot={centeredTrack ? undefined : 'slider-range'}
                   data-loom-slot={centeredTrack ? undefined : 'slider-range'}
                   data-inset-icon={!centeredTrack && values.length === 1 && hasInsetIcon ? '' : undefined}
-                  className={cn([centeredTrack && 'slider-centered-indicator'])}
+                  data-loom-slider-centered={centeredTrack ? '' : undefined}
                   style={
                     {
                       '--slider-indicator-start': `${percent(start)}%`,
                       '--slider-indicator-size': `${percent(end) - percent(start)}%`,
                     } as Style
                   }
-                  data-loom-slider=""
                 >
                   {centeredTrack ? (
-                    <div data-slot="slider-range" data-loom-slider="" />
+                    <div data-slot="slider-range" />
                   ) : (
                     insetIcon && (
-                      <span data-slot="slider-inset-icon" aria-hidden="true" data-loom-slider="">
+                      <span data-slot="slider-inset-icon" aria-hidden="true">
                         {insetIcon}
                       </span>
                     )
                   )}
                 </ui-slider-indicator>
-                {stops.map(({ value, offset }) => (
+                {stops.map(({ value, style }) => (
                   <span
                     key={value}
                     data-slot="slider-stop"
                     data-value={value}
                     aria-hidden="true"
                     data-active={value >= activeStart && value <= activeEnd ? '' : undefined}
-                    style={horizontal ? { insetInlineStart: offset } : { bottom: offset }}
-                    data-loom-slider=""
+                    style={style}
                   />
                 ))}
               </ui-slider-track>
@@ -153,14 +147,14 @@ export function Slider({ insetIcon, ...props }: SliderProps) {
                 <ui-slider-thumb
                   key={index}
                   data-slot="slider-thumb"
+                  data-m3-slider-positioned=""
                   index={index}
                   aria-label={ariaLabel && values.length > 1 ? `${ariaLabel} ${index + 1}` : ariaLabel}
                   data-disabled={disabled ? '' : undefined}
                   style={{ '--slider-thumb-position': `${percent(value)}%` } as Style}
-                  data-loom-slider=""
                 >
                   {showValueIndicator && (
-                    <span data-slot="slider-value-indicator" aria-hidden="true" data-loom-slider="">
+                    <span data-slot="slider-value-indicator" aria-hidden="true">
                       {value}
                     </span>
                   )}

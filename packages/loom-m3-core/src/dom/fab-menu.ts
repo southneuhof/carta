@@ -14,7 +14,9 @@ class FabMenu extends HTMLElement {
   }
 
   connectedCallback() {
-    this.#trigger = this.querySelector<HTMLButtonElement>(':scope > button[data-slot="fab-menu-trigger"]') ?? undefined
+    this.#trigger = this.querySelector<HTMLButtonElement>(
+      ':scope > button:is([data-m3-action="fab-menu-trigger"], [data-slot="fab-menu-trigger"]:not([data-m3-action]))',
+    ) ?? undefined
     this.#list = this.querySelector<HTMLElement>(':scope > [data-slot="fab-menu-list"]') ?? undefined
     if (this.dataset.state === 'open') openMenus.add(this)
 
@@ -29,7 +31,9 @@ class FabMenu extends HTMLElement {
     }, { signal })
     this.#list?.addEventListener('click', event => {
       if (!(event.target instanceof Element)) return
-      const item = event.target.closest('button[data-slot="fab-menu-item"]')
+      const item = event.target.closest(
+        'button:is([data-m3-action="fab-menu-item"], [data-slot="fab-menu-item"]:not([data-m3-action]))',
+      )
       if (!item || item.closest('loom-fab-menu') !== this || item.matches(':disabled, [aria-disabled="true"]')) return
       if (item.dispatchEvent(new CustomEvent('select', { bubbles: true, cancelable: true }))) this.close(true)
     }, { signal })

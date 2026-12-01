@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed, ref } from 'vue'
 import { AppBar, type AppBarVariant } from '@southneuhof/loom-m3-vue/components/app-bar'
 import { IconButton } from '@southneuhof/loom-m3-vue/components/icon-button'
 import { SearchView } from '@southneuhof/loom-m3-vue/components/search-view'
@@ -12,6 +13,8 @@ const bars: { label: string; variant: AppBarVariant; title: string; subtitle?: s
 ]
 
 const stops = ['Pine footbridge', 'North shore', 'Meadow lookout']
+const query = ref('')
+const results = computed(() => stops.filter(stop => stop.toLowerCase().includes(query.value.trim().toLowerCase())))
 </script>
 
 <template>
@@ -26,18 +29,17 @@ const stops = ['Pine footbridge', 'North shore', 'Meadow lookout']
         :role="subtitle ? 'region' : undefined"
       >
         <AppBar :variant="variant" :title="title" :subtitle="subtitle">
-          <template #navigation>
+          <template v-if="variant !== 'search'" #navigation>
             <IconButton as="a" href="#trail-guide" ariaLabel="Trail guide examples">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="m12 5-7 7 7 7M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
             </IconButton>
           </template>
           <template v-if="variant === 'search'" #search>
-            <SearchView placeholder="Find a trail" trigger-label="Find a trail" ariaLabel="Find a trail">
-              <template #default="{ query }">
-                <ul class="trail-results">
-                  <li v-for="stop in stops.filter(stop => stop.toLowerCase().includes(query.toLowerCase()))" :key="stop">{{ stop }}</li>
-                </ul>
-              </template>
+            <SearchView v-model="query" placeholder="Find a trail" ariaLabel="Find a trail">
+              <ul v-if="results.length" class="trail-results">
+                <li v-for="stop in results" :key="stop">{{ stop }}</li>
+              </ul>
+              <p v-else class="trail-results">No trails found.</p>
             </SearchView>
           </template>
           <template v-else #actions>
@@ -83,13 +85,17 @@ const stops = ['Pine footbridge', 'North shore', 'Meadow lookout']
   padding: 8px 16px;
 }
 
-.trail-stops li,
 .trail-results li {
-  padding: 16px;
-  border-block-end: 1px solid var(--md-sys-color-outline-variant);
+  padding: 12px 8px;
+}
+
+.trail-results li + li {
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .trail-stops li {
+  padding: 16px;
+  border-block-end: 1px solid var(--md-sys-color-outline-variant);
   min-block-size: 6rem;
 }
 </style>

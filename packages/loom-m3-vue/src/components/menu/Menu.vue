@@ -19,7 +19,7 @@ import type { MenuInteraction } from './context'
 
 const props = withDefaults(defineProps<MenuProps>(), {
   open: undefined,
-  modal: true,
+  modal: undefined,
 })
 const emit = defineEmits<{ 'update:open': [open: boolean] }>()
 const controller = createMenuController()

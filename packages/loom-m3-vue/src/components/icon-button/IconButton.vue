@@ -53,9 +53,10 @@ function click(event: MouseEvent) {
       v-if="asChild || as === 'template'"
       :name="toggle && selected && $slots.selected ? 'selected' : 'default'"
     />
-    <span v-else data-slot="icon-button-icon" aria-hidden="true">
-      <slot v-if="toggle && selected && $slots.selected" name="selected" />
-      <slot v-else />
-    </span>
+    <template v-else-if="toggle && $slots.selected">
+      <span data-slot="icon-button-icon" data-action-default aria-hidden="true"><slot /></span>
+      <span data-slot="icon-button-icon" data-action-selected aria-hidden="true"><slot name="selected" /></span>
+    </template>
+    <span v-else data-slot="icon-button-icon" aria-hidden="true"><slot /></span>
   </ActionControl>
 </template>

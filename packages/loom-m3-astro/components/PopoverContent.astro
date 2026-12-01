@@ -1,5 +1,5 @@
 ---
-import '@southneuhof/loom-m3-core/styles/web-hidden.css'
+import '@southneuhof/loom-m3-core/web/styles.css'
 import type { HTMLAttributes } from 'astro/types'
 import type { Alignment, Side } from '@southneuhof/loom-m3-core/types'
 
@@ -15,8 +15,12 @@ const { sideOffset = 4, alignOffset, class: className, style, ...attributes } = 
 
 <ui-popover-content {...attributes} data-slot="popover-content" side-offset={sideOffset} align-offset={alignOffset} data-menu-shadow hidden>
   <div data-menu-reveal>
-    <div data-menu-surface class={className} style={style}>
+    <loom-menu-viewport data-menu-surface class={className} style={style}>
       <slot />
-    </div>
+    </loom-menu-viewport>
   </div>
 </ui-popover-content>
+
+<script>
+  import '@southneuhof/loom-m3-core/dom/menu-viewport.ts'
+</script>

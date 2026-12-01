@@ -18,8 +18,6 @@ export interface TooltipContentProps {
 import { cn } from '@southneuhof/loom-m3-core'
 import { TooltipContent as Content } from '@ui-sdk/vue/tooltip'
 import { computed, inject } from 'vue'
-import { floatingHostAttrs } from '../../lib/floating'
-import FloatingSurface from '../../lib/FloatingSurface.vue'
 import { tooltipContext, tooltipProvider } from './context'
 
 defineOptions({ inheritAttrs: false })
@@ -37,8 +35,8 @@ const padding = computed(() => {
 
 <template>
   <Content
-    v-bind="{ 'data-slot': 'tooltip-content', ...floatingHostAttrs($attrs) }"
-    data-menu-shadow
+    v-bind="{ 'data-slot': 'tooltip-content', ...$attrs }"
+    :class="cn(content?.class, props.class)"
     :anchor="tooltip?.reference.value"
     :data-state="tooltip?.state.value"
     :side="side ?? content?.side ?? 'top'"
@@ -50,13 +48,11 @@ const padding = computed(() => {
     :aria-label="ariaLabel ?? content?.ariaLabel"
     :data-variant="variantName"
   >
-    <FloatingSurface v-bind="{ style: $attrs.style }" :class="cn(content?.class, props.class)">
-      <template v-if="variantName === 'rich'">
-        <div v-if="$slots.title" data-slot="tooltip-title"><slot name="title" /></div>
-        <div data-slot="tooltip-body"><slot /></div>
-        <div v-if="$slots.actions" data-slot="tooltip-actions"><slot name="actions" /></div>
-      </template>
-      <slot v-else />
-    </FloatingSurface>
+    <template v-if="variantName === 'rich'">
+      <div v-if="$slots.title" data-slot="tooltip-title"><slot name="title" /></div>
+      <div data-slot="tooltip-body"><slot /></div>
+      <div v-if="$slots.actions" data-slot="tooltip-actions"><slot name="actions" /></div>
+    </template>
+    <slot v-else />
   </Content>
 </template>

@@ -1,5 +1,5 @@
 import { type MouseEvent, type ReactNode } from 'react'
-import '@southneuhof/loom-m3-core/styles/sdk-slots.css'
+import '@southneuhof/loom-m3-core/web/styles.css'
 import type {
   ActionSize,
   ActionTone,
@@ -9,7 +9,6 @@ import type {
 } from '@southneuhof/loom-m3-core'
 import { Menu } from './Menu'
 import { MenuContent } from './MenuContent'
-import './SplitButton.css'
 import { type HTMLAttributes, useRipple, useWebParts } from '../lib/parts'
 export interface SplitButtonProps extends HTMLAttributes<
   'div',
@@ -91,8 +90,8 @@ export function SplitButton({
   const triggerAttrs = menuEnabled ? { disabled } : {}
   const Trailing = menuEnabled ? 'ui-menu-trigger' : 'span'
   return (
-    <loom-sdk-slots data-loom-split-button="">
-      <Menu defaultOpen={open} data-loom-split-button="">
+    <loom-sdk-slots>
+      <Menu defaultOpen={open}>
         <div
           {...attributes}
           data-slot="split-button"
@@ -100,7 +99,6 @@ export function SplitButton({
           data-tone={tone}
           data-size={size}
           data-disabled={disabled ? '' : undefined}
-          data-loom-split-button=""
         >
           <Primary
             href={Primary === 'a' && !disabled ? href : undefined}
@@ -110,23 +108,23 @@ export function SplitButton({
             aria-disabled={Primary === 'a' && disabled ? true : undefined}
             onClick={onClick}
             data-slot="split-button-leading"
+            data-m3-action="split-button-leading"
             data-variant={variant}
             data-size={size}
             data-tone={tone}
-            data-loom-split-button=""
           >
             {Boolean(leading) && (
-              <span data-slot="split-button-leading-icon" aria-hidden="true" data-loom-split-button="">
+              <span data-slot="split-button-leading-icon" aria-hidden="true">
                 {leading}
               </span>
             )}
             {primary ?? <>{children}</>}
           </Primary>
-          <Trailing {...triggerAttrs} data-loom-split-button="">
+          <Trailing {...triggerAttrs} data-loom-split-trigger="">
             <button
               type="button"
               data-slot="split-button-trailing"
-              data-loom-slot="split-button-trailing"
+              data-m3-action="split-button-trailing"
               disabled={disabled || !menuEnabled}
               data-variant={variant}
               data-size={size}
@@ -134,15 +132,14 @@ export function SplitButton({
               aria-label={menuAriaLabel}
               aria-expanded={menuEnabled ? Boolean(open) : undefined}
               aria-haspopup={menuEnabled ? 'menu' : undefined}
-              data-loom-split-button=""
             >
-              <span data-slot="split-button-trailing-icon" aria-hidden="true" data-loom-split-button="">
+              <span data-slot="split-button-trailing-icon" aria-hidden="true">
                 {trailing ?? (
                   <>
                     {trailingIcon ?? (
                       <>
-                        <svg viewBox="0 0 24 24" fill="currentColor" data-loom-split-button="">
-                          <path d="m6 9 6 6 6-6z" data-loom-split-button="" />
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                          <path d="m6 9 6 6 6-6z" />
                         </svg>
                       </>
                     )}
@@ -158,7 +155,6 @@ export function SplitButton({
               vibrant={menuVibrant}
               align={align}
               sideOffset={sideOffset}
-              data-loom-split-button=""
             >
               {menu}
             </MenuContent>

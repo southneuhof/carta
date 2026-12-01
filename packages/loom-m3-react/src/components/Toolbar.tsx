@@ -13,37 +13,31 @@ export interface ToolbarProps extends HTMLAttributes<
   action?: ReactNode
 }
 
-async function register() { await import('@ui-sdk/web/toolbar') }
+async function register() {
+  await import('@ui-sdk/web/toolbar')
+}
 
 export function Toolbar({ children, action, ...props }: ToolbarProps) {
   useRipple()
   useWebParts(register)
   const { variant = 'floating', color = 'standard', orientation = 'horizontal', ...attributes } = props
-  return (
-    <>
-      {(() => {
-        const toolbar = (
-          <ui-toolbar
-            orientation={orientation}
-            {...attributes}
-            data-slot="toolbar"
-            data-variant={variant}
-            data-color={color}
-            data-orientation={orientation}
-          >
-            {children}
-          </ui-toolbar>
-        )
-
-        return Boolean(action) ? (
-          <div data-slot="toolbar-with-fab" data-orientation={orientation}>
-            {toolbar}
-            <div data-slot="toolbar-fab">{action}</div>
-          </div>
-        ) : (
-          toolbar
-        )
-      })()}
-    </>
+  const toolbar = (
+    <ui-toolbar
+      orientation={orientation}
+      {...attributes}
+      data-slot="toolbar"
+      data-variant={variant}
+      data-color={color}
+      data-orientation={orientation}
+    >
+      {children}
+    </ui-toolbar>
   )
+
+  return action ? (
+    <div data-slot="toolbar-with-fab" data-orientation={orientation}>
+      {toolbar}
+      <div data-slot="toolbar-fab">{action}</div>
+    </div>
+  ) : toolbar
 }

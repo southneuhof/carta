@@ -40,12 +40,7 @@ function revealTab(event: FocusEvent) {
     <template #render="{ props: part, state }">
       <Primitive :as="as" v-bind="listAttributes(part, state.orientation)">
         <slot />
-        <TabsIndicator
-          data-slot="tabs-indicator"
-          :style="state.orientation === 'vertical'
-            ? { '--m3-tabs-indicator-size': 'var(--active-tab-height)', '--m3-tabs-indicator-position': 'var(--active-tab-top)' }
-            : { '--m3-tabs-indicator-size': 'var(--active-tab-width)', '--m3-tabs-indicator-position': 'var(--active-tab-left)' }"
-        />
+        <TabsIndicator data-slot="tabs-indicator" />
       </Primitive>
     </template>
   </Root>

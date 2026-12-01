@@ -16,6 +16,7 @@ export type Style = CSSProperties & { [name: `--${string}`]: string | number | u
 type WebPartName =
   | 'ui-toolbar'
   | 'ui-toolbar-button'
+  | 'loom-docked-search'
   | 'loom-button-group'
   | 'loom-combobox-behavior'
   | 'loom-date-picker'
@@ -136,8 +137,8 @@ export function useRipple() {
   useEffect(() => { installRipple(document) }, [])
 }
 
-export function useBinding<Element extends HTMLElement>(bind: (element: Element) => void | (() => void)) {
-  return useCallback((element: Element | null) => {
+export function useBinding<T extends Element>(bind: (element: T) => void | (() => void)) {
+  return useCallback((element: T | null) => {
     if (element) return bind(element)
   }, [bind])
 }

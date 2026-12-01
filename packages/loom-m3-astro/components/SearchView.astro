@@ -1,8 +1,8 @@
 ---
-import '@southneuhof/loom-m3-core/styles/web-hidden.css'
-import '@southneuhof/loom-m3-core/styles/sdk-slots.css'
+import '@southneuhof/loom-m3-core/web/styles.css'
 import type { HTMLAttributes } from 'astro/types'
 import type { SearchViewVariant } from '@southneuhof/loom-m3-core'
+import PopoverContent from './PopoverContent.astro'
 import SearchBar from './SearchBar.astro'
 
 interface Props extends HTMLAttributes<'div'> {
@@ -27,35 +27,52 @@ const {
   'aria-label': ariaLabelAttribute, 'aria-labelledby': labelledBy, ...attributes
 } = Astro.props
 const docked = variant === 'docked'
+const inlineDocked = docked && !Astro.slots.has('trigger')
+const anchorId = `m3-search-anchor-${crypto.randomUUID()}`
+const resultsId = `${anchorId}-results`
 const Root = docked ? 'ui-popover' : 'ui-dialog'
 const Trigger = docked ? 'ui-popover-trigger' : 'ui-dialog-trigger'
-const Content = docked ? 'ui-popover-content' : 'ui-dialog-content'
+const Content = docked ? PopoverContent : 'ui-dialog-content'
 const Close = docked ? 'ui-popover-close' : 'ui-dialog-close'
 const label = ariaLabelAttribute ?? ariaLabel
 const labelId = labelledBy ?? `m3-search-view-${crypto.randomUUID()}`
 ---
 <loom-sdk-slots>
   <Root default-open={defaultOpen}>
-    <Trigger disabled={disabled} data-search-view-trigger>
-      <slot name="trigger">
-        <button type="button" data-slot="search-view-trigger" data-loom-slot="search-view-trigger" class="m3-state-layer m3-focus-ring" disabled={disabled}>
+    {inlineDocked ? (
+      <loom-docked-search id={anchorId} data-search-anchor data-search-open={defaultOpen ? '' : undefined}>
+        <SearchBar {placeholder} ariaLabel={label} aria-controls={resultsId} {clearable} {disabled} {name} {value} {form} {required}>
+          <slot name="trailing" slot={Astro.slots.has('trailing') ? 'trailing' : 'default'} />
+          <slot name="clear-icon" slot={Astro.slots.has('clear-icon') ? 'clear-icon' : 'default'} />
+        </SearchBar>
+        <button type="button" data-search-view-dismiss data-slot="search-view-close" class="m3-state-layer m3-focus-ring" aria-label={closeLabel}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <circle cx="10.5" cy="10.5" r="5.5" stroke="currentColor" stroke-width="2" />
-            <path d="m15 15 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            <path d="m12 5-7 7 7 7M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
-          {triggerLabel}
         </button>
-      </slot>
-    </Trigger>
-    <Content {...attributes} data-slot={docked ? 'popover-content' : 'dialog-content'}
-      data-variant={docked ? undefined : 'fullscreen'} class:list={[docked && 'search-view-popover']}
+      </loom-docked-search>
+    ) : (
+      <Trigger disabled={disabled} data-search-view-trigger>
+        <slot name="trigger">
+          <button type="button" data-slot="search-view-trigger" data-m3-action="search-view-trigger" class="m3-state-layer m3-focus-ring" disabled={disabled}>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="5.5" stroke="currentColor" stroke-width="2" />
+              <path d="m15 15 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            {triggerLabel}
+          </button>
+        </slot>
+      </Trigger>
+    )}
+    <Content {...attributes} {...(inlineDocked ? { id: resultsId, anchor: '#' + anchorId } : {})} data-slot={docked ? 'popover-content' : 'dialog-content'}
+      data-variant={docked ? undefined : 'fullscreen'} data-search-view-frame={variant} data-search-view-inline={inlineDocked ? '' : undefined}
       aria-label={label} aria-labelledby={labelId} align={docked ? 'start' : undefined} side-offset={docked ? 4 : undefined}
-      initial-focus='[data-slot="search-bar-input"]' final-focus="trigger" keep-mounted hidden>
+      initial-focus={inlineDocked ? 'none' : '[data-slot="search-bar-input"]'} final-focus={inlineDocked ? 'none' : 'trigger'} keep-mounted hidden>
       <div data-slot="search-view" data-variant={variant} class={className} {style}>
-        <div data-slot="search-view-header">
-          {!labelledBy && <span id={labelId} hidden>{label}</span>}
+        {!labelledBy && <span id={labelId} hidden>{label}</span>}
+        {!inlineDocked && <div data-slot="search-view-header">
           <Close>
-            <button type="button" data-slot="search-view-close" data-loom-slot="search-view-close" class="m3-state-layer m3-focus-ring" aria-label={closeLabel}>
+            <button type="button" data-slot="search-view-close" data-m3-action="search-view-close" class="m3-state-layer m3-focus-ring" aria-label={closeLabel}>
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="m12 5-7 7 7 7M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
@@ -65,30 +82,17 @@ const labelId = labelledBy ?? `m3-search-view-${crypto.randomUUID()}`
             <slot name="trailing" slot={Astro.slots.has('trailing') ? 'trailing' : 'default'} />
             <slot name="clear-icon" slot={Astro.slots.has('clear-icon') ? 'clear-icon' : 'default'} />
           </SearchBar>
-        </div>
+        </div>}
         {Astro.slots.has('default') && <div data-slot="search-view-results"><slot /></div>}
       </div>
     </Content>
   </Root>
 </loom-sdk-slots>
 
-<style>
-  .search-view-popover {
-    overflow: visible;
-    padding: 0;
-    background: none;
-    box-shadow: none;
-  }
-  ui-dialog-content > [data-slot="search-view"] {
-    position: relative;
-    flex: 1;
-  }
-</style>
-
 <script>
   import '@southneuhof/loom-m3-core/dom/sdk-slots.ts'
   import '@ui-sdk/web/dialog'
-  import '@ui-sdk/web/popover'
+  import '@southneuhof/loom-m3-core/web/search-view.ts'
   import { bindOnPage } from './bind-on-page'
   import './ripple'
 

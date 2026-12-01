@@ -4,7 +4,7 @@ import {
   CalendarDay, CalendarGrid, CalendarHeading, CalendarNext, CalendarPrevious,
   CalendarWeekday, CalendarWeekdays, CalendarWeeks,
 } from '@ui-sdk/vue/calendar'
-import { computed, h, nextTick, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import type { DatePickerRange } from './calendar'
 import { useRipple } from '../../lib/useRipple'
 
@@ -36,17 +36,6 @@ const years = computed(() => {
 
 const monthFormat = computed(() => new Intl.DateTimeFormat(props.locale, { month: 'short' }))
 const monthHeading = computed(() => monthFormat.value.format(props.visibleDay.toDate(getLocalTimeZone())))
-const Chevron = ({ next = false }: { next?: boolean }) => h('svg', {
-  viewBox: '0 0 24 24',
-  'aria-hidden': true,
-  class: 'fill-current rtl:rotate-180',
-}, [
-  h('path', { d: next ? 'm8.6 16.6 1.4 1.4 6-6-6-6-1.4 1.4 4.6 4.6z' : 'm15.4 7.4-1.4-1.4-6 6 6 6 1.4-1.4L10.8 12z' }),
-])
-const DropArrow = () => h('svg', { viewBox: '0 0 24 24', 'aria-hidden': true, class: 'size-4 shrink-0 fill-current' }, [
-  h('path', { d: 'm7 10 5 5 5-5z' }),
-])
-
 function inWeek(day: string) {
   return props.week && day >= props.week[0] && day <= props.week[1]
 }
@@ -101,13 +90,13 @@ useRipple()
           <span v-bind="bindings" data-slot="date-picker-heading">{{ state.label }}</span>
         </template>
       </CalendarHeading>
-      <DropArrow />
+      <span data-date-chevron="down" aria-hidden="true" />
     </button>
-    <div v-if="docked || !menu" class="flex min-w-0 items-center">
+    <div v-if="docked || !menu" data-slot="date-picker-calendar-controls">
       <CalendarPrevious>
         <template #render="{ props: bindings, state }">
-          <button v-bind="bindings" :disabled="state.disabled" data-slot="date-picker-prev">
-            <slot name="prev-icon"><Chevron /></slot>
+          <button v-bind="bindings" :disabled="state.disabled" data-slot="date-picker-prev" data-m3-action="date-picker-prev">
+            <slot name="prev-icon"><span data-date-chevron="previous" aria-hidden="true" /></slot>
           </button>
         </template>
       </CalendarPrevious>
@@ -119,23 +108,23 @@ useRipple()
         :aria-label="`Choose month, ${monthHeading}`"
         data-slot="date-picker-month-toggle"
         @click="toggleMenu('month', $event)"
-      >{{ monthHeading }}<DropArrow /></button>
+      >{{ monthHeading }}<span data-date-chevron="down" aria-hidden="true" /></button>
       <CalendarNext>
         <template #render="{ props: bindings, state }">
-          <button v-bind="bindings" :disabled="state.disabled" data-slot="date-picker-next">
-            <slot name="next-icon"><Chevron :next="true" /></slot>
+          <button v-bind="bindings" :disabled="state.disabled" data-slot="date-picker-next" data-m3-action="date-picker-next">
+            <slot name="next-icon"><span data-date-chevron="next" aria-hidden="true" /></slot>
           </button>
         </template>
       </CalendarNext>
     </div>
-    <div v-if="docked" class="flex min-w-0 items-center">
+    <div v-if="docked" data-slot="date-picker-calendar-controls">
       <button
         type="button"
         :disabled="disabled || (min && visibleDay.year <= min.year)"
         aria-label="Previous year"
-        data-slot="date-picker-prev"
+        data-slot="date-picker-prev" data-m3-action="date-picker-prev"
         @click="emit('navigate', visibleDay.subtract({ years: 1 }))"
-      ><Chevron /></button>
+      ><span data-date-chevron="previous" aria-hidden="true" /></button>
       <button
         type="button"
         :disabled="disabled"
@@ -143,14 +132,14 @@ useRipple()
         :aria-label="`Choose year, ${visibleDay.year}`"
         data-slot="date-picker-year-toggle"
         @click="toggleMenu('year', $event)"
-      >{{ visibleDay.year.toLocaleString(locale, { useGrouping: false }) }}<DropArrow /></button>
+      >{{ visibleDay.year.toLocaleString(locale, { useGrouping: false }) }}<span data-date-chevron="down" aria-hidden="true" /></button>
       <button
         type="button"
         :disabled="disabled || (max && visibleDay.year >= max.year)"
         aria-label="Next year"
-        data-slot="date-picker-next"
+        data-slot="date-picker-next" data-m3-action="date-picker-next"
         @click="emit('navigate', visibleDay.add({ years: 1 }))"
-      ><Chevron :next="true" /></button>
+      ><span data-date-chevron="next" aria-hidden="true" /></button>
     </div>
   </div>
   <div
@@ -203,7 +192,7 @@ useRipple()
                     type="button"
                     role="button"
                     :aria-selected="undefined"
-                    data-slot="date-picker-cell"
+                    data-slot="date-picker-cell" data-m3-action="date-picker-cell"
                     :data-selected="state.selected && !preview ? 'true' : undefined"
                     :data-outside-view="state.outside || undefined"
                     :data-selection-start="state.rangeStart && !preview || undefined"

@@ -1,9 +1,8 @@
-import { endOfWeek, parseDate, startOfWeek, type CalendarDate } from '@internationalized/date'
+import { parseDate, type CalendarDate } from '@internationalized/date'
 import type { ClassValue, DatePickerMode } from '@southneuhof/loom-m3-core'
 
-export type { DatePickerMode, DateSelection } from '@southneuhof/loom-m3-core'
+export type { DatePickerMode, DatePickerValue, DateSelection } from '@southneuhof/loom-m3-core'
 export type DatePickerRange = [string, string]
-export type DatePickerValue = string | DatePickerRange
 
 export interface DatePickerOptions {
   mode?: DatePickerMode
@@ -35,14 +34,6 @@ export function readDate(value?: string): CalendarDate | undefined {
   }
 }
 
-export function weekOf(date: CalendarDate, locale: string): DatePickerRange {
-  return [startOfWeek(date, locale).toString(), endOfWeek(date, locale).toString()]
-}
-
 export function withinBounds(date: CalendarDate, min?: CalendarDate, max?: CalendarDate) {
   return (!min || date.compare(min) >= 0) && (!max || date.compare(max) <= 0)
-}
-
-export function dateFieldValue(value?: DatePickerValue) {
-  return Array.isArray(value) ? value.join(' – ') : value ?? ''
 }

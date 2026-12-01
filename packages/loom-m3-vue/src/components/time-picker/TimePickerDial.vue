@@ -112,30 +112,28 @@ function onKeyDown(event: KeyboardEvent) {
     :aria-valuenow="value"
     :aria-valuetext="ariaNumber.format(value)"
     :aria-disabled="disabled || undefined"
-    class="relative aspect-square w-64 max-w-full shrink-0 touch-none select-none rounded-full bg-surface-container-lowest text-on-surface m3-focus-ring"
-    :class="disabled ? 'opacity-38' : 'cursor-pointer'"
     @pointerdown="onPointerDown"
     @pointermove="onPointerMove"
     @pointerup="onPointerUp"
     @keydown="onKeyDown"
   >
-    <div class="pointer-events-none absolute inset-0" aria-hidden="true">
-      <span class="absolute top-1/2 left-1/2 size-2 -translate-1/2 rounded-full bg-primary" />
+    <div data-slot="time-picker-dial-hand" aria-hidden="true">
+      <span data-slot="time-picker-dial-center" />
       <span
-        class="absolute bottom-1/2 left-[calc(50%-1px)] w-0.5 origin-bottom rounded-full bg-primary"
+        data-slot="time-picker-dial-arm"
         :style="{ height: `${dialRadius(value)}%`, transform: `rotate(${dialAngle(value)}rad)` }"
       />
       <span
-        class="absolute grid size-[18.75%] -translate-1/2 place-items-center rounded-full bg-primary text-on-primary"
+        data-slot="time-picker-dial-indicator"
         :style="dialPosition(value)"
       >
-        <span v-if="!labels.includes(value)" class="size-1 rounded-full bg-on-primary" />
+        <span v-if="!labels.includes(value)" data-slot="time-picker-dial-tick" />
       </span>
       <span
         v-for="label in labels"
         :key="label"
-        class="absolute -translate-1/2 tabular-nums m3-body-large"
-        :class="{ 'text-on-primary': label === value }"
+        data-slot="time-picker-dial-label"
+        :data-selected="label === value || undefined"
         :style="dialPosition(label)"
       >{{ number.format(label) }}</span>
     </div>
