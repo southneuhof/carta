@@ -59,6 +59,15 @@ function contract(ui, family, variant) {
       return variant === 'error' ? node('Checkbox', { error: true }, family, { 'aria-invalid': 'true' }) : node('Checkbox')
     case 'chip':
       return variant === 'removable' ? node('Chip', { removable: true }, 'chip-remove') : node('Chip')
+    case 'context-menu':
+      return node('ContextMenu', {}, 'context-menu-trigger', { tabindex: '0' },
+        h(ui.ContextMenuTrigger, { tabIndex: 0 }, 'Actions'))
+    case 'dialog':
+    case 'popover':
+    case 'sheet': {
+      const root = base[family]
+      return node(root, {}, family + '-trigger', { 'aria-haspopup': 'dialog' }, h(ui[root + 'Trigger'], {}, 'Open'))
+    }
     case 'date-picker':
       return variant === 'modal-input'
         ? node('DatePicker', { mode: 'modal-input' }, family, { 'data-mode': 'modal-input' })
@@ -71,7 +80,8 @@ function contract(ui, family, variant) {
     case 'list-item': return node('ListItem', { variant }, family, { 'data-variant': variant })
     case 'menu':
       return variant === 'submenus' ? node('Menu', {}, 'menu-sub-trigger', {}, h(ui.MenuSub, {},
-        h(ui.MenuSubTrigger, {}, 'Options'))) : node('Menu')
+        h(ui.MenuSubTrigger, {}, 'Options')))
+        : node('Menu', {}, 'menu-trigger', { 'aria-haspopup': 'menu' }, h(ui.MenuTrigger, {}, 'Actions'))
     case 'navigation-bar':
       return node('NavigationBar', { itemLayout: variant === 'horizontal-medium' ? variant : 'vertical' },
         family, { 'data-item-layout': variant === 'horizontal-medium' ? variant : 'vertical' })
@@ -92,7 +102,12 @@ function contract(ui, family, variant) {
     case 'radio-group':
       return variant === 'error' ? node('RadioGroup', {}, 'radio-group-item', { 'aria-invalid': 'true' }, h(ui.RadioGroupItem, { error: true, value: 'item' })) : node('RadioGroup')
     case 'search-view':
-      return node('SearchView', { variant }, family, { 'data-variant': variant })
+      return node('SearchView', { variant, defaultOpen: true }, family, { 'data-variant': variant })
+    case 'select':
+      return node('Select', {}, 'select-trigger', { role: 'combobox', 'aria-haspopup': 'listbox' },
+        h(ui.SelectTrigger, { label: 'Office' }))
+    case 'tooltip':
+      return node('Tooltip', {}, 'tooltip-trigger', { type: 'button' }, h(ui.TooltipTrigger, {}, 'Help'))
     case 'slider':
       if (variant === 'centered') return node('Slider', { centered: true }, family, { 'data-centered': 'true' })
       if (variant === 'inset-icon') return node('Slider', { insetIcon: h('span', {}, 'Volume') }, 'slider-inset-icon')

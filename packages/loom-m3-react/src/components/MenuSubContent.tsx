@@ -1,22 +1,7 @@
-import { type ComponentProps, type ReactNode } from 'react'
-import '@southneuhof/loom-m3-web/styles.css'
-import { MenuContent } from './MenuContent'
-import { useWebParts } from '../lib/parts'
-export type MenuSubContentProps = Omit<ComponentProps<typeof MenuContent>, 'sub'> & {
-  children?: ReactNode
-}
-async function register() {
-  const { defineSdkSlots } = await import('@southneuhof/loom-m3-web/sdk-slots')
-  defineSdkSlots()
-}
-export function MenuSubContent({ children, ...props }: MenuSubContentProps) {
-  useWebParts(register)
+import { MenuSurface, type MenuContentProps } from './MenuContent'
 
-  return (
-    <loom-sdk-slots>
-      <MenuContent data-slot="menu-sub-content" sideOffset={2} {...props} sub>
-        {children}
-      </MenuContent>
-    </loom-sdk-slots>
-  )
+export type MenuSubContentProps = Omit<MenuContentProps, 'matchWidth'>
+
+export function MenuSubContent(props: MenuSubContentProps) {
+  return <MenuSurface data-slot="menu-sub-content" {...props} sub />
 }

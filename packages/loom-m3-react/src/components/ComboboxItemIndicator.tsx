@@ -1,21 +1,13 @@
-import { type ReactNode } from 'react'
-import { type HTMLAttributes } from '../lib/parts'
-export interface ComboboxItemIndicatorProps extends HTMLAttributes<'span', 'forceMount' | 'children'> {
-  forceMount?: boolean
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
+import { ComboboxItemIndicator as Root } from '@ui-sdk/react/combobox'
+import { Primitive, type PrimitiveOptions } from '../lib/Primitive'
+import type { HTMLAttributes } from '../lib/attributes'
 
-  children?: ReactNode
+export interface ComboboxItemIndicatorProps extends HTMLAttributes<'span'>, PrimitiveOptions {
+  forceMount?: boolean
 }
 
-export function ComboboxItemIndicator({ children, ...props }: ComboboxItemIndicatorProps) {
-  const { forceMount, ...attributes } = props
-  return (
-    <ui-combobox-item-indicator
-      {...attributes}
-      data-slot="combobox-item-indicator"
-      aria-hidden="true"
-      keep-mounted={forceMount}
-    >
-      {children}
-    </ui-combobox-item-indicator>
-  )
+export function ComboboxItemIndicator({ as = 'span', asChild, forceMount, className, children, ...props }: ComboboxItemIndicatorProps) {
+  return <Root {...props} keepMounted={forceMount} data-slot="combobox-item-indicator" aria-hidden="true"
+    className={cn(className)} render={bindings => <Primitive {...bindings} as={as} asChild={asChild}>{children}</Primitive>} />
 }

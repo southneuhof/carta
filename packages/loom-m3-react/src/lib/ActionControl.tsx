@@ -40,7 +40,6 @@ export function ActionControl({
     <Button
       {...props}
       className={cn(className)}
-      commandfor={commandFor}
       disabled={disabled}
       focusableWhenDisabled={isLink}
       type={type}
@@ -59,6 +58,7 @@ export function ActionControl({
           disableLink={disabled}
           data-tone={tone === undefined ? dataTone : action.attributes['data-tone']}
           data-slot={slotName}
+          commandFor={commandFor}
           data-m3-action={slotName}
           ref={mergeProps(bindings, { ref: readElement }).ref}
           onClickCapture={capture}

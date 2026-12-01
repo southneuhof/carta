@@ -1,14 +1,8 @@
-import { type ReactNode } from 'react'
-import { type HTMLAttributes } from '../lib/parts'
-export interface DialogHeaderProps extends HTMLAttributes<'div', 'children'> {
-  children?: ReactNode
-}
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
+import type { HTMLAttributes } from '../lib/attributes'
 
-export function DialogHeader({ children, ...props }: DialogHeaderProps) {
-  const { ...attributes } = props
-  return (
-    <div {...attributes} data-slot="dialog-header">
-      {children}
-    </div>
-  )
+export type DialogHeaderProps = HTMLAttributes<'div'>
+
+export function DialogHeader({ className, ...props }: DialogHeaderProps) {
+  return <div data-slot="dialog-header" {...props} className={cn(className)} />
 }

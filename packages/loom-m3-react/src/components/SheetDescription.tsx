@@ -1,15 +1,14 @@
-import { type ReactNode } from 'react'
-import { type HTMLAttributes } from '../lib/parts'
-export interface SheetDescriptionProps extends HTMLAttributes<'p', 'children'> {
-  children?: ReactNode
-}
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
+import { DialogDescription as Root } from '@ui-sdk/react/dialog'
+import type { HTMLAttributes } from '../lib/attributes'
+import { Primitive, type PrimitiveOptions } from '../lib/Primitive'
 
-export function SheetDescription({ children, ...props }: SheetDescriptionProps) {
+export type SheetDescriptionProps = HTMLAttributes<'p'> & PrimitiveOptions
+
+export function SheetDescription({ as = 'p', asChild, className, children, 'data-slot': slot, ...props }: SheetDescriptionProps) {
   return (
-    <ui-dialog-description as-child>
-      <p {...props} data-slot="sheet-description" data-loom-slot="sheet-description">
-        {children}
-      </p>
-    </ui-dialog-description>
+    <Root {...props} className={cn(className)} render={bindings => (
+      <Primitive {...bindings} as={as} asChild={asChild} data-slot={slot ?? 'sheet-description'}>{children}</Primitive>
+    )} />
   )
 }

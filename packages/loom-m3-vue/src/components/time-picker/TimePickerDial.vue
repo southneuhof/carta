@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import {
-  dialGeometry, dialPointerValue, dialTicks, moveTimeChoice, timeNumberFormat, timePartLimits, type HourCycle, type TimePart,
+  dialGeometry, dialPointerValueInBounds, dialTicks, moveTimeChoice, timeNumberFormat, timePartLimits, type HourCycle, type TimePart,
 } from '@southneuhof/loom-m3-core/time-picker'
 
 const props = defineProps<{
@@ -26,9 +26,8 @@ function dialPosition(value: number) {
 
 function readPointer(event: PointerEvent, face: HTMLElement) {
   const bounds = face.getBoundingClientRect()
-  const x = (event.clientX - bounds.left) / bounds.width - 0.5
-  const y = (event.clientY - bounds.top) / bounds.height - 0.5
-  const value = dialPointerValue(x, y, props.part, props.hourCycle)
+  const { clientX, clientY } = event
+  const value = dialPointerValueInBounds({ clientX, clientY, bounds, part: props.part, cycle: props.hourCycle })
   if (value === undefined) return false
   emit('select', value)
   return true

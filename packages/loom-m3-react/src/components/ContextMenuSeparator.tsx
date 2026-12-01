@@ -1,13 +1,7 @@
-import { type HTMLAttributes } from '../lib/parts'
-export interface ContextMenuSeparatorProps extends HTMLAttributes<'div'> {}
+import { MenuSeparator, type MenuSeparatorProps } from './MenuSeparator'
+
+export type ContextMenuSeparatorProps = MenuSeparatorProps
 
 export function ContextMenuSeparator(props: ContextMenuSeparatorProps) {
-  const { ...attributes } = props
-  return (
-    <ui-menu-separator
-      {...attributes}
-      data-slot="context-menu-separator"
-      data-loom-slot="context-menu-separator"
-    />
-  )
+  return <MenuSeparator {...props} data-slot="context-menu-separator" />
 }

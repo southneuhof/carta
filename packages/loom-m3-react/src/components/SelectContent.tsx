@@ -1,47 +1,34 @@
-import { type ReactNode } from 'react'
-import '@southneuhof/loom-m3-web/styles.css'
-import type { Alignment, MenuSurface, Side } from '@southneuhof/loom-m3-core/types'
-import { type HTMLAttributes, useWebParts } from '../lib/parts'
-export interface SelectContentProps extends HTMLAttributes<
-  'div',
-  'side' | 'align' | 'sideOffset' | 'alignOffset' | 'surface' | 'children'
-> {
-  side?: Side
-  align?: Alignment
-  sideOffset?: number
-  alignOffset?: number
-  surface?: MenuSurface
+import { useContext } from 'react'
+import type { MenuLayout } from '@southneuhof/loom-m3-core'
+import { animateMenuItems } from '@southneuhof/loom-m3-core'
+import { SELECT_SIDE_OFFSET, resolveMenuSurface } from '@southneuhof/loom-m3-core/contracts'
+import { SelectContent as Content } from '@ui-sdk/react/select'
+import { FloatingSurface } from '../lib/FloatingSurface'
+import type { HTMLAttributes } from '../lib/attributes'
+import { useTriggerWidth, type FloatingPositionProps } from '../lib/floating'
+import { SelectTriggerContext } from './Select'
 
-  children?: ReactNode
+export interface SelectContentProps extends HTMLAttributes<'div', 'className' | 'position'>, FloatingPositionProps {
+  layout?: MenuLayout
+  vibrant?: boolean
+  matchWidth?: boolean
+  position?: 'popper' | 'item-aligned'
 }
-async function register() {
-  const { defineMenuViewport } = await import('@southneuhof/loom-m3-web/menu-viewport')
-  defineMenuViewport()
-}
-export function SelectContent({ children, ...props }: SelectContentProps) {
-  useWebParts(register)
-  const { sideOffset = 4, alignOffset, className, style, surface = 'standard', ...attributes } = props
-  return (
-    <ui-select-content
-      {...attributes}
-      data-slot="select-content"
-      side-offset={sideOffset}
-      align-offset={alignOffset}
-      data-surface={surface}
-      className="m3-menu-motion"
-      data-menu-shadow=""
-      hidden
-    >
-      <div data-menu-reveal="">
-        <loom-menu-viewport
-          data-slot="select-viewport"
-          data-menu-surface=""
-          className={className}
-          style={style}
-        >
-          {children}
-        </loom-menu-viewport>
-      </div>
-    </ui-select-content>
-  )
+
+export function SelectContent({
+  layout = 'standard', vibrant, matchWidth, position = 'popper', side, align, sideOffset = SELECT_SIDE_OFFSET,
+  alignOffset, collisionPadding, arrowPadding, anchor, forceMount, className, style, children, onTransitionRun, ...props
+}: SelectContentProps) {
+  const trigger = useContext(SelectTriggerContext)?.trigger
+  const setContent = useTriggerWidth(anchor, trigger)
+  return <Content {...props} side={side} align={align} sideOffset={sideOffset} alignOffset={alignOffset}
+    collisionPadding={collisionPadding} arrowPadding={arrowPadding} anchor={anchor} keepMounted={forceMount}
+    alignItemWithTrigger={position === 'item-aligned'} className="m3-menu-motion" data-slot="select-content"
+    data-surface={resolveMenuSurface(layout, vibrant)} ref={setContent} data-menu-shadow="" data-match-width={matchWidth ? 'exact' : undefined}
+    onTransitionRun={event => {
+      onTransitionRun?.(event)
+      animateMenuItems(event.nativeEvent)
+    }} render={bindings => (
+      <div {...bindings}><FloatingSurface data-slot="select-viewport" style={style} className={className}>{children}</FloatingSurface></div>
+    )} />
 }

@@ -3,7 +3,6 @@ import '@southneuhof/loom-m3-core/styles/core.css'
 import * as ui from '@southneuhof/loom-m3-react'
 import { createElement, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import 'virtual:legacy-react-styles'
 import { installFixtures, renderFixtures } from './fixtures.mjs'
 
 function element(name, props, children, namedSlots = {}) {

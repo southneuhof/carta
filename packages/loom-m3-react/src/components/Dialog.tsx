@@ -1,36 +1,18 @@
-import { useRef, type ReactNode } from 'react'
-import { type HTMLAttributes, useWebParts } from '../lib/parts'
-import { isBoolean, type WebValueChangeHandler, useWebValue } from '../lib/use-web-value'
-export interface DialogProps extends HTMLAttributes<
-  'div',
-  'defaultOpen' | 'modal' | 'closeOnOutsidePress' | 'children'
-> {
-  defaultOpen?: boolean
-  open?: boolean
-  onOpenChange?: WebValueChangeHandler<boolean>
-  modal?: boolean
-  closeOnOutsidePress?: boolean
+import type { ReactNode } from 'react'
+import { Dialog as SdkDialog } from '@ui-sdk/react/dialog'
+import { ModalContext, useModal, type ModalRootProps } from '../lib/modal'
 
-  children?: ReactNode
+export interface DialogProps extends ModalRootProps {
+  children?: ReactNode | ((scope: { open: boolean; close: () => void }) => ReactNode)
 }
-async function register() {
-  await import('@ui-sdk/web/dialog')
-}
-export function Dialog({ children, ...props }: DialogProps) {
-  useWebParts(register)
-  const { defaultOpen, open, onOpenChange, modal, closeOnOutsidePress, ...attributes } = props
-  const host = useRef<HTMLElement>(null)
-  useWebValue(host, 'open', open, onOpenChange, isBoolean)
+
+export function Dialog({ children, ...options }: DialogProps) {
+  const { context, props, setOpen } = useModal(options)
   return (
-    <ui-dialog
-      {...attributes}
-      ref={host}
-      data-slot="dialog"
-      default-open={open ?? defaultOpen}
-      modal={modal?.toString()}
-      close-on-outside-press={closeOnOutsidePress?.toString()}
-    >
-      {children}
-    </ui-dialog>
+    <ModalContext.Provider value={context}>
+      <SdkDialog {...props} presentation="dialog">
+        {typeof children === 'function' ? children({ open: props.open, close: () => setOpen(false) }) : children}
+      </SdkDialog>
+    </ModalContext.Provider>
   )
 }

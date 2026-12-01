@@ -1,42 +1,32 @@
-import { type ReactNode } from 'react'
+import type { ReactNode } from 'react'
+import { check } from '@southneuhof/loom-m3-core/icons'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
+import { ComboboxItem as Root, ComboboxItemText } from '@ui-sdk/react/combobox'
+import { Icon } from '../lib/CloseIcon'
+import { Primitive, type PrimitiveOptions } from '../lib/Primitive'
+import type { HTMLAttributes } from '../lib/attributes'
+import { useOptionSelection, type OptionSelectEvent } from '../lib/option-selection'
+import { ComboboxItems, type ComboboxValue } from './Combobox'
 import { ComboboxItemIndicator } from './ComboboxItemIndicator'
-import { type HTMLAttributes, useRipple } from '../lib/parts'
-export interface ComboboxItemProps extends HTMLAttributes<
-  'div',
-  'value' | 'textValue' | 'disabled' | 'children' | 'indicator'
-> {
-  value: string
-  textValue?: string
-  disabled?: boolean
 
-  children?: ReactNode
+export interface ComboboxItemProps<T extends ComboboxValue = ComboboxValue> extends HTMLAttributes<'div', 'onSelect'>, PrimitiveOptions {
+  value: T
+  disabled?: boolean
+  textValue?: string
+  onSelect?: (event: OptionSelectEvent<T>) => void
   indicator?: ReactNode
 }
 
-export function ComboboxItem({ children, indicator, ...props }: ComboboxItemProps) {
-  useRipple()
-  const { textValue, ...attributes } = props
-  return (
-    <ui-combobox-item {...attributes} data-slot="combobox-item" label={textValue}>
-      <span data-slot="combobox-item-text">{children}</span>
+export function ComboboxItem<T extends ComboboxValue>({
+  value, textValue, onSelect, as, asChild, className, children, indicator, ...props
+}: ComboboxItemProps<T>) {
+  useOptionSelection(ComboboxItems, value, event => onSelect?.(event))
+  return <Root {...props} value={value} label={textValue} className={cn('m3-state-layer', className)} render={bindings => (
+    <Primitive {...bindings} as={as} asChild={asChild} data-slot="combobox-item">
+      <ComboboxItemText data-slot="combobox-item-text">{children}</ComboboxItemText>
       <ComboboxItemIndicator>
-        {indicator ?? (
-          <>
-            <svg
-              data-slot="combobox-item-check"
-              viewBox="0 0 24 24"
-              width="20"
-              height="20"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              aria-hidden="true"
-            >
-              <path d="m5 12 4 4 10-10" />
-            </svg>
-          </>
-        )}
+        {indicator ?? <Icon icon={check} data-slot="combobox-item-check" glyphSlot="combobox-item-check-glyph" width="20" height="20" />}
       </ComboboxItemIndicator>
-    </ui-combobox-item>
-  )
+    </Primitive>
+  )} />
 }

@@ -1,22 +1,19 @@
-import { type ComponentProps, type ReactNode } from 'react'
-import { Button } from './Button'
-import { useWebParts } from '../lib/parts'
-export type DialogCloseProps = Omit<ComponentProps<typeof Button>, 'as' | 'href'> & {
-  children?: ReactNode
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
+import { DialogClose as Root } from '@ui-sdk/react/dialog'
+import type { HTMLAttributes } from '../lib/attributes'
+import { Primitive, type PrimitiveOptions } from '../lib/Primitive'
+import { useRipple } from '../lib/useRipple'
+
+export type DialogCloseProps = HTMLAttributes<'button', 'value'> & PrimitiveOptions & {
+  value?: string
+  ariaLabel?: string
 }
-async function register() {
-  await import('@ui-sdk/web/button')
-}
-export function DialogClose({ children, ...props }: DialogCloseProps) {
-  useWebParts(register)
-  const { disabled, variant = 'text', ...attributes } = props
+
+export function DialogClose({ as = 'button', asChild, className, children, ariaLabel, 'data-slot': slot, ...props }: DialogCloseProps) {
+  useRipple()
   return (
-    <ui-dialog-close>
-      <ui-button disabled={disabled}>
-        <Button {...attributes} disabled={disabled} variant={variant}>
-          {children}
-        </Button>
-      </ui-button>
-    </ui-dialog-close>
+    <Root {...props} aria-label={ariaLabel ?? props['aria-label']} className={cn(className)} render={bindings => (
+      <Primitive {...bindings} as={as} asChild={asChild} data-slot={slot ?? 'dialog-close'}>{children}</Primitive>
+    )} />
   )
 }

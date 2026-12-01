@@ -3,14 +3,14 @@ import { Button, Tooltip, TooltipContent, TooltipTrigger } from '@southneuhof/lo
 export default function TooltipDemo({ asContents = false }: { asContents?: boolean } = {}) {
   return (
     <div className={asContents ? 'contents' : 'flex flex-wrap items-center gap-3'}>
-      <Tooltip delay={300}>
-        <TooltipTrigger>
+      <Tooltip delayDuration={300}>
+        <TooltipTrigger asChild>
           <Button variant="text">Plain tooltip</Button>
         </TooltipTrigger>
         <TooltipContent>Copy the project link</TooltipContent>
       </Tooltip>
-      <Tooltip delay={300}>
-        <TooltipTrigger>
+      <Tooltip delayDuration={300}>
+        <TooltipTrigger asChild>
           <Button variant="text">Rich tooltip</Button>
         </TooltipTrigger>
         <TooltipContent variant="rich" title="Link access">

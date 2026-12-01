@@ -1,23 +1,14 @@
-import { type ReactNode } from 'react'
-import { type HTMLAttributes } from '../lib/parts'
-export interface SheetTriggerProps extends HTMLAttributes<'button', 'children'> {
-  asChild?: boolean
-  children?: ReactNode
-}
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
+import { DialogTrigger as Root } from '@ui-sdk/react/dialog'
+import type { HTMLAttributes } from '../lib/attributes'
+import { Primitive, type PrimitiveOptions } from '../lib/Primitive'
 
-export function SheetTrigger({ children, ...props }: SheetTriggerProps) {
-  const { asChild, disabled, ...attributes } = props
+export type SheetTriggerProps = HTMLAttributes<'button'> & PrimitiveOptions
+
+export function SheetTrigger({ as = 'button', asChild, className, children, 'data-slot': slot, ...props }: SheetTriggerProps) {
   return (
-    <ui-dialog-trigger disabled={disabled}>
-      {asChild ? children : <button
-        {...attributes}
-        type="button"
-        disabled={disabled}
-        data-slot="sheet-trigger"
-        data-loom-slot="sheet-trigger"
-      >
-        {children}
-      </button>}
-    </ui-dialog-trigger>
+    <Root {...props} className={cn(className)} render={bindings => (
+      <Primitive {...bindings} as={as} asChild={asChild} data-slot={slot ?? 'sheet-trigger'}>{children}</Primitive>
+    )} />
   )
 }

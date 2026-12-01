@@ -2,7 +2,7 @@ import { useId, type ReactNode } from 'react'
 import { check, checkboxCheckMask, checkboxDash, checkboxDashMask, type SvgIcon } from '@southneuhof/loom-m3-core/icons'
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { Checkbox as SdkCheckbox, CheckboxIndicator, type CheckedState } from '@ui-sdk/react/checkbox'
-import { ControlField } from '../lib/control-field'
+import { ControlLabel } from '../lib/ControlLabel'
 import type { HTMLAttributes } from '../lib/attributes'
 import { useRipple } from '../lib/useRipple'
 
@@ -44,7 +44,7 @@ export function Checkbox({
   const uid = useId()
   const controlId = id ?? `checkbox-${uid}`
   return (
-    <ControlField name="checkbox" id={controlId} label={children ?? label}>
+    <ControlLabel name="checkbox" id={controlId} label={children ?? label}>
       <SdkCheckbox
         {...props}
         id={controlId}
@@ -72,6 +72,6 @@ export function Checkbox({
           </CheckboxIndicator>
         </span>
       </SdkCheckbox>
-    </ControlField>
+    </ControlLabel>
   )
 }

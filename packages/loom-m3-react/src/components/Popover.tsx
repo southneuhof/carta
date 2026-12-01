@@ -1,25 +1,38 @@
-import { useRef, type ReactNode } from 'react'
-import { type HTMLAttributes, useWebParts } from '../lib/parts'
-import { isBoolean, type WebValueChangeHandler, useWebValue } from '../lib/use-web-value'
-export interface PopoverProps extends HTMLAttributes<'div', 'defaultOpen' | 'modal' | 'children'> {
-  defaultOpen?: boolean
-  open?: boolean
-  onOpenChange?: WebValueChangeHandler<boolean>
-  modal?: boolean
+import { createContext, useState, type ReactNode } from 'react'
+import { createPopoverController, Popover as Root } from '@ui-sdk/react/popover'
+import { preserveOutsidePress, type FloatingInteractionProps, type FloatingReference } from '../lib/floating'
 
-  children?: ReactNode
+export interface PopoverProps {
+  open?: boolean
+  defaultOpen?: boolean
+  modal?: boolean
+  onOpenChange?: (open: boolean) => void
+  children?: ReactNode | ((scope: { close: () => void }) => ReactNode)
 }
-async function register() {
-  await import('@ui-sdk/web/popover')
-}
-export function Popover({ children, ...props }: PopoverProps) {
-  useWebParts(register)
-  const { defaultOpen, open, onOpenChange, modal, ...attributes } = props
-  const host = useRef<HTMLElement>(null)
-  useWebValue(host, 'open', open, onOpenChange, isBoolean)
+
+export const PopoverContext = createContext<{
+  trigger: HTMLElement | null
+  setTrigger: (trigger: HTMLElement | null) => void
+  anchor: FloatingReference | null
+  setAnchor: (anchor: FloatingReference | null) => void
+  setPreserve: (preserve: FloatingInteractionProps['preserveOutsideInteraction']) => void
+} | null>(null)
+
+export function Popover({ children, modal, onOpenChange, ...props }: PopoverProps) {
+  const [controller] = useState(() => createPopoverController<unknown, string>())
+  const [trigger, setTrigger] = useState<HTMLElement | null>(null)
+  const [anchor, setAnchor] = useState<FloatingReference | null>(null)
+  const [preserve, setPreserve] = useState<FloatingInteractionProps['preserveOutsideInteraction']>()
   return (
-    <ui-popover {...attributes} ref={host} data-slot="popover" default-open={open ?? defaultOpen} modal={modal?.toString()}>
-      {children}
-    </ui-popover>
+    <PopoverContext.Provider value={{ trigger, setTrigger, anchor, setAnchor, setPreserve }}>
+      <Root {...props} controller={controller} modal={preserve ? false : modal} onOpenChange={(open, details) => {
+        if (!open && preserveOutsidePress({
+          reason: details.reason === 'focus-out' ? 'outside-press' : details.reason, event: details.event, cancel: details.cancel,
+        }, preserve)) return
+        onOpenChange?.(open)
+      }}>
+        {typeof children === 'function' ? children({ close: () => controller.close() }) : children}
+      </Root>
+    </PopoverContext.Provider>
   )
 }

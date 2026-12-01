@@ -1,25 +1,23 @@
-import { type ReactNode } from 'react'
-import { type HTMLAttributes, useRipple } from '../lib/parts'
-export interface TabsTriggerProps extends HTMLAttributes<'button', 'value' | 'icon' | 'children'> {
-  value: string
+import type { ReactNode } from 'react'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
+import { TabsTab as Root } from '@ui-sdk/react/tabs'
+import { Primitive, type PrimitiveOptions } from '../lib/Primitive'
+import type { HTMLAttributes } from '../lib/attributes'
+import { useRipple } from '../lib/useRipple'
+import { tabKey, type TabValue } from './Tabs'
 
+export interface TabsTriggerProps extends HTMLAttributes<'button', 'value'>, PrimitiveOptions {
+  value: TabValue
   icon?: ReactNode
-  children?: ReactNode
 }
 
-export function TabsTrigger({ icon, children, ...props }: TabsTriggerProps) {
+export function TabsTrigger({ icon, children, value, disabled, as = 'button', asChild, className, ...props }: TabsTriggerProps) {
   useRipple()
-  const { value, disabled, ...attributes } = props
-  return (
-    <ui-tabs-tab value={value} disabled={disabled}>
-      <button {...attributes} disabled={disabled} type="button" data-slot="tabs-trigger">
-        {Boolean(icon) && (
-          <ui-tabs-tab-icon data-slot="tabs-trigger-icon" aria-hidden="true">
-            {icon}
-          </ui-tabs-tab-icon>
-        )}
-        {children}
-      </button>
-    </ui-tabs-tab>
-  )
+  return <Root {...props} value={tabKey(value)} disabled={disabled} className={cn(className)} render={(bindings, state) => (
+    <Primitive {...bindings} as={as} asChild={asChild} disabled={disabled || undefined}
+      data-slot="tabs-trigger" data-state={state.selected ? 'active' : 'inactive'}>
+      {icon != null && !asChild && as !== 'template' && <span data-slot="tabs-trigger-icon" aria-hidden="true">{icon}</span>}
+      {children}
+    </Primitive>
+  )} />
 }

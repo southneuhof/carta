@@ -93,6 +93,27 @@ export function timePartLimits(part: TimePart, cycle: HourCycle): TimeLimits {
   return cycle === 12 ? [1, 12] : [0, 23]
 }
 
+interface TimePickerEntry {
+  hour: string
+  minute: string
+  pm: boolean
+}
+
+export function formatTimePickerEntry(time: ClockTime, cycle: HourCycle): TimePickerEntry {
+  return { hour: padTimePart(displayHour(time.hour, cycle)), minute: padTimePart(time.minute), pm: time.hour >= 12 }
+}
+
+export function readTimePickerEntry(entry: TimePickerEntry, cycle: HourCycle, base: ClockTime) {
+  const hour = parseTimePart(entry.hour)
+  const minute = parseTimePart(entry.minute)
+  const [minimumHour, maximumHour] = timePartLimits('hour', cycle)
+  const [minimumMinute, maximumMinute] = timePartLimits('minute', cycle)
+  const validHour = hour >= minimumHour && hour <= maximumHour
+  const validMinute = minute >= minimumMinute && minute <= maximumMinute
+  const time = validHour && validMinute ? { ...base, hour: storedHour(hour, cycle, entry.pm), minute } : undefined
+  return { hour, minute, validHour, validMinute, time }
+}
+
 export function wheelOptions([min, max]: TimeLimits) {
   return Array.from({ length: max - min + 1 }, (_, index) => min + index)
 }
@@ -146,4 +167,16 @@ export function dialPointerValue(dx: number, dy: number, part: TimePart, cycle: 
   if (part === 'minute') return step
   if (cycle === 12) return step || 12
   return radius < 0.33 ? step + 12 : step
+}
+
+export function dialPointerValueInBounds({
+  clientX, clientY, bounds, part, cycle,
+}: {
+  clientX: number
+  clientY: number
+  bounds: { left: number; top: number; width: number; height: number }
+  part: TimePart
+  cycle: HourCycle
+}) {
+  return dialPointerValue((clientX - bounds.left) / bounds.width - 0.5, (clientY - bounds.top) / bounds.height - 0.5, part, cycle)
 }

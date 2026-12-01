@@ -4,7 +4,6 @@
   "type": "module",
   "dependencies": {
     "@southneuhof/loom-m3-core": "workspace:*",
-    "@southneuhof/loom-m3-web": "workspace:*",
     "@southneuhof/loom-m3-react": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1"
@@ -19,7 +18,7 @@
     "vite": "^8.1.4"
   },
   "scripts": {
-    "dev": "pnpm --filter '@southneuhof/loom-m3-web...' build && vite --port 5180",
+    "dev": "pnpm --filter '@southneuhof/loom-m3-core...' build && vite --port 5180",
     "build": "tsc --noEmit && vite build",
     "type-check": "tsc --noEmit",
     "preview": "vite preview --port 5180",

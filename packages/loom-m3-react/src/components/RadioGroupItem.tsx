@@ -1,7 +1,7 @@
 import { useContext, useId, type KeyboardEvent, type ReactNode } from 'react'
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { Radio } from '@ui-sdk/react/radio'
-import { ControlField } from '../lib/control-field'
+import { ControlLabel } from '../lib/ControlLabel'
 import type { HTMLAttributes } from '../lib/attributes'
 import { useRipple } from '../lib/useRipple'
 import { RadioGroupContext } from './RadioGroup'
@@ -46,7 +46,7 @@ export function RadioGroupItem({
   }
 
   return (
-    <ControlField name="radio-group" id={controlId} label={children ?? label}>
+    <ControlLabel name="radio-group" id={controlId} label={children ?? label}>
       <Radio
         {...props}
         id={controlId}
@@ -61,6 +61,6 @@ export function RadioGroupItem({
           <span data-slot="radio-group-indicator" />
         </span>
       </Radio>
-    </ControlField>
+    </ControlLabel>
   )
 }

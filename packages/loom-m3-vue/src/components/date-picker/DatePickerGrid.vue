@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { handleDatePickerChoiceKeydown } from '@southneuhof/loom-m3-core'
 import {
-  addMonths, addYears, datePickerKeyOffset, datePickerMonth, datePickerYear, datePickerYearChoices,
+  addYears, datePickerMonthChoice, datePickerMonthNumber, datePickerYear, datePickerYearChoice, datePickerYearChoices,
   formatDatePickerHeading, isDateInWeek, todayISODate, type DatePickerRange, type ISODate,
 } from '@southneuhof/loom-m3-core/date-picker'
 import {
@@ -32,15 +33,11 @@ let menuButton: HTMLButtonElement | undefined
 const today = todayISODate()
 const years = computed(() => datePickerYearChoices({ visible: props.visibleDay, current: today, min: props.min, max: props.max }))
 const visibleYear = computed(() => datePickerYear(props.visibleDay))
-const visibleMonth = computed(() => Number(props.visibleDay.slice(5, 7)))
+const visibleMonth = computed(() => datePickerMonthNumber(props.visibleDay))
 const minYear = computed(() => props.min ? datePickerYear(props.min) : 1)
 const maxYear = computed(() => props.max ? datePickerYear(props.max) : 9999)
 const monthHeading = computed(() => formatDatePickerHeading(props.visibleDay, props.locale, 'month'))
 const yearHeading = computed(() => formatDatePickerHeading(props.visibleDay, props.locale, 'year'))
-
-function monthDate(month: number) {
-  return addMonths(`${datePickerMonth(props.visibleDay)}-01`, month - visibleMonth.value)
-}
 
 async function toggleMenu(kind: DateMenu, event: Event) {
   menu.value = menu.value === kind ? undefined : kind
@@ -52,26 +49,14 @@ async function toggleMenu(kind: DateMenu, event: Event) {
 }
 
 async function choose(value: number) {
-  emit('navigate', menu.value === 'year' ? addYears(props.visibleDay, value - visibleYear.value) : monthDate(value))
+  emit('navigate', menu.value === 'year' ? datePickerYearChoice(props.visibleDay, value) : datePickerMonthChoice(props.visibleDay, value).date)
   menu.value = undefined
   await nextTick()
   menuButton?.focus()
 }
 
 function monthUnavailable(month: number) {
-  const candidate = datePickerMonth(monthDate(month))
-  return Boolean((props.min && candidate < datePickerMonth(props.min)) ||
-    (props.max && candidate > datePickerMonth(props.max)))
-}
-
-function menuKeydown(event: KeyboardEvent) {
-  const target = event.target
-  if (!(target instanceof HTMLButtonElement)) return
-  const value = Number(target.value)
-  const offset = datePickerKeyOffset(event.key, 3)
-  if (offset === undefined) return
-  event.preventDefault()
-  options.value?.querySelector<HTMLButtonElement>(`button[value="${value + offset}"]:enabled`)?.focus()
+  return datePickerMonthChoice(props.visibleDay, month, props.min, props.max).unavailable
 }
 
 useRipple()
@@ -151,7 +136,7 @@ useRipple()
     :data-slot="menu === 'year' ? 'date-picker-years' : 'date-picker-months'"
     role="group"
     :aria-label="menu === 'year' ? 'Choose year' : 'Choose month'"
-    @keydown="menuKeydown"
+    @keydown="options && handleDatePickerChoiceKeydown($event, options)"
   >
     <button
       v-for="option in menu === 'year' ? years : 12"
@@ -163,7 +148,7 @@ useRipple()
       :aria-pressed="option === (menu === 'year' ? visibleYear : visibleMonth)"
       :tabindex="option === (menu === 'year' ? visibleYear : visibleMonth) ? 0 : -1"
       @click="choose(option)"
-    >{{ menu === 'year' ? option.toLocaleString(locale, { useGrouping: false }) : formatDatePickerHeading(monthDate(option), locale, 'month') }}</button>
+    >{{ menu === 'year' ? option.toLocaleString(locale, { useGrouping: false }) : formatDatePickerHeading(datePickerMonthChoice(visibleDay, option).date, locale, 'month') }}</button>
   </div>
   <div v-else data-slot="date-picker-grids" :data-multi-month="multiMonth || undefined">
     <CalendarGrid

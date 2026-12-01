@@ -1,22 +1,12 @@
-import { type ComponentProps, type ReactNode } from 'react'
-import '@southneuhof/loom-m3-web/styles.css'
-import { Menu } from './Menu'
-import { useWebParts } from '../lib/parts'
-export interface ContextMenuProps extends ComponentProps<typeof Menu> {
-  children?: ReactNode
+import { createContext } from 'react'
+import { Menu, type MenuProps } from './Menu'
+
+export interface ContextMenuProps extends MenuProps {
+  pressOpenDelay?: number
 }
-async function register() {
-  const { defineSdkSlots } = await import('@southneuhof/loom-m3-web/sdk-slots')
-  defineSdkSlots()
-}
-export function ContextMenu({ children, ...props }: ContextMenuProps) {
-  useWebParts(register)
-  const { ...attributes } = props
-  return (
-    <loom-sdk-slots>
-      <Menu {...attributes} data-slot="context-menu">
-        {children}
-      </Menu>
-    </loom-sdk-slots>
-  )
+
+export const ContextMenuDelay = createContext<number | undefined>(undefined)
+
+export function ContextMenu({ pressOpenDelay = 700, ...props }: ContextMenuProps) {
+  return <ContextMenuDelay.Provider value={pressOpenDelay}><Menu {...props} /></ContextMenuDelay.Provider>
 }

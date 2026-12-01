@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 type FieldName = 'checkbox' | 'radio-group' | 'switch'
 
-export function ControlField({ name, id, label, children }: {
+export function ControlLabel({ name, id, label, children }: {
   name: FieldName
   id: string
   label?: ReactNode

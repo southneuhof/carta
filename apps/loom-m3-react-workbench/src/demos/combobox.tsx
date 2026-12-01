@@ -10,14 +10,15 @@ import {
   ComboboxInput,
   ComboboxItem,
   ComboboxTrigger,
+  type ComboboxItemProps,
 } from '@southneuhof/loom-m3-react'
 
 export default function ComboboxDemo() {
   const cities = ['Barcelona', 'Berlin', 'Copenhagen', 'Lisbon', 'Oslo', 'Stockholm']
   const [selectedCities, setSelectedCities] = useState<string[]>(['Berlin'])
 
-  function updateCities(value: string | string[] | null) {
-    if (Array.isArray(value)) setSelectedCities(value)
+  function updateCities(value: ComboboxItemProps['value'] | ComboboxItemProps['value'][]) {
+    if (Array.isArray(value)) setSelectedCities(value.filter(city => typeof city === 'string'))
   }
 
   return (

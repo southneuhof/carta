@@ -1,22 +1,16 @@
-import { type ComponentProps, type ReactNode } from 'react'
-import { Button } from './Button'
-import { useWebParts } from '../lib/parts'
-export type PopoverTriggerProps = Omit<ComponentProps<typeof Button>, 'as' | 'href'> & {
-  children?: ReactNode
-}
-async function register() {
-  await import('@ui-sdk/web/button')
-}
-export function PopoverTrigger({ children, ...props }: PopoverTriggerProps) {
-  useWebParts(register)
-  const { disabled, ...attributes } = props
-  return (
-    <ui-popover-trigger>
-      <ui-button disabled={disabled}>
-        <Button {...attributes} disabled={disabled}>
-          {children}
-        </Button>
-      </ui-button>
-    </ui-popover-trigger>
-  )
+import { useContext } from 'react'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
+import { PopoverTrigger as Root } from '@ui-sdk/react/popover'
+import { Primitive, type PrimitiveOptions } from '../lib/Primitive'
+import type { HTMLAttributes } from '../lib/attributes'
+import { PopoverContext } from './Popover'
+
+export type PopoverTriggerProps = HTMLAttributes<'button'> & PrimitiveOptions
+
+export function PopoverTrigger({ as = 'button', asChild, children, className, 'data-slot': slot, ...props }: PopoverTriggerProps) {
+  const setTrigger = useContext(PopoverContext)?.setTrigger
+  return <Root {...props} ref={setTrigger} className={cn(className)} render={(bindings, state) => (
+    <Primitive {...bindings} as={as} asChild={asChild} data-slot={slot ?? 'popover-trigger'}
+      data-state={state.open ? 'open' : 'closed'}>{children}</Primitive>
+  )} />
 }

@@ -1,13 +1,12 @@
-import { type ReactNode } from 'react'
-import { type HTMLAttributes } from '../lib/parts'
-export interface ComboboxLabelProps extends HTMLAttributes<'div', 'children'> {
-  children?: ReactNode
-}
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
+import { ComboboxGroupLabel as Root } from '@ui-sdk/react/combobox'
+import { Primitive, type PrimitiveOptions } from '../lib/Primitive'
+import type { HTMLAttributes } from '../lib/attributes'
 
-export function ComboboxLabel({ children, ...props }: ComboboxLabelProps) {
-  return (
-    <ui-combobox-group-label {...props} data-slot="combobox-label" data-loom-slot="combobox-label">
-      {children}
-    </ui-combobox-group-label>
-  )
+export type ComboboxLabelProps = HTMLAttributes<'div'> & PrimitiveOptions
+
+export function ComboboxLabel({ as, asChild, className, children, ...props }: ComboboxLabelProps) {
+  return <Root {...props} className={cn(className)} data-slot="combobox-label" render={bindings => (
+    <Primitive {...bindings} as={as} asChild={asChild} data-slot="combobox-label">{children}</Primitive>
+  )}>{children}</Root>
 }

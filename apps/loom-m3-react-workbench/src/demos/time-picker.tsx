@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button, TimePicker, TimePickerDialog } from '@southneuhof/loom-m3-react'
+import { Button, DialogTrigger, TimePicker, TimePickerDialog } from '@southneuhof/loom-m3-react'
 
 export default function TimePickerDemo() {
   const [dialTime, setDialTime] = useState<string | undefined>('14:30:15')
@@ -12,7 +12,7 @@ export default function TimePickerDemo() {
           modelValue={dialTime}
           onValueChange={setDialTime}
           hourCycle={24}
-          trigger={<Button variant="outlined">Choose time</Button>}
+          trigger={<DialogTrigger asChild><Button variant="outlined">Choose time</Button></DialogTrigger>}
         />
         <output className="m3-body-medium tabular-nums" aria-label="Confirmed dial time">
           {dialTime}

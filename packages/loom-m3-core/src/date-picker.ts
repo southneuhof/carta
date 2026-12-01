@@ -1,4 +1,4 @@
-import { clampDate, daysBetween, firstDayOfWeek, formatDate, isISODate, startOfWeek, endOfWeek, weekday, type ISODate } from '@ui-sdk/core/date'
+import { addMonths, addYears, clampDate, daysBetween, firstDayOfWeek, formatDate, isISODate, startOfWeek, endOfWeek, weekday, type ISODate } from '@ui-sdk/core/date'
 import type { DatePickerMode, DateSelection } from './types.js'
 
 export { addDays, addMonths, addYears, isISODate, todayDate as todayISODate, type ISODate } from '@ui-sdk/core/date'
@@ -32,6 +32,27 @@ export function datePickerMonth(date: ISODate) {
 
 export function datePickerYear(date: ISODate) {
   return Number(date.slice(0, 4))
+}
+
+export function datePickerMonthNumber(date: ISODate) {
+  return Number(date.slice(5, 7))
+}
+
+export function datePickerMonthChoice(visible: ISODate, month: number, min?: ISODate, max?: ISODate) {
+  const date = addMonths(`${datePickerMonth(visible)}-01`, month - datePickerMonthNumber(visible))
+  const candidate = datePickerMonth(date)
+  const unavailable = Boolean((min && candidate < datePickerMonth(min)) || (max && candidate > datePickerMonth(max)))
+  return { date, unavailable }
+}
+
+export function datePickerYearChoice(visible: ISODate, year: number) {
+  return addYears(visible, year - datePickerYear(visible))
+}
+
+export function datePickerFieldDefaults(selection: DateSelection) {
+  return selection === 'date'
+    ? { label: 'Select date', placeholder: 'YYYY-MM-DD' }
+    : { label: 'Select date range', placeholder: 'YYYY-MM-DD – YYYY-MM-DD' }
 }
 
 export function datePickerYearChoices(
@@ -110,8 +131,8 @@ export function normalizeDatePickerValue(
   if (withinDateBounds(end, min, max) && compareISODate(end, start) >= 0) return [start, end]
 }
 
-export function parseDatePickerInput(text: string, constraints: DatePickerConstraints): DatePickerValue | null | undefined {
-  const trimmed = text.trim()
+export function parseDatePickerInput(text: string, constraints: DatePickerConstraints, end?: string): DatePickerValue | null | undefined {
+  const trimmed = end?.trim() ? dateFieldValue([text.trim(), end.trim()]) : text.trim()
   const values = trimmed.split(/\s*[–—]\s*|\s+-\s+/)
   return normalizeDatePickerValue(values.length === 1 ? trimmed : values, constraints)
 }

@@ -1,4 +1,5 @@
 import {
+  Button,
   Dialog,
   DialogClose,
   DialogContent,
@@ -17,8 +18,8 @@ export default function DialogDemo({ asContents = false }: { asContents?: boolea
     <div className={asContents ? 'contents' : 'flex flex-wrap items-center gap-3'}>
       {dialogVariants.map(variant => (
         <Dialog key={variant}>
-          <DialogTrigger variant="tonal" className="capitalize">
-            {variant} dialog
+          <DialogTrigger asChild>
+            <Button variant="tonal" className="capitalize">{variant} dialog</Button>
           </DialogTrigger>
           <DialogContent variant={variant} showClose className={cn(variant === 'fullscreen' && 'gap-4 p-6')}>
             <DialogHeader>
@@ -30,7 +31,7 @@ export default function DialogDemo({ asContents = false }: { asContents?: boolea
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
-              <DialogClose variant="filled">Done</DialogClose>
+              <DialogClose asChild><Button>Done</Button></DialogClose>
             </DialogFooter>
           </DialogContent>
         </Dialog>

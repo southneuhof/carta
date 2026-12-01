@@ -1,41 +1,52 @@
-import { type ReactNode } from 'react'
-import '@southneuhof/loom-m3-web/styles.css'
-import type { Alignment, Side } from '@southneuhof/loom-m3-core/types'
-import { type HTMLAttributes, useWebParts } from '../lib/parts'
-export interface PopoverContentProps extends HTMLAttributes<
-  'div',
-  'side' | 'align' | 'sideOffset' | 'alignOffset' | 'children'
-> {
-  side?: Side
-  align?: Alignment
-  sideOffset?: number
-  alignOffset?: number
+import { useContext, useLayoutEffect, useState } from 'react'
+import { animateMenuItems } from '@southneuhof/loom-m3-core'
+import { POPOVER_SIDE_OFFSET } from '@southneuhof/loom-m3-core/contracts'
+import { PopoverContent as Content } from '@ui-sdk/react/popover'
+import { FloatingSurface } from '../lib/FloatingSurface'
+import { floatingContainer, useTriggerWidth, type FloatingInteractionProps, type FloatingPositionProps } from '../lib/floating'
+import type { HTMLAttributes } from '../lib/attributes'
+import type { ModalTeleport } from '../lib/modal'
+import { PopoverContext } from './Popover'
 
-  children?: ReactNode
+export interface PopoverContentProps extends HTMLAttributes<'div', 'className'>, FloatingPositionProps, FloatingInteractionProps {
+  matchWidth?: boolean
+  vibrant?: boolean
+  teleport?: ModalTeleport
 }
 
-async function register() {
-  const { defineMenuViewport } = await import('@southneuhof/loom-m3-web/menu-viewport')
-  defineMenuViewport()
-}
+export function PopoverContent({
+  side = 'bottom', align = 'center', sideOffset = POPOVER_SIDE_OFFSET, alignOffset, collisionPadding, arrowPadding,
+  anchor, forceMount, matchWidth, vibrant, teleport = true, autoFocusOnOpen = true, restoreFocusOnClose = true,
+  preserveOutsideInteraction, className, style, children, 'data-slot': slot, onTransitionRun, ...props
+}: PopoverContentProps) {
+  const context = useContext(PopoverContext)
+  const setPreserve = context?.setPreserve
+  const reference = anchor ?? context?.anchor
+  const setContent = useTriggerWidth(reference, context?.trigger)
+  const [local, setLocal] = useState<HTMLSpanElement | null>(null)
+  useLayoutEffect(() => {
+    setPreserve?.(preserveOutsideInteraction)
+    return () => setPreserve?.(undefined)
+  }, [setPreserve, preserveOutsideInteraction])
 
-export function PopoverContent({ children, ...props }: PopoverContentProps) {
-  useWebParts(register)
-  const { sideOffset = 4, alignOffset, className, style, ...attributes } = props
   return (
-    <ui-popover-content
-      {...attributes}
-      data-slot="popover-content"
-      side-offset={sideOffset}
-      align-offset={alignOffset}
-      data-menu-shadow=""
-      hidden
-    >
-      <div data-menu-reveal="">
-        <loom-menu-viewport data-menu-surface="" className={className} style={style}>
-          {children}
-        </loom-menu-viewport>
-      </div>
-    </ui-popover-content>
+    <>
+      {teleport === false && <span ref={setLocal} style={{ display: 'contents' }} />}
+      {(teleport !== false || local) && (
+        <Content {...props} ref={setContent} anchor={reference} container={floatingContainer(teleport, local)}
+          align={align} side={side} sideOffset={sideOffset} alignOffset={alignOffset} collisionPadding={collisionPadding}
+          arrowPadding={arrowPadding} keepMounted={forceMount} initialFocus={autoFocusOnOpen ? 'auto' : 'none'}
+          finalFocus={restoreFocusOnClose ? undefined : 'none'} data-slot={slot ?? 'popover-content'} data-menu-shadow=""
+          data-surface={vibrant ? 'vibrant' : 'standard'} data-match-width={matchWidth || undefined}
+          className="m3-menu-motion" onTransitionRun={event => {
+            onTransitionRun?.(event)
+            animateMenuItems(event.nativeEvent)
+          }} render={bindings => (
+            <div {...bindings} aria-labelledby={props['aria-label'] != null ? props['aria-labelledby'] : bindings['aria-labelledby']}>
+              <FloatingSurface style={style} className={className}>{children}</FloatingSurface>
+            </div>
+          )} />
+      )}
+    </>
   )
 }

@@ -3,7 +3,6 @@
 @source "../../../packages/loom-m3-react/src";
 @import "@southneuhof/loom-m3-core/styles/tailwind.css";
 @import "@southneuhof/loom-m3-core/styles/semantic-extension.css";
-@import "@southneuhof/loom-m3-web/styles.css";
 
 @layer base {
   :root {

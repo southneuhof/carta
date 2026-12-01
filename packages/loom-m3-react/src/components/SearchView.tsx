@@ -1,31 +1,25 @@
-import { useId, type ReactNode, type MouseEvent } from 'react'
-import '@southneuhof/loom-m3-web/styles.css'
-import type { SearchViewVariant } from '@southneuhof/loom-m3-core'
-import { PopoverContent } from './PopoverContent'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { animateMenuItems, bindDockedSearch, isDockedSearchInteraction, type SearchViewVariant } from '@southneuhof/loom-m3-core'
+import { POPOVER_SIDE_OFFSET } from '@southneuhof/loom-m3-core/contracts'
+import { shouldPreventSearchTriggerLink } from '@southneuhof/loom-m3-core/dom/search-bar'
+import { arrowBack, search as searchIcon } from '@southneuhof/loom-m3-core/icons'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
+import { Dialog, DialogClose, DialogContent, DialogTrigger } from '@ui-sdk/react/dialog'
+import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from '@ui-sdk/react/popover'
+import { mergeProps } from '@ui-sdk/react/primitive'
+import { Icon } from '../lib/CloseIcon'
+import { FloatingSurface } from '../lib/FloatingSurface'
+import { Primitive } from '../lib/Primitive'
+import type { HTMLAttributes } from '../lib/attributes'
+import { useRipple } from '../lib/useRipple'
+import { useValue } from '../lib/useValue'
 import { SearchBar } from './SearchBar'
-import { type HTMLAttributes, useRipple, useWebParts } from '../lib/parts'
-export interface SearchViewProps extends HTMLAttributes<
-  'div',
-  | 'variant'
-  | 'defaultOpen'
-  | 'placeholder'
-  | 'ariaLabel'
-  | 'triggerLabel'
-  | 'closeLabel'
-  | 'clearable'
-  | 'disabled'
-  | 'name'
-  | 'value'
-  | 'form'
-  | 'required'
-  | 'trigger'
-  | 'trailing'
-  | 'clearIcon'
-  | 'onSubmit'
-  | 'children'
-> {
+
+export interface SearchViewProps extends HTMLAttributes<'div', 'onSubmit' | 'children' | 'defaultValue'> {
   variant?: SearchViewVariant
+  open?: boolean
   defaultOpen?: boolean
+  onOpenChange?: (open: boolean) => void
   placeholder?: string
   ariaLabel?: string
   triggerLabel?: string
@@ -35,199 +29,97 @@ export interface SearchViewProps extends HTMLAttributes<
   name?: string
   value?: string
   modelValue?: string
+  defaultValue?: string
   onValueChange?: (value: string) => void
   onSubmit?: (value: string) => void
   onClear?: () => void
   search?: ReactNode
   form?: string
   required?: boolean
-
   trigger?: ReactNode
   trailing?: ReactNode
   clearIcon?: ReactNode
-  children?: ReactNode
+  children?: ReactNode | ((scope: { query: string }) => ReactNode)
 }
-async function register() {
-  await Promise.all([
-    import('@southneuhof/loom-m3-web/sdk-slots').then(({ defineSdkSlots }) => defineSdkSlots()),
-    import('@ui-sdk/web/dialog'),
-    import('@southneuhof/loom-m3-web/search-view').then(({ defineDockedSearch }) => defineDockedSearch()),
-  ])
-}
-export function SearchView({ trigger, trailing, clearIcon, children, ...props }: SearchViewProps) {
-  const reactId = useId()
-  useRipple()
-  useWebParts(register)
-  const {
-    variant = 'docked',
-    defaultOpen,
-    placeholder = 'Search',
-    ariaLabel = 'Search',
-    triggerLabel = 'Search',
-    closeLabel = 'Close search',
-    clearable = true,
-    disabled,
-    name,
-    value,
-    modelValue,
-    onValueChange,
-    onSubmit,
-    onClear,
-    search,
-    form,
-    required,
-    className,
-    style,
-    'aria-label': ariaLabelAttribute,
-    'aria-labelledby': labelledBy,
-    ...attributes
-  } = props
+
+export function SearchView({
+  trigger, trailing, clearIcon, children, variant = 'docked', open, defaultOpen = false, onOpenChange, placeholder = 'Search',
+  ariaLabel = 'Search', triggerLabel = 'Search', closeLabel = 'Close search', clearable = true, disabled, name, value,
+  modelValue, defaultValue = '', onValueChange, onSubmit, onClear, search, form, required, className, style, id, onTransitionRun,
+  'aria-label': ariaLabelAttribute, 'aria-labelledby': labelledBy, ...props
+}: SearchViewProps) {
+  const uid = useId()
   const docked = variant === 'docked'
-  const inlineDocked = docked && !trigger
-  const anchorId = `m3-search-anchor-${reactId.replace(/[^a-zA-Z0-9_-]/g, '')}`
-  const resultsId = `${anchorId}-results`
-  const Root = docked ? 'ui-popover' : 'ui-dialog'
-  const Trigger = docked ? 'ui-popover-trigger' : 'ui-dialog-trigger'
-  const Content = docked ? PopoverContent : 'ui-dialog-content'
-  const Close = docked ? 'ui-popover-close' : 'ui-dialog-close'
+  const inline = docked && trigger == null
+  const anchorId = `m3-search-anchor-${uid.replace(/[^a-zA-Z0-9_-]/g, '')}`
+  const resultsId = id ?? `${anchorId}-results`
+  const [anchor, setAnchor] = useState<HTMLDivElement | null>(null)
+  const [shown, setOpen] = useValue(open, defaultOpen, onOpenChange)
+  const [query, setQuery] = useValue(modelValue ?? value, defaultValue, onValueChange)
+  const Root = docked ? Popover : Dialog
+  const Trigger = docked ? PopoverTrigger : DialogTrigger
+  const Content = docked ? PopoverContent : DialogContent
+  const Close = docked ? PopoverClose : DialogClose
   const label = ariaLabelAttribute ?? ariaLabel
-  const labelId = labelledBy ?? `m3-search-view-${reactId}`
-  function preventFallback(event: MouseEvent) {
-    if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
-    if (event.target instanceof Element && event.target.closest('a[href]')) event.preventDefault()
-  }
-  const searchField = search ?? (
-    <SearchBar
-        placeholder={placeholder}
-        ariaLabel={label}
-      aria-controls={inlineDocked ? resultsId : undefined}
-        clearable={clearable}
-        disabled={disabled}
-        name={name}
-        value={value}
-        modelValue={modelValue}
-        onValueChange={onValueChange}
-        onSubmit={onSubmit}
-        onClear={onClear}
-        form={form}
-        required={required}
-        trailing={trailing}
-        clearIcon={clearIcon}
-      />
-  )
-  const closeButton = (
-    <button
-        type="button"
-      data-search-view-dismiss={inlineDocked ? '' : undefined}
-        data-slot="search-view-close"
-        data-m3-action="search-view-close"
-        className="m3-state-layer m3-focus-ring"
-        aria-label={closeLabel}
-      >
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path
-            d="m12 5-7 7 7 7M5 12h14"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </button>
-  )
+  useRipple()
+
+  const updateOpen = useRef(setOpen)
+  useLayoutEffect(() => { updateOpen.current = setOpen }, [setOpen])
+  useEffect(() => {
+    if (anchor) return bindDockedSearch(anchor, next => updateOpen.current(next))
+  }, [anchor])
+
+  const field = search ?? <SearchBar placeholder={placeholder} ariaLabel={label} aria-controls={inline ? resultsId : undefined}
+    clearable={clearable} disabled={disabled} name={name} modelValue={query} onValueChange={setQuery} onSubmit={onSubmit}
+    onClear={onClear} form={form} required={required} trailing={trailing} clearIcon={clearIcon} />
+  const closeButton = <button type="button" data-search-view-dismiss={inline ? '' : undefined} data-slot="search-view-close"
+    data-m3-action="search-view-close" className="m3-state-layer m3-focus-ring" aria-label={closeLabel}>
+    <Icon icon={arrowBack} width="24" height="24" aria-hidden="true" />
+  </button>
+
   return (
-    <loom-sdk-slots>
-      <Root default-open={defaultOpen}>
-        {inlineDocked ? (
-          <loom-docked-search id={anchorId} data-search-anchor="" data-search-open={defaultOpen ? '' : undefined}>
-            {searchField}
-            {closeButton}
-          </loom-docked-search>
-        ) : (
-          <Trigger
-            disabled={disabled}
-            data-search-view-trigger=""
-            onClick={preventFallback}
-          >
-            {trigger ?? (
-              <>
-                <button
-                  type="button"
-                  data-slot="search-view-trigger"
-                  data-m3-action="search-view-trigger"
-                  className="m3-state-layer m3-focus-ring"
-                  disabled={disabled}
-                >
-                  <svg
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    aria-hidden="true"
-                  >
-                    <circle
-                      cx="10.5"
-                      cy="10.5"
-                      r="5.5"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    />
-                    <path
-                      d="m15 15 5 5"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                  {triggerLabel}
-                </button>
-              </>
-            )}
-          </Trigger>
-        )}
-        <Content
-          {...attributes}
-          {...(inlineDocked ? { id: resultsId, anchor: '#' + anchorId } : {})}
-          data-slot={docked ? 'popover-content' : 'dialog-content'}
-          data-variant={docked ? undefined : 'fullscreen'}
-          data-search-view-frame={variant}
-          data-search-view-inline={inlineDocked ? '' : undefined}
-          aria-label={label}
-          aria-labelledby={labelId}
-          align={docked ? 'start' : undefined}
-          side-offset={docked ? 4 : undefined}
-          initial-focus={inlineDocked ? 'none' : '[data-slot="search-bar-input"]'}
-          final-focus={inlineDocked ? 'none' : 'trigger'}
-          keep-mounted
-          hidden
-        >
-          <div
-            data-slot="search-view"
-            data-variant={variant}
-            className={className}
-            style={style}
-          >
-            {!labelledBy && <span id={labelId} hidden>{label}</span>}
-            {!inlineDocked && <div data-slot="search-view-header">
-              <Close>
-                {closeButton}
-              </Close>
-              {searchField}
+    <Root open={shown} modal={!docked} closeOnOutsidePress
+      onOpenChange={(next, details) => {
+        if (!next && inline && isDockedSearchInteraction(anchor, details.reason, details.event)) details.cancel()
+        else setOpen(next)
+      }}>
+      {inline ? <div id={anchorId} ref={setAnchor} data-search-anchor="" data-search-open={shown || undefined}>
+        {field}{closeButton}
+      </div> : (
+        <Trigger disabled={disabled} render={bindings => (
+          <Primitive {...bindings} as="button" asChild={trigger != null}
+            data-slot={trigger == null ? 'search-view-trigger' : undefined}
+            data-m3-action={trigger == null ? 'search-view-trigger' : undefined}
+            className={trigger == null ? 'm3-state-layer m3-focus-ring' : undefined}
+            onClick={(event: React.MouseEvent) => {
+              const preventLink = shouldPreventSearchTriggerLink(event.nativeEvent)
+              bindings.onClick?.(event)
+              if (preventLink) event.preventDefault()
+            }}>
+            {trigger ?? <><Icon icon={searchIcon} width="24" height="24" aria-hidden="true" />{triggerLabel}</>}
+          </Primitive>
+        )} />
+      )}
+      <Content {...props} {...(docked ? { align: 'start', sideOffset: POPOVER_SIDE_OFFSET, anchor: inline ? anchor : undefined } : {})}
+        id={inline ? resultsId : id} initialFocus={inline ? 'none' : '[data-slot="search-bar-input"]'}
+        finalFocus={inline ? 'none' : 'trigger'} aria-label={label} aria-labelledby={labelledBy}
+        onTransitionRun={event => {
+          onTransitionRun?.(event)
+          if (docked) animateMenuItems(event.nativeEvent)
+        }} render={(bindings: Record<string, unknown>) => {
+          const view = <div data-slot="search-view" data-variant={variant} className={cn(className)} style={docked ? style : undefined}>
+            {!inline && <div data-slot="search-view-header">
+              <Close render={(closeBindings: Record<string, unknown>) => <Primitive {...closeBindings} asChild>{closeButton}</Primitive>} />
+              {field}
             </div>}
-            {Boolean(children) && (
-              <div data-slot="search-view-results">
-                {children}
-              </div>
-            )}
+            {children != null && <div data-slot="search-view-results">{typeof children === 'function' ? children({ query }) : children}</div>}
           </div>
-        </Content>
-      </Root>
-    </loom-sdk-slots>
+
+          return docked ? <div {...bindings} aria-label={label} aria-labelledby={labelledBy} data-slot="popover-content"
+            data-menu-shadow="" data-search-view-frame="docked" data-search-view-inline={inline || undefined}>
+            <FloatingSurface>{view}</FloatingSurface>
+          </div> : <Primitive {...mergeProps(bindings, { style })} asChild aria-label={label} aria-labelledby={labelledBy}>{view}</Primitive>
+        }} />
+    </Root>
   )
 }

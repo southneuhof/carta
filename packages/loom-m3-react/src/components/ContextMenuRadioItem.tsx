@@ -1,43 +1,30 @@
-import { type ComponentProps, type ReactNode } from 'react'
-import { MenuItem } from './MenuItem'
-import { useRipple } from '../lib/parts'
-export interface ContextMenuRadioItemProps extends Omit<ComponentProps<typeof MenuItem>, 'data-slot'> {
-  value: string
+import { useContext, type ContextType, type ReactNode } from 'react'
+import { check } from '@southneuhof/loom-m3-core/icons'
+import { Icon } from '../lib/CloseIcon'
+import { MenuRadioContext } from './ContextMenuRadioGroup'
+import { MenuItem, type MenuItemProps } from './MenuItem'
 
-  leading?: ReactNode
-  children?: ReactNode
-  trailing?: ReactNode
+export interface ContextMenuRadioItemProps extends Omit<MenuItemProps, 'value'> {
+  value: NonNullable<ContextType<typeof MenuRadioContext>>['value']
   indicator?: ReactNode
 }
 
 export function ContextMenuRadioItem({
-  leading,
-  children,
-  trailing,
-  indicator,
-  ...props
+  value, as, asChild, children, trailing, indicator, onSelect, 'data-slot': slot = 'context-menu-radio-item', ...props
 }: ContextMenuRadioItemProps) {
-  useRipple()
-  const { 'data-slot': slot = 'context-menu-radio-item', onSelect, closeOnSelect = true, textValue, ...attributes } = props
+  const group = useContext(MenuRadioContext)
+  const checked = group?.value === value
   return (
-    <ui-menu-radio-item
-      {...attributes}
-      data-slot={slot}
-      data-loom-slot={slot}
-      label={textValue}
-      onselect={onSelect}
-      close-on-select={closeOnSelect?.toString()}
-    >
-      {Boolean(leading) && <span data-slot={slot + '-leading'}>{leading}</span>}
-      {children}
-      {Boolean(trailing) && <span data-slot={slot + '-trailing'}>{trailing}</span>}
-      <ui-menu-item-indicator
-        data-slot={slot + '-indicator'}
-        data-loom-slot={slot + '-indicator'}
-        aria-hidden="true"
-      >
-        {indicator ?? <>✓</>}
-      </ui-menu-item-indicator>
-    </ui-menu-radio-item>
+    <MenuItem {...props} as={as} asChild={asChild} data-slot={slot} role="menuitemradio" aria-checked={checked}
+      data-state={checked ? 'checked' : 'unchecked'} onSelect={event => {
+        onSelect?.(event)
+        group?.select(value)
+      }}>
+      {asChild || as === 'template' ? children : <>
+        {children}
+        {trailing != null && <span data-slot={slot + '-trailing'}>{trailing}</span>}
+        {checked && <span data-slot={slot + '-indicator'} aria-hidden="true">{indicator ?? <Icon icon={check} width="24" height="24" />}</span>}
+      </>}
+    </MenuItem>
   )
 }

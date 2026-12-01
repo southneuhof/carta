@@ -15,7 +15,7 @@ export interface TimePickerProps {
 <script setup lang="ts">
 import { timePickerMode } from '@southneuhof/loom-m3-core/icons'
 import {
-  displayHour, formatTime, padTimePart, parseTime, parseTimePart, resolveHourCycle, resolveTimeLocale, storedHour,
+  displayHour, formatTime, formatTimePickerEntry, padTimePart, parseTime, readTimePickerEntry, resolveHourCycle, resolveTimeLocale, storedHour,
   timeDigitNormalizer, timeNumberFormat, timePartLimits, timePeriodLabels, type ClockTime, type TimePart,
 } from '@southneuhof/loom-m3-core/time-picker'
 import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue'
@@ -58,26 +58,18 @@ const minuteSelection = computed({
 })
 const pm = computed(() => mode.value === 'input' ? entry.value.pm : time.value.hour >= 12)
 
-const entryHour = computed(() => parseTimePart(entry.value.hour))
-const entryMinute = computed(() => parseTimePart(entry.value.minute))
-const validHour = computed(() => entryHour.value >= minimumHour.value && entryHour.value <= maximumHour.value)
-const validMinute = computed(() => entryMinute.value >= 0 && entryMinute.value <= 59)
-const isValid = computed(() => mode.value !== 'input' || validHour.value && validMinute.value)
+const entryState = computed(() => readTimePickerEntry(entry.value, hourCycle.value, time.value))
+const validHour = computed(() => entryState.value.validHour)
+const validMinute = computed(() => entryState.value.validMinute)
+const isValid = computed(() => mode.value !== 'input' || entryState.value.time !== undefined)
 
 function update(change: Partial<ClockTime>) {
   modelValue.value = formatTime({ ...time.value, ...change })
 }
 
-function textTime(): ClockTime {
-  return {
-    ...time.value,
-    hour: storedHour(entryHour.value, hourCycle.value, entry.value.pm),
-    minute: entryMinute.value,
-  }
-}
-
 function publishEntry() {
-  if (validHour.value && validMinute.value) modelValue.value = formatTime(textTime())
+  const candidate = entryState.value.time
+  if (candidate) modelValue.value = formatTime(candidate)
 }
 
 function editEntry(field: TimePart, event: Event) {
@@ -90,8 +82,8 @@ function editEntry(field: TimePart, event: Event) {
 }
 
 function padEntry(field: TimePart) {
-  if (field === 'hour' && validHour.value) entry.value.hour = padTimePart(entryHour.value)
-  if (field === 'minute' && validMinute.value) entry.value.minute = padTimePart(entryMinute.value)
+  if (field === 'hour' && validHour.value) entry.value.hour = padTimePart(entryState.value.hour)
+  if (field === 'minute' && validMinute.value) entry.value.minute = padTimePart(entryState.value.minute)
 }
 
 function selectPeriod(value: boolean) {
@@ -124,8 +116,8 @@ watch([time, hourCycle, mode], ([next, nextCycle, nextMode], previous) => {
   if (nextMode !== 'input') visualMode.value = nextMode
   if (nextMode === 'dial' && previous?.[2] !== nextMode) part.value = 'hour'
   if (previous?.[2] === 'input' && nextMode === 'input' && previous[1] === nextCycle &&
-    validHour.value && validMinute.value && formatTime(textTime()) === formatTime(next)) return
-  entry.value = { hour: padTimePart(displayHour(next.hour, nextCycle)), minute: padTimePart(next.minute), pm: next.hour >= 12 }
+    entryState.value.time && formatTime(entryState.value.time) === formatTime(next)) return
+  entry.value = formatTimePickerEntry(next, nextCycle)
 }, { immediate: true })
 
 watch(isValid, value => emit('update:valid', value), { immediate: true })

@@ -1,14 +1,8 @@
-import { type ReactNode } from 'react'
-import { type HTMLAttributes } from '../lib/parts'
-export interface DialogFooterProps extends HTMLAttributes<'div', 'children'> {
-  children?: ReactNode
-}
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
+import type { HTMLAttributes } from '../lib/attributes'
 
-export function DialogFooter({ children, ...props }: DialogFooterProps) {
-  const { ...attributes } = props
-  return (
-    <div {...attributes} data-slot="dialog-footer">
-      {children}
-    </div>
-  )
+export type DialogFooterProps = HTMLAttributes<'div'>
+
+export function DialogFooter({ className, ...props }: DialogFooterProps) {
+  return <div data-slot="dialog-footer" {...props} className={cn(className)} />
 }

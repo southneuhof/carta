@@ -1,49 +1,39 @@
-import { type ComponentProps, type ReactNode } from 'react'
-import { MenuItem } from './MenuItem'
-import { useRipple } from '../lib/parts'
-export interface ContextMenuCheckboxItemProps extends Omit<ComponentProps<typeof MenuItem>, 'data-slot'> {
-  modelValue?: boolean | 'indeterminate'
-  checked?: boolean | 'indeterminate'
-  onCheckedChange?: (value: boolean | 'indeterminate') => void
+import type { ReactNode } from 'react'
+import { check } from '@southneuhof/loom-m3-core/icons'
+import { Icon } from '../lib/CloseIcon'
+import { useValue } from '../lib/useValue'
+import { MenuItem, type MenuItemProps } from './MenuItem'
 
-  leading?: ReactNode
-  children?: ReactNode
-  trailing?: ReactNode
+type Checked = boolean | 'indeterminate'
+
+export interface ContextMenuCheckboxItemProps extends Omit<MenuItemProps, 'children' | 'defaultChecked'> {
+  modelValue?: Checked
+  checked?: Checked
+  defaultChecked?: Checked
+  onCheckedChange?: (value: Checked) => void
   indicator?: ReactNode
+  children?: ReactNode | ((scope: { modelValue: Checked }) => ReactNode)
 }
 
 export function ContextMenuCheckboxItem({
-  leading,
-  children,
-  trailing,
-  indicator,
-  ...props
+  modelValue, checked = modelValue, defaultChecked = false, onCheckedChange, onSelect, as, asChild, children, trailing,
+  indicator, 'data-slot': slot = 'context-menu-checkbox-item', ...props
 }: ContextMenuCheckboxItemProps) {
-  useRipple()
-  const { 'data-slot': slot = 'context-menu-checkbox-item', modelValue, checked = modelValue, onCheckedChange, onSelect, closeOnSelect = true, textValue, ...attributes } = props
+  const [selected, setChecked] = useValue(checked, defaultChecked, onCheckedChange)
+  const body = typeof children === 'function' ? children({ modelValue: selected }) : children
   return (
-    <ui-menu-checkbox-item
-      {...attributes}
-      data-slot={slot}
-      data-loom-slot={slot}
-      label={textValue}
-      onselect={onSelect}
-      default-checked={checked === 'indeterminate' ? 'mixed' : checked?.toString()}
-      oncheckedchange={(event: CustomEvent<{ value: boolean | 'mixed' }>) => {
-        onCheckedChange?.(event.detail.value === 'mixed' ? 'indeterminate' : event.detail.value)
-      }}
-      close-on-select={closeOnSelect?.toString()}
-    >
-      {Boolean(leading) && <span data-slot={slot + '-leading'}>{leading}</span>}
-      {children}
-      {Boolean(trailing) && <span data-slot={slot + '-trailing'}>{trailing}</span>}
-      <ui-menu-item-indicator
-        data-slot={slot + '-indicator'}
-        data-loom-slot={slot + '-indicator'}
-        aria-hidden="true"
-      >
-        {indicator ?? <>✓</>}
-      </ui-menu-item-indicator>
-    </ui-menu-checkbox-item>
+    <MenuItem {...props} as={as} asChild={asChild} data-slot={slot} role="menuitemcheckbox"
+      aria-checked={selected === 'indeterminate' ? 'mixed' : selected}
+      data-state={selected === 'indeterminate' ? 'indeterminate' : selected ? 'checked' : 'unchecked'}
+      onSelect={event => {
+        onSelect?.(event)
+        setChecked(selected !== true)
+      }}>
+      {asChild || as === 'template' ? body : <>
+        {body}
+        {trailing != null && <span data-slot={slot + '-trailing'}>{trailing}</span>}
+        {selected && <span data-slot={slot + '-indicator'} aria-hidden="true">{indicator ?? <Icon icon={check} width="24" height="24" />}</span>}
+      </>}
+    </MenuItem>
   )
 }

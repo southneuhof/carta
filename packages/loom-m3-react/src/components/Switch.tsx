@@ -2,7 +2,7 @@ import { useId, type ReactNode } from 'react'
 import { check, close } from '@southneuhof/loom-m3-core/icons'
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { Switch as SdkSwitch, SwitchThumb } from '@ui-sdk/react/switch'
-import { ControlField } from '../lib/control-field'
+import { ControlLabel } from '../lib/ControlLabel'
 import { Icon } from '../lib/CloseIcon'
 import type { HTMLAttributes } from '../lib/attributes'
 import { useRipple } from '../lib/useRipple'
@@ -27,7 +27,7 @@ export function Switch({
   const uid = useId()
   const controlId = id ?? `switch-${uid}`
   return (
-    <ControlField name="switch" id={controlId} label={children ?? label}>
+    <ControlLabel name="switch" id={controlId} label={children ?? label}>
       <SdkSwitch
         {...props}
         id={controlId}
@@ -58,6 +58,6 @@ export function Switch({
           )}
         </SwitchThumb>
       </SdkSwitch>
-    </ControlField>
+    </ControlLabel>
   )
 }

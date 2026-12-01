@@ -1,45 +1,33 @@
-import { type ReactNode } from 'react'
-import { type HTMLAttributes, useRipple } from '../lib/parts'
-export interface AccordionTriggerProps extends HTMLAttributes<
-  'button',
-  'heading' | 'leading' | 'children' | 'icon'
-> {
-  heading?: 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
+import { useContext, type ReactNode } from 'react'
+import { chevronDown } from '@southneuhof/loom-m3-core/icons'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
+import { AccordionHeader, AccordionTrigger as Root } from '@ui-sdk/react/accordion'
+import { Icon } from '../lib/CloseIcon'
+import { Primitive, type PrimitiveOptions } from '../lib/Primitive'
+import type { HTMLAttributes } from '../lib/attributes'
+import { useRipple } from '../lib/useRipple'
+import { AccordionContext } from './Accordion'
 
+export interface AccordionTriggerProps extends HTMLAttributes<'button', 'value'>, Pick<PrimitiveOptions, 'as'> {
+  heading?: 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
   leading?: ReactNode
-  children?: ReactNode
   icon?: ReactNode
 }
 
-export function AccordionTrigger({ leading, children, icon, ...props }: AccordionTriggerProps) {
+export function AccordionTrigger({ leading, children, icon, heading = 'h3', as = 'button', className, ...props }: AccordionTriggerProps) {
   useRipple()
-  const { heading: Heading = 'h3', ...attributes } = props
+  const orientation = useContext(AccordionContext)?.orientation
+  const button = as === 'button' || typeof as !== 'string'
   return (
-    <ui-accordion-header>
-      <Heading data-slot="accordion-header">
-        <ui-accordion-trigger>
-          <button {...attributes} type="button" data-slot="accordion-trigger">
-            {Boolean(leading) && (
-              <span data-slot="accordion-trigger-leading" aria-hidden="true">
-                {leading}
-              </span>
-            )}
-            <span data-slot="accordion-trigger-label">{children}</span>
-            <span data-slot="accordion-trigger-icon" aria-hidden="true">
-              {icon ?? (
-                <>
-                  <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
-                    <path
-                      transform="translate(0 24) scale(.025)"
-                      d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z"
-                    />
-                  </svg>
-                </>
-              )}
-            </span>
-          </button>
-        </ui-accordion-trigger>
-      </Heading>
-    </ui-accordion-header>
+    <AccordionHeader data-slot="accordion-header" render={bindings => <Primitive {...bindings} as={heading} />}>
+      <Root {...props} data-slot="accordion-trigger" className={cn(className)} render={(bindings, state) => (
+        <Primitive {...bindings} as={as} type={button ? bindings.type : undefined} disabled={button && state.disabled || undefined}
+          tabIndex={state.disabled && !button ? -1 : bindings.tabIndex} data-orientation={orientation} data-state={state.open ? 'open' : 'closed'}>
+          {leading != null && <span data-slot="accordion-trigger-leading" aria-hidden="true">{leading}</span>}
+          <span data-slot="accordion-trigger-label">{children}</span>
+          <span data-slot="accordion-trigger-icon" aria-hidden="true">{icon ?? <Icon icon={chevronDown} width="24" height="24" />}</span>
+        </Primitive>
+      )} />
+    </AccordionHeader>
   )
 }

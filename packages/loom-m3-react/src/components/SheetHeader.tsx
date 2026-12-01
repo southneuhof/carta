@@ -1,14 +1,8 @@
-import { type ReactNode } from 'react'
-import { type HTMLAttributes } from '../lib/parts'
-export interface SheetHeaderProps extends HTMLAttributes<'div', 'children'> {
-  children?: ReactNode
-}
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
+import type { HTMLAttributes } from '../lib/attributes'
 
-export function SheetHeader({ children, ...props }: SheetHeaderProps) {
-  const { ...attributes } = props
-  return (
-    <div {...attributes} data-slot="sheet-header">
-      {children}
-    </div>
-  )
+export type SheetHeaderProps = HTMLAttributes<'div'>
+
+export function SheetHeader({ className, ...props }: SheetHeaderProps) {
+  return <div data-slot="sheet-header" {...props} className={cn(className)} />
 }

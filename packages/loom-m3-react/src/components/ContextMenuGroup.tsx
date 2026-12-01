@@ -1,14 +1,7 @@
-import { type ReactNode } from 'react'
-import { type HTMLAttributes } from '../lib/parts'
-export interface ContextMenuGroupProps extends HTMLAttributes<'div', 'children'> {
-  children?: ReactNode
-}
+import { MenuGroup, type MenuGroupProps } from './MenuGroup'
 
-export function ContextMenuGroup({ children, ...props }: ContextMenuGroupProps) {
-  const { ...attributes } = props
-  return (
-    <ui-menu-group {...attributes} data-slot="context-menu-group" data-loom-slot="context-menu-group">
-      {children}
-    </ui-menu-group>
-  )
+export type ContextMenuGroupProps = MenuGroupProps
+
+export function ContextMenuGroup(props: ContextMenuGroupProps) {
+  return <MenuGroup {...props} data-slot="context-menu-group" />
 }

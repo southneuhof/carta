@@ -1,13 +1,14 @@
 import { type ReactNode } from 'react'
 import type { DatePickerMode } from '@southneuhof/loom-m3-core'
 import { DatePickerControl } from './_internal/DatePickerControl'
-import { type HTMLAttributes } from '../lib/parts'
-export interface DatePickerProps extends HTMLAttributes<
+import { type PolymorphicAttributes } from '../lib/attributes'
+export interface DatePickerProps extends Omit<PolymorphicAttributes<
   'div',
   | 'modelValue'
   | 'defaultValue'
   | 'onValueChange'
   | 'mode'
+  | 'onInvalid'
   | 'label'
   | 'placeholder'
   | 'displayValue'
@@ -24,7 +25,7 @@ export interface DatePickerProps extends HTMLAttributes<
   | 'calendarIcon'
   | 'prevIcon'
   | 'nextIcon'
-> {
+>, 'onInvalid'> {
   modelValue?: string | null
   defaultValue?: string
   onValueChange?: (value: string | null) => void
@@ -42,6 +43,8 @@ export interface DatePickerProps extends HTMLAttributes<
   name?: string
   required?: boolean
   confirmDocked?: boolean
+  teleport?: boolean | string | HTMLElement
+  onInvalid?: (invalid: boolean) => void
 
   calendarIcon?: ReactNode
   prevIcon?: ReactNode

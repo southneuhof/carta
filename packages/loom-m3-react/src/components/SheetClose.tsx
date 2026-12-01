@@ -1,26 +1,19 @@
-import { type ReactNode } from 'react'
-import { type HTMLAttributes, useRipple } from '../lib/parts'
-export interface SheetCloseProps extends HTMLAttributes<'button', 'ariaLabel' | 'children'> {
-  ariaLabel?: string
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
+import { DialogClose as Root } from '@ui-sdk/react/dialog'
+import type { HTMLAttributes } from '../lib/attributes'
+import { Primitive, type PrimitiveOptions } from '../lib/Primitive'
+import { useRipple } from '../lib/useRipple'
 
-  asChild?: boolean
-  children?: ReactNode
+export type SheetCloseProps = HTMLAttributes<'button', 'value'> & PrimitiveOptions & {
+  value?: string
+  ariaLabel?: string
 }
 
-export function SheetClose({ children, ...props }: SheetCloseProps) {
+export function SheetClose({ as = 'button', asChild, className, children, ariaLabel, 'data-slot': slot, ...props }: SheetCloseProps) {
   useRipple()
-  const { asChild, ariaLabel, 'aria-label': ariaLabelAttribute = ariaLabel, ...attributes } = props
   return (
-    <ui-dialog-close>
-      {asChild ? children : <button
-        {...attributes}
-        type="button"
-        data-slot="sheet-close"
-        data-m3-action="sheet-close"
-        aria-label={ariaLabelAttribute}
-      >
-        {children}
-      </button>}
-    </ui-dialog-close>
+    <Root {...props} aria-label={ariaLabel ?? props['aria-label']} className={cn(className)} render={bindings => (
+      <Primitive {...bindings} as={as} asChild={asChild} data-slot={slot ?? 'sheet-close'}>{children}</Primitive>
+    )} />
   )
 }

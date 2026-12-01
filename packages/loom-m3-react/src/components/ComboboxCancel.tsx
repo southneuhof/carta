@@ -1,40 +1,29 @@
-import { type ReactNode } from 'react'
-import '@southneuhof/loom-m3-web/styles.css'
-import { type HTMLAttributes, useRipple } from '../lib/parts'
-export interface ComboboxCancelProps extends HTMLAttributes<'button', 'children'> {
-  children?: ReactNode
+import { useContext, type ReactNode } from 'react'
+import { close } from '@southneuhof/loom-m3-core/icons'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
+import { Button } from '@ui-sdk/react/button'
+import { Icon } from '../lib/CloseIcon'
+import { Primitive, type PrimitiveOptions } from '../lib/Primitive'
+import type { PolymorphicAttributes } from '../lib/attributes'
+import { useRipple } from '../lib/useRipple'
+import { ComboboxContext, ComboboxField } from './Combobox'
+
+export interface ComboboxCancelProps extends PolymorphicAttributes<'button'>, PrimitiveOptions {
+  icon?: ReactNode
 }
 
-export function ComboboxCancel({ children, ...props }: ComboboxCancelProps) {
+export function ComboboxCancel({ as = 'button', asChild, className, disabled, children, icon, onClick, ...props }: ComboboxCancelProps) {
+  const root = useContext(ComboboxContext)
+  const field = useContext(ComboboxField)
   useRipple()
-  const { disabled, 'aria-label': ariaLabel = 'Clear search', ...attributes } = props
-  return (
-    <ui-combobox-clear data-loom-combobox-part="">
-      <button
-        {...attributes}
-        type="button"
-        data-slot="combobox-cancel"
-        data-m3-action="combobox-cancel"
-        aria-label={ariaLabel}
-        disabled={disabled}
-      >
-        {children ?? (
-          <>
-            <svg
-              data-slot="combobox-close"
-              viewBox="0 0 24 24"
-              width="20"
-              height="20"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              aria-hidden="true"
-            >
-              <path d="m6 6 12 12M18 6 6 18" />
-            </svg>
-          </>
-        )}
-      </button>
-    </ui-combobox-clear>
-  )
+  return <Button {...props} type="button" disabled={disabled || field?.disabled || root?.disabled}
+    data-slot="combobox-cancel" data-m3-action="combobox-cancel" className={cn('m3-state-layer m3-focus-ring', className)}
+    aria-label={props['aria-label'] ?? 'Clear search'} onClick={event => {
+      onClick?.(event)
+      if (!event.defaultPrevented) root?.clearSearch()
+    }} render={bindings => (
+      <Primitive {...bindings} as={as} asChild={asChild}>
+        {children ?? icon ?? <Icon icon={close} data-slot="combobox-close" glyphSlot="combobox-close-glyph" width="20" height="20" />}
+      </Primitive>
+    )} />
 }

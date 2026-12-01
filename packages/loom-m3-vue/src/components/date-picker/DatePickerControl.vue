@@ -2,7 +2,7 @@
 import { calendar, edit } from '@southneuhof/loom-m3-core/icons'
 import { computed, h, onBeforeUnmount, onMounted, ref, shallowRef, useAttrs, useId, useSlots, watch } from 'vue'
 import {
-  dateFieldValue, formatDatePickerSummary, isISODate, normalizeDatePickerValue, parseDatePickerInput, requiresDatePickerConfirmation,
+  dateFieldValue, datePickerFieldDefaults, formatDatePickerSummary, isISODate, normalizeDatePickerValue, parseDatePickerInput, requiresDatePickerConfirmation,
 } from '@southneuhof/loom-m3-core/date-picker'
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { Button } from '../button'
@@ -48,15 +48,15 @@ const isDate = computed(() => props.selection === 'date')
 const isModal = computed(() => props.mode === 'modal' || props.mode === 'modal-input')
 const needsConfirmation = computed(() => requiresDatePickerConfirmation(props))
 const fullscreen = computed(() => compact.value && props.mode === 'modal')
-const label = computed(() => props.label ?? (isDate.value ? 'Select date' : 'Select date range'))
-const placeholder = computed(() => props.placeholder ?? (isDate.value ? 'YYYY-MM-DD' : 'YYYY-MM-DD – YYYY-MM-DD'))
+const label = computed(() => props.label ?? datePickerFieldDefaults(props.selection).label)
+const placeholder = computed(() => props.placeholder ?? datePickerFieldDefaults(props.selection).placeholder)
 const min = computed(() => isISODate(props.minValue) ? props.minValue : undefined)
 const max = computed(() => isISODate(props.maxValue) ? props.maxValue : undefined)
 const invalid = computed(() => fieldInvalid.value || props.error || Boolean(props.errorText) || Boolean(attrs['aria-invalid'] && attrs['aria-invalid'] !== 'false'))
 const supporting = computed(() => props.errorText || props.supportingText)
 const fieldValue = computed(() => focused.value || dirty.value ? fieldText.value : props.displayValue ?? dateFieldValue(modelValue.value))
 const constraints = computed(() => ({ selection: props.selection, locale: props.locale, min: min.value, max: max.value }))
-const manualValue = computed(() => parseEntry(manualStart.value, manualEnd.value))
+const manualValue = computed(() => parseDatePickerInput(manualStart.value, constraints.value, manualEnd.value) ?? undefined)
 const candidate = computed(() => {
   if (keyboard.value) return manualValue.value
   if (pending.value || !draft.value) return
@@ -125,10 +125,6 @@ function pressableAttributes() {
 
 function parseField(text: string) {
   return parseDatePickerInput(text, constraints.value) ?? undefined
-}
-
-function parseEntry(first: string, last?: string) {
-  return parseField(last?.trim() ? `${first} – ${last}` : first)
 }
 
 function onFieldFocus() {

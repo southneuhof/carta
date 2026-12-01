@@ -1,14 +1,8 @@
-import { type ReactNode } from 'react'
-import { type HTMLAttributes } from '../lib/parts'
-export interface SheetFooterProps extends HTMLAttributes<'div', 'children'> {
-  children?: ReactNode
-}
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
+import type { HTMLAttributes } from '../lib/attributes'
 
-export function SheetFooter({ children, ...props }: SheetFooterProps) {
-  const { ...attributes } = props
-  return (
-    <div {...attributes} data-slot="sheet-footer">
-      {children}
-    </div>
-  )
+export type SheetFooterProps = HTMLAttributes<'div'>
+
+export function SheetFooter({ className, ...props }: SheetFooterProps) {
+  return <div data-slot="sheet-footer" {...props} className={cn(className)} />
 }

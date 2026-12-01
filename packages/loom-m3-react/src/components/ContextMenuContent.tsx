@@ -1,13 +1,7 @@
-import { type ComponentProps, type ReactNode } from 'react'
-import { MenuContent } from './MenuContent'
-export type ContextMenuContentProps = Omit<ComponentProps<typeof MenuContent>, 'sub' | 'data-slot'> & {
-  children?: ReactNode
-}
+import { MenuSurface, type MenuContentProps } from './MenuContent'
 
-export function ContextMenuContent({ children, ...props }: ContextMenuContentProps) {
-  return (
-    <MenuContent side="right" align="start" sideOffset={2} {...props} data-slot="context-menu-content">
-      {children}
-    </MenuContent>
-  )
+export type ContextMenuContentProps = Omit<MenuContentProps, 'matchWidth'>
+
+export function ContextMenuContent(props: ContextMenuContentProps) {
+  return <MenuSurface data-slot="context-menu-content" side="right" align="start" {...props} trackWidth={false} />
 }

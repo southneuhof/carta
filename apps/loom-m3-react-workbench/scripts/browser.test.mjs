@@ -92,21 +92,25 @@ async function keepingActionPaint(action, interact) {
   }
 }
 
-async function overlayMotion(element, open, close, { axis, direction, checkPosition }) {
-  const recorder = await element.evaluateHandle(element => {
+async function overlayMotion(page, selector, open, close, { axis, direction, checkPosition }) {
+  const element = page.locator(selector)
+  const recorder = await page.evaluateHandle(selector => {
     const frames = []
     let pending
     function sample() {
-      const style = getComputedStyle(element)
-      if (style.display !== 'none' && style.visibility === 'visible' && Number(style.opacity) > 0.05) {
-        const { x, y } = element.getBoundingClientRect()
-        frames.push({ x, y })
+      const element = document.querySelector(selector)
+      if (element) {
+        const style = getComputedStyle(element)
+        if (style.display !== 'none' && style.visibility === 'visible' && Number(style.opacity) > 0.05) {
+          const { x, y } = element.getBoundingClientRect()
+          frames.push({ x, y })
+        }
       }
       pending = requestAnimationFrame(sample)
     }
     sample()
     return { frames, stop: () => cancelAnimationFrame(pending) }
-  })
+  }, selector)
   try {
     await open()
     await element.waitFor()
@@ -169,7 +173,7 @@ test('built Loom M3 workbench in Chromium', async t => {
   for (const viewport of [desktop, mobile]) {
     await scenario(`navigation and themes at ${viewport.width}px`, async page => {
       const menu = page.getByRole('navigation', { name: 'Workbench sections' })
-      for (const section of ['Actions', 'Containment', 'Navigation', 'Selection', 'Pickers', 'Communication', 'Color', 'Typography', 'Shape', 'Elevation', 'Motion', 'State layers']) {
+      for (const section of ['Actions', 'Containment', 'Navigation', 'Selection', 'Pickers', 'Communication', 'Color', 'Typography', 'Shape scale', 'Shape library', 'Elevation', 'Motion', 'State layers']) {
         const link = menu.getByRole('link', { name: section, exact: true })
         const hash = await link.getAttribute('href')
         assert.match(hash, /^#[a-z-]+$/)
@@ -369,8 +373,8 @@ test('built Loom M3 workbench in Chromium', async t => {
     for (const side of ['left', 'right', 'bottom']) {
       const opener = surfaces.getByRole('button', { name: new RegExp(`^${side} sheet$`, 'i') })
       assert.deepEqual(await actionStyle(opener), outlined)
-      const element = page.locator(`${slot('sheet-content')}[data-side="${side}"]`)
-      await overlayMotion(element, () => opener.press('Enter'), async () => {
+      const selector = `${slot('sheet-content')}[data-side="${side}"]`
+      await overlayMotion(page, selector, () => opener.press('Enter'), async () => {
         const dialog = page.getByRole('dialog', { name: 'Filters' })
         await dialog.locator(':focus').or(dialog.and(page.locator(':focus'))).waitFor()
         assert.deepEqual(await actionStyle(button(dialog, 'Done')), filled)
@@ -433,12 +437,11 @@ test('built Loom M3 workbench in Chromium', async t => {
     await attribute(first, 'aria-expanded', 'true')
     await firstBody.waitFor()
     await firstBody.evaluate(async element => {
-      const panel = element.closest('[data-slot="accordion-panel"]') ?? element
+      const panel = element.closest('[data-slot="accordion-content"]')
       await Promise.allSettled(panel.getAnimations().map(animation => animation.finished))
     })
     const samples = await accordion.evaluate(async section => {
-      const bodies = [...section.querySelectorAll('[data-slot="accordion-content"]')]
-      const panels = bodies.map(element => element.closest('[data-slot="accordion-panel"]') ?? element)
+      const panels = [...section.querySelectorAll('[data-slot="accordion-content"]')]
       const [outgoing, incoming] = panels.map(panel => panel.closest('[data-slot="accordion-item"]'))
       const button = incoming.querySelector('[data-slot="accordion-trigger"]')
       const start = panels[0].getBoundingClientRect().height
@@ -484,7 +487,7 @@ test('built Loom M3 workbench in Chromium', async t => {
     await attribute(trigger, 'aria-expanded', 'true')
     const portion = accordion.getByText('Only project members can view files and comments.', { exact: true })
     const state = await portion.evaluate(element => {
-      const panel = element.closest('[data-slot="accordion-panel"]') ?? element
+      const panel = element.closest('[data-slot="accordion-content"]')
       return [panel.getBoundingClientRect().height, getComputedStyle(panel).transitionDuration]
     })
     assert.ok(state[0] > 0)

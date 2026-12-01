@@ -1,116 +1,78 @@
-import { type ComponentProps, useId, useRef, type ReactNode } from 'react'
-import { Button } from './Button'
+import { isValidElement, useLayoutEffect, useState, type ReactNode } from 'react'
+import { normalizeTime } from '@southneuhof/loom-m3-core/time-picker'
+import { useValue } from '../lib/useValue'
+import type { ModalTeleport } from '../lib/modal'
+import { Button, type ButtonProps } from './Button'
 import { Dialog } from './Dialog'
-import { DialogClose } from './DialogClose'
 import { DialogContent } from './DialogContent'
 import { DialogFooter } from './DialogFooter'
-import { TimePicker } from './TimePicker'
-import { useWebParts } from '../lib/parts'
-import { isBoolean, useNativeValues, useWebValue, type WebValueChangeHandler } from '../lib/use-web-value'
+import { DialogTitle } from './DialogTitle'
+import { DialogTrigger } from './DialogTrigger'
+import { TimePicker, type TimePickerProps } from './TimePicker'
 
-export interface TimePickerDialogProps extends Omit<ComponentProps<typeof TimePicker>, 'onCancel'> {
+export interface TimePickerDialogProps extends Omit<TimePickerProps, 'onCancel' | 'actions' | 'defaultMode' | 'onModeChange'> {
   open?: boolean
   defaultOpen?: boolean
-  onOpenChange?: WebValueChangeHandler<boolean>
+  onOpenChange?: (open: boolean) => void
+  teleport?: ModalTeleport
   cancelLabel?: string
   confirmLabel?: string
   onConfirm?: (value: string) => void
   onCancel?: () => void
-
   trigger?: ReactNode
 }
-async function register() {
-  const { defineTimePickerDialog } = await import('@southneuhof/loom-m3-web/time-picker-dialog')
-  await defineTimePickerDialog()
-}
-export function TimePickerDialog({ trigger, ...props }: TimePickerDialogProps) {
-  const reactId = useId()
-  useWebParts(register)
-  const {
-    open,
-    defaultOpen,
-    onOpenChange,
-    cancelLabel = 'Cancel',
-    confirmLabel = 'OK',
-    name,
-    form,
-    label = 'Select time',
-    onValueChange,
-    onConfirm,
-    onCancel,
-    modelValue,
-    defaultValue = '00:00',
-    id = `m3-time-dialog-${reactId}`,
-    disabled,
-    value,
-    min,
-    max,
-    required,
-    step,
-    ...attributes
-  } = props
-  const host = useRef<HTMLElement>(null)
-  useWebValue(host, 'open', open, onOpenChange, isBoolean)
-  const controlled = modelValue === undefined ? (typeof value === 'string' ? value : undefined) : modelValue ?? ''
-  const initial = controlled ?? defaultValue
-  const timeStep = step ?? (initial.length < 8 ? undefined : initial.length === 8 ? 1 : 'any')
-  useNativeValues(host, '[data-time-committed] input[type="time"]', controlled === undefined ? undefined : [controlled],
-    ([field]) => {
-      if (field?.validity.valid) onValueChange?.(field.value)
-    })
-  const fieldId = `${id}-value`
+
+export function TimePickerDialog({
+  trigger, open, defaultOpen = false, onOpenChange, teleport, cancelLabel = 'Cancel', confirmLabel = 'OK', label = 'Select time',
+  modelValue, defaultValue, onValueChange, onConfirm, onCancel, disabled, mode = 'dial', className, name, form, ...props
+}: TimePickerDialogProps) {
+  const [shown, setOpen] = useValue(open, defaultOpen, onOpenChange)
+  const [value, setValue] = useValue<string | null>(modelValue, defaultValue ?? null, next => { if (next !== null) onValueChange?.(next) })
+  const [draft, setDraft] = useState(() => normalizeTime(value ?? undefined))
+  const [valid, setValid] = useState(true)
+  const [activeMode, setActiveMode] = useState(mode)
+
+  useLayoutEffect(() => {
+    if (!shown) return
+    setDraft(normalizeTime(value ?? undefined))
+    setActiveMode(mode)
+    setValid(true)
+  }, [shown])
+
+  function changeOpen(next: boolean) {
+    if (!next && shown) onCancel?.()
+    setOpen(next)
+  }
+
+  function confirm() {
+    if (!valid || disabled) return
+    setValue(draft)
+    onConfirm?.(draft)
+    setOpen(false)
+  }
+
+  const opener = isValidElement<ButtonProps>(trigger) && trigger.type === Button && trigger.props.variant === undefined
+    && trigger.props['data-slot'] !== undefined
+    ? <DialogTrigger disabled={disabled || trigger.props.disabled} data-slot={trigger.props['data-slot']} id={trigger.props.id}
+        className={trigger.props.className} aria-label={trigger.props['aria-label']}>{trigger.props.children}</DialogTrigger>
+    : isValidElement(trigger) && trigger.type === DialogTrigger ? trigger
+    : trigger != null ? <DialogTrigger asChild={isValidElement(trigger)} disabled={disabled}>{trigger}</DialogTrigger>
+    : <DialogTrigger disabled={disabled}>{label}</DialogTrigger>
+
   return (
-    <loom-time-picker-dialog
-      ref={host}
-      data-slot="time-picker-dialog"
-      onconfirm={(event: CustomEvent<{ value: string }>) => onConfirm?.(event.detail.value)}
-      oncancel={onCancel}
-      data-default-open={(open ?? defaultOpen) ? '' : undefined}
-    >
-      <div data-time-committed="">
-        <label htmlFor={fieldId}>{label}</label>
-        <input
-          id={fieldId}
-          type="time"
-          name={name}
-          form={form}
-          defaultValue={initial}
-          min={min}
-          max={max}
-          step={timeStep}
-          required={required}
-          disabled={disabled}
-          readOnly={attributes.readOnly}
-        />
-      </div>
-      <Dialog>
-        <div hidden data-time-trigger="">
-          <ui-dialog-trigger disabled={disabled}>
-            {trigger ?? <Button disabled={disabled}>{label}</Button>}
-          </ui-dialog-trigger>
-        </div>
-        <DialogContent id={id} aria-label={label} data-picker="time">
-          <TimePicker
-            {...attributes}
-            defaultValue={initial}
-            label={label}
-            disabled={disabled}
-            min={min}
-            max={max}
-            step={timeStep}
-            required
-            form=""
-            actions={
-              <DialogFooter>
-                <DialogClose>{cancelLabel}</DialogClose>
-                <Button variant="text" data-time-confirm="" disabled={disabled}>
-                  {confirmLabel}
-                </Button>
-              </DialogFooter>
-            }
-          />
-        </DialogContent>
-      </Dialog>
-    </loom-time-picker-dialog>
+    <Dialog open={shown} onOpenChange={changeOpen}>
+      {name && <input type="hidden" name={name} form={form} value={value ?? ''} disabled={disabled} />}
+      {opener}
+      <DialogContent data-picker="time" teleport={teleport} className={className}>
+        <DialogTitle className="sr-only">{label}</DialogTitle>
+        <TimePicker {...props} modelValue={draft} onValueChange={setDraft} mode={activeMode} onModeChange={setActiveMode}
+          disabled={disabled} onValidChange={setValid} actions={
+            <DialogFooter>
+              <Button variant="text" onClick={() => changeOpen(false)}>{cancelLabel}</Button>
+              <Button variant="text" disabled={!valid || disabled} onClick={confirm}>{confirmLabel}</Button>
+            </DialogFooter>
+          } />
+      </DialogContent>
+    </Dialog>
   )
 }
