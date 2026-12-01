@@ -669,9 +669,18 @@ importers:
       '@southneuhof/loom-m3-web':
         specifier: workspace:*
         version: link:../loom-m3-web
+      '@ui-sdk/core':
+        specifier: 0.1.0-beta.19
+        version: 0.1.0-beta.19
+      '@ui-sdk/react':
+        specifier: 0.1.0-beta.19
+        version: 0.1.0-beta.19(@types/react@19.3.3)(@ui-sdk/core@0.1.0-beta.19)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@ui-sdk/web':
         specifier: 0.1.0-beta.19
         version: 0.1.0-beta.19(@ui-sdk/core@0.1.0-beta.19)
+      tailwind-merge:
+        specifier: ^3.7.1
+        version: 3.7.1
     devDependencies:
       '@types/react':
         specifier: ^19.2.0
@@ -3340,6 +3349,17 @@ packages:
 
   '@ui-sdk/core@0.1.0-beta.19':
     resolution: {integrity: sha512-4OoLU8aRmNcY5m1ncJXxk7hfLI3qnhOUBD37ksaMKlEsjj7qMbqEe+NO4rijhJii3U/xrS4Iar4ZiA+GtvANZg==}
+
+  '@ui-sdk/react@0.1.0-beta.19':
+    resolution: {integrity: sha512-+2qHX6IaP4Akkj4Scq4FFmvuq7WPN/hSTx8/qWh9lBwuG1ovlVIDiBA7bFLGcJHazklv0boKqWaT2hTWLfIJdA==}
+    peerDependencies:
+      '@types/react': '>=19.2.10'
+      '@ui-sdk/core': ^0.1.0-beta.19
+      react: '>=19'
+      react-dom: '>=19'
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
 
   '@ui-sdk/vue@0.1.0-beta.19':
     resolution: {integrity: sha512-U/dwVMT+1CZw9OK3TNePL21yvVrWxLW7QOrQRjM3aEiWGyPCKyyXVYOhGBAR7wTqR9DdYT2GUnVCoUvC+26YoA==}
@@ -10152,6 +10172,14 @@ snapshots:
     optional: true
 
   '@ui-sdk/core@0.1.0-beta.19': {}
+
+  '@ui-sdk/react@0.1.0-beta.19(@types/react@19.3.3)(@ui-sdk/core@0.1.0-beta.19)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@ui-sdk/core': 0.1.0-beta.19
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+    optionalDependencies:
+      '@types/react': 19.3.3
 
   '@ui-sdk/vue@0.1.0-beta.19(@ui-sdk/core@0.1.0-beta.19)(vue@3.5.39(typescript@6.0.2))':
     dependencies:

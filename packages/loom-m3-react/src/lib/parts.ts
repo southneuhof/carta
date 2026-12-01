@@ -1,33 +1,15 @@
-import { useCallback, useEffect } from 'react'
-import type { ComponentPropsWithoutRef, CSSProperties, DOMAttributes, HTMLAttributes as ReactHTMLAttributes, JSX, Ref } from 'react'
-import { installRipple } from '@southneuhof/loom-m3-core/dom/ripple'
-
-type DataValue = string | number | boolean | undefined
-type DataAttributes = { [name: `data-${string}`]: DataValue }
-
-export type HTMLAttributes<Tag extends keyof JSX.IntrinsicElements, Replaced extends PropertyKey = never> =
-  Omit<ComponentPropsWithoutRef<Tag>, Replaced> & DataAttributes
-
-export type PolymorphicAttributes<Tag extends keyof JSX.IntrinsicElements, Replaced extends PropertyKey = never> =
-  Omit<HTMLAttributes<Tag, Replaced>, keyof DOMAttributes<HTMLElement>> & DOMAttributes<HTMLElement>
-
-export type Style = CSSProperties & { [name: `--${string}`]: string | number | undefined }
+import { useEffect } from 'react'
+import type { HTMLAttributes as ReactHTMLAttributes, Ref } from 'react'
+export type { HTMLAttributes, PolymorphicAttributes, Style } from './attributes'
+export { useRipple } from './useRipple'
 
 type WebPartName =
-  | 'ui-toolbar'
-  | 'ui-toolbar-button'
   | 'loom-docked-search'
-  | 'loom-button-group'
   | 'loom-combobox-behavior'
   | 'loom-date-picker'
-  | 'loom-fab-menu'
   | 'loom-menu-viewport'
-  | 'loom-removable-chip'
   | 'loom-sdk-slots'
   | 'loom-sheet-content'
-  | 'loom-slider-display'
-  | 'loom-snackbar'
-  | 'loom-text-field-counter'
   | 'loom-time-picker'
   | 'loom-time-picker-dialog'
   | 'ui-accordion'
@@ -45,7 +27,6 @@ type WebPartName =
   | 'ui-calendar-weekday'
   | 'ui-calendar-weekdays'
   | 'ui-calendar-weeks'
-  | 'ui-checkbox'
   | 'ui-combobox'
   | 'ui-combobox-clear'
   | 'ui-combobox-content'
@@ -85,8 +66,6 @@ type WebPartName =
   | 'ui-popover-close'
   | 'ui-popover-content'
   | 'ui-popover-trigger'
-  | 'ui-radio'
-  | 'ui-radio-group'
   | 'ui-select'
   | 'ui-select-content'
   | 'ui-select-group'
@@ -96,13 +75,6 @@ type WebPartName =
   | 'ui-select-item-text'
   | 'ui-select-trigger'
   | 'ui-select-value'
-  | 'ui-slider'
-  | 'ui-slider-control'
-  | 'ui-slider-indicator'
-  | 'ui-slider-thumb'
-  | 'ui-slider-track'
-  | 'ui-switch'
-  | 'ui-switch-thumb'
   | 'ui-tabs'
   | 'ui-tabs-indicator'
   | 'ui-tabs-list'
@@ -131,14 +103,4 @@ declare module 'react' {
 
 export function useWebParts(register: () => Promise<unknown>) {
   useEffect(() => { void register() }, [register])
-}
-
-export function useRipple() {
-  useEffect(() => { installRipple(document) }, [])
-}
-
-export function useBinding<T extends Element>(bind: (element: T) => void | (() => void)) {
-  return useCallback((element: T | null) => {
-    if (element) return bind(element)
-  }, [bind])
 }

@@ -1,5 +1,7 @@
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { bindCircularProgress, circularProgress, circularWave } from '@southneuhof/loom-m3-core'
-import { type HTMLAttributes, useBinding } from '../lib/parts'
+import type { HTMLAttributes } from '../lib/attributes'
+import { useBinding } from '../lib/useBinding'
 export interface CircularProgressProps extends HTMLAttributes<
   'svg',
   'value' | 'max' | 'size' | 'strokeWidth' | 'wavy' | 'ariaLabel'
@@ -30,13 +32,14 @@ export function CircularProgress(props: CircularProgressProps) {
   return (
     <svg
       {...attributes}
+      className={cn(attributes.className)}
       role="progressbar"
       aria-label={ariaLabelAttribute ?? ariaLabel}
       aria-valuemin={0}
       aria-valuemax={maximum}
       aria-valuenow={value ?? undefined}
       data-slot="circular-progress"
-      data-wavy={wavy ? '' : undefined}
+      data-wavy={wavy || undefined}
       data-state={state}
       width={size}
       height={size}
@@ -63,6 +66,7 @@ export function CircularProgress(props: CircularProgressProps) {
               pathLength={100}
               strokeDasharray={indicatorDash}
               strokeDashoffset={indicatorOffset}
+              strokeLinecap="round"
             />
           )}
         </>

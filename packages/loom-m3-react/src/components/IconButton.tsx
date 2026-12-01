@@ -1,4 +1,6 @@
-import { useToggle } from '../lib/use-toggle'
+import { resolveToggleAttributes } from '@southneuhof/loom-m3-core/contracts'
+import { ActionControl } from '../lib/ActionControl'
+import { useValue } from '../lib/useValue'
 import { type ReactNode } from 'react'
 import type {
   ActionShape,
@@ -8,9 +10,7 @@ import type {
   IconButtonWidth,
 } from '@southneuhof/loom-m3-core'
 import type { ActionAttributes } from '../lib/action-attributes'
-import { useRipple } from '../lib/parts'
 export interface IconButtonProps extends ActionAttributes {
-  as?: 'button' | 'a' | 'span'
   variant?: IconButtonVariant
   size?: ActionSize
   shape?: ActionShape
@@ -25,78 +25,37 @@ export interface IconButtonProps extends ActionAttributes {
 
   children?: ReactNode
 }
-export function IconButton({ children, selectedIcon, ...props }: IconButtonProps) {
-  useRipple()
-  const {
-    href,
-    as: Tag = href === undefined ? 'button' : 'a',
-    variant = 'standard',
-    size = 'sm',
-    shape = 'round',
-    tone = 'default',
-    width = 'default',
-    toggle,
-    selected: controlledSelected,
-    defaultSelected = false,
-    onSelectedChange,
-    onClick,
-    disabled,
-    type = 'button',
-    ariaLabel,
-    'aria-label': ariaLabelAttribute,
-    'aria-disabled': ariaDisabled,
-    'aria-pressed': ariaPressed,
-    role,
-    ...attributes
-  } = props
-  const [toggled, changeSelected] = useToggle(controlledSelected, defaultSelected, onSelectedChange)
-  const selected = toggle ? toggled : controlledSelected
+
+export function IconButton({
+  children, selectedIcon, variant = 'standard', size = 'sm', shape = 'round', tone = 'default', width = 'default',
+  toggle, selected, defaultSelected = false, onSelectedChange, onClick, ariaLabel,
+  'aria-label': ariaLabelAttribute, 'aria-pressed': ariaPressed, ...props
+}: IconButtonProps) {
+  const [pressed, setPressed] = useValue(selected, defaultSelected, onSelectedChange)
+  const selection = resolveToggleAttributes({ toggle, selected: toggle ? pressed : undefined, ariaPressed })
   return (
-    <Tag
-      {...attributes}
-      href={Tag === 'a' && !disabled ? href : undefined}
-      type={Tag === 'button' ? type : undefined}
-      disabled={Tag === 'button' && disabled}
-      role={role ?? (Tag === 'a' && disabled ? 'link' : undefined)}
-      aria-label={ariaLabelAttribute ?? ariaLabel}
-      aria-disabled={ariaDisabled ?? (Tag !== 'button' && disabled ? true : undefined)}
-      aria-pressed={
-        toggle && Tag === 'button'
-          ? (selected ?? false)
-          : (ariaPressed ?? (Tag === 'button' ? selected : undefined))
-      }
-      onClick={event => {
-        onClick?.(event)
-        if (!event.defaultPrevented && toggle && Tag === 'button' && !disabled) changeSelected()
-      }}
-      data-slot="icon-button"
-      data-m3-action="icon-button"
+    <ActionControl
+      {...props}
+      slotName="icon-button"
+      tone={tone}
       data-variant={variant}
       data-size={size}
       data-shape={shape}
-      data-tone={tone}
       data-width={width}
-      data-disabled={disabled ? '' : undefined}
-      data-selected={toggle ? String(selected ?? false) : selected === undefined ? undefined : String(selected)}
+      data-selected={selection.attributes['data-selected']}
+      aria-pressed={selection.attributes['aria-pressed']}
+      aria-label={ariaLabelAttribute ?? ariaLabel}
+      onClick={event => {
+        if (toggle) setPressed(selection.nextSelected)
+        onClick?.(event)
+      }}
     >
-      {toggle && selectedIcon != null ? (
-        <>
-          <span data-slot="icon-button-icon" data-action-default="" aria-hidden="true">
-            {children}
-          </span>
-          <span
-            data-slot="icon-button-icon"
-            data-action-selected=""
-            aria-hidden="true"
-          >
-            {selectedIcon}
-          </span>
+      {props.asChild || props.as === 'template' ? (toggle && pressed ? selectedIcon ?? children : children)
+        : toggle && selectedIcon != null ? <>
+          <span data-slot="icon-button-icon" data-action-default="" aria-hidden="true">{children}</span>
+          <span data-slot="icon-button-icon" data-action-selected="" aria-hidden="true">{selectedIcon}</span>
         </>
-      ) : (
-        <span data-slot="icon-button-icon" aria-hidden="true">
-          {children}
-        </span>
-      )}
-    </Tag>
+        : <span data-slot="icon-button-icon" aria-hidden="true">{children}</span>}
+    </ActionControl>
   )
 }

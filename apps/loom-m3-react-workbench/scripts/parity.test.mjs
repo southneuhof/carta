@@ -48,7 +48,11 @@ function contract(ui, family, variant) {
         : node(base[family], {})
     case 'button-group':
       return variant === 'selection-type'
-        ? node('ButtonGroup', { type: 'multiple' }, family, { 'data-selection': 'multiple' })
+        ? node('ButtonGroup', { type: 'multiple', defaultValue: ['first', 'second'] }, 'button-group-item',
+          { id: 'second-toggle', 'aria-pressed': 'true' }, [
+            h(ui.ButtonGroupItem, { key: 'first', value: 'first' }, 'First'),
+            h(ui.ButtonGroupItem, { key: 'second', id: 'second-toggle', value: 'second' }, 'Second'),
+          ])
         : node('ButtonGroup', { variant }, family, { 'data-variant': variant })
     case 'carousel': return node('Carousel', { layout: variant }, family, { 'data-layout': variant })
     case 'checkbox':
@@ -62,7 +66,7 @@ function contract(ui, family, variant) {
     case 'fab': {
       const color = variant.startsWith('solid-') ? variant.slice(6) : 'primary'
       return node('Fab', { color, extended: variant === 'extended' }, family,
-        variant === 'extended' ? { 'data-extended': '' } : { 'data-color': color })
+        variant === 'extended' ? { 'data-extended': 'true' } : { 'data-color': color })
     }
     case 'list-item': return node('ListItem', { variant }, family, { 'data-variant': variant })
     case 'menu':
@@ -75,25 +79,26 @@ function contract(ui, family, variant) {
       const modal = variant === 'modal-expanded'
       const expanded = variant !== 'collapsed'
       return node('NavigationRail', { modal, expanded }, family, {
-        ...(expanded ? { 'data-expanded': '' } : {}),
-        ...(modal ? { 'data-modal': '' } : {}),
+        'data-expanded': String(expanded),
+        ...(modal ? { 'data-modal': 'true' } : {}),
       })
     }
     case 'progress': {
       const circular = variant.startsWith('circular')
       const slot = circular ? 'circular-progress' : 'linear-progress'
       return node(circular ? 'CircularProgress' : 'LinearProgress', { value: 50, wavy: variant.endsWith('wavy') },
-        slot, variant.endsWith('wavy') ? { 'data-wavy': '' } : {})
+        slot, variant.endsWith('wavy') ? { 'data-wavy': 'true' } : {})
     }
     case 'radio-group':
       return variant === 'error' ? node('RadioGroup', {}, 'radio-group-item', { 'aria-invalid': 'true' }, h(ui.RadioGroupItem, { error: true, value: 'item' })) : node('RadioGroup')
     case 'search-view':
       return node('SearchView', { variant }, family, { 'data-variant': variant })
     case 'slider':
-      if (variant === 'centered') return node('Slider', { centered: true }, family, { 'data-centered': '' })
+      if (variant === 'centered') return node('Slider', { centered: true }, family, { 'data-centered': 'true' })
       if (variant === 'inset-icon') return node('Slider', { insetIcon: h('span', {}, 'Volume') }, 'slider-inset-icon')
       if (variant.startsWith('size-')) return node('Slider', { size: variant.slice(5) }, family, { 'data-size': variant.slice(5) })
       return node('Slider')
+    case 'snackbar': return node('Snackbar', { open: true, message: 'Saved' }, family, { role: 'status' })
     case 'switch':
       return variant === 'icons' ? node('Switch', { showIcons: true }, 'switch-thumb-on-icon') : node('Switch')
     case 'tabs':

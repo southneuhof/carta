@@ -1,46 +1,43 @@
-import { type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import type { CardVariant } from '@southneuhof/loom-m3-core'
-import { type PolymorphicAttributes, useRipple } from '../lib/parts'
-export interface CardProps extends PolymorphicAttributes<
-  'a',
-  'as' | 'variant' | 'interactive' | 'disabled' | 'header' | 'children' | 'footer'
-> {
-  as?: 'div' | 'a' | 'article' | 'section'
+import { resolveActionAttributes } from '@southneuhof/loom-m3-core/contracts'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
+import { Primitive, type PrimitiveOptions } from '../lib/Primitive'
+import type { PolymorphicAttributes } from '../lib/attributes'
+import { useRipple } from '../lib/useRipple'
+
+export interface CardProps extends PolymorphicAttributes<'a'>, PrimitiveOptions {
   variant?: CardVariant
   interactive?: boolean
   disabled?: boolean
-
   header?: ReactNode
-  children?: ReactNode
   footer?: ReactNode
 }
 
-export function Card({ header, children, footer, ...props }: CardProps) {
+export function Card({
+  header, children, footer, href, as, asChild, variant = 'filled', interactive, disabled, className, ...props
+}: CardProps) {
   useRipple()
-  const {
-    href,
-    as: Tag = href === undefined ? 'div' : 'a',
-    variant = 'filled',
-    interactive,
-    disabled,
-    'aria-disabled': ariaDisabled,
-    role,
-    ...attributes
-  } = props
+  const action = resolveActionAttributes({ as, defaultTag: 'div', href, disabled })
+  const childHost = asChild || action.tag === 'template'
   return (
-    <Tag
-      {...attributes}
-      href={Tag === 'a' && !disabled ? href : undefined}
-      role={role ?? (Tag === 'a' && disabled ? 'link' : undefined)}
-      aria-disabled={ariaDisabled ?? (disabled ? true : undefined)}
+    <Primitive
+      {...action.attributes}
+      {...(childHost ? { type: undefined, disabled: undefined, 'aria-disabled': disabled || undefined } : {})}
+      {...props}
+      as={action.tag}
+      asChild={asChild}
+      disableLink={disabled}
       data-slot="card"
       data-variant={variant}
       data-interactive={interactive ? '' : undefined}
-      data-disabled={disabled ? '' : undefined}
+      className={cn(className)}
     >
-      {Boolean(header) && <div data-slot="card-header">{header}</div>}
-      {children}
-      {Boolean(footer) && <div data-slot="card-footer">{footer}</div>}
-    </Tag>
+      {childHost ? children : <>
+        {header != null && <div data-slot="card-header">{header}</div>}
+        {children}
+        {footer != null && <div data-slot="card-footer">{footer}</div>}
+      </>}
+    </Primitive>
   )
 }

@@ -1,6 +1,9 @@
-import { useId, type ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import type { FieldVariant } from '@southneuhof/loom-m3-core'
-import { type HTMLAttributes, useWebParts } from '../lib/parts'
+import { formatFieldCounter, resolveFieldState } from '@southneuhof/loom-m3-core/contracts'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
+import type { HTMLAttributes } from '../lib/attributes'
+import { useValue } from '../lib/useValue'
 export interface TextFieldProps extends HTMLAttributes<
   'input',
   | 'variant'
@@ -26,93 +29,85 @@ export interface TextFieldProps extends HTMLAttributes<
   inputClass?: string
   showCounter?: boolean
   maxLength?: number
+  onValueChange?: (value: string) => void
 
   leading?: ReactNode
   trailing?: ReactNode
 }
-async function register() {
-  const { defineTextFieldCounter } = await import('@southneuhof/loom-m3-web/text-field-counter')
-  defineTextFieldCounter()
-}
-export function TextField({ leading, trailing, ...props }: TextFieldProps) {
-  const reactId = useId()
-  useWebParts(register)
-  const {
-    variant = 'outlined',
-    label,
-    supportingText,
-    errorText,
-    error,
-    prefix,
-    suffix,
-    type = 'text',
-    id = `m3-field-${reactId}`,
-    className,
-    inputClass,
-    showCounter,
-    maxLength = props.maxLength,
-    placeholder,
-    'aria-invalid': ariaInvalid,
-    'aria-describedby': ariaDescribedBy,
-    ...attributes
-  } = props
-  const hasCounter = showCounter && maxLength !== undefined
-  const Wrapper = hasCounter ? 'loom-text-field-counter' : 'div'
-  const supporting = errorText || supportingText
-  const supportingId = supporting ? `${id}-supporting` : undefined
-  const describedBy = [ariaDescribedBy, supportingId].filter(Boolean).join(' ') || undefined
+export function TextField({
+  leading, trailing, variant = 'outlined', label, supportingText, errorText, error, prefix, suffix,
+  type = 'text', id, className, inputClass, showCounter, maxLength, placeholder, disabled, value, defaultValue,
+  onChange, onValueChange, onFocus, onBlur, 'aria-invalid': ariaInvalid, 'aria-describedby': ariaDescribedBy, ...props
+}: TextFieldProps) {
+  const uid = useId()
+  const inputId = id ?? `text-field-${uid}`
+  const supportingId = `text-field-${uid}-supporting`
+  const [focused, setFocused] = useState(false)
+  const [current, setValue] = useValue(value === undefined ? undefined : String(value), String(defaultValue ?? ''), onValueChange)
+  const field = resolveFieldState({
+    supportingText, errorText, error, ariaInvalid, ariaDescribedBy, supportingId, placeholder,
+    value: current, focused, prefix,
+  })
+
   return (
-    <Wrapper
-      className={className}
+    <div
+      className={cn(className)}
       data-slot="text-field"
       data-variant={variant}
-      data-floated={placeholder ? '' : undefined}
+      data-disabled={disabled || undefined}
+      data-invalid={field.invalid || undefined}
+      data-focused={focused || undefined}
+      data-floated={field.floated || undefined}
     >
       <div data-slot="text-field-container">
         {variant === 'outlined' ? (
           <fieldset data-slot="text-field-outline" aria-hidden="true">
-            <legend>{label}</legend>
+            <legend data-slot="text-field-notch">{label}</legend>
           </fieldset>
-        ) : (
-          <span data-slot="text-field-indicator" aria-hidden="true" />
-        )}
-        {label && (
-          <label htmlFor={id} data-slot="text-field-label">
-            {label}
-          </label>
-        )}
-        {Boolean(leading) && <span data-slot="text-field-leading">{leading}</span>}
+        ) : <span data-slot="text-field-indicator" aria-hidden="true" />}
+        {label && <label htmlFor={inputId} data-slot="text-field-label">{label}</label>}
+        {leading != null && <span data-slot="text-field-leading">{leading}</span>}
         <div data-slot="text-field-content">
           {prefix && <span data-slot="text-field-prefix">{prefix}</span>}
           <input
-            {...attributes}
-            id={id}
+            {...props}
+            id={inputId}
             type={type}
+            disabled={disabled}
+            value={value}
+            defaultValue={defaultValue}
             maxLength={maxLength}
-            placeholder={placeholder || (label ? ' ' : undefined)}
-            className={inputClass}
+            placeholder={placeholder}
+            className={cn(inputClass)}
             data-slot="text-field-input"
-            aria-invalid={error || errorText ? true : ariaInvalid}
-            aria-describedby={describedBy}
+            aria-invalid={field.ariaInvalid}
+            aria-describedby={field.describedBy}
+            onChange={event => {
+              const next = event.currentTarget.value
+              onChange?.(event)
+              setValue(next)
+            }}
+            onFocus={event => {
+              setFocused(true)
+              onFocus?.(event)
+            }}
+            onBlur={event => {
+              setFocused(false)
+              onBlur?.(event)
+            }}
           />
-          {suffix && <span data-slot="text-field-suffix">{suffix}</span>}
+          {suffix && <span data-slot="text-field-suffix" style={label && !field.floated ? { display: 'none' } : undefined}>{suffix}</span>}
         </div>
-        {Boolean(trailing) && <span data-slot="text-field-trailing">{trailing}</span>}
+        {trailing != null && <span data-slot="text-field-trailing">{trailing}</span>}
       </div>
-      {(supporting || hasCounter) && (
+      {(field.supporting || (showCounter && maxLength !== undefined)) && (
         <div data-slot="text-field-supporting-row">
-          {supporting && (
-            <span id={supportingId} data-slot="text-field-supporting">
-              {supporting}
-            </span>
-          )}
-          {hasCounter && (
-            <span data-slot="text-field-counter">
-              {String(attributes.value ?? '').length} / {maxLength}
-            </span>
+          {field.supporting && <span id={supportingId} data-slot="text-field-supporting">{field.supporting}</span>}
+          {showCounter && maxLength !== undefined && (
+            <span data-slot="text-field-counter">{formatFieldCounter(current.length, maxLength, '/')}</span>
           )}
         </div>
       )}
-    </Wrapper>
+    </div>
   )
 }

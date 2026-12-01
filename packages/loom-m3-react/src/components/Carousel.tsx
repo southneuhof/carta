@@ -1,8 +1,12 @@
+import { chevronLeft, chevronRight } from '@southneuhof/loom-m3-core/icons'
+import { Icon } from '../lib/CloseIcon'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { useId, type ReactNode } from 'react'
 import type { CarouselLayout } from '@southneuhof/loom-m3-core'
 import { IconButton } from './IconButton'
 import { bindCarouselNavigation } from '@southneuhof/loom-m3-core/dom/carousel'
-import { type HTMLAttributes, useBinding } from '../lib/parts'
+import type { HTMLAttributes } from '../lib/attributes'
+import { useBinding } from '../lib/useBinding'
 export interface CarouselProps extends HTMLAttributes<
   'div',
   'layout' | 'ariaLabel' | 'previousLabel' | 'nextLabel' | 'children'
@@ -28,7 +32,7 @@ export function Carousel({ children, ...props }: CarouselProps) {
   } = props
   const trackId = `m3-carousel-${reactId}`
   return (
-    <div {...attributes} data-slot="carousel" data-layout={layout} ref={binding}>
+    <div {...attributes} className={cn(attributes.className)} data-slot="carousel" data-layout={layout} ref={binding}>
       <div
         id={trackId}
         data-slot="carousel-track"
@@ -44,26 +48,10 @@ export function Carousel({ children, ...props }: CarouselProps) {
       </div>
       <div data-slot="carousel-controls">
         <IconButton data-carousel-prev="" variant="tonal" ariaLabel={previousLabel} aria-controls={trackId}>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path
-              d="m15 6-6 6 6 6"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <Icon icon={chevronLeft} width="24" height="24" aria-hidden="true" />
         </IconButton>
         <IconButton data-carousel-next="" variant="tonal" ariaLabel={nextLabel} aria-controls={trackId}>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path
-              d="m9 6 6 6-6 6"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <Icon icon={chevronRight} width="24" height="24" aria-hidden="true" />
         </IconButton>
       </div>
     </div>

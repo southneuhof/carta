@@ -1,7 +1,8 @@
-import { type ReactNode } from 'react'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
+import { useCallback, type ReactNode } from 'react'
 import type { AppBarVariant } from '@southneuhof/loom-m3-core'
 import { bindAppBarScroll } from '@southneuhof/loom-m3-core/dom/app-bar'
-import { type HTMLAttributes, useBinding } from '../lib/parts'
+import type { HTMLAttributes } from '../lib/attributes'
 export interface AppBarProps extends HTMLAttributes<
   'header',
   'variant' | 'title' | 'subtitle' | 'navigation' | 'search' | 'actions'
@@ -16,18 +17,20 @@ export interface AppBarProps extends HTMLAttributes<
 }
 
 export function AppBar({ navigation, search, title, subtitle, actions, ...props }: AppBarProps) {
-  const binding = useBinding(bindAppBarScroll)
-  const { variant = 'small', ...attributes } = props
+  const { variant = 'small', className, ...attributes } = props
+  const binding = useCallback((element: HTMLElement | null) => {
+    if (element) return bindAppBarScroll(element)
+  }, [variant])
   return (
-    <header {...attributes} data-slot="app-bar" data-variant={variant} ref={binding}>
+    <header {...attributes} className={cn(className)} data-slot="app-bar" data-variant={variant} ref={binding}>
       {Boolean(navigation) && <div data-slot="app-bar-navigation">{navigation}</div>}
       {variant === 'search' && Boolean(search) ? (
         <div data-slot="app-bar-search">{search}</div>
       ) : (
         <div data-slot="app-bar-heading">
-          {(title || Boolean(title)) && <div data-slot="app-bar-title">{title ?? <>{title}</>}</div>}
-          {(subtitle || Boolean(subtitle)) && (
-            <div data-slot="app-bar-subtitle">{subtitle ?? <>{subtitle}</>}</div>
+          {title != null && <div data-slot="app-bar-title">{title}</div>}
+          {subtitle != null && (
+            <div data-slot="app-bar-subtitle">{subtitle}</div>
           )}
         </div>
       )}

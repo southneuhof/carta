@@ -1,108 +1,97 @@
-import { useContext, type ReactNode } from 'react'
+import { useContext, type MouseEvent, type ReactNode } from 'react'
 import type { ChipVariant } from '@southneuhof/loom-m3-core'
-import type { ActionAttributes } from '../lib/action-attributes'
-import { ChipField, type ChipFieldProps } from './_internal/ChipField'
+import { resolveActionAttributes, resolveToggleAttributes } from '@southneuhof/loom-m3-core/contracts'
+import { check } from '@southneuhof/loom-m3-core/icons'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
+import type { HTMLAttributes } from '../lib/attributes'
+import { CloseIcon, Icon } from '../lib/CloseIcon'
+import { useRipple } from '../lib/useRipple'
+import { useValue } from '../lib/useValue'
 import { ChipSelectionContext } from './ChipGroup'
-import { useRipple } from '../lib/parts'
-export interface ChipProps extends ActionAttributes {
-  as?: 'button' | 'span' | 'a'
+
+export interface ChipProps extends HTMLAttributes<'button', 'value'> {
   variant?: ChipVariant
+  value?: string
   selected?: boolean
+  defaultSelected?: boolean
+  onSelectedChange?: (selected: boolean) => void
   elevated?: boolean
   removable?: boolean
-  onRemove?: ChipFieldProps['onRemove']
-
+  onRemove?: (event: MouseEvent<HTMLButtonElement>) => void
   selectedIcon?: ReactNode
   leading?: ReactNode
-  children?: ReactNode
   trailing?: ReactNode
   removeIcon?: ReactNode
 }
 
-export function Chip({ selectedIcon, leading, children, trailing, removeIcon, ...props }: ChipProps) {
+export function Chip({
+  variant = 'assist', value, selected, defaultSelected = false, onSelectedChange, elevated, removable, disabled,
+  className, children, leading, trailing, selectedIcon, removeIcon, onClick, onRemove, ...props
+}: ChipProps) {
   useRipple()
-  const {
-    href,
-    as: Tag = href === undefined ? 'button' : 'a',
-    variant = 'assist',
-    selected: selectedProp,
-    onRemove,
-    onClick,
-    elevated,
-    removable,
-    className,
-    disabled,
-    type = 'button',
-    'aria-disabled': ariaDisabled,
-    'aria-pressed': ariaPressed,
-    role,
-    ...attributes
-  } = props
   const group = useContext(ChipSelectionContext)
-  const value = typeof attributes.value === 'string' ? attributes.value : undefined
-  const selected = selectedProp ?? (value === undefined ? undefined : group?.has(value))
-  const showCheck = variant === 'filter' && selected
-  return (
-    <ChipField
-      removable={removable}
-      className={className}
-      disabled={disabled}
-      aria-disabled={ariaDisabled}
-      removeIcon={removeIcon}
-      onRemove={onRemove}
+  const [local, setSelected] = useValue(selected, defaultSelected, onSelectedChange)
+  const groupSelection = value === undefined ? 'none' : group?.selection ?? 'none'
+  const values = Array.isArray(group?.value) ? group.value : []
+  const pressed = groupSelection === 'multiple' ? value !== undefined && values.includes(value)
+    : groupSelection === 'single' ? group?.value === value : local
+  const isDisabled = disabled || group?.disabled
+  const toggleVariant = variant === 'filter' || variant === 'input'
+  const selection = resolveToggleAttributes({
+    nativeButton: false, selected: pressed,
+    ariaPressed: toggleVariant || groupSelection !== 'none' ? pressed : undefined,
+  })
+
+  function click(event: MouseEvent<HTMLButtonElement>) {
+    if (group && value !== undefined && groupSelection !== 'none') {
+      group.setValue(groupSelection === 'multiple'
+        ? pressed ? values.filter(item => item !== value) : [...values, value]
+        : pressed ? undefined : value)
+    } else if (toggleVariant) {
+      setSelected(selection.nextSelected)
+    }
+    onClick?.(event)
+  }
+
+  const chip = (
+    <button
+      {...props}
+      {...resolveActionAttributes({ disabled: isDisabled }).attributes}
+      {...selection.attributes}
+      value={value}
+      data-slot="chip"
+      data-variant={variant}
+      data-elevated={elevated || undefined}
+      data-state={pressed ? 'checked' : 'unchecked'}
+      className={removable ? undefined : cn(className)}
+      onClick={click}
     >
-      <Tag
-        {...attributes}
-        className={removable ? undefined : className}
-        href={Tag === 'a' && !disabled ? href : undefined}
-        type={Tag === 'button' ? type : undefined}
-        disabled={Tag === 'button' && disabled}
-        role={role ?? (Tag === 'a' && disabled ? 'link' : undefined)}
-        aria-disabled={ariaDisabled ?? (Tag !== 'button' && disabled ? true : undefined)}
-        aria-pressed={ariaPressed ?? (Tag === 'button' ? selected : undefined)}
-        onClick={event => {
-          onClick?.(event)
-          if (!disabled && !event.defaultPrevented && value !== undefined) group?.toggle(value)
-        }}
-        data-slot="chip"
-        data-variant={variant}
-        data-selected={selected === undefined ? undefined : String(selected)}
-        data-elevated={elevated ? '' : undefined}
-        data-disabled={disabled ? '' : undefined}
-      >
-        {showCheck ? (
-          <span data-slot="chip-selected-icon" aria-hidden="true">
-            {selectedIcon ?? (
-              <>
-                <svg
-                  viewBox="0 0 24 24"
-                  width="18"
-                  height="18"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="m5 12 4 4L19 6" />
-                </svg>
-              </>
-            )}
-          </span>
-        ) : (
-          Boolean(leading) && (
-            <span data-slot="chip-leading" aria-hidden="true">
-              {leading}
-            </span>
-          )
-        )}
-        <span data-slot="chip-label">{children}</span>
-        {Boolean(trailing) && (
-          <span data-slot="chip-trailing" aria-hidden="true">
-            {trailing}
-          </span>
-        )}
-      </Tag>
-    </ChipField>
+      {variant === 'filter' && pressed ? (
+        <span data-slot="chip-selected-icon" aria-hidden="true">
+          {selectedIcon ?? <Icon icon={check} data-slot="chip-check" glyphSlot="chip-check-glyph" width="18" height="18" />}
+        </span>
+      ) : leading != null && <span data-slot="chip-leading" aria-hidden="true">{leading}</span>}
+      <span data-slot="chip-label">{children}</span>
+      {trailing != null && <span data-slot="chip-trailing" aria-hidden="true">{trailing}</span>}
+    </button>
   )
+
+  return removable ? (
+    <div data-slot="chip-field" className={cn(className)}>
+      {chip}
+      <button
+        type="button"
+        data-slot="chip-remove"
+        aria-label="Remove"
+        disabled={isDisabled}
+        data-disabled={isDisabled || undefined}
+        onClick={event => {
+          event.stopPropagation()
+          onRemove?.(event)
+        }}
+      >
+        {removeIcon ?? <CloseIcon data-slot="chip-close" glyphSlot="chip-close-glyph" width="18" height="18" />}
+      </button>
+    </div>
+  ) : chip
 }

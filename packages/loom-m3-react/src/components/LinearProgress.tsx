@@ -1,6 +1,8 @@
+import { linearWave } from '@southneuhof/loom-m3-core/icons'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { useId } from 'react'
 import { progress } from '@southneuhof/loom-m3-core'
-import { type HTMLAttributes, type Style } from '../lib/parts'
+import { type HTMLAttributes, type Style } from '../lib/attributes'
 export interface LinearProgressProps extends HTMLAttributes<'div', 'value' | 'max' | 'wavy' | 'ariaLabel'> {
   value?: number | null
   max?: number
@@ -25,6 +27,7 @@ export function LinearProgress(props: LinearProgressProps) {
   return (
     <div
       {...attributes}
+      className={cn(attributes.className)}
       role="progressbar"
       aria-label={ariaLabelAttribute ?? ariaLabel}
       aria-valuemin={0}
@@ -33,22 +36,23 @@ export function LinearProgress(props: LinearProgressProps) {
       data-slot="linear-progress"
       data-state={state}
       data-value={value ?? undefined}
-      data-wavy={wavy ? '' : undefined}
+      data-max={maximum}
+      data-wavy={wavy}
       style={style}
     >
       <span data-slot="linear-progress-track" />
-      <span data-slot="linear-progress-indicator">
+      <div data-slot="linear-progress-indicator" data-state={state} data-value={value ?? undefined} data-max={maximum}>
         {waveId && (
           <svg data-slot="linear-progress-wave" aria-hidden="true">
             <defs>
-              <pattern id={waveId} width="24" height="10" patternUnits="userSpaceOnUse">
-                <path d="M0 5C4 1 8 1 12 5S20 9 24 5" fill="none" stroke="currentColor" strokeWidth="3" />
+              <pattern id={waveId} {...linearWave.pattern}>
+                <path d={linearWave.path.d} fill={linearWave.path.fill} stroke={linearWave.path.stroke} strokeWidth={linearWave.path['stroke-width']} />
               </pattern>
             </defs>
             <rect width="100%" height="100%" fill={`url(#${waveId})`} />
           </svg>
         )}
-      </span>
+      </div>
       {value !== null && <span data-slot="linear-progress-stop" />}
     </div>
   )

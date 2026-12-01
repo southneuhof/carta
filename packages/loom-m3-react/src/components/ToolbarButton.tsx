@@ -1,14 +1,16 @@
-import type { ComponentProps } from 'react'
-import { Button } from './Button'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
+import { ToolbarButton as SdkToolbarButton } from '@ui-sdk/react/toolbar'
+import { Primitive, type PrimitiveOptions } from '../lib/Primitive'
+import type { HTMLAttributes } from '../lib/attributes'
+import { useRipple } from '../lib/useRipple'
 
-export interface ToolbarButtonProps extends ComponentProps<typeof Button> {
-  asChild?: boolean
-}
+export interface ToolbarButtonProps extends HTMLAttributes<'button'>, PrimitiveOptions {}
 
-export function ToolbarButton({ asChild, children, disabled, ...props }: ToolbarButtonProps) {
+export function ToolbarButton({ as = 'button', asChild, className, ...props }: ToolbarButtonProps) {
+  useRipple()
   return (
-    <ui-toolbar-button disabled={disabled}>
-      {asChild ? children : <Button {...props} disabled={disabled}>{children}</Button>}
-    </ui-toolbar-button>
+    <SdkToolbarButton {...props} className={cn(className)}
+      render={bindings => <Primitive {...bindings} as={as} asChild={asChild} data-slot="toolbar-button" />}
+    />
   )
 }

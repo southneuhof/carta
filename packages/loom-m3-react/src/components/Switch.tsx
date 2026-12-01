@@ -1,90 +1,63 @@
-import { isBoolean, useWebValue } from '../lib/use-web-value'
-import { useRef } from 'react'
+import { useId, type ReactNode } from 'react'
+import { check, close } from '@southneuhof/loom-m3-core/icons'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
+import { Switch as SdkSwitch, SwitchThumb } from '@ui-sdk/react/switch'
 import { ControlField } from '../lib/control-field'
-import { type ReactNode } from 'react'
-import { type HTMLAttributes, useRipple, useWebParts } from '../lib/parts'
-export interface SwitchProps extends HTMLAttributes<
-  'div',
-  'checked' | 'showIcons' | 'name' | 'value' | 'disabled' | 'required' | 'thumbOnIcon' | 'thumbOffIcon'
-> {
+import { Icon } from '../lib/CloseIcon'
+import type { HTMLAttributes } from '../lib/attributes'
+import { useRipple } from '../lib/useRipple'
+
+export interface SwitchProps extends HTMLAttributes<'button', 'value' | 'onChange'> {
   checked?: boolean
   defaultChecked?: boolean
   onCheckedChange?: (checked: boolean) => void
   showIcons?: boolean
-  name?: string
   value?: string
-  disabled?: boolean
   label?: ReactNode
   required?: boolean
-
   thumbOnIcon?: ReactNode
   thumbOffIcon?: ReactNode
 }
-async function register() {
-  await import('@ui-sdk/web/switch')
-}
-export function Switch({ thumbOnIcon, thumbOffIcon, ...props }: SwitchProps) {
+
+export function Switch({
+  thumbOnIcon, thumbOffIcon, checked, defaultChecked, onCheckedChange, label, children, showIcons, id,
+  className, onKeyDown, ...props
+}: SwitchProps) {
   useRipple()
-  useWebParts(register)
-  const { checked, defaultChecked, onCheckedChange, label, showIcons, ...attributes } = props
-  const host = useRef<HTMLElement>(null)
-  const initial = checked ?? defaultChecked
-  useWebValue(host, 'checked', checked, onCheckedChange, isBoolean)
-  const control = (
-    <ui-switch
-      {...attributes}
-      data-slot="switch"
-      ref={host}
-      default-checked={initial?.toString()}
-      aria-checked={initial ? 'true' : 'false'}
-      role="switch"
-    >
-      <ui-switch-thumb
-        data-slot="switch-thumb"
-        aria-hidden="true"
-        data-icon={String(Boolean(showIcons || Boolean(thumbOffIcon)))}
+  const uid = useId()
+  const controlId = id ?? `switch-${uid}`
+  return (
+    <ControlField name="switch" id={controlId} label={children ?? label}>
+      <SdkSwitch
+        {...props}
+        id={controlId}
+        checked={checked}
+        defaultChecked={defaultChecked}
+        onCheckedChange={onCheckedChange}
+        data-slot="switch"
+        className={cn(className)}
+        onKeyDown={event => {
+          onKeyDown?.(event)
+          if (event.defaultPrevented || event.key !== 'Enter') return
+          event.preventDefault()
+          if (!event.repeat) event.currentTarget.click()
+        }}
+        render={(bindings, state) => <button {...bindings} data-state={state.checked ? 'checked' : 'unchecked'} />}
       >
-        <span data-slot="switch-thumb-shape" />
-        {(showIcons || Boolean(thumbOnIcon)) && (
-          <span data-slot="switch-thumb-on-icon">
-            {thumbOnIcon ?? (
-              <>
-                <svg
-                  data-slot="switch-check"
-                  viewBox="0 0 24 24"
-                  width="16"
-                  height="16"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <path d="m5 12 4 4 10-10" />
-                </svg>
-              </>
-            )}
-          </span>
-        )}
-        {(showIcons || Boolean(thumbOffIcon)) && (
-          <span data-slot="switch-thumb-off-icon">
-            {thumbOffIcon ?? (
-              <>
-                <svg
-                  data-slot="switch-close"
-                  viewBox="0 0 24 24"
-                  width="16"
-                  height="16"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <path d="m6 6 12 12M18 6 6 18" />
-                </svg>
-              </>
-            )}
-          </span>
-        )}
-      </ui-switch-thumb>
-    </ui-switch>
+        <SwitchThumb data-slot="switch-thumb" aria-hidden="true" data-icon={Boolean(showIcons || thumbOffIcon != null)}>
+          <span data-slot="switch-thumb-shape" />
+          {(showIcons || thumbOnIcon != null) && (
+            <span data-slot="switch-thumb-on-icon">
+              {thumbOnIcon ?? <Icon icon={check} data-slot="switch-check" glyphSlot="switch-check-glyph" width="16" height="16" />}
+            </span>
+          )}
+          {(showIcons || thumbOffIcon != null) && (
+            <span data-slot="switch-thumb-off-icon">
+              {thumbOffIcon ?? <Icon icon={close} data-slot="switch-close" glyphSlot="switch-close-glyph" width="16" height="16" />}
+            </span>
+          )}
+        </SwitchThumb>
+      </SdkSwitch>
+    </ControlField>
   )
-  return <ControlField name='switch' label={label} control={control} />
 }

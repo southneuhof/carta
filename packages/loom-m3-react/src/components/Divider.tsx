@@ -1,22 +1,34 @@
 import type { DividerInset, Orientation } from '@southneuhof/loom-m3-core'
-import { type HTMLAttributes } from '../lib/parts'
-export interface DividerProps extends HTMLAttributes<'hr', 'orientation' | 'inset' | 'decorative'> {
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
+import { Separator } from '@ui-sdk/react/separator'
+import { Primitive, type PrimitiveOptions } from '../lib/Primitive'
+import type { HTMLAttributes } from '../lib/attributes'
+
+export interface DividerProps extends HTMLAttributes<'div'>, PrimitiveOptions {
   orientation?: Orientation
   inset?: DividerInset
   decorative?: boolean
 }
 
-export function Divider(props: DividerProps) {
-  const { orientation = 'horizontal', inset = 'none', decorative = true, ...attributes } = props
-  const Tag = orientation === 'horizontal' ? 'hr' : 'span'
+export function Divider({
+  orientation = 'horizontal', inset = 'none', decorative = true, as, asChild, className, ...props
+}: DividerProps) {
   return (
-    <Tag
-      {...attributes}
-      role={decorative ? 'presentation' : 'separator'}
-      aria-orientation={decorative ? undefined : orientation}
-      data-slot="divider"
-      data-orientation={orientation}
-      data-inset={inset}
+    <Separator
+      {...props}
+      orientation={orientation}
+      decorative={decorative}
+      className={cn(className)}
+      render={bindings => (
+        <Primitive
+          {...bindings}
+          aria-orientation={!decorative && orientation === 'vertical' ? orientation : undefined}
+          as={as}
+          asChild={asChild}
+          data-slot="divider"
+          data-inset={inset}
+        />
+      )}
     />
   )
 }

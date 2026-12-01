@@ -1,7 +1,10 @@
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { FieldVariant } from '@southneuhof/loom-m3-core'
 import { resizeTextarea } from '@southneuhof/loom-m3-core/dom/textarea'
-import { type HTMLAttributes } from '../lib/parts'
+import { formatFieldCounter, resolveFieldState } from '@southneuhof/loom-m3-core/contracts'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
+import type { HTMLAttributes } from '../lib/attributes'
+import { useValue } from '../lib/useValue'
 export interface TextareaProps extends HTMLAttributes<
   'textarea',
   'variant' | 'value' | 'label' | 'supportingText' | 'errorText' | 'error' | 'inputClass' | 'trailing'
@@ -21,91 +24,78 @@ export interface TextareaProps extends HTMLAttributes<
   trailing?: ReactNode
 }
 
-export function Textarea({ trailing, ...props }: TextareaProps) {
-  const reactId = useId()
-  const {
-    variant = 'outlined',
-    value,
-    defaultValue,
-    modelValue,
-    onValueChange,
-    onChange,
-    maxLength,
-    showCounter,
-    autoResize,
-    label,
-    supportingText,
-    errorText,
-    error,
-    rows = 3,
-    id = `m3-field-${reactId}`,
-    className,
-    inputClass,
-    placeholder,
-    'aria-invalid': ariaInvalid,
-    'aria-describedby': ariaDescribedBy,
-    ...attributes
-  } = props
+export function Textarea({
+  trailing, variant = 'outlined', value, defaultValue, modelValue, onValueChange, onChange, maxLength, showCounter,
+  autoResize, label, supportingText, errorText, error, rows = 3, id, className, inputClass, placeholder,
+  disabled, onFocus, onBlur, 'aria-invalid': ariaInvalid, 'aria-describedby': ariaDescribedBy, ...props
+}: TextareaProps) {
+  const uid = useId()
   const input = useRef<HTMLTextAreaElement>(null)
-  const [length, setLength] = useState(String(modelValue ?? defaultValue ?? value ?? '').length)
-  const count = modelValue?.length ?? length
+  const inputId = id ?? `textarea-${uid}`
+  const supportingId = `textarea-${uid}-supporting`
+  const [current, setValue] = useValue(modelValue ?? value, String(defaultValue ?? ''), onValueChange)
+  const [focused, setFocused] = useState(false)
+  const field = resolveFieldState({
+    supportingText, errorText, error, ariaInvalid, ariaDescribedBy, supportingId, placeholder, value: current, focused,
+  })
 
   useLayoutEffect(() => {
     if (input.current && autoResize) return resizeTextarea(input.current, rows)
-  }, [autoResize, count, rows, modelValue])
+  }, [autoResize, current, rows])
 
-  const supporting = errorText || supportingText
-  const supportingId = supporting ? `${id}-supporting` : undefined
-  const describedBy = [ariaDescribedBy, supportingId].filter(Boolean).join(' ') || undefined
   return (
     <div
-      className={className}
+      className={cn(className)}
       data-slot="textarea"
       data-variant={variant}
-      data-floated={placeholder || count ? '' : undefined}
-      data-invalid={Boolean(error || errorText) || undefined}
-      data-disabled={attributes.disabled || undefined}
+      data-floated={field.floated || undefined}
+      data-focused={focused || undefined}
+      data-invalid={field.invalid || undefined}
+      data-disabled={disabled || undefined}
     >
       <div data-slot="textarea-container">
         {variant === 'outlined' ? (
           <fieldset data-slot="textarea-outline" aria-hidden="true">
-            <legend>{label}</legend>
+            <legend data-slot="textarea-notch">{label}</legend>
           </fieldset>
-        ) : (
-          <span data-slot="textarea-indicator" aria-hidden="true" />
-        )}
-        {label && (
-          <label htmlFor={id} data-slot="textarea-label">
-            {label}
-          </label>
-        )}
+        ) : <span data-slot="textarea-indicator" aria-hidden="true" />}
+        {label && <label htmlFor={inputId} data-slot="textarea-label">{label}</label>}
         <textarea
-          {...attributes}
+          {...props}
           ref={input}
-          id={id}
-          value={modelValue}
-          defaultValue={defaultValue ?? value}
+          id={inputId}
+          value={current}
+          disabled={disabled}
           maxLength={maxLength}
           data-auto-resize={autoResize || undefined}
           onChange={event => {
             const next = event.currentTarget.value
-            setLength(next.length)
             onChange?.(event)
-            onValueChange?.(next)
+            setValue(next)
+          }}
+          onFocus={event => {
+            setFocused(true)
+            onFocus?.(event)
+          }}
+          onBlur={event => {
+            setFocused(false)
+            onBlur?.(event)
           }}
           rows={rows}
-          placeholder={placeholder || (label ? ' ' : undefined)}
-          className={inputClass}
+          placeholder={placeholder}
+          className={cn(inputClass)}
           data-slot="textarea-input"
-          aria-invalid={error || errorText ? true : ariaInvalid}
-          aria-describedby={describedBy}
+          aria-invalid={field.ariaInvalid}
+          aria-describedby={field.describedBy}
         />
-        {Boolean(trailing) && <span data-slot="textarea-trailing">{trailing}</span>}
+        {trailing != null && <span data-slot="textarea-trailing">{trailing}</span>}
       </div>
-      {(supporting || (showCounter && maxLength !== undefined)) && (
+      {(field.supporting || (showCounter && maxLength !== undefined)) && (
         <div data-slot="textarea-supporting-row">
-          {supporting && <span id={supportingId} data-slot="textarea-supporting">{supporting}</span>}
-          {showCounter && maxLength !== undefined && <span data-slot="textarea-counter">{count}/{maxLength}</span>}
+          {field.supporting && <span id={supportingId} data-slot="textarea-supporting">{field.supporting}</span>}
+          {showCounter && maxLength !== undefined && (
+            <span data-slot="textarea-counter">{formatFieldCounter(current.length, maxLength, '/')}</span>
+          )}
         </div>
       )}
     </div>

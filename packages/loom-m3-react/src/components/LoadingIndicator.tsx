@@ -1,5 +1,10 @@
+import { bindOffscreenPause } from '@southneuhof/loom-m3-core/dom/offscreen-pause'
+import { loadingIndicator } from '@southneuhof/loom-m3-core/icons'
+import { Icon } from '../lib/CloseIcon'
+import { useBinding } from '../lib/useBinding'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import type { LoadingIndicatorSize } from '@southneuhof/loom-m3-core'
-import { type HTMLAttributes } from '../lib/parts'
+import { type HTMLAttributes } from '../lib/attributes'
 export interface LoadingIndicatorProps extends HTMLAttributes<'div', 'size' | 'contained' | 'label'> {
   size?: LoadingIndicatorSize
   contained?: boolean
@@ -8,18 +13,19 @@ export interface LoadingIndicatorProps extends HTMLAttributes<'div', 'size' | 'c
 
 export function LoadingIndicator(props: LoadingIndicatorProps) {
   const { size = 'md', contained, label = 'Loading', 'aria-label': ariaLabel, ...attributes } = props
+  const bind = useBinding(bindOffscreenPause)
   return (
     <div
       {...attributes}
+      className={cn(attributes.className)}
+      ref={bind}
       role="progressbar"
       aria-label={ariaLabel ?? label}
       data-slot="loading-indicator"
       data-size={size}
-      data-contained={contained ? '' : undefined}
+      data-contained={contained}
     >
-      <svg data-slot="loading-indicator-shape" viewBox="0 0 48 48" aria-hidden="true">
-        <path d="M24 4C29 4 28 13 33 15C38 17 44 19 44 24C44 29 35 28 33 33C31 38 29 44 24 44C19 44 20 35 15 33C10 31 4 29 4 24C4 19 13 20 15 15C17 10 19 4 24 4Z" />
-      </svg>
+      <Icon icon={loadingIndicator} data-slot="loading-indicator-shape" aria-hidden="true" />
     </div>
   )
 }

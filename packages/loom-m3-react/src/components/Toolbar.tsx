@@ -1,40 +1,36 @@
-import { type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import type { Orientation, ToolbarColor, ToolbarVariant } from '@southneuhof/loom-m3-core'
-import { type HTMLAttributes, useRipple, useWebParts } from '../lib/parts'
-export interface ToolbarProps extends HTMLAttributes<
-  'div',
-  'variant' | 'color' | 'orientation' | 'children' | 'action'
-> {
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
+import { Toolbar as SdkToolbar } from '@ui-sdk/react/toolbar'
+import { Primitive, type PrimitiveOptions } from '../lib/Primitive'
+import type { HTMLAttributes } from '../lib/attributes'
+
+export interface ToolbarProps extends HTMLAttributes<'div'>, PrimitiveOptions {
   variant?: ToolbarVariant
   color?: ToolbarColor
   orientation?: Orientation
-
-  children?: ReactNode
+  loop?: boolean
   action?: ReactNode
 }
 
-async function register() {
-  await import('@ui-sdk/web/toolbar')
-}
-
-export function Toolbar({ children, action, ...props }: ToolbarProps) {
-  useRipple()
-  useWebParts(register)
-  const { variant = 'floating', color = 'standard', orientation = 'horizontal', ...attributes } = props
+export function Toolbar({
+  action, variant = 'floating', color = 'standard', orientation = 'horizontal', loop = true,
+  as, asChild, className, ...props
+}: ToolbarProps) {
   const toolbar = (
-    <ui-toolbar
+    <SdkToolbar
+      {...props}
       orientation={orientation}
-      {...attributes}
+      loop={loop}
       data-slot="toolbar"
       data-variant={variant}
       data-color={color}
-      data-orientation={orientation}
-    >
-      {children}
-    </ui-toolbar>
+      className={cn(className)}
+      render={bindings => <Primitive {...bindings} as={as} asChild={asChild} />}
+    />
   )
 
-  return action ? (
+  return action != null ? (
     <div data-slot="toolbar-with-fab" data-orientation={orientation}>
       {toolbar}
       <div data-slot="toolbar-fab">{action}</div>

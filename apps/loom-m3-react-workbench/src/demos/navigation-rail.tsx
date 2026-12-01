@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button, DialogClose, NavigationRail, NavigationRailItem } from '@southneuhof/loom-m3-react'
+import { Button, NavigationRail, NavigationRailItem } from '@southneuhof/loom-m3-react'
 
 export default function NavigationRailDemo({
   modelValue,
@@ -51,7 +51,7 @@ export default function NavigationRailDemo({
         modal
         ariaLabel="Project navigation"
         trigger={<Button variant="tonal">Open navigation</Button>}
-        header={<DialogClose variant="text">Close navigation</DialogClose>}
+        header={({ close }) => <Button variant="text" onClick={close}>Close navigation</Button>}
       >
         {destinations.map(item => (
           <NavigationRailItem

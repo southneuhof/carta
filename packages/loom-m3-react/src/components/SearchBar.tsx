@@ -1,5 +1,10 @@
 import { useRef, type ReactNode } from 'react'
-import { type HTMLAttributes, useRipple } from '../lib/parts'
+import { clearSearchInput } from '@southneuhof/loom-m3-core/dom/search-bar'
+import { search } from '@southneuhof/loom-m3-core/icons'
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
+import type { HTMLAttributes } from '../lib/attributes'
+import { CloseIcon, Icon } from '../lib/CloseIcon'
+import { useRipple } from '../lib/useRipple'
 export interface SearchBarProps extends Omit<
   HTMLAttributes<'input', 'ariaLabel' | 'inputClass' | 'clearable' | 'leading' | 'clearIcon' | 'trailing'>,
   'type' | 'onSubmit'
@@ -17,45 +22,35 @@ export interface SearchBarProps extends Omit<
   trailing?: ReactNode
 }
 
-export function SearchBar({ leading, clearIcon, trailing, ...props }: SearchBarProps) {
+export function SearchBar({
+  leading, clearIcon, trailing, placeholder = 'Search', ariaLabel, className, inputClass, clearable = true,
+  modelValue, value, defaultValue, onChange, onKeyDown, onClear, onSubmit, onValueChange, disabled, style,
+  'aria-label': ariaLabelAttribute, 'aria-labelledby': labelledBy, ...props
+}: SearchBarProps) {
   useRipple()
   const input = useRef<HTMLInputElement>(null)
-  const {
-    placeholder = 'Search',
-    ariaLabel,
-    className,
-    inputClass,
-    clearable = true,
-    modelValue, value, defaultValue, onChange, onKeyDown, onClear, onSubmit, onValueChange,
-    'aria-label': ariaLabelAttribute,
-    'aria-labelledby': labelledBy,
-    ...attributes
-  } = props
+
+  function clear() {
+    const field = input.current
+    if (!field) return
+    const previous = field.value
+    if (!clearSearchInput(field)) return
+    if (modelValue !== undefined || value !== undefined) field.value = previous
+    onValueChange?.('')
+    onClear?.()
+  }
+
   return (
-    <div role="search" className={className} data-slot="search-bar">
+    <div role="search" className={cn(className)} style={style} data-slot="search-bar" data-disabled={disabled || undefined}>
       <span data-slot="search-bar-leading" aria-hidden="true">
-        {leading ?? (
-          <>
-            <svg
-              viewBox="0 0 24 24"
-              width="24"
-              height="24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-            >
-              <circle cx="10" cy="10" r="6" />
-              <path d="m14.5 14.5 5 5" />
-            </svg>
-          </>
-        )}
+        {leading ?? <Icon icon={search} data-slot="search-bar-search" width="24" height="24" aria-hidden="true" />}
       </span>
       <input
-        {...attributes}
+        {...props}
         ref={input}
-        value={modelValue}
-        defaultValue={defaultValue ?? value}
+        value={modelValue ?? value}
+        defaultValue={defaultValue}
+        disabled={disabled}
         onChange={event => {
           const next = event.currentTarget.value
           onChange?.(event)
@@ -63,54 +58,23 @@ export function SearchBar({ leading, clearIcon, trailing, ...props }: SearchBarP
         }}
         onKeyDown={event => {
           onKeyDown?.(event)
-          if (!event.defaultPrevented && event.key === 'Enter') onSubmit?.(event.currentTarget.value)
+          if (event.defaultPrevented || event.key !== 'Enter' || disabled) return
+          event.preventDefault()
+          onSubmit?.(event.currentTarget.value)
         }}
-        className={inputClass}
+        className={cn(inputClass)}
         type="search"
         placeholder={placeholder}
-        aria-label={ariaLabelAttribute ?? ariaLabel ?? (labelledBy ? undefined : 'Search')}
+        aria-label={ariaLabel ?? ariaLabelAttribute ?? (labelledBy == null ? 'Search' : undefined)}
         aria-labelledby={labelledBy}
         data-slot="search-bar-input"
       />
       {clearable && (
-        <button
-          type="button"
-          aria-label="Clear search"
-          onClick={() => {
-            if (input.current && modelValue === undefined) input.current.value = ''
-            onValueChange?.('')
-            onClear?.()
-            input.current?.focus()
-          }}
-          disabled={attributes.disabled}
-          data-slot="search-bar-clear"
-        >
-          {clearIcon ?? (
-            <>
-              <svg
-                data-slot="search-bar-clear-icon"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="m6 6 12 12M18 6 6 18"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </>
-          )}
+        <button type="button" aria-label="Clear search" onClick={clear} disabled={disabled} data-slot="search-bar-clear">
+          {clearIcon ?? <CloseIcon data-slot="search-bar-clear-icon" width="24" height="24" />}
         </button>
       )}
-      {Boolean(trailing) && (
-        <span data-slot="search-bar-trailing">
-          {trailing}
-        </span>
-      )}
+      {trailing != null && <span data-slot="search-bar-trailing">{trailing}</span>}
     </div>
   )
 }

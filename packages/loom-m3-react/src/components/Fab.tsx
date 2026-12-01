@@ -1,9 +1,8 @@
 import { type ReactNode } from 'react'
 import type { FabColor, FabSize } from '@southneuhof/loom-m3-core'
 import type { ActionAttributes } from '../lib/action-attributes'
-import { useRipple } from '../lib/parts'
+import { ActionControl } from '../lib/ActionControl'
 export interface FabProps extends ActionAttributes {
-  as?: 'button' | 'a' | 'span'
   size?: FabSize
   color?: FabColor
   lowered?: boolean
@@ -15,43 +14,21 @@ export interface FabProps extends ActionAttributes {
   label?: ReactNode
 }
 
-export function Fab({ icon, children, label, ...props }: FabProps) {
-  useRipple()
-  const {
-    href,
-    as: Tag = href === undefined ? 'button' : 'a',
-    size = 'md',
-    color = 'primary',
-    lowered,
-    extended = Boolean(label),
-    disabled,
-    type = 'button',
-    ariaLabel,
-    'aria-label': ariaLabelAttribute,
-    'aria-disabled': ariaDisabled,
-    role,
-    ...attributes
-  } = props
+export function Fab({
+  icon, children, label, size = 'md', color = 'primary', lowered, extended = label != null,
+  ariaLabel, 'aria-label': ariaLabelAttribute, ...props
+}: FabProps) {
   return (
-    <Tag
-      {...attributes}
-      href={Tag === 'a' && !disabled ? href : undefined}
-      type={Tag === 'button' ? type : undefined}
-      disabled={Tag === 'button' && disabled}
-      role={role ?? (Tag === 'a' && disabled ? 'link' : undefined)}
+    <ActionControl
+      {...props}
+      slotName="fab"
       aria-label={ariaLabelAttribute ?? ariaLabel}
-      aria-disabled={ariaDisabled ?? (Tag !== 'button' && disabled ? true : undefined)}
-      data-slot="fab"
-      data-m3-action="fab"
       data-size={size}
       data-color={color}
-      data-lowered={lowered ? '' : undefined}
-      data-extended={extended ? '' : undefined}
-      data-disabled={disabled ? '' : undefined}
+      data-lowered={lowered || undefined}
+      data-extended={extended || undefined}
     >
-      {icon}
-      {children}
-      {extended && label}
-    </Tag>
+      {props.asChild || props.as === 'template' ? children : <>{icon}{children}{extended && label}</>}
+    </ActionControl>
   )
 }

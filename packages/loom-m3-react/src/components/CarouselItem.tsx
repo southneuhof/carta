@@ -1,5 +1,6 @@
+import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { type ReactNode } from 'react'
-import { type HTMLAttributes } from '../lib/parts'
+import { type HTMLAttributes } from '../lib/attributes'
 export interface CarouselItemProps extends HTMLAttributes<'div', 'ariaLabel' | 'children' | 'label'> {
   ariaLabel?: string
 
@@ -13,6 +14,7 @@ export function CarouselItem({ children, label, ...props }: CarouselItemProps) {
   return (
     <div
       {...attributes}
+      className={cn(attributes.className)}
       data-slot="carousel-item"
       role={accessibleLabel ? 'group' : attributes.role}
       aria-roledescription={accessibleLabel ? 'slide' : undefined}

@@ -10,8 +10,6 @@ export const isBoolean = (value: unknown) => typeof value === 'boolean'
 export const isString = (value: unknown) => typeof value === 'string'
 export const isNullableString = (value: unknown) => value === null || isString(value)
 export const isStringArray = (value: unknown): value is string[] => Array.isArray(value) && value.every(isString)
-export const isNumberArray = (value: unknown): value is number[] =>
-  Array.isArray(value) && value.every(item => typeof item === 'number')
 export const isSelection = (value: unknown) => isNullableString(value) || isStringArray(value)
 
 const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
