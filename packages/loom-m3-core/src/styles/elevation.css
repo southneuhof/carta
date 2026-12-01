@@ -1,3 +1,5 @@
+@layer ui-sdk, theme, base, components, utilities;
+
 :root {
   --md-sys-elevation-key-color: color-mix(in srgb, var(--md-sys-color-shadow) 30%, transparent);
   --md-sys-elevation-ambient-color: color-mix(in srgb, var(--md-sys-color-shadow) 15%, transparent);

@@ -1,4 +1,4 @@
 @import "tailwindcss";
 @import "@southneuhof/loom-m3-core/styles/tailwind.css";
 
-@source inline("bg-error min-w-64 rounded-none p-8");
+@source inline("bg-error block grid min-w-64 rounded-none p-8");

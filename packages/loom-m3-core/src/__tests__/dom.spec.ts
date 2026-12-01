@@ -1,9 +1,66 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { guardOutsidePress, isAllowedOutsideTarget, syncTriggerWidth } from '../index'
+import '../dom/text-field-counter'
+import '../dom/time-picker'
 
 afterEach(() => {
   document.body.replaceChildren()
   vi.unstubAllGlobals()
+})
+
+it('keeps the time picker in keyboard mode when a later reset listener cancels the form reset', async () => {
+  const form = document.createElement('form')
+  form.innerHTML = `
+    <loom-time-picker data-time-mode="dial" data-hour-cycle="24">
+      <div data-time-native><input type="time" value="08:30"></div>
+      <div data-time-enhanced hidden>
+        <div data-time-entry hidden>
+          <input aria-label="Hour" form=""><input aria-label="Minute" form="">
+        </div>
+        <div data-time-visual hidden></div>
+      </div>
+      <p data-slot="time-picker-input-error" hidden></p>
+      <button type="button" data-time-mode-toggle>Change mode</button>
+    </loom-time-picker>
+  `
+  document.body.append(form)
+  const entry = form.querySelector<HTMLElement>('[data-time-entry]')
+  form.querySelector('button')?.click()
+  expect(entry?.hidden).toBe(false)
+
+  form.addEventListener('reset', event => event.preventDefault(), { once: true })
+  form.reset()
+  await new Promise(resolve => setTimeout(resolve, 0))
+  expect(entry?.hidden).toBe(false)
+
+  form.reset()
+  await expect.poll(() => entry?.hidden).toBe(true)
+})
+
+it.each(['input', 'textarea'] as const)('counts a late %s and updates after typing and form reset', async tag => {
+  const form = document.createElement('form')
+  const host = document.createElement('loom-text-field-counter')
+  form.append(host)
+  document.body.append(form)
+  const field = document.createElement(tag)
+  field.maxLength = 10
+  field.defaultValue = 'Hi'
+  const fieldContainer = document.createElement('div')
+  host.append(fieldContainer)
+  await Promise.resolve()
+  fieldContainer.append(field)
+  await Promise.resolve()
+  const counter = document.createElement('span')
+  counter.dataset.slot = 'text-field-counter'
+  host.append(counter)
+  await expect.poll(() => counter.textContent).toBe('2 / 10')
+
+  field.value = 'Hello'
+  field.dispatchEvent(new InputEvent('input', { bubbles: true, data: 'ello' }))
+  expect(counter.textContent).toBe('5 / 10')
+
+  form.reset()
+  await expect.poll(() => counter.textContent).toBe('2 / 10')
 })
 
 it('cancels dismissal for a portal inside a shadow root and leaves other presses alone', () => {

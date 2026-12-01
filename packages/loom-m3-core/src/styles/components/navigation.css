@@ -1,4 +1,4 @@
-@layer theme, base, components, utilities;
+@layer ui-sdk, theme, base, components, utilities;
 
 @layer components {
   :where(:is([data-slot="tabs-trigger"], [data-slot="tabs-tab"]), [data-slot="navigation-rail-item"], [data-slot="navigation-bar-item"]) {

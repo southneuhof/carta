@@ -1,3 +1,5 @@
+@layer ui-sdk, theme, base, components, utilities;
+
 .dark {
   --md-sys-color-primary: #D0BCFF;
   --md-sys-color-surface-tint: #D0BCFF;

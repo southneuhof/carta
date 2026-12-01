@@ -314,8 +314,9 @@ export class TimePicker extends HTMLElement {
       setMode(initialMode)
       if (mode === 'scroll') requestAnimationFrame(() => { if (!signal.aborted) render() })
     }
-    field.form?.addEventListener('reset', () => setTimeout(() => {
-      if (!signal.aborted) this.reset()
+    field.form?.addEventListener('reset', event => setTimeout(() => {
+      if (event.defaultPrevented || signal.aborted) return
+      this.reset()
     }), { signal })
 
     native.hidden = true

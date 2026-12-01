@@ -1,3 +1,5 @@
+@layer ui-sdk, theme, base, components, utilities;
+
 :root, .light, .light-hc {
   --md-sys-color-info: #174B7A;
   --md-sys-color-on-info: #FFFFFF;

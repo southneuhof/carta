@@ -1,3 +1,5 @@
+@layer ui-sdk, theme, base, components, utilities;
+
 :root, .light {
   --md-sys-color-primary: #6750A4;
   --md-sys-color-surface-tint: #6750A4;

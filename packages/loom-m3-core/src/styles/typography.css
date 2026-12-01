@@ -1,4 +1,4 @@
-@layer theme, base, components, utilities;
+@layer ui-sdk, theme, base, components, utilities;
 
 :root {
   --md-ref-typeface-brand: 'Roboto', ui-sans-serif, system-ui, -apple-system, sans-serif;

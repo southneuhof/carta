@@ -45,6 +45,7 @@ export default defineConfig({
       },
       {
         plugins: [tailwindcss()],
+        optimizeDeps: { include: ['@ui-sdk/web/dialog', '@ui-sdk/web/select'] },
         test: {
           name: 'tailwind',
           include: ['src/**/tailwind.browser.spec.ts'],

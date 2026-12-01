@@ -1,4 +1,4 @@
-@layer theme, base, components, utilities;
+@layer ui-sdk, theme, base, components, utilities;
 
 @layer base {
   :where([data-slot][popover]) {

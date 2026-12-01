@@ -7,6 +7,7 @@ import containment from '@southneuhof/loom-m3-core/styles/components/containment
 import menus from '@southneuhof/loom-m3-core/styles/components/menus.css?inline'
 import pickers from '@southneuhof/loom-m3-core/styles/components/pickers.css?inline'
 import core from '@southneuhof/loom-m3-core/styles/core.css?inline'
+import web from '@southneuhof/loom-m3-core/web/styles.css?inline'
 
 declare module 'vitest/browser' {
   interface BrowserCommands {
@@ -38,6 +39,27 @@ afterEach(() => {
   document.body.replaceChildren()
   document.documentElement.classList.remove('light', 'dark')
   for (const sheet of document.head.querySelectorAll('style[data-test-sheet]')) sheet.remove()
+})
+
+it('hides picker labels and closed Web surfaces without Tailwind', async () => {
+  mount(`
+    <label id="hour-label" class="sr-only" for="hour">Hour</label>
+    <input id="hour" data-slot="time-picker-hour-input" inputmode="numeric">
+    <ui-menu-content id="menu" data-slot="menu-content" hidden>Actions</ui-menu-content>
+    <ui-dialog-content id="dialog" data-slot="dialog-content" hidden>Confirm</ui-dialog-content>
+    <loom-snackbar id="snackbar" data-slot="snackbar" hidden>Saved</loom-snackbar>
+    <loom-time-picker><div id="entry" data-time-entry data-slot="time-picker-pair" hidden>Time</div></loom-time-picker>
+  `, web + core)
+
+  expect.soft(element('hour-label').getBoundingClientRect()).toMatchObject({ width: 1, height: 1 })
+  expect.soft(style('hour-label')).toMatchObject({ position: 'absolute', clipPath: 'inset(50%)' })
+  await expect.element(page.getByRole('textbox', { name: 'Hour' })).toBeVisible()
+
+  for (const [id, display] of [['menu', 'flex'], ['dialog', 'flex'], ['snackbar', 'flex'], ['entry', 'grid']]) {
+    expect.soft(style(id).display, id).toBe('none')
+    element(id).hidden = false
+    expect.soft(style(id).display, id).toBe(display)
+  }
 })
 
 const palettes = [

@@ -1,11 +1,21 @@
 class TextFieldCounter extends HTMLElement {
+  #childObserver?: MutationObserver
   #events?: AbortController
   #resetFrame = 0
 
   connectedCallback() {
-    const input = this.querySelector('input')
+    if (this.#bind()) return
+
+    this.#childObserver ??= new MutationObserver(() => {
+      if (this.#bind()) this.#childObserver?.disconnect()
+    })
+    this.#childObserver.observe(this, { childList: true, subtree: true })
+  }
+
+  #bind() {
+    const input = this.querySelector<HTMLInputElement | HTMLTextAreaElement>('input, textarea')
     const counter = this.querySelector('[data-slot="text-field-counter"]')
-    if (!input || !counter) return
+    if (!input || !counter) return false
 
     this.#events = new AbortController()
     const { signal } = this.#events
@@ -16,9 +26,11 @@ class TextFieldCounter extends HTMLElement {
       this.#resetFrame = requestAnimationFrame(update)
     }, { signal })
     update()
+    return true
   }
 
   disconnectedCallback() {
+    this.#childObserver?.disconnect()
     this.#events?.abort()
     cancelAnimationFrame(this.#resetFrame)
   }

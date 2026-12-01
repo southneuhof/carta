@@ -1,4 +1,4 @@
-@layer theme, base, components, utilities;
+@layer ui-sdk, theme, base, components, utilities;
 
 @import "../popover-reset.css";
 @import "../floating-surface.css";
@@ -130,7 +130,7 @@
     box-shadow: var(--md-sys-elevation-level-2);
   }
 
-  [data-picker="date"] {
+  :where([data-picker="date"]) {
     & :where(
       [data-date-fullscreen-confirm],
       :is([data-date-view="calendar"] [data-date-show-calendar], [data-date-view="input"] [data-date-show-input])
@@ -640,7 +640,7 @@
   :where([data-slot="time-picker"][data-mode="scroll"]:not(:has([data-slot="time-picker-actions"]))) {
     width: 264px;
 
-    & [data-time-mode-toggle] {
+    & :where([data-time-mode-toggle]) {
       position: absolute;
       inset-block-start: 96px;
       inset-inline-end: 0;

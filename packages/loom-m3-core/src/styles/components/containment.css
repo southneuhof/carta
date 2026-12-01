@@ -1,4 +1,4 @@
-@layer theme, base, components, utilities;
+@layer ui-sdk, theme, base, components, utilities;
 
 @import "../popover-reset.css";
 
@@ -958,7 +958,7 @@
     inset: 0;
     pointer-events: none;
 
-    & > div {
+    & > :where(div) {
       flex: 0 0 var(--m3-carousel-cell-size);
       scroll-snap-align: start;
     }
@@ -1007,11 +1007,11 @@
       transform: scaleX(var(--m3-carousel-frame-inverse));
     }
 
-    &:not([data-carousel-label-visible]) > :where([data-slot="carousel-item-label"]) {
+    &:where(:not([data-carousel-label-visible])) > :where([data-slot="carousel-item-label"]) {
       pointer-events: none;
     }
 
-    & > :where([data-slot="carousel-item-label"]):focus-within {
+    & > :where([data-slot="carousel-item-label"]:focus-within) {
       opacity: 1;
     }
   }
