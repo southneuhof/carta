@@ -18,6 +18,7 @@
     "catalog:check": "node scripts/generate-framework-catalog.mjs --check",
     "check:loom-m3-pack": "node scripts/check-loom-m3-pack.mjs",
     "check:loom-m3-parity": "node scripts/check-loom-m3-parity.mjs",
+    "check:loom-m3-cross-parity": "node scripts/check-loom-m3-cross-parity.mjs",
     "check:loom-m3-react-parity": "pnpm --filter @southneuhof/loom-m3-react-workbench test:parity",
     "test:surface-architecture": "node --test scripts/check-surface-architecture.test.mjs scripts/generate-framework-catalog.test.mjs && node scripts/check-surface-architecture.mjs && node scripts/generate-framework-catalog.mjs --check",
     "type-check": "turbo run type-check --concurrency=1 --output-logs=errors-only --filter=@southneuhof/sprindle --filter=@southneuhof/spool --filter=@southneuhof/sdk --filter=@southneuhof/utilities --filter=@southneuhof/loom --filter=@southneuhof/api --filter=@southneuhof/framework-web",
