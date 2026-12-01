@@ -1,6 +1,6 @@
 ---
 import '../fixture.css'
-import { SearchView } from '@southneuhof/loom-m3-astro'
+import { SearchBar, SearchView } from '@southneuhof/loom-m3-astro'
 ---
 <!doctype html>
 <html lang="en">
@@ -19,6 +19,7 @@ import { SearchView } from '@southneuhof/loom-m3-astro'
         <a href="../static/">Browse archive</a>
       </SearchView>
       <SearchView ariaLabel="Disabled search" triggerLabel="Search locked collection" disabled />
+      <SearchBar ariaLabel="Read-only search" value="Birds" readonly clearable />
     </main>
   </body>
 </html>

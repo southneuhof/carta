@@ -118,8 +118,9 @@ test('built Astro components work in Chromium', async t => {
     await page.waitForFunction(() => ['ui-menu', 'ui-select', 'ui-dialog'].every(tag => customElements.get(tag)))
     await page.evaluate(() => {
       document.addEventListener('transitionrun', event => {
-        if (!event.pseudoElement && event.target.matches('ui-dialog-content, ui-dialog-backdrop, [data-menu-shadow]')) {
-          const state = event.target.hasAttribute('data-open') ? 'open' : 'closed'
+        if (!event.pseudoElement && event.target.matches('ui-dialog-content, ui-dialog-backdrop, [data-menu-shadow], [data-menu-reveal]')) {
+          const owner = event.target.closest('[data-menu-shadow]') ?? event.target
+          const state = owner.hasAttribute('data-open') ? 'open' : 'closed'
           const { dataset } = event.target
           dataset.transitions = [dataset.transitions, `${state}:${event.propertyName}`].filter(Boolean).join(' ')
         }
@@ -140,7 +141,7 @@ test('built Astro components work in Chromium', async t => {
     await page.keyboard.press('ArrowDown')
     const archive = page.getByRole('menuitem', { name: 'Archive' })
     await focusIs(archive)
-    await page.waitForFunction(() => document.querySelector('ui-menu-item[value="archive"]').style.getPropertyValue('--m3-menu-item-position') !== '')
+    await page.waitForFunction(() => document.querySelector('ui-menu-content > [data-menu-reveal]')?.dataset.transitions?.split(' ').includes('open:clip-path'))
     await page.keyboard.press('Escape')
     await menu.waitFor({ state: 'hidden' })
     await focusIs(menuTrigger)
@@ -844,6 +845,10 @@ const expressiveFamilies = {
         return Math.abs(pane.querySelector('[data-slot="app-bar-title"]').getBoundingClientRect().top - pane.getBoundingClientRect().top - expandedTop) < 1
       }, { id, expandedTop })
     }
+
+    const detachedBar = await page.locator('#reading-pane header').elementHandle()
+    await detachedBar.evaluate(el => el.parentElement.remove())
+    await page.waitForFunction(el => !el.hasAttribute('data-scroll-bound'), detachedBar)
   },
   carousel: async page => {
     const track = name => page.getByRole('group', { name, exact: true })
@@ -901,6 +906,9 @@ const expressiveFamilies = {
     const input = page.getByRole('searchbox', { name: 'Library search' })
     const form = page.locator('form')
     assert.equal(await page.getByRole('searchbox', { name: 'Disabled search' }).isDisabled(), true)
+    const readonlyInput = page.getByRole('searchbox', { name: 'Read-only search' })
+    await page.getByRole('search').filter({ has: readonlyInput }).getByRole('button', { name: 'Clear search' }).click()
+    assert.equal(await readonlyInput.inputValue(), 'Birds')
     await input.focus()
     await docked.waitFor()
     await focusIs(input)
