@@ -1,5 +1,6 @@
 ---
 import Button from '@southneuhof/loom-m3-astro/Button.astro'
+import { homeMotionOptions } from '../lib/home-motion-options'
 import LoomWordmark from './LoomWordmark.astro'
 
 interface Props {
@@ -10,46 +11,19 @@ const { description } = Astro.props
 ---
 
 <home-montage>
-  <div class="home-stage" data-montage-stage aria-hidden="true" inert>
-    <div class="home-scene home-passage" data-scene="passage">
-      <span class="home-passage-pulse"><span class="home-passage-core"></span></span>
-      <span class="home-passage-port home-passage-inlet"></span>
-      <span class="home-passage-port home-passage-outlet"></span>
-    </div>
-    <div class="home-scene home-balance" data-scene="balance">
-      <span class="home-balance-slope"></span>
-      <span class="home-balance-disc"></span>
-      <span class="home-balance-seed"></span>
-    </div>
-    <div class="home-scene home-arrange" data-scene="arrange">
-      <div class="home-tile home-tile-petal"><span><span class="home-tile-mark"></span></span></div>
-      <div class="home-tile home-tile-window"><span><span class="home-tile-mark"></span></span></div>
-      <div class="home-tile home-tile-arc"><span></span></div>
-    </div>
-    <div class="home-scene home-bloom" data-scene="bloom">
-      <span class="home-bloom-leaf"></span>
-      <div class="home-bloom-flower">
-        {[0, 72, 144, 216, 288].map(angle => <span class="home-bloom-petal" style={{ rotate: `${angle}deg` }}></span>)}
-        <span class="home-bloom-center"></span>
-      </div>
-    </div>
-    <div class="home-scene home-ripple" data-scene="ripple">
-      <div class="home-ripple-reflection"></div>
-      {[0, 1, 2, 3].map(index => <span class="home-ripple-ring" style={{ '--ring-index': index }}></span>)}
-      <span class="home-ripple-pulse"></span>
-      <span class="home-ripple-leaf"></span>
-    </div>
-    <div class="home-scene home-eclipse" data-scene="eclipse">
-      <span class="home-eclipse-wash"></span>
-      <div class="home-eclipse-orbit">
-        <div class="home-eclipse-halo">
-          <div class="home-eclipse-disc">
-            <span class="home-eclipse-band"></span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+  <script is:inline data-astro-rerun>
+    {
+      const hero = document.currentScript?.closest('home-montage')
+      if (hero && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        hero.dataset.wordmarkMotion = 'pending'
+        const readyEvent = document.readyState === 'loading' ? 'DOMContentLoaded' : 'astro:page-load'
+        document.addEventListener(readyEvent, () => {
+          if (!hero.matches(':defined')) delete hero.dataset.wordmarkMotion
+        }, { once: true })
+      }
+    }
+  </script>
+  <canvas class="home-stage" aria-hidden="true"></canvas>
   <div class="home-copy">
     <h1><LoomWordmark write /> M3</h1>
     <p>{description}</p>
@@ -59,44 +33,121 @@ const { description } = Astro.props
     </div>
     <a href="/theming/" class="home-theming m3-focus-ring">Theming</a>
   </div>
-  <Button class="home-playback" variant="tonal" type="button" hidden>Pause motion</Button>
+  {import.meta.env.DEV && (
+    <>
+      <div class="home-controls" hidden>
+        <select class="home-scene m3-focus-ring" aria-label="Motion graphic" hidden>
+          {homeMotionOptions.map(({ id, label }) => <option value={id}>{label}</option>)}
+        </select>
+        <Button class="home-playback" variant="tonal" type="button" hidden>Pause motion</Button>
+      </div>
+      <div class="home-scrubber" hidden>
+        <label>Time <input type="range" min="0" step="0.001" value="0" /></label>
+        <output>0.00 s</output>
+      </div>
+    </>
+  )}
 </home-montage>
 
 <script>
+  import { defaultHomeMotion, parseHomeMotionOption, type HomeMotionOption } from '../lib/home-motion-options'
+  import type { createHomeLoop } from '../lib/home-montage'
+
+  type HomeScene = HomeMotionOption | 'merge'
+  type HomeLoop = NonNullable<ReturnType<typeof createHomeLoop>>
+
   let userPaused = false
 
   class HomeMontage extends HTMLElement {
     private cleanup?: () => void
 
     connectedCallback() {
-      const stage = this.querySelector<HTMLElement>('[data-montage-stage]')
-      const button = this.querySelector('button')
-      if (!stage || !button) return
+      const canvas = this.querySelector('canvas')
+      const showStaticWordmark = () => {
+        if (this.dataset.wordmarkMotion === 'pending') delete this.dataset.wordmarkMotion
+      }
+      if (!canvas) {
+        showStaticWordmark()
+        return
+      }
 
       const controller = new AbortController()
       const { signal } = controller
       const motion = matchMedia('(prefers-reduced-motion: no-preference)')
+      const query = new URLSearchParams(location.search)
+      const mode = import.meta.env.DEV ? query.get('motion') : null
+      const authoring = mode === 'edit' || mode === 'merge'
+
+      // Keep archived scenes and controls hidden until a developer opens motion authoring mode.
+      const controls = authoring ? this.querySelector<HTMLElement>('.home-controls') : null
+      const select = controls?.querySelector('select')
+      const button = controls?.querySelector<HTMLButtonElement>('.home-playback')
+      const scrubber = authoring ? this.querySelector<HTMLElement>('.home-scrubber') : null
+      const range = scrubber?.querySelector('input')
+      const readout = scrubber?.querySelector('output')
+      let scene: HomeScene = mode === 'merge' ? 'merge' : mode === 'edit' ? parseHomeMotionOption(query.get('scene')) : defaultHomeMotion
+      if (controls) controls.hidden = false
+      if (select && scene !== 'merge') {
+        select.hidden = false
+        select.value = scene
+      }
+
+      let playing = false
+      const onTime = (time: number) => {
+        if (playing && time > 0 && this.dataset.wordmarkMotion === 'pending') {
+          this.dataset.wordmarkMotion = 'playing'
+        }
+        if (range && readout) {
+          range.valueAsNumber = time
+          readout.value = `${time.toFixed(2)} s`
+        }
+      }
       let visible = false
-      let loading = false
-      let timeline: ReturnType<typeof import('../lib/home-montage').createHomeTimeline> | undefined
+      let requested = false
+      let createLoop: typeof createHomeLoop | undefined
+      let archive: typeof import('../lib/home-motion-archive') | undefined
+      let active: { scene: HomeScene; loop: HomeLoop } | undefined
 
       const updatePlayback = () => {
-        const canPlay = motion.matches && visible && !document.hidden
-        if (canPlay && !timeline && !loading) {
-          loading = true
-          void import('../lib/home-montage').then(({ createHomeTimeline }) => {
+        const tabVisible = !document.hidden
+        const onScreen = visible && tabVisible
+        const canPlay = motion.matches && onScreen
+        if (tabVisible && (motion.matches || authoring) && !requested) {
+          requested = true
+          void Promise.all([
+            import('../lib/home-montage'),
+            import.meta.env.DEV && authoring ? import('../lib/home-motion-archive') : undefined,
+          ]).then(([player, scenes]) => {
             if (signal.aborted) return
-            timeline = createHomeTimeline(stage)
+            createLoop = player.createHomeLoop
+            archive = scenes
             updatePlayback()
           }).catch(() => {
-            button.hidden = true
+            if (select) select.disabled = true
+            showStaticWordmark()
           })
         }
 
-        button.hidden = !timeline || !motion.matches
-        button.textContent = userPaused ? 'Play motion' : 'Pause motion'
-        if (motion.matches) timeline?.paused(!canPlay || userPaused)
-        else timeline?.pause(0)
+        if (createLoop && scene !== active?.scene) {
+          active?.loop.dispose()
+          const definition = scene === defaultHomeMotion ? undefined : archive?.archivedScenes[scene]
+          const loop = createLoop({ canvas, scene: definition, onTime })
+          active = loop ? { scene, loop } : undefined
+          if (loop) this.dataset.scene = scene
+          else showStaticWordmark()
+          if (range && loop) range.max = String(loop.duration)
+          if (select) select.disabled = !loop
+        }
+        const loop = active?.loop
+        const showControls = Boolean(loop && motion.matches)
+        if (scrubber) scrubber.hidden = !showControls
+        if (button) {
+          button.hidden = !showControls
+          button.textContent = userPaused ? 'Play motion' : 'Pause motion'
+        }
+        playing = canPlay && !(authoring && userPaused)
+        if (motion.matches) loop?.setPlayback(playing ? 'play' : 'pause')
+        else loop?.setPlayback('still')
       }
 
       const observer = new IntersectionObserver(([entry]) => {
@@ -106,15 +157,29 @@ const { description } = Astro.props
       observer.observe(this)
       document.addEventListener('visibilitychange', updatePlayback, { signal })
       motion.addEventListener('change', updatePlayback, { signal })
-      button.addEventListener('click', () => {
+      select?.addEventListener('change', () => {
+        scene = parseHomeMotionOption(select.value)
+        const url = new URL(location.href)
+        if (scene === defaultHomeMotion) url.searchParams.delete('scene')
+        else url.searchParams.set('scene', scene)
+        history.replaceState(history.state, '', url)
+        updatePlayback()
+      }, { signal })
+      button?.addEventListener('click', () => {
         userPaused = !userPaused
         updatePlayback()
       }, { signal })
+      range?.addEventListener('input', () => {
+        userPaused = true
+        active?.loop.seek(range.valueAsNumber)
+        updatePlayback()
+      }, { signal })
+      updatePlayback()
 
       this.cleanup = () => {
         controller.abort()
         observer.disconnect()
-        timeline?.revert()
+        active?.loop.dispose()
       }
     }
 
@@ -137,6 +202,7 @@ const { description } = Astro.props
 
   home-montage {
     --home-paper: var(--md-sys-color-surface-container-lowest);
+    --home-ink: #090613;
     position: relative;
     display: grid;
     min-inline-size: 0;
@@ -146,7 +212,7 @@ const { description } = Astro.props
     container-type: inline-size;
     padding: clamp(4rem, 9vw, 7rem) 1.25rem;
     background: var(--home-paper);
-    color: var(--md-sys-color-on-surface);
+    color: var(--home-ink);
   }
 
   .home-copy {
@@ -154,6 +220,22 @@ const { description } = Astro.props
     justify-items: center;
     gap: 1rem;
     text-align: center;
+  }
+
+  home-montage[data-scene="sweep"] .home-copy {
+    position: relative;
+    isolation: isolate;
+  }
+
+  home-montage[data-scene="sweep"] .home-copy::before {
+    position: absolute;
+    inset: -1.5rem -2rem;
+    z-index: -1;
+    border-radius: 2rem;
+    background: rgb(255 255 255 / .37);
+    filter: blur(1.5rem);
+    pointer-events: none;
+    content: "";
   }
 
   .home-copy h1 {
@@ -183,7 +265,8 @@ const { description } = Astro.props
   .home-browse { background: var(--home-paper); }
   .home-actions :global([data-slot="button"]):focus-visible,
   .home-theming:focus-visible,
-  .home-playback:focus-visible { outline-color: var(--md-sys-color-on-surface); }
+  .home-scene:focus-visible,
+  .home-playback:focus-visible { outline-color: var(--home-ink); }
 
   .home-theming {
     border-radius: var(--md-sys-shape-corner-small);
@@ -196,441 +279,86 @@ const { description } = Astro.props
   }
 
   .home-theming:hover { text-decoration-thickness: .125rem; }
-  .home-playback {
+  .home-controls {
     position: absolute;
-    inset: auto 1rem 1rem auto;
-    min-inline-size: 8rem;
+    inset: auto 1rem 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+  }
+
+  .home-scene,
+  .home-playback {
     min-block-size: 2.75rem;
     color: var(--md-sys-color-on-surface);
     background: var(--md-sys-color-surface-container-high);
   }
 
+  .home-scene {
+    max-inline-size: 100%;
+    padding-inline: .75rem;
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-full);
+    font: inherit;
+    font-size: .875rem;
+    font-weight: 550;
+  }
+
+  .home-playback {
+    margin-inline-start: auto;
+    min-inline-size: 8rem;
+  }
+
+  .home-controls[hidden],
+  .home-scene[hidden],
   .home-playback[hidden] { display: none; }
 
-  .home-stage, .home-scene { position: absolute; inset: 0; }
-  .home-stage { z-index: -1; container: montage / size; }
-  .home-scene { overflow: clip; visibility: hidden; background: var(--scene-ground); }
-
-  .home-passage {
-    --scene-ground: #ddc9f6;
-    --scene-shape: #a58ce9;
-    --scene-accent: #9b82db;
-    --scene-emphasis: #ffb299;
-    visibility: visible;
-  }
-
-  .home-balance {
-    --scene-ground: #d4eb65;
-    --scene-shape: #80cb91;
-    --scene-emphasis: #ffbd50;
-    --scene-accent: #9878ea;
-  }
-
-  .home-arrange {
-    --scene-ground: #8bd9f8;
-    --scene-shape: #eaa2f2;
-    --scene-emphasis: #ffc475;
-    --scene-accent: #a399ff;
-  }
-
-  .home-bloom {
-    --scene-ground: #ffd28d;
-    --scene-shape: #ed83a7;
-    --scene-emphasis: #ffeacc;
-    --scene-accent: #f29d65;
-  }
-
-  .home-ripple {
-    --scene-ground: #b6d5ff;
-    --scene-shape: #8da2f6;
-    --scene-emphasis: #a8eddd;
-    --scene-accent: #c7b2f5;
-  }
-
-  .home-eclipse {
-    --scene-ground: #f3c3d7;
-    --scene-shape: #ffda83;
-    --scene-emphasis: #dca1db;
-  }
-
-  :global([data-theme="dark"]) .home-passage {
-    --scene-ground: #392653;
-    --scene-shape: #61448b;
-    --scene-accent: #543b7b;
-    --scene-emphasis: #864d41;
-  }
-
-  :global([data-theme="dark"]) .home-balance {
-    --scene-ground: #33480f;
-    --scene-shape: #184b37;
-    --scene-emphasis: #70430e;
-    --scene-accent: #50378d;
-  }
-
-  :global([data-theme="dark"]) .home-arrange {
-    --scene-ground: #194657;
-    --scene-shape: #68336e;
-    --scene-emphasis: #723a19;
-    --scene-accent: #483887;
-  }
-
-  :global([data-theme="dark"]) .home-bloom {
-    --scene-ground: #593819;
-    --scene-shape: #783454;
-    --scene-emphasis: #80592f;
-    --scene-accent: #794930;
-  }
-
-  :global([data-theme="dark"]) .home-ripple {
-    --scene-ground: #223854;
-    --scene-shape: #344a83;
-    --scene-emphasis: #276456;
-    --scene-accent: #5c477c;
-  }
-
-  :global([data-theme="dark"]) .home-eclipse {
-    --scene-ground: #522d43;
-    --scene-shape: #795631;
-    --scene-emphasis: #704576;
-  }
-
-  .home-passage > span,
-  .home-passage-core,
-  .home-balance > span,
-  .home-tile,
-  .home-bloom span,
-  .home-bloom-flower,
-  .home-ripple > span,
-  .home-ripple-reflection,
-  .home-eclipse-wash,
-  .home-eclipse-orbit,
-  .home-eclipse-halo,
-  .home-eclipse-disc,
-  .home-eclipse-band { position: absolute; }
-
-  .home-passage-port {
-    inline-size: 29%;
-    block-size: 82%;
-    background: var(--scene-shape);
-  }
-
-  .home-passage-inlet {
-    inset: 5% auto auto -15%;
-    border-radius: 46% 54% 32% 68% / 57% 40% 60% 43%;
-    transform: rotate(-12deg);
-    transform-origin: 28% 46%;
-  }
-
-  .home-passage-outlet {
-    inset: auto -15% 1% auto;
-    border-radius: 63% 37% 67% 33% / 50% 46% 54% 50%;
-    background: var(--scene-accent);
-    transform: rotate(13deg);
-    transform-origin: 76% 58%;
-  }
-
-  .home-passage-pulse {
-    inset: 35% auto auto 2%;
-    inline-size: 38%;
-    block-size: clamp(6rem, 23cqi, 17rem);
-    border-radius: 48% 52% 51% 49% / 50% 49% 51% 50%;
-    background: var(--scene-emphasis);
-    transform: rotate(-16deg) scale(.78, .68);
-  }
-
-  .home-passage-core {
-    inset: 25% 54% 23% 13%;
-    border-radius: 48% 52% 46% 54%;
-    background: color-mix(in srgb, var(--scene-emphasis) 48%, var(--scene-accent));
-    transform: rotate(13deg);
-  }
-
-  .home-balance-slope {
-    inset: auto -17% -49% -19%;
-    block-size: 98%;
-    border-radius: 63% 45% 0 0 / 63% 45% 0 0;
-    background: var(--scene-shape);
-    transform: rotate(-12deg);
-    transform-origin: 54% 5%;
-  }
-
-  .home-balance-disc {
-    inset: 46% auto auto 12%;
-    inline-size: clamp(7rem, 26cqi, 23rem);
-    aspect-ratio: 1;
-    border-radius: 51% 49% 54% 46% / 46% 54% 46% 54%;
-    background: var(--scene-emphasis);
-  }
-
-  .home-balance-seed {
-    inset: 14% 22% auto auto;
-    inline-size: clamp(4rem, 14cqi, 12rem);
-    aspect-ratio: .72;
-    border-radius: 48% 52% 60% 40% / 58% 45% 55% 42%;
-    background: var(--scene-accent);
-    transform: rotate(32deg);
-  }
-
-  .home-tile { display: grid; overflow: clip; place-items: center; }
-
-  .home-tile-petal {
-    inset: 0 49% 45% 0;
-    background: var(--scene-shape);
-  }
-
-  .home-tile-window {
-    inset: 0 0 29% 51%;
-    background: var(--scene-accent);
-  }
-
-  .home-tile-arc {
-    inset: 55% 63% 0 0;
-    background: var(--scene-emphasis);
-  }
-
-  .home-tile-petal > span {
-    position: relative;
-    inline-size: 74%;
-    max-block-size: 106%;
-    aspect-ratio: 1;
-    border-radius: 8% 76% 28% 74% / 67% 41% 68% 32%;
-    background: var(--scene-emphasis);
-  }
-
-  .home-tile-window > span {
-    position: relative;
-    inline-size: 70%;
-    block-size: 87%;
-    border-radius: 52% 49% 35% 43% / 43% 65% 35% 56%;
-    background: var(--scene-ground);
-    transform: rotate(19deg);
-  }
-
-  .home-tile-mark {
+  .home-scrubber {
     position: absolute;
+    inset: 1rem 1rem auto;
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    width: min(27rem, calc(100% - 2rem));
+    padding: .5rem .75rem;
+    border-radius: var(--md-sys-shape-corner-medium);
+    background: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-on-surface);
+    font-size: .875rem;
   }
 
-  .home-tile-petal .home-tile-mark {
-    inset: 37% 24% 20% 33%;
-    border-radius: 32% 68% 52% 48%;
-    background: var(--scene-shape);
-    transform: rotate(-32deg);
+  .home-scrubber[hidden] { display: none; }
+
+  .home-scrubber label {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    gap: .5rem;
   }
 
-  .home-tile-window .home-tile-mark {
-    inset: 24% 32% 25% 34%;
-    border-radius: 54% 46% 64% 36%;
-    border: clamp(.25rem, 1.05cqi, 1rem) solid var(--scene-accent);
-    transform: rotate(14deg);
+  .home-scrubber input {
+    flex: 1;
+    min-width: 0;
+    min-height: 1.5rem;
+    accent-color: var(--md-sys-color-primary);
   }
 
-  .home-tile-arc span {
-    align-self: end;
-    inline-size: 94%;
-    block-size: 92%;
-    border: clamp(1rem, 4cqi, 4rem) solid var(--scene-shape);
-    border-radius: 50% 50% 0 0;
-    transform: translateY(21%);
+  .home-scrubber output {
+    min-width: 5ch;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
   }
 
-  .home-bloom-leaf {
-    inset: auto auto -28% -13%;
-    inline-size: 65%;
-    block-size: 81%;
-    border-radius: 8% 83% 14% 71% / 10% 90% 10% 90%;
-    background: var(--scene-accent);
-    rotate: -28deg;
-    transform-origin: 28% 80%;
-  }
-
-  .home-bloom-flower {
-    inset: 23% 29% auto auto;
-    inline-size: clamp(10rem, 40cqi, 39rem);
-    aspect-ratio: 1;
-    translate: 50% -26%;
-    transform: rotate(-26deg);
-  }
-
-  .home-bloom-petal {
-    inset: 6% 30% auto;
-    block-size: 49%;
-    border-radius: 55% 55% 36% 36%;
-    background: var(--scene-shape);
-    transform: scaleY(.61);
-    transform-origin: 50% 90%;
-  }
-
-  .home-bloom-center {
-    --pollen: color-mix(in srgb, var(--scene-accent) 78%, var(--scene-emphasis));
-    inset: 42% 42% auto;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background:
-      radial-gradient(ellipse 7% 7% at 49% 35%, var(--pollen) 88%, transparent),
-      radial-gradient(ellipse 7% 7% at 64% 57%, var(--pollen) 88%, transparent),
-      radial-gradient(ellipse 7% 7% at 36% 57%, var(--pollen) 88%, transparent),
-      var(--scene-emphasis);
-  }
-
-  .home-ripple-ring {
-    inset: auto auto -40% 43%;
-    inline-size: calc(148% - 30% * var(--ring-index));
-    block-size: calc(132% - 21% * var(--ring-index));
-    border: clamp(1rem, 3.8cqi, 4rem) solid var(--scene-shape);
-    border-radius: 50% 50% 24% 24% / 65% 65% 35% 35%;
-    translate: -50% 0;
-    transform: scale(.84, .56);
-    transform-origin: 50% 85%;
-  }
-
-  .home-ripple-ring:nth-of-type(even) { border-color: var(--scene-accent); }
-
-  .home-ripple-reflection {
-    inset: 60% auto -13% 43%;
-    inline-size: 105%;
-    background: radial-gradient(ellipse at center,
-      color-mix(in srgb, var(--scene-emphasis) 91%, transparent),
-      color-mix(in srgb, var(--scene-emphasis) 57%, transparent) 33%,
-      transparent 72%);
-    translate: -50% 0;
-    transform: scale(.61, .83);
-    opacity: .28;
-  }
-
-  .home-ripple-pulse {
-    inset: 65% auto auto 67%;
-    inline-size: clamp(4rem, 17cqi, 14rem);
-    aspect-ratio: 1.75;
-    border-radius: 47% 53% 57% 43% / 60% 45% 55% 40%;
-    background: var(--scene-emphasis);
-    transform: rotate(-15deg);
-  }
-
-  .home-ripple-pulse::after,
-  .home-ripple-leaf::after {
-    content: '';
+  .home-stage {
     position: absolute;
-    inset: 47% 14% 45%;
-    border-radius: 100vw;
-    background: color-mix(in srgb, var(--scene-shape) 66%, var(--scene-emphasis));
-    transform: rotate(-9deg);
-  }
-
-  .home-ripple-leaf {
-    inset: auto auto 9% 24%;
-    inline-size: clamp(2.5rem, 7cqi, 6rem);
-    aspect-ratio: 1.85;
-    border-radius: 69% 31% 70% 30%;
-    background: var(--scene-emphasis);
-    transform: rotate(21deg);
-  }
-
-  .home-eclipse-wash {
-    inset: auto auto -37% -19%;
-    inline-size: 77%;
-    block-size: 83%;
-    border-radius: 42% 58% 43% 57% / 50% 47% 53% 50%;
-    background: var(--scene-emphasis);
-    transform: rotate(-24deg);
-  }
-
-  .home-eclipse-orbit {
-    inset: 7% 6% auto auto;
-    inline-size: clamp(16rem, 45cqi, 37rem);
-    aspect-ratio: 1;
-    transform: rotate(-21deg);
-  }
-
-  .home-eclipse-halo {
     inset: 0;
-    filter: drop-shadow(0 0 clamp(.8rem, 2.9cqi, 2.5rem)
-      color-mix(in srgb, var(--scene-shape) 82%, transparent));
-  }
-
-  .home-eclipse-disc {
-    --eclipse-shadow-x: 75%;
-    --eclipse-shadow-y: 21%;
-    inset: 0;
-    overflow: clip;
-    border-radius: 49% 51% 50% 50% / 47% 51% 49% 53%;
-    background: var(--scene-shape);
-    mask-image: radial-gradient(ellipse 47% 47% at var(--eclipse-shadow-x) var(--eclipse-shadow-y),
-      transparent 99.7%, black 100.3%);
-  }
-
-  .home-eclipse-band {
-    inset: 7% -8% -5% 12%;
-    border-radius: 47% 53% 47% 53%;
-    background: color-mix(in srgb, var(--scene-shape) 55%, var(--scene-emphasis));
-  }
-
-  @container montage (aspect-ratio <= 1/1) {
-    .home-scene { --art-band: max(8rem, calc(50cqh - 7.5rem)); }
-
-    .home-passage-port { inline-size: 43%; block-size: calc(var(--art-band) * .78); }
-    .home-passage-inlet { inset: calc(var(--art-band) * .12) auto auto -24%; }
-    .home-passage-outlet { inset: calc(var(--art-band) * .37) -21% auto auto; }
-    .home-passage-pulse {
-      inset: calc(var(--art-band) * .43) auto auto 5%;
-      inline-size: 43%;
-      block-size: min(31cqw, calc(var(--art-band) * .49));
-    }
-
-    .home-balance-slope {
-      inset: calc(var(--art-band) * .82) -39% -20% -26%;
-      block-size: auto;
-      border-start-start-radius: 58% 22%;
-      border-start-end-radius: 57% 27%;
-    }
-
-    .home-balance-disc {
-      inset: calc(var(--art-band) * .54) auto auto 8%;
-      inline-size: min(24cqw, calc(var(--art-band) * .42));
-    }
-
-    .home-balance-seed {
-      inset: calc(100% - var(--art-band) * .61) 22% auto auto;
-      inline-size: min(12cqw, calc(var(--art-band) * .22));
-    }
-
-    .home-tile-petal { inset: 0 46% auto 0; block-size: calc(var(--art-band) * .76); }
-    .home-tile-window { inset: 0 0 auto 54%; block-size: calc(var(--art-band) * .81); }
-    .home-tile-arc { inset: auto 32% 0 0; block-size: calc(var(--art-band) * .73); }
-    .home-tile-arc span { inline-size: min(94%, calc(var(--art-band) * 1.19)); }
-
-    .home-bloom-flower {
-      inset: calc(var(--art-band) * .51) 42% auto auto;
-      inline-size: min(64cqw, var(--art-band));
-      translate: 50% -50%;
-    }
-
-    .home-bloom-leaf { inline-size: 112%; block-size: calc(var(--art-band) * 1.42); inset-block-end: -16%; }
-
-    .home-ripple-ring {
-      inset: auto auto calc(var(--art-band) * -.61) 48%;
-      inline-size: calc(154% - 31% * var(--ring-index));
-      block-size: calc(var(--art-band) * (1.89 - .28 * var(--ring-index)));
-      border-width: min(5cqw, 1.75rem);
-    }
-
-    .home-ripple-pulse { inset: calc(100% - var(--art-band) * .29) auto auto 68%; inline-size: min(15cqw, 5rem); }
-    .home-ripple-leaf { inset-block-end: 9%; }
-    .home-ripple-reflection { inset: auto auto -7% 48%; inline-size: 133%; block-size: var(--art-band); }
-
-    .home-eclipse-orbit {
-      inset: calc(var(--art-band) * .11) 9% auto auto;
-      inline-size: min(68cqw, calc(var(--art-band) * .94));
-    }
-
-    .home-eclipse-wash { inset-block-end: -15%; inset-inline-start: -22%; inline-size: 119%; block-size: 49%; }
-  }
-
-  @container montage (height < 29rem) and (aspect-ratio > 1/1) {
-    .home-passage-pulse { inset-block-start: 14%; block-size: min(23cqw, 26cqh); }
-    .home-balance-disc { inline-size: min(26cqw, 36cqh); }
-    .home-balance-seed { inline-size: min(14cqw, 19cqh); }
-    .home-bloom-flower { inset-inline-end: 21%; inline-size: min(40cqw, 81cqh); }
-    .home-eclipse-orbit { inline-size: min(45cqw, 86cqh); }
+    z-index: -1;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    background: #ffc103 url('../assets/home-loop-poster.webp') center / 100% 100% no-repeat;
+    pointer-events: none;
   }
 
   @media (max-height: 33rem) and (orientation: landscape) {

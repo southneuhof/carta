@@ -41,9 +41,9 @@ const { write = false } = Astro.props
   .loom-wordmark-ink { display: none; }
 
   @media (prefers-reduced-motion: no-preference) {
-    .loom-wordmark-write .loom-wordmark-text { opacity: 0; }
+    :global([data-wordmark-motion]) .loom-wordmark-write .loom-wordmark-text { opacity: 0; }
 
-    .loom-wordmark-ink {
+    :global([data-wordmark-motion="playing"]) .loom-wordmark-ink {
       position: absolute;
       inset: 0;
       display: block;
@@ -52,7 +52,7 @@ const { write = false } = Astro.props
       pointer-events: none;
     }
 
-    .loom-wordmark-ink path {
+    :global([data-wordmark-motion="playing"]) .loom-wordmark-ink path {
       stroke-dasharray: 1;
       animation: loom-wordmark-trace 1.8s cubic-bezier(.34, .12, .58, 1) both;
     }
