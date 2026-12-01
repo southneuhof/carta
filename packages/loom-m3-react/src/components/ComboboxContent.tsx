@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react'
-import '@southneuhof/loom-m3-core/web/styles.css'
+import '@southneuhof/loom-m3-web/styles.css'
 import type { Alignment, MenuLayout, Side } from '@southneuhof/loom-m3-core'
 import { type HTMLAttributes, useWebParts } from '../lib/parts'
 export interface ComboboxContentProps extends HTMLAttributes<
@@ -18,7 +18,8 @@ export interface ComboboxContentProps extends HTMLAttributes<
   children?: ReactNode
 }
 async function register() {
-  await import('@southneuhof/loom-m3-core/dom/menu-viewport.ts')
+  const { defineMenuViewport } = await import('@southneuhof/loom-m3-web/menu-viewport')
+  defineMenuViewport()
 }
 export function ComboboxContent({ children, ...props }: ComboboxContentProps) {
   useWebParts(register)

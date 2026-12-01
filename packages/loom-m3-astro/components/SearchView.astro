@@ -1,5 +1,5 @@
 ---
-import '@southneuhof/loom-m3-core/web/styles.css'
+import '@southneuhof/loom-m3-web/styles.css'
 import type { HTMLAttributes } from 'astro/types'
 import type { SearchViewVariant } from '@southneuhof/loom-m3-core'
 import PopoverContent from './PopoverContent.astro'
@@ -90,11 +90,14 @@ const labelId = labelledBy ?? `m3-search-view-${crypto.randomUUID()}`
 </loom-sdk-slots>
 
 <script>
-  import '@southneuhof/loom-m3-core/dom/sdk-slots.ts'
+  import { defineSdkSlots } from '@southneuhof/loom-m3-web/sdk-slots'
   import '@ui-sdk/web/dialog'
-  import '@southneuhof/loom-m3-core/web/search-view.ts'
+  import { defineDockedSearch } from '@southneuhof/loom-m3-web/search-view'
   import { bindOnPage } from './bind-on-page'
   import './ripple'
+
+  defineSdkSlots()
+  void defineDockedSearch()
 
   bindOnPage('[data-search-view-trigger]', trigger => {
     const preventFallback = (event: MouseEvent) => {

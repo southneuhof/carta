@@ -11,7 +11,7 @@ import { DialogTitle } from './DialogTitle'
 import { Popover } from './Popover'
 import { PopoverContent } from './PopoverContent'
 import { TextField } from './TextField'
-import '@southneuhof/loom-m3-core/web/styles.css'
+import '@southneuhof/loom-m3-web/styles.css'
 import { useRipple, useWebParts } from '../lib/parts'
 import { useNativeValues } from '../lib/use-web-value'
 
@@ -28,7 +28,8 @@ export interface DatePickerControlProps extends Omit<DatePickerProps, 'modelValu
   nextIcon?: ReactNode
 }
 async function register() {
-  await import('@southneuhof/loom-m3-core/web/date-picker.ts')
+  const { defineDatePicker } = await import('@southneuhof/loom-m3-web/date-picker')
+  await defineDatePicker()
 }
 export function DatePickerControl({ calendarIcon, prevIcon, nextIcon, ...props }: DatePickerControlProps) {
   const reactId = useId()

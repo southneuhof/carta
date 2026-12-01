@@ -1,0 +1,143 @@
+@layer ui-sdk, theme, base, components, utilities;
+
+@layer components {
+  :where(
+    loom-sdk-slots,
+    loom-combobox-behavior,
+    loom-slider-display,
+    fieldset[data-loom-button-group],
+    :is(ui-combobox-input, ui-combobox-trigger, ui-combobox-clear)[data-loom-combobox-part],
+    [data-slot="split-button"] > [data-loom-split-trigger],
+    ui-slider-indicator[data-loom-slider-centered]
+  ) {
+    display: contents;
+  }
+
+  @scope (
+    :is(
+      ui-menu-content,
+      ui-menu-sub-content,
+      ui-combobox-content,
+      ui-combobox-empty,
+      ui-combobox-item,
+      ui-combobox-item-indicator,
+      ui-combobox-clear,
+      ui-select-content,
+      ui-dialog-backdrop,
+      ui-dialog-content,
+      ui-popover-content,
+      ui-tooltip-content,
+      ui-tabs-panel,
+      ui-accordion-panel,
+      loom-snackbar
+    )[hidden],
+    ui-combobox-clear[data-loom-combobox-part]:not(:defined),
+    loom-date-picker:not([data-ready]) > [data-date-enhanced],
+    loom-date-picker[data-ready] > [data-date-committed],
+    loom-date-picker > [data-date-validation]:empty,
+    loom-time-picker :is(
+      [data-time-native],
+      [data-time-enhanced],
+      [data-time-entry],
+      [data-time-visual],
+      [data-time-mode-toggle],
+      [data-slot="time-picker-period-group"],
+      [data-slot="time-picker-dial"],
+      [data-slot="time-picker-dial-tick"],
+      [data-slot="time-picker-input-error"]
+    )[hidden]
+  ) {
+    :where(:scope) {
+      display: none;
+    }
+  }
+
+  :where(ui-slider[data-slot="slider"] ui-slider-indicator) {
+    --m3-slider-range-start: var(--slider-indicator-start);
+    --m3-slider-range-size: var(--slider-indicator-size);
+  }
+
+  :where(ui-slider[data-slot="slider"] ui-slider-thumb) {
+    --m3-slider-thumb-position: var(--slider-thumb-position);
+  }
+
+  :where([data-slot="dialog-content"][data-show-close]:not([data-show-close="false"])) {
+    :where(&, & > [data-slot="dialog-body"]):has(> :where([data-slot="dialog-header"]:not(.sr-only))) {
+      > :where(ui-dialog-close) > :where([data-dialog-dismiss]) {
+        position: absolute;
+        inset-block-start: var(--m3-dialog-close-inset);
+        inset-inline-end: var(--m3-dialog-close-inset);
+      }
+    }
+  }
+
+  :where(:nth-child(1 of :is(
+    [data-slot="menu-item"],
+    [data-slot="menu-checkbox-item"],
+    [data-slot="menu-radio-item"],
+    :is([data-m3-action="menu-sub-trigger"], [data-slot="menu-sub-trigger"]:not([data-m3-action])),
+    [data-slot="context-menu-item"],
+    [data-slot="context-menu-checkbox-item"],
+    [data-slot="context-menu-radio-item"],
+    :is([data-m3-action="context-menu-sub-trigger"], [data-slot="context-menu-sub-trigger"]:not([data-m3-action])),
+    [data-slot="select-item"],
+    [data-slot="combobox-item"],
+    [data-slot="split-button-menu-item"],
+    ui-menu-sub:has(> :is(:is([data-m3-action="menu-sub-trigger"], [data-slot="menu-sub-trigger"]:not([data-m3-action])), :is([data-m3-action="context-menu-sub-trigger"], [data-slot="context-menu-sub-trigger"]:not([data-m3-action]))):not([hidden]))
+  ):not([hidden])):not(ui-menu-sub > *):is(:has(> ui-menu-sub) > *)) {
+    &:where(:not(ui-menu-sub)),
+    :where(& > :is(:is([data-m3-action="menu-sub-trigger"], [data-slot="menu-sub-trigger"]:not([data-m3-action])), :is([data-m3-action="context-menu-sub-trigger"], [data-slot="context-menu-sub-trigger"]:not([data-m3-action])))) {
+      --m3-menu-item-start-radius: var(--md-sys-shape-corner-medium);
+    }
+  }
+
+  :where(:nth-last-child(1 of :is(
+    [data-slot="menu-item"],
+    [data-slot="menu-checkbox-item"],
+    [data-slot="menu-radio-item"],
+    :is([data-m3-action="menu-sub-trigger"], [data-slot="menu-sub-trigger"]:not([data-m3-action])),
+    [data-slot="context-menu-item"],
+    [data-slot="context-menu-checkbox-item"],
+    [data-slot="context-menu-radio-item"],
+    :is([data-m3-action="context-menu-sub-trigger"], [data-slot="context-menu-sub-trigger"]:not([data-m3-action])),
+    [data-slot="select-item"],
+    [data-slot="combobox-item"],
+    [data-slot="split-button-menu-item"],
+    ui-menu-sub:has(> :is(:is([data-m3-action="menu-sub-trigger"], [data-slot="menu-sub-trigger"]:not([data-m3-action])), :is([data-m3-action="context-menu-sub-trigger"], [data-slot="context-menu-sub-trigger"]:not([data-m3-action]))):not([hidden]))
+  ):not([hidden])):not(ui-menu-sub > *):is(:has(> ui-menu-sub) > *)) {
+    &:where(:not(ui-menu-sub)),
+    :where(& > :is(:is([data-m3-action="menu-sub-trigger"], [data-slot="menu-sub-trigger"]:not([data-m3-action])), :is([data-m3-action="context-menu-sub-trigger"], [data-slot="context-menu-sub-trigger"]:not([data-m3-action])))) {
+      --m3-menu-item-end-radius: var(--md-sys-shape-corner-medium);
+    }
+  }
+
+  :where(ui-calendar-grid[data-slot="date-picker-grid"] [role="row"]) {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    justify-items: center;
+  }
+
+  :where([data-slot="date-picker-grids"][data-multi-month] > ui-calendar-grid[aria-label])::before {
+    content: attr(aria-label);
+    display: block;
+    padding-block-start: 8px;
+    font: 500 14px / 20px var(--md-ref-typeface-plain);
+    letter-spacing: 0.1px;
+  }
+
+  :where(ui-calendar-day:is([data-m3-action="date-picker-cell"], [data-slot="date-picker-cell"]:not([data-m3-action]))[data-outside]) {
+    opacity: 0.38;
+  }
+
+  :where(ui-calendar-day:is([data-m3-action="date-picker-cell"], [data-slot="date-picker-cell"]:not([data-m3-action])):is([data-selected], [data-range-start], [data-range-end])) {
+    background-color: var(--md-sys-color-primary);
+    color: var(--m3-date-cell-today-color, var(--md-sys-color-on-primary));
+  }
+
+  :where(ui-calendar-day:is([data-m3-action="date-picker-cell"], [data-slot="date-picker-cell"]:not([data-m3-action]))[data-range-middle]) {
+    --m3-date-cell-max-width: none;
+    --m3-date-cell-radius: 0;
+    background-color: var(--md-sys-color-secondary-container);
+    color: var(--m3-date-cell-today-color, var(--md-sys-color-on-secondary-container));
+  }
+}

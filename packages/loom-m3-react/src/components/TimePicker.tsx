@@ -1,7 +1,7 @@
 import { Fragment, useId, useRef, type ReactNode } from 'react'
 import type { Orientation, TimePickerMode } from '@southneuhof/loom-m3-core'
 import { IconButton } from './IconButton'
-import '@southneuhof/loom-m3-core/web/styles.css'
+import '@southneuhof/loom-m3-web/styles.css'
 import { type HTMLAttributes, useRipple, useWebParts } from '../lib/parts'
 import { useNativeValues } from '../lib/use-web-value'
 export interface TimePickerProps extends HTMLAttributes<
@@ -22,7 +22,8 @@ export interface TimePickerProps extends HTMLAttributes<
   actions?: ReactNode
 }
 async function register() {
-  await import('@southneuhof/loom-m3-core/dom/time-picker.ts')
+  const { defineTimePicker } = await import('@southneuhof/loom-m3-web/time-picker')
+  defineTimePicker()
 }
 export function TimePicker({ actions, ...props }: TimePickerProps) {
   const reactId = useId()

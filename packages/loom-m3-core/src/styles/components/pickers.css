@@ -449,36 +449,6 @@
     max-height: calc(100dvh - 192px);
   }
 
-  :where(ui-calendar-grid[data-slot="date-picker-grid"] [role="row"]) {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    justify-items: center;
-  }
-
-  :where([data-slot="date-picker-grids"][data-multi-month] > ui-calendar-grid[aria-label])::before {
-    content: attr(aria-label);
-    display: block;
-    padding-block-start: 8px;
-    font: 500 14px / 20px var(--md-ref-typeface-plain);
-    letter-spacing: 0.1px;
-  }
-
-  :where(ui-calendar-day:is([data-m3-action="date-picker-cell"], [data-slot="date-picker-cell"]:not([data-m3-action]))[data-outside]) {
-    opacity: 0.38;
-  }
-
-  :where(ui-calendar-day:is([data-m3-action="date-picker-cell"], [data-slot="date-picker-cell"]:not([data-m3-action])):is([data-selected], [data-range-start], [data-range-end])) {
-    background-color: var(--md-sys-color-primary);
-    color: var(--md-sys-color-on-primary);
-  }
-
-  :where(ui-calendar-day:is([data-m3-action="date-picker-cell"], [data-slot="date-picker-cell"]:not([data-m3-action]))[data-range-middle]) {
-    max-width: none;
-    border-radius: 0;
-    background-color: var(--md-sys-color-secondary-container);
-    color: var(--md-sys-color-on-secondary-container);
-  }
-
   :where([data-slot="date-picker-grid"]) {
     width: 100%;
     table-layout: fixed;
@@ -517,8 +487,8 @@
     place-items: center;
     height: 40px;
     width: 100%;
-    max-width: 40px;
-    border-radius: var(--md-sys-shape-corner-full);
+    max-width: var(--m3-date-cell-max-width, 40px);
+    border-radius: var(--m3-date-cell-radius, var(--md-sys-shape-corner-full));
     cursor: pointer;
     font-family: var(--md-ref-typeface-plain);
     font-size: 14px;
@@ -528,8 +498,9 @@
   }
 
   :where(:is([data-m3-action="date-picker-cell"], [data-slot="date-picker-cell"]:not([data-m3-action]))[data-today]) {
+    --m3-date-cell-today-color: var(--md-sys-color-primary);
     box-shadow: inset 0 0 0 1px var(--md-sys-color-primary);
-    color: var(--md-sys-color-primary);
+    color: var(--m3-date-cell-today-color);
   }
 
   :where([data-slot="date-picker-grid-cell"][data-range-cell]:not([data-range-cell="false"]):has(> :is([data-m3-action="date-picker-cell"], [data-slot="date-picker-cell"]:not([data-m3-action])):is([data-selected], [data-highlighted], [data-in-week]):not([data-outside-view])))::before {

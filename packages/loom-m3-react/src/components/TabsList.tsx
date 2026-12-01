@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react'
-import '@southneuhof/loom-m3-core/web/styles.css'
+import '@southneuhof/loom-m3-web/styles.css'
 import { type HTMLAttributes, useWebParts } from '../lib/parts'
 export interface TabsListProps extends HTMLAttributes<'div', 'scrollable' | 'children'> {
   scrollable?: boolean
@@ -7,7 +7,8 @@ export interface TabsListProps extends HTMLAttributes<'div', 'scrollable' | 'chi
   children?: ReactNode
 }
 async function register() {
-  await import('@southneuhof/loom-m3-core/dom/tabs-scroll.ts')
+  const { installTabsScroll } = await import('@southneuhof/loom-m3-web/tabs-scroll')
+  installTabsScroll()
 }
 export function TabsList({ children, ...props }: TabsListProps) {
   useWebParts(register)

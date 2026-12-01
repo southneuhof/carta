@@ -11,13 +11,11 @@
     "./shapes": "./src/shapes.ts",
     "./dom/*": "./src/dom/*",
     "./math/*": "./src/math/*",
-    "./styles/*": "./src/styles/*",
-    "./web/*": "./src/web/*"
+    "./styles/*": "./src/styles/*"
   },
   "dependencies": {
     "@kyralabs/m3e-shapes": "1.8.0",
     "@ui-sdk/core": "0.1.0-beta.19",
-    "@ui-sdk/web": "0.1.0-beta.19",
     "tailwind-merge": "^3.7.1"
   },
   "devDependencies": {

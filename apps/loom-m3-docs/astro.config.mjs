@@ -38,6 +38,7 @@ export default defineConfig({
         '@southneuhof/loom-m3-core',
         '@southneuhof/loom-m3-vue',
         '@southneuhof/loom-m3-astro',
+        '@southneuhof/loom-m3-web',
       ],
     },
     optimizeDeps: {
@@ -53,6 +54,9 @@ export default defineConfig({
         '@southneuhof/loom-m3-astro > @ui-sdk/web/switch',
         '@southneuhof/loom-m3-astro > @ui-sdk/web/tabs',
         '@southneuhof/loom-m3-astro > @ui-sdk/web/tooltip',
+        '@southneuhof/loom-m3-web > @ui-sdk/web/calendar',
+        '@southneuhof/loom-m3-web > @ui-sdk/web/dialog',
+        '@southneuhof/loom-m3-web > @ui-sdk/web/popover',
         '@southneuhof/loom-m3-vue > @internationalized/date',
         '@southneuhof/loom-m3-vue > @ui-sdk/core',
         '@southneuhof/loom-m3-vue > @ui-sdk/core/calendar',

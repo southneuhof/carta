@@ -1,5 +1,5 @@
 ---
-import '@southneuhof/loom-m3-core/web/styles.css'
+import '@southneuhof/loom-m3-web/styles.css'
 import type { ComponentProps } from 'astro/types'
 import Menu from './Menu.astro'
 
@@ -12,5 +12,7 @@ const { ...attributes } = Astro.props
 </loom-sdk-slots>
 
 <script>
-  import '@southneuhof/loom-m3-core/dom/sdk-slots.ts'
+  import { defineSdkSlots } from '@southneuhof/loom-m3-web/sdk-slots'
+
+  defineSdkSlots()
 </script>

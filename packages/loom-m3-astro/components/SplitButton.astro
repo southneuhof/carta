@@ -1,5 +1,5 @@
 ---
-import '@southneuhof/loom-m3-core/web/styles.css'
+import '@southneuhof/loom-m3-web/styles.css'
 import type { HTMLAttributes } from 'astro/types'
 import type { ActionSize, ActionTone, Alignment, MenuLayout, SplitButtonVariant } from '@southneuhof/loom-m3-core'
 import Menu from './Menu.astro'
@@ -67,6 +67,8 @@ const Trailing = menuEnabled ? 'ui-menu-trigger' : 'span'
 </loom-sdk-slots>
 
 <script>
-  import '@southneuhof/loom-m3-core/dom/sdk-slots.ts'
+  import { defineSdkSlots } from '@southneuhof/loom-m3-web/sdk-slots'
   import './ripple'
+
+  defineSdkSlots()
 </script>

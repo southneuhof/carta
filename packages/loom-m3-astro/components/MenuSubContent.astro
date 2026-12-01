@@ -1,5 +1,5 @@
 ---
-import '@southneuhof/loom-m3-core/web/styles.css'
+import '@southneuhof/loom-m3-web/styles.css'
 import type { ComponentProps } from 'astro/types'
 import MenuContent from './MenuContent.astro'
 
@@ -10,5 +10,7 @@ type Props = Omit<ComponentProps<typeof MenuContent>, 'sub'>
 </loom-sdk-slots>
 
 <script>
-  import '@southneuhof/loom-m3-core/dom/sdk-slots.ts'
+  import { defineSdkSlots } from '@southneuhof/loom-m3-web/sdk-slots'
+
+  defineSdkSlots()
 </script>

@@ -164,17 +164,18 @@ it.each([
 it('preserves actual presses on externally rendered editor controls and a normal outside press closes the dialog', async () => {
   const actions = ref(0)
   const editorOpen = ref(false)
+  const outsideSelectors = ['.editor-popup']
   const outside = document.createElement('div')
   document.body.append(outside)
   onTestFinished(() => outside.remove())
   mount(() => h('div', [
     h(Teleport, { to: outside }, editorOpen.value ? [
-      h('div', { class: 'tox', style: { position: 'fixed', zIndex: '100', inset: '24px auto auto 24px' } },
+      h('div', { class: 'editor-popup', style: { position: 'fixed', zIndex: '100', inset: '24px auto auto 24px' } },
         h('button', { onClick: () => actions.value++ }, 'Editor action')),
     ] : []),
     h(Dialog, () => [
       h(DialogTrigger, () => 'Open details'),
-      h(DialogContent, { preserveOutsideInteraction: true }, () => [
+      h(DialogContent, { preserveOutsideInteraction: outsideSelectors }, () => [
         h(DialogTitle, () => 'Details'),
         h('button', { onClick: () => { editorOpen.value = true } }, 'Open editor controls'),
       ]),

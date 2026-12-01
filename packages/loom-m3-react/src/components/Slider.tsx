@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from 'react'
-import '@southneuhof/loom-m3-core/web/styles.css'
+import '@southneuhof/loom-m3-web/styles.css'
 import type { ActionSize, Orientation } from '@southneuhof/loom-m3-core'
 import { type HTMLAttributes, type Style, useRipple, useWebParts } from '../lib/parts'
 import { isNumberArray, type WebValueChangeHandler, useWebValue } from '../lib/use-web-value'
@@ -43,9 +43,11 @@ export interface SliderProps extends HTMLAttributes<
   insetIcon?: ReactNode
 }
 async function register() {
-  await import('@southneuhof/loom-m3-core/dom/sdk-slots.ts')
+  const { defineSdkSlots } = await import('@southneuhof/loom-m3-web/sdk-slots')
+  defineSdkSlots()
   await import('@ui-sdk/web/slider')
-  await import('@southneuhof/loom-m3-core/web/slider-display.ts')
+  const { defineSliderDisplay } = await import('@southneuhof/loom-m3-web/slider-display')
+  defineSliderDisplay()
 }
 export function Slider({ insetIcon, ...props }: SliderProps) {
   useRipple()

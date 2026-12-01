@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from 'react'
-import '@southneuhof/loom-m3-core/web/styles.css'
+import '@southneuhof/loom-m3-web/styles.css'
 import { type HTMLAttributes, useWebParts } from '../lib/parts'
 import { isBoolean, isSelection, isString, type WebValueChangeHandler, useWebValue } from '../lib/use-web-value'
 
@@ -45,9 +45,11 @@ export interface ComboboxProps extends HTMLAttributes<
   children?: ReactNode
 }
 async function register() {
-  await import('@southneuhof/loom-m3-core/dom/sdk-slots.ts')
+  const { defineSdkSlots } = await import('@southneuhof/loom-m3-web/sdk-slots')
+  defineSdkSlots()
   await import('@ui-sdk/web/combobox')
-  await import('@southneuhof/loom-m3-core/web/combobox-behavior.ts')
+  const { defineComboboxBehavior } = await import('@southneuhof/loom-m3-web/combobox-behavior')
+  defineComboboxBehavior()
 }
 export function Combobox({ children, ...props }: ComboboxProps) {
   useWebParts(register)

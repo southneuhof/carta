@@ -1,5 +1,5 @@
 ---
-import '@southneuhof/loom-m3-core/web/styles.css'
+import '@southneuhof/loom-m3-web/styles.css'
 import type { HTMLAttributes } from 'astro/types'
 import type { ActionSize, Orientation } from '@southneuhof/loom-m3-core'
 
@@ -77,8 +77,11 @@ const percent = (value: number) => max > min ? (value - min) / (max - min) * 100
 </loom-sdk-slots>
 
 <script>
-  import '@southneuhof/loom-m3-core/dom/sdk-slots.ts'
+  import { defineSdkSlots } from '@southneuhof/loom-m3-web/sdk-slots'
   import '@ui-sdk/web/slider'
-  import '@southneuhof/loom-m3-core/web/slider-display.ts'
+  import { defineSliderDisplay } from '@southneuhof/loom-m3-web/slider-display'
   import './ripple'
+
+  defineSdkSlots()
+  defineSliderDisplay()
 </script>

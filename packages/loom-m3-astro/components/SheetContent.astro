@@ -1,5 +1,5 @@
 ---
-import '@southneuhof/loom-m3-core/web/styles.css'
+import '@southneuhof/loom-m3-web/styles.css'
 import type { HTMLAttributes } from 'astro/types'
 import type { SheetSide } from '@southneuhof/loom-m3-core'
 import SheetClose from './SheetClose.astro'
@@ -33,5 +33,7 @@ const {
 </ui-dialog-content>
 
 <script>
-  import '@southneuhof/loom-m3-core/dom/sheet-content.ts'
+  import { defineSheetContent } from '@southneuhof/loom-m3-web/sheet-content'
+
+  defineSheetContent()
 </script>

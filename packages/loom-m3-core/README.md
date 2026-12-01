@@ -11,9 +11,8 @@ Loom M3 Core provides the tokens, component CSS, and motion for the Vue, React, 
 | `@southneuhof/loom-m3-core/styles/tailwind.css` | Core styles and Material color utilities for Tailwind CSS v4. |
 | `@southneuhof/loom-m3-core/shapes` | Normalized SVG paths and morphs for all 35 Material 3 Expressive shapes. |
 | `@southneuhof/loom-m3-core/dom/*` | Browser helpers shared across adapters, such as ripple and circular progress. |
-| `@southneuhof/loom-m3-core/web/*` | Styles and browser bindings for UI SDK custom elements in React and Astro. |
 
-Use the UI SDK packages as published. Put styles and motion shared by all adapters in Core. Use `web/` for behavior that depends on UI SDK custom elements. Each adapter owns its framework bindings, including props, slots or children, and lifecycle hooks.
+Put styles and motion shared by all adapters in Core. Use `@southneuhof/loom-m3-web/styles.css` for custom-element styles. Import Web behavior from its feature path, such as `@southneuhof/loom-m3-web/time-picker`, and call the exported `define*()` or `install*()` function in the browser. Each adapter owns its props, slots or children, and lifecycle hooks.
 
 ## Verify adapter coverage
 

@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react'
-import '@southneuhof/loom-m3-core/web/styles.css'
+import '@southneuhof/loom-m3-web/styles.css'
 import type { Alignment, MenuSurface, Side } from '@southneuhof/loom-m3-core/types'
 import { type HTMLAttributes, useWebParts } from '../lib/parts'
 export interface SelectContentProps extends HTMLAttributes<
@@ -15,7 +15,8 @@ export interface SelectContentProps extends HTMLAttributes<
   children?: ReactNode
 }
 async function register() {
-  await import('@southneuhof/loom-m3-core/dom/menu-viewport.ts')
+  const { defineMenuViewport } = await import('@southneuhof/loom-m3-web/menu-viewport')
+  defineMenuViewport()
 }
 export function SelectContent({ children, ...props }: SelectContentProps) {
   useWebParts(register)

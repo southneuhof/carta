@@ -1,5 +1,5 @@
 ---
-import '@southneuhof/loom-m3-core/web/styles.css'
+import '@southneuhof/loom-m3-web/styles.css'
 import type { HTMLAttributes } from 'astro/types'
 
 interface Props extends HTMLAttributes<'div'> {
@@ -25,6 +25,8 @@ const { message, actionLabel, closable, duration = 4000, open = false, ...attrib
 </loom-snackbar>
 
 <script>
-  import '@southneuhof/loom-m3-core/dom/snackbar.ts'
+  import { defineSnackbar } from '@southneuhof/loom-m3-web/snackbar'
   import './ripple'
+
+  defineSnackbar()
 </script>

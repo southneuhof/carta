@@ -502,8 +502,7 @@
     }
 
     :where(&, & > [data-slot="dialog-body"]):has(> :where([data-slot="dialog-header"]:not(.sr-only))) {
-      > :where([data-dialog-dismiss]),
-      > :where(ui-dialog-close) > :where([data-dialog-dismiss]) {
+      > :where([data-dialog-dismiss]) {
         position: absolute;
         inset-block-start: var(--m3-dialog-close-inset);
         inset-inline-end: var(--m3-dialog-close-inset);

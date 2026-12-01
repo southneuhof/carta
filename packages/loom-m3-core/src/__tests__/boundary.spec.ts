@@ -1,14 +1,13 @@
 import { globSync, readFileSync } from 'node:fs'
 import { basename, dirname, resolve, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 import { expect, it } from 'vitest'
 
 const root = resolve('src')
-const webRoot = resolve(root, 'web')
-const forbiddenFramework = /^(?:vue|react|react-dom|reka(?:-ui)|astro|@ui-sdk\/(?:vue|react|web))(?:\/|$)/
+const forbiddenFramework = /^(?:vue|react|react-dom|reka(?:-ui)|astro|@ui-sdk\/(?:vue|react|web)|@southneuhof\/loom-m3-web)(?:\/|$)/
 const bridges = new Set(['tokens.css', 'theme.css', 'tailwind.css'])
-const webStyles = 'web/styles.css'
-const styles = [...globSync('styles/**/*.css', { cwd: root }), webStyles]
+const styles = globSync('styles/**/*.css', { cwd: root })
 const cascadeOrder = '@layer ui-sdk, theme, base, components, utilities;'
 
 function readCss(path: string) {
@@ -57,7 +56,7 @@ it('keeps framework and Web integration imports out of neutral Core', () => {
   const imports: string[] = []
 
   for (const path of globSync('**/*.{ts,tsx,cts,mts,js,jsx,cjs,mjs}', { cwd: root })) {
-    if (path.startsWith(`web${sep}`) || path.startsWith(`__tests__${sep}`)) continue
+    if (path.startsWith(`__tests__${sep}`)) continue
     const file = ts.createSourceFile(path, readFileSync(resolve(root, path), 'utf8'), ts.ScriptTarget.Latest, true)
 
     function visit(node: ts.Node): void {
@@ -70,11 +69,8 @@ it('keeps framework and Web integration imports out of neutral Core', () => {
         specifier = node.arguments[0]
       }
 
-      if (specifier && ts.isStringLiteralLike(specifier)) {
-        const target = resolve(root, dirname(path), specifier.text)
-        const webIntegration = specifier.text.startsWith('@southneuhof/loom-m3-core/web/')
-          || (specifier.text.startsWith('.') && (target === webRoot || target.startsWith(`${webRoot}${sep}`)))
-        if (webIntegration || forbiddenFramework.test(specifier.text)) imports.push(`${path} imports ${specifier.text}`)
+      if (specifier && ts.isStringLiteralLike(specifier) && forbiddenFramework.test(specifier.text)) {
+        imports.push(`${path} imports ${specifier.text}`)
       }
       ts.forEachChild(node, visit)
     }
@@ -86,7 +82,7 @@ it('keeps framework and Web integration imports out of neutral Core', () => {
 })
 
 it('keeps Tailwind directives and bridge imports out of pure CSS', () => {
-  const pureStyles = new Set(styles.filter(path => path !== webStyles && !bridges.has(basename(path))).map(path => resolve(root, path)))
+  const pureStyles = new Set(styles.filter(path => !bridges.has(basename(path))).map(path => resolve(root, path)))
   const violations: string[] = []
 
   for (const path of pureStyles) {
@@ -122,13 +118,49 @@ it('keeps component selectors inside :where()', () => {
   expect(violations).toEqual([])
 })
 
-it('keeps Web style rules in a cascade layer', () => {
-  const unlayered: string[] = []
-  for (const { header, parents } of cssBlocks(readCss(webStyles))) {
-    if (!header.startsWith('@') && !parents.some(parent => /^@layer\b/.test(parent))) {
-      unlayered.push(header)
+it('keeps Web SDK references and Carta selectors out of Core', () => {
+  const sources = globSync('**/*', { cwd: root, withFileTypes: true })
+    .filter(entry => entry.isFile())
+    .map(entry => resolve(entry.parentPath, entry.name))
+    .filter(path => path !== fileURLToPath(import.meta.url))
+  const forbidden = /@ui-sdk\/web|\.tox|\.dp__|\[data-mce-bogus\]/
+  const violations = [resolve('package.json'), ...sources]
+    .filter(path => forbidden.test(readFileSync(path, 'utf8')))
+  expect(violations).toEqual([])
+})
+
+it('keeps custom element registration and document listeners at import time out of Core', () => {
+  const violations: string[] = []
+
+  for (const path of globSync('**/*.{ts,tsx,cts,mts,js,jsx,cjs,mjs}', { cwd: root })) {
+    if (path.startsWith(`__tests__${sep}`)) continue
+    const file = ts.createSourceFile(path, readFileSync(resolve(root, path), 'utf8'), ts.ScriptTarget.Latest, true)
+
+    function visit(node: ts.Node, inFunction = false): void {
+      if (ts.isCallExpression(node)) {
+        const method = node.expression.getText(file)
+        if (/\bcustomElements\s*(?:\.\s*define\b|\[\s*['"]define['"]\s*\])/.test(method) ||
+          (!inFunction && /\bdocument\s*(?:\.\s*addEventListener\b|\[\s*['"]addEventListener['"]\s*\])/.test(method))) {
+          violations.push(`${path}: ${method}`)
+        }
+      }
+      ts.forEachChild(node, child => visit(child, inFunction || ts.isFunctionLike(node)))
     }
+
+    visit(file)
   }
 
-  expect(unlayered).toEqual([])
+  expect(violations).toEqual([])
+})
+
+it('keeps Web SDK tag selectors out of Core styles', () => {
+  const violations: string[] = []
+  for (const path of styles) {
+    for (const { header } of cssBlocks(readCss(path))) {
+      if (header.startsWith('@') && !header.startsWith('@scope')) continue
+      const selector = header.replace(/\[(?:[^\]"']|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')*\]/g, '')
+      if (/(?:^|[\s,(>+~|])ui-[\w-]+\b/.test(selector)) violations.push(`${path}: ${header}`)
+    }
+  }
+  expect(violations).toEqual([])
 })

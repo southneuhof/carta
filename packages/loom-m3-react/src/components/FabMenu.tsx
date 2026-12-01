@@ -19,7 +19,9 @@ export interface FabMenuProps extends HTMLAttributes<
   children?: ReactNode
 }
 async function register() {
-  await import('@southneuhof/loom-m3-core/dom/fab-menu.ts')
+  const { defineFabMenu, installFabMenu } = await import('@southneuhof/loom-m3-web/fab-menu')
+  defineFabMenu()
+  installFabMenu()
 }
 export function FabMenu({ icon, closeIcon, children, ...props }: FabMenuProps) {
   const reactId = useId()

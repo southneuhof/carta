@@ -1,5 +1,5 @@
 ---
-import '@southneuhof/loom-m3-core/web/styles.css'
+import '@southneuhof/loom-m3-web/styles.css'
 import type { HTMLAttributes } from 'astro/types'
 import type { ActionSize, ButtonGroupType, ButtonGroupVariant, Orientation } from '@southneuhof/loom-m3-core'
 
@@ -31,5 +31,7 @@ const { variant = 'standard', size = 'sm', orientation = 'horizontal', type = 's
 </fieldset>
 
 <script>
-  import '@southneuhof/loom-m3-core/dom/button-group-selection.ts'
+  import { defineButtonGroup } from '@southneuhof/loom-m3-web/button-group-selection'
+
+  defineButtonGroup()
 </script>

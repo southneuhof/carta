@@ -356,7 +356,7 @@
         "astro": [
           { "file": "packages/loom-m3-astro/components/DatePicker.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bmode\\?\\s*:\\s*DatePickerMode\\b(?=[\\s\\S]*?<DatePickerControl\\s+\\{\\.\\.\\.Astro\\.props\\})" },
           { "file": "packages/loom-m3-astro/components/DatePickerControl.astro", "match": "(?=[\\s\\S]*?mode === 'modal-input')(?=[\\s\\S]*?DialogContent : docked \\? PopoverContent)(?=[\\s\\S]*?data-date-input-panel[^>]*>[\\s\\S]*?data-date-draft)(?=[\\s\\S]*?data-date-confirm)" },
-          { "file": "packages/loom-m3-core/src/web/date-picker.ts", "match": "(?=[\\s\\S]*?overlay\\?\\.addEventListener\\('openchange')(?=[\\s\\S]*?input\\[data-date-draft\\])(?=[\\s\\S]*?confirm\\?\\.addEventListener\\('click', confirmDraft)" }
+          { "file": "packages/loom-m3-web/src/date-picker.ts", "match": "(?=[\\s\\S]*?overlay\\?\\.addEventListener\\('openchange')(?=[\\s\\S]*?input\\[data-date-draft\\])(?=[\\s\\S]*?confirm\\?\\.addEventListener\\('click', confirmDraft)" }
         ]
       }
     ]
@@ -566,8 +566,8 @@
         ],
         "vue": { "file": "packages/loom-m3-vue/src/components/navigation-rail/NavigationRail.vue", "match": "\\bmodal\\?\\s*:\\s*boolean\\b[\\s\\S]*modal \\? ModalSurface : Primitive[\\s\\S]*:data-modal=\"modal \\|\\| undefined\"" },
         "astro": [
-          { "file": "packages/loom-m3-astro/components/NavigationRail.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bmodal\\?\\s*:\\s*boolean\\b(?=[\\s\\S]*?<nav\\b[^>]*\\bdata-slot=\"navigation-rail\"[^>]*\\bdata-expanded=\\{modal \\|\\| expanded \\?[^>]*\\bdata-modal=\\{modal \\?)(?=[\\s\\S]*?<ui-dialog\\b[^>]*default-open=\\{expanded\\}[\\s\\S]*?<ui-dialog-trigger>\\s*<slot name=\"trigger\"[\\s\\S]*?<ui-dialog-content\\b[^>]*\\bdata-slot=\"dialog-content\"[^>]*data-variant=\"navigation-rail\"[^>]*final-focus=\"trigger\")(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+'@ui-sdk/web/dialog')(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+'@southneuhof/loom-m3-core/web/navigation-rail-expand\\.ts')(?=[\\s\\S]*?\\breturn modal \\?\\s*\\()" },
-          { "file": "packages/loom-m3-core/src/web/navigation-rail-expand.ts", "match": "\\bdialogId\\s*=\\s*rail\\.dataset\\.railDialog[\\s\\S]*?dialog\\?\\.api\\.close\\(\\)" }
+          { "file": "packages/loom-m3-astro/components/NavigationRail.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bmodal\\?\\s*:\\s*boolean\\b(?=[\\s\\S]*?<nav\\b[^>]*\\bdata-slot=\"navigation-rail\"[^>]*\\bdata-expanded=\\{modal \\|\\| expanded \\?[^>]*\\bdata-modal=\\{modal \\?)(?=[\\s\\S]*?<ui-dialog\\b[^>]*default-open=\\{expanded\\}[\\s\\S]*?<ui-dialog-trigger>\\s*<slot name=\"trigger\"[\\s\\S]*?<ui-dialog-content\\b[^>]*\\bdata-slot=\"dialog-content\"[^>]*data-variant=\"navigation-rail\"[^>]*final-focus=\"trigger\")(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+'@ui-sdk/web/dialog')(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\binstallNavigationRailExpand\\(\\))(?=[\\s\\S]*?\\breturn modal \\?\\s*\\()" },
+          { "file": "packages/loom-m3-web/src/navigation-rail-expand.ts", "match": "\\bdialogId\\s*=\\s*rail\\.dataset\\.railDialog[\\s\\S]*?dialog\\?\\.api\\.close\\(\\)" }
         ]
       },
       {
@@ -766,7 +766,7 @@
         "id": "centered",
         "core": { "file": "packages/loom-m3-core/src/styles/components/selection.css", "match": "\\[data-slot=\"slider\"\\](?:\\[data-centered\\]|\\[data-variant=\"centered\"\\])" },
         "vue": { "file": "packages/loom-m3-vue/src/components/slider/Slider.vue", "match": "\\bcentered\\?\\s*:\\s*boolean\\b[\\s\\S]*:data-centered=\"centeredTrack \\|\\| undefined\"" },
-        "astro": { "file": "packages/loom-m3-astro/components/Slider.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bcentered\\?\\s*:\\s*boolean\\b(?=[\\s\\S]*?<ui-slider\\b[^>]*\\bdata-slot=\"slider\"[^>]*\\bdata-centered=\\{centeredTrack\\s*\\?)(?=[\\s\\S]*?\\bdata-slot=\"slider-range\")(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+'@southneuhof/loom-m3-core/web/slider-display\\.ts')" }
+        "astro": { "file": "packages/loom-m3-astro/components/Slider.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bcentered\\?\\s*:\\s*boolean\\b(?=[\\s\\S]*?<ui-slider\\b[^>]*\\bdata-slot=\"slider\"[^>]*\\bdata-centered=\\{centeredTrack\\s*\\?)(?=[\\s\\S]*?\\bdata-slot=\"slider-range\")(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bdefineSliderDisplay\\(\\))" }
       },
       {
         "id": "size-xs",
@@ -897,7 +897,7 @@
         "core": { "file": "packages/loom-m3-core/src/styles/components/navigation.css", "match": "\\[data-slot=\"tabs-list\"\\](?:\\[data-scrollable\\]|\\[data-mode=\"scrollable\"\\])" },
         "vue": { "file": "packages/loom-m3-vue/src/components/tabs/TabsList.vue", "match": "\\bscrollable\\?\\s*:\\s*boolean\\b[\\s\\S]*:data-scrollable=\"scrollable \\|\\| undefined\"" },
         "astro": [
-          { "file": "packages/loom-m3-astro/components/TabsList.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bscrollable\\?\\s*:\\s*boolean\\b(?=[\\s\\S]*?<ui-tabs-list\\b[^>]*\\bdata-slot=\"tabs-list\"[^>]*\\bdata-scrollable=\\{scrollable\\s*\\?)(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+'@southneuhof/loom-m3-core/dom/tabs-scroll\\.ts')" },
+          { "file": "packages/loom-m3-astro/components/TabsList.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bscrollable\\?\\s*:\\s*boolean\\b(?=[\\s\\S]*?<ui-tabs-list\\b[^>]*\\bdata-slot=\"tabs-list\"[^>]*\\bdata-scrollable=\\{scrollable\\s*\\?)(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\binstallTabsScroll\\(\\))" },
           { "file": "packages/loom-m3-astro/components/Tabs.astro", "match": "<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+'@ui-sdk/web/tabs'" }
         ]
       }
@@ -965,9 +965,9 @@
           { "file": "packages/loom-m3-vue/src/components/time-picker/TimePickerDialog.vue", "match": "\\bmode\\?:\\s*TimePickerMode\\b[\\s\\S]*?<TimePicker\\b[^>]*v-model:mode=\"activeMode\"" }
         ],
         "astro": [
-          { "file": "packages/loom-m3-astro/components/TimePicker.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bmode\\?\\s*:\\s*TimePickerMode\\b(?=[\\s\\S]*?\\bdata-slot=\"time-picker\"[^>]*\\bdata-mode=\\{mode\\})(?=[\\s\\S]*?\\{mode === 'dial' && \\(\\s*<div\\s+data-slot=\"time-picker-dial\"\\s+role=\"slider\")(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+'@southneuhof/loom-m3-core/dom/time-picker\\.ts')" },
-          { "file": "packages/loom-m3-core/src/dom/time-picker.ts", "match": "dial\\.addEventListener\\('pointerdown'[\\s\\S]*?dial\\.addEventListener\\('keydown'" },
-          { "file": "packages/loom-m3-astro/components/TimePickerDialog.astro", "match": "interface Props extends ComponentProps<typeof TimePicker>[\\s\\S]*?<TimePicker\\s+\\{\\.\\.\\.attributes\\}[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+'@southneuhof/loom-m3-core/web/time-picker-dialog\\.ts'" }
+          { "file": "packages/loom-m3-astro/components/TimePicker.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bmode\\?\\s*:\\s*TimePickerMode\\b(?=[\\s\\S]*?\\bdata-slot=\"time-picker\"[^>]*\\bdata-mode=\\{mode\\})(?=[\\s\\S]*?\\{mode === 'dial' && \\(\\s*<div\\s+data-slot=\"time-picker-dial\"\\s+role=\"slider\")(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bdefineTimePicker\\(\\))" },
+          { "file": "packages/loom-m3-web/src/time-picker.ts", "match": "dial\\.addEventListener\\('pointerdown'[\\s\\S]*?dial\\.addEventListener\\('keydown'" },
+          { "file": "packages/loom-m3-astro/components/TimePickerDialog.astro", "match": "interface Props extends ComponentProps<typeof TimePicker>[\\s\\S]*?<TimePicker\\s+\\{\\.\\.\\.attributes\\}[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bdefineTimePickerDialog\\(\\)" }
         ]
       },
       {
@@ -981,9 +981,9 @@
           { "file": "packages/loom-m3-vue/src/components/time-picker/TimePickerDialog.vue", "match": "\\bmode\\?:\\s*TimePickerMode\\b[\\s\\S]*?<TimePicker\\b[^>]*v-model:mode=\"activeMode\"" }
         ],
         "astro": [
-          { "file": "packages/loom-m3-astro/components/TimePicker.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bmode\\?\\s*:\\s*TimePickerMode\\b(?=[\\s\\S]*?\\bdata-slot=\"time-picker\"[^>]*\\bdata-mode=\\{mode\\})(?=[\\s\\S]*?<input\\s+type=\"text\"[^>]*data-slot=\\{\\x60time-picker-\\$\\{part\\}-input\\x60\\})(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+'@southneuhof/loom-m3-core/dom/time-picker\\.ts')(?=[\\s\\S]*?\\bdata-time-entry\\b)" },
-          { "file": "packages/loom-m3-core/src/dom/time-picker.ts", "match": "const edit\\s*=\\s*\\(event:\\s*Event\\)[\\s\\S]*?field\\.setCustomValidity\\([\\s\\S]*?input\\.addEventListener\\('input', edit\\b" },
-          { "file": "packages/loom-m3-astro/components/TimePickerDialog.astro", "match": "interface Props extends ComponentProps<typeof TimePicker>[\\s\\S]*?<TimePicker\\s+\\{\\.\\.\\.attributes\\}[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+'@southneuhof/loom-m3-core/web/time-picker-dialog\\.ts'" }
+          { "file": "packages/loom-m3-astro/components/TimePicker.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bmode\\?\\s*:\\s*TimePickerMode\\b(?=[\\s\\S]*?\\bdata-slot=\"time-picker\"[^>]*\\bdata-mode=\\{mode\\})(?=[\\s\\S]*?<input\\s+type=\"text\"[^>]*data-slot=\\{\\x60time-picker-\\$\\{part\\}-input\\x60\\})(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bdefineTimePicker\\(\\))(?=[\\s\\S]*?\\bdata-time-entry\\b)" },
+          { "file": "packages/loom-m3-web/src/time-picker.ts", "match": "const edit\\s*=\\s*\\(event:\\s*Event\\)[\\s\\S]*?field\\.setCustomValidity\\([\\s\\S]*?input\\.addEventListener\\('input', edit\\b" },
+          { "file": "packages/loom-m3-astro/components/TimePickerDialog.astro", "match": "interface Props extends ComponentProps<typeof TimePicker>[\\s\\S]*?<TimePicker\\s+\\{\\.\\.\\.attributes\\}[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bdefineTimePickerDialog\\(\\)" }
         ]
       },
       {
@@ -998,9 +998,9 @@
           { "file": "packages/loom-m3-vue/src/components/time-picker/TimePickerDialog.vue", "match": "\\bmode\\?:\\s*TimePickerMode\\b[\\s\\S]*?<TimePicker\\b[^>]*v-model:mode=\"activeMode\"" }
         ],
         "astro": [
-          { "file": "packages/loom-m3-astro/components/TimePicker.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bmode\\?\\s*:\\s*TimePickerMode\\b(?=[\\s\\S]*?\\bdata-slot=\"time-picker\"[^>]*\\bdata-mode=\\{mode\\})(?=[\\s\\S]*?mode !== 'input'[\\s\\S]*?mode === 'dial'[\\s\\S]*?<div\\s+data-slot=\"time-picker-wheel\"\\s+role=\"spinbutton\")(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+'@southneuhof/loom-m3-core/dom/time-picker\\.ts')" },
-          { "file": "packages/loom-m3-core/src/dom/time-picker.ts", "match": "wheel\\.addEventListener\\('scroll', \\(\\) => \\{[^}]*\\bmode !== 'scroll'[^}]*wheel\\.scrollTop" },
-          { "file": "packages/loom-m3-astro/components/TimePickerDialog.astro", "match": "interface Props extends ComponentProps<typeof TimePicker>[\\s\\S]*?<TimePicker\\s+\\{\\.\\.\\.attributes\\}[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bimport\\s+'@southneuhof/loom-m3-core/web/time-picker-dialog\\.ts'" }
+          { "file": "packages/loom-m3-astro/components/TimePicker.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bmode\\?\\s*:\\s*TimePickerMode\\b(?=[\\s\\S]*?\\bdata-slot=\"time-picker\"[^>]*\\bdata-mode=\\{mode\\})(?=[\\s\\S]*?mode !== 'input'[\\s\\S]*?mode === 'dial'[\\s\\S]*?<div\\s+data-slot=\"time-picker-wheel\"\\s+role=\"spinbutton\")(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bdefineTimePicker\\(\\))" },
+          { "file": "packages/loom-m3-web/src/time-picker.ts", "match": "wheel\\.addEventListener\\('scroll', \\(\\) => \\{[^}]*\\bmode !== 'scroll'[^}]*wheel\\.scrollTop" },
+          { "file": "packages/loom-m3-astro/components/TimePickerDialog.astro", "match": "interface Props extends ComponentProps<typeof TimePicker>[\\s\\S]*?<TimePicker\\s+\\{\\.\\.\\.attributes\\}[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bdefineTimePickerDialog\\(\\)" }
         ]
       }
     ]

@@ -1,0 +1,57 @@
+{
+  "name": "@southneuhof/loom-m3-web",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "Material 3 Expressive styles and browser bindings for custom elements.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles.css",
+    "./action-toggle": "./src/action-toggle.ts",
+    "./button-group-selection": "./src/button-group-selection.ts",
+    "./combobox-behavior": "./src/combobox-behavior.ts",
+    "./date-picker": "./src/date-picker.ts",
+    "./fab-menu": "./src/fab-menu.ts",
+    "./menu-viewport": "./src/menu-viewport.ts",
+    "./navigation-rail-expand": "./src/navigation-rail-expand.ts",
+    "./removable-chip": "./src/removable-chip.ts",
+    "./sdk-slots": "./src/sdk-slots.ts",
+    "./search-view": "./src/search-view.ts",
+    "./sheet-content": "./src/sheet-content.ts",
+    "./slider-display": "./src/slider-display.ts",
+    "./snackbar": "./src/snackbar.ts",
+    "./tabs-scroll": "./src/tabs-scroll.ts",
+    "./text-field-counter": "./src/text-field-counter.ts",
+    "./time-picker": "./src/time-picker.ts",
+    "./time-picker-dialog": "./src/time-picker-dialog.ts"
+  },
+  "files": [
+    "src/*.ts",
+    "src/styles.css"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "dependencies": {
+    "@southneuhof/loom-m3-core": "workspace:*",
+    "@ui-sdk/core": "0.1.0-beta.19",
+    "@ui-sdk/web": "0.1.0-beta.19"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^24.0.0",
+    "@vitest/browser-playwright": "4.1.10",
+    "jsdom": "^20.0.3",
+    "playwright": "^1.62.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "6.0.2",
+    "vite": "^8.1.4",
+    "vitest": "^4.1.10"
+  },
+  "scripts": {
+    "type-check": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "test:browser": "vitest run --config vitest.browser.config.ts"
+  }
+}

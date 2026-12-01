@@ -31,7 +31,8 @@ export interface TextFieldProps extends HTMLAttributes<
   trailing?: ReactNode
 }
 async function register() {
-  await import('@southneuhof/loom-m3-core/dom/text-field-counter.ts')
+  const { defineTextFieldCounter } = await import('@southneuhof/loom-m3-web/text-field-counter')
+  defineTextFieldCounter()
 }
 export function TextField({ leading, trailing, ...props }: TextFieldProps) {
   const reactId = useId()

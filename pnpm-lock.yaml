@@ -212,6 +212,9 @@ importers:
       '@southneuhof/loom-m3-vue':
         specifier: workspace:*
         version: link:../../packages/loom-m3-vue
+      '@southneuhof/loom-m3-web':
+        specifier: workspace:*
+        version: link:../../packages/loom-m3-web
       astro:
         specifier: ^6.4.8
         version: 6.4.8(@types/node@24.13.3)(jiti@2.7.0)(lightningcss@1.32.0)(rollup@4.60.4)(supports-color@8.1.1)(terser@5.48.0)(tsx@4.22.4)(yaml@2.9.0)
@@ -252,6 +255,9 @@ importers:
       '@southneuhof/loom-m3-react':
         specifier: workspace:*
         version: link:../../packages/loom-m3-react
+      '@southneuhof/loom-m3-web':
+        specifier: workspace:*
+        version: link:../../packages/loom-m3-web
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -592,6 +598,9 @@ importers:
       '@southneuhof/loom-m3-core':
         specifier: workspace:*
         version: link:../loom-m3-core
+      '@southneuhof/loom-m3-web':
+        specifier: workspace:*
+        version: link:../loom-m3-web
       '@ui-sdk/core':
         specifier: 0.1.0-beta.19
         version: 0.1.0-beta.19
@@ -620,9 +629,6 @@ importers:
       '@ui-sdk/core':
         specifier: 0.1.0-beta.19
         version: 0.1.0-beta.19
-      '@ui-sdk/web':
-        specifier: 0.1.0-beta.19
-        version: 0.1.0-beta.19(@ui-sdk/core@0.1.0-beta.19)
       tailwind-merge:
         specifier: ^3.7.1
         version: 3.7.1
@@ -660,6 +666,9 @@ importers:
       '@southneuhof/loom-m3-core':
         specifier: workspace:*
         version: link:../loom-m3-core
+      '@southneuhof/loom-m3-web':
+        specifier: workspace:*
+        version: link:../loom-m3-web
       '@ui-sdk/web':
         specifier: 0.1.0-beta.19
         version: 0.1.0-beta.19(@ui-sdk/core@0.1.0-beta.19)
@@ -725,6 +734,46 @@ importers:
       vue-tsc:
         specifier: ^3.3.11
         version: 3.3.11(typescript@6.0.2)
+
+  packages/loom-m3-web:
+    dependencies:
+      '@southneuhof/loom-m3-core':
+        specifier: workspace:*
+        version: link:../loom-m3-core
+      '@ui-sdk/core':
+        specifier: 0.1.0-beta.19
+        version: 0.1.0-beta.19
+      '@ui-sdk/web':
+        specifier: 0.1.0-beta.19
+        version: 0.1.0-beta.19(@ui-sdk/core@0.1.0-beta.19)
+    devDependencies:
+      '@tailwindcss/vite':
+        specifier: ^4.3.5
+        version: 4.3.5(vite@8.1.4(@types/node@24.13.3)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.48.0)(tsx@4.22.4)(yaml@2.9.0))
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.13.3
+      '@vitest/browser-playwright':
+        specifier: 4.1.10
+        version: 4.1.10(playwright@1.62.1)(vite@8.1.4(@types/node@24.13.3)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.48.0)(tsx@4.22.4)(yaml@2.9.0))(vitest@4.1.10)
+      jsdom:
+        specifier: ^20.0.3
+        version: 20.0.3(supports-color@8.1.1)
+      playwright:
+        specifier: ^1.62.0
+        version: 1.62.1
+      tailwindcss:
+        specifier: ^4.3.5
+        version: 4.3.5
+      typescript:
+        specifier: 6.0.2
+        version: 6.0.2
+      vite:
+        specifier: ^8.1.4
+        version: 8.1.4(@types/node@24.13.3)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.48.0)(tsx@4.22.4)(yaml@2.9.0)
+      vitest:
+        specifier: ^4.1.10
+        version: 4.1.10(@opentelemetry/api@1.9.1)(@types/node@24.13.3)(@vitest/browser-playwright@4.1.10)(jsdom@20.0.3(supports-color@8.1.1))(vite@8.1.4(@types/node@24.13.3)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.48.0)(tsx@4.22.4)(yaml@2.9.0))
 
   packages/sdk:
     dependencies:

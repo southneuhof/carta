@@ -1,5 +1,5 @@
 ---
-import '@southneuhof/loom-m3-core/web/styles.css'
+import '@southneuhof/loom-m3-web/styles.css'
 import type { HTMLAttributes } from 'astro/types'
 import type { Alignment, MenuLayout, MenuSurface, Side } from '@southneuhof/loom-m3-core/types'
 
@@ -33,5 +33,7 @@ const Tag = sub ? 'ui-menu-sub-content' : 'ui-menu-content'
 </Tag>
 
 <script>
-  import '@southneuhof/loom-m3-core/dom/menu-viewport.ts'
+  import { defineMenuViewport } from '@southneuhof/loom-m3-web/menu-viewport'
+
+  defineMenuViewport()
 </script>

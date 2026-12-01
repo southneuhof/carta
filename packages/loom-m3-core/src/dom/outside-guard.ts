@@ -1,7 +1,4 @@
 export const DEFAULT_ALLOWED_OUTSIDE_SELECTORS: readonly string[] = [
-  '.tox',
-  '.tox-tinymce-aux',
-  '[data-mce-bogus]',
   '[data-slot="menu-content"]',
   '[data-slot="menu-sub-content"]',
   '[data-slot="context-menu-content"]',
@@ -10,8 +7,6 @@ export const DEFAULT_ALLOWED_OUTSIDE_SELECTORS: readonly string[] = [
   '[data-slot="select-content"]',
   '[data-slot="combobox-content"]',
   '[data-slot="dialog-content"]',
-  '.dp__menu',
-  '.dp__overlay',
 ]
 
 export function isAllowedOutsideTarget(

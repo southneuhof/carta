@@ -1,5 +1,5 @@
 import { useId, type ReactNode, type MouseEvent } from 'react'
-import '@southneuhof/loom-m3-core/web/styles.css'
+import '@southneuhof/loom-m3-web/styles.css'
 import type { SearchViewVariant } from '@southneuhof/loom-m3-core'
 import { PopoverContent } from './PopoverContent'
 import { SearchBar } from './SearchBar'
@@ -49,9 +49,9 @@ export interface SearchViewProps extends HTMLAttributes<
 }
 async function register() {
   await Promise.all([
-    import('@southneuhof/loom-m3-core/dom/sdk-slots.ts'),
+    import('@southneuhof/loom-m3-web/sdk-slots').then(({ defineSdkSlots }) => defineSdkSlots()),
     import('@ui-sdk/web/dialog'),
-    import('@southneuhof/loom-m3-core/web/search-view.ts'),
+    import('@southneuhof/loom-m3-web/search-view').then(({ defineDockedSearch }) => defineDockedSearch()),
   ])
 }
 export function SearchView({ trigger, trailing, clearIcon, children, ...props }: SearchViewProps) {

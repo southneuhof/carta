@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react'
-import '@southneuhof/loom-m3-core/web/styles.css'
+import '@southneuhof/loom-m3-web/styles.css'
 import type { SheetSide } from '@southneuhof/loom-m3-core'
 import { SheetClose } from './SheetClose'
 import { type HTMLAttributes, useWebParts } from '../lib/parts'
@@ -27,7 +27,8 @@ export interface SheetContentProps extends HTMLAttributes<
   closeIcon?: ReactNode
 }
 async function register() {
-  await import('@southneuhof/loom-m3-core/dom/sheet-content.ts')
+  const { defineSheetContent } = await import('@southneuhof/loom-m3-web/sheet-content')
+  defineSheetContent()
 }
 export function SheetContent({ children, closeIcon, ...props }: SheetContentProps) {
   useWebParts(register)

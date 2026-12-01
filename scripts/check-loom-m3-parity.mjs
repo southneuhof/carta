@@ -13,7 +13,7 @@ const manifestPath = values.manifest ?? resolve(root, 'packages/loom-m3-core/m3-
 const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
 const packages = ['core', 'vue', 'astro']
 const sources = new Map()
-const missingByPackage = new Map(packages.map((target) => [target, new Map()]))
+const missingByPackage = new Map([...packages, 'web'].map((target) => [target, new Map()]))
 const variantIds = new Set(manifest.flatMap(({ family, variants }) =>
   variants.map(({ id }) => `${family}:${id}`)
 ))
@@ -59,7 +59,8 @@ for (const { id, family, variants, replacedBy, ripple } of manifest) {
         const source = readSource(file)
         if (source !== undefined && pattern.test(source)) continue
 
-        const files = missingByPackage.get(target)
+        const owner = file.startsWith('packages/loom-m3-web/') ? 'web' : target
+        const files = missingByPackage.get(owner)
         if (!files.has(file)) files.set(file, new Set())
         files.get(file).add(label)
       }

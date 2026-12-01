@@ -1,4 +1,4 @@
-import '@southneuhof/loom-m3-core/web/styles.css'
+import '@southneuhof/loom-m3-web/styles.css'
 import { useRef, type ReactNode } from 'react'
 import type { ActionSize, ButtonGroupType, ButtonGroupVariant, Orientation } from '@southneuhof/loom-m3-core'
 import { type HTMLAttributes, useWebParts } from '../lib/parts'
@@ -19,7 +19,8 @@ export interface ButtonGroupProps extends HTMLAttributes<
   children?: ReactNode
 }
 async function register() {
-  await import('@southneuhof/loom-m3-core/dom/button-group-selection.ts')
+  const { defineButtonGroup } = await import('@southneuhof/loom-m3-web/button-group-selection')
+  defineButtonGroup()
 }
 export function ButtonGroup({ children, ...props }: ButtonGroupProps) {
   useWebParts(register)

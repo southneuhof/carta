@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react'
-import '@southneuhof/loom-m3-core/web/styles.css'
+import '@southneuhof/loom-m3-web/styles.css'
 import type { Alignment, Side, TooltipVariant } from '@southneuhof/loom-m3-core/types'
 import { type HTMLAttributes } from '../lib/parts'
 export interface TooltipContentProps extends HTMLAttributes<

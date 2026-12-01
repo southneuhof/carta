@@ -1,4 +1,4 @@
-import '@southneuhof/loom-m3-core/web/styles.css'
+import '@southneuhof/loom-m3-web/styles.css'
 import { type ReactNode } from 'react'
 import { type HTMLAttributes, useRipple, useWebParts } from '../lib/parts'
 export interface SnackbarProps extends HTMLAttributes<
@@ -18,7 +18,8 @@ export interface SnackbarProps extends HTMLAttributes<
   closeIcon?: ReactNode
 }
 async function register() {
-  await import('@southneuhof/loom-m3-core/dom/snackbar.ts')
+  const { defineSnackbar } = await import('@southneuhof/loom-m3-web/snackbar')
+  defineSnackbar()
 }
 export function Snackbar({ children, action, closeIcon, ...props }: SnackbarProps) {
   useRipple()

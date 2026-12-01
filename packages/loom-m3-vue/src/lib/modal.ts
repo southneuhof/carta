@@ -86,10 +86,8 @@ export function provideModal(props: ModalRootProps, emitOpen: (open: boolean) =>
   }
 
   watch([open, modal, preserve], ([active, modal, preserve], _, cleanup) => {
-    if (!active || !modal || !preserve || typeof document === 'undefined') return
-    const selectors = preserve === true
-      ? DEFAULT_ALLOWED_OUTSIDE_SELECTORS.filter(selector => !selector.startsWith('[data-slot='))
-      : preserve
+    if (!active || !modal || !preserve || preserve === true || typeof document === 'undefined') return
+    const selectors = preserve.filter(selector => !DEFAULT_ALLOWED_OUTSIDE_SELECTORS.includes(selector))
     const selector = selectors.join(', ')
     if (!selector) return
 

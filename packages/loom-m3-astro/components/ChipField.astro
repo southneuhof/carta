@@ -17,5 +17,7 @@ const { removable, disabled, 'aria-disabled': ariaDisabled, class: className } =
 ) : <slot />}
 
 <script>
-  import '@southneuhof/loom-m3-core/dom/removable-chip.ts'
+  import { defineRemovableChip } from '@southneuhof/loom-m3-web/removable-chip'
+
+  defineRemovableChip()
 </script>

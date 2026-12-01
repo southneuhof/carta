@@ -1,5 +1,5 @@
 ---
-import '@southneuhof/loom-m3-core/web/styles.css'
+import '@southneuhof/loom-m3-web/styles.css'
 import type { HTMLAttributes } from 'astro/types'
 import type { Alignment, Side } from '@southneuhof/loom-m3-core/types'
 
@@ -22,5 +22,7 @@ const { sideOffset = 4, alignOffset, class: className, style, ...attributes } = 
 </ui-popover-content>
 
 <script>
-  import '@southneuhof/loom-m3-core/dom/menu-viewport.ts'
+  import { defineMenuViewport } from '@southneuhof/loom-m3-web/menu-viewport'
+
+  defineMenuViewport()
 </script>

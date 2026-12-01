@@ -28,6 +28,9 @@ const state = open ? 'open' : 'closed'
 </loom-fab-menu>
 
 <script>
-  import '@southneuhof/loom-m3-core/dom/fab-menu.ts'
+  import { defineFabMenu, installFabMenu } from '@southneuhof/loom-m3-web/fab-menu'
   import './ripple'
+
+  defineFabMenu()
+  installFabMenu()
 </script>

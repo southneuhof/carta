@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from 'react'
-import '@southneuhof/loom-m3-core/web/styles.css'
+import '@southneuhof/loom-m3-web/styles.css'
 import type { NavigationRailAlignment } from '@southneuhof/loom-m3-core'
 import { type HTMLAttributes, useRipple, useWebParts } from '../lib/parts'
 import { RailExpanded } from './NavigationItem'
@@ -19,8 +19,10 @@ export interface NavigationRailProps extends HTMLAttributes<
 }
 async function register() {
   await import('@ui-sdk/web/dialog')
-  await import('@southneuhof/loom-m3-core/dom/sdk-slots.ts')
-  await import('@southneuhof/loom-m3-core/web/navigation-rail-expand.ts')
+  const { defineSdkSlots } = await import('@southneuhof/loom-m3-web/sdk-slots')
+  defineSdkSlots()
+  const { installNavigationRailExpand } = await import('@southneuhof/loom-m3-web/navigation-rail-expand')
+  installNavigationRailExpand()
 }
 export function NavigationRail({ header, children, footer, trigger, ...props }: NavigationRailProps) {
   const reactId = useId()

@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react'
-import '@southneuhof/loom-m3-core/web/styles.css'
+import '@southneuhof/loom-m3-web/styles.css'
 import type { DialogVariant } from '@southneuhof/loom-m3-core/types'
 import { cn } from '@southneuhof/loom-m3-core'
 import { type HTMLAttributes, useRipple } from '../lib/parts'

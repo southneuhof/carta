@@ -19,6 +19,7 @@
     "@southneuhof/loom-m3-vue": "workspace:*",
     "@southneuhof/loom-m3-astro": "workspace:*",
     "@southneuhof/loom-m3-core": "workspace:*",
+    "@southneuhof/loom-m3-web": "workspace:*",
     "astro": "^6.4.8",
     "astro-expressive-code": "^0.42.0",
     "gsap": "^3.15.1",

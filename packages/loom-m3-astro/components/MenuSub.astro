@@ -10,6 +10,6 @@ interface Props extends HTMLAttributes<'div'> {
 
 const { open, defaultOpen, loop, ...attributes } = Astro.props
 ---
-<ui-menu-sub {...attributes} default-open={open ?? defaultOpen} loop={loop?.toString()}>
+<ui-menu-sub {...attributes} data-loom-menu-sub default-open={open ?? defaultOpen} loop={loop?.toString()}>
   <slot />
 </ui-menu-sub>

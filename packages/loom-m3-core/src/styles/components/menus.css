@@ -319,7 +319,10 @@
     align-items: center;
     gap: 12px;
     padding: 8px 16px;
-    border-radius: var(--md-sys-shape-corner-extra-small);
+    border-start-start-radius: var(--m3-menu-item-start-radius, var(--md-sys-shape-corner-extra-small));
+    border-start-end-radius: var(--m3-menu-item-start-radius, var(--md-sys-shape-corner-extra-small));
+    border-end-start-radius: var(--m3-menu-item-end-radius, var(--md-sys-shape-corner-extra-small));
+    border-end-end-radius: var(--m3-menu-item-end-radius, var(--md-sys-shape-corner-extra-small));
     outline: none;
     cursor: pointer;
     text-align: start;
@@ -347,14 +350,9 @@
     :is([data-m3-action="context-menu-sub-trigger"], [data-slot="context-menu-sub-trigger"]:not([data-m3-action])),
     [data-slot="select-item"],
     [data-slot="combobox-item"],
-    [data-slot="split-button-menu-item"],
-    ui-menu-sub:has(> :is(:is([data-m3-action="menu-sub-trigger"], [data-slot="menu-sub-trigger"]:not([data-m3-action])), :is([data-m3-action="context-menu-sub-trigger"], [data-slot="context-menu-sub-trigger"]:not([data-m3-action]))):not([hidden]))
-  ):not([hidden])):not(ui-menu-sub > *)) {
-    &:where(:not(ui-menu-sub)),
-    :where(& > :is(:is([data-m3-action="menu-sub-trigger"], [data-slot="menu-sub-trigger"]:not([data-m3-action])), :is([data-m3-action="context-menu-sub-trigger"], [data-slot="context-menu-sub-trigger"]:not([data-m3-action])))) {
-      border-start-start-radius: var(--md-sys-shape-corner-medium);
-      border-start-end-radius: var(--md-sys-shape-corner-medium);
-    }
+    [data-slot="split-button-menu-item"]
+  ):not([hidden])):not(:has(> [data-loom-menu-sub]) > *, [data-loom-menu-sub] > *)) {
+    --m3-menu-item-start-radius: var(--md-sys-shape-corner-medium);
   }
 
   :where(:nth-last-child(1 of :is(
@@ -368,14 +366,9 @@
     :is([data-m3-action="context-menu-sub-trigger"], [data-slot="context-menu-sub-trigger"]:not([data-m3-action])),
     [data-slot="select-item"],
     [data-slot="combobox-item"],
-    [data-slot="split-button-menu-item"],
-    ui-menu-sub:has(> :is(:is([data-m3-action="menu-sub-trigger"], [data-slot="menu-sub-trigger"]:not([data-m3-action])), :is([data-m3-action="context-menu-sub-trigger"], [data-slot="context-menu-sub-trigger"]:not([data-m3-action]))):not([hidden]))
-  ):not([hidden])):not(ui-menu-sub > *)) {
-    &:where(:not(ui-menu-sub)),
-    :where(& > :is(:is([data-m3-action="menu-sub-trigger"], [data-slot="menu-sub-trigger"]:not([data-m3-action])), :is([data-m3-action="context-menu-sub-trigger"], [data-slot="context-menu-sub-trigger"]:not([data-m3-action])))) {
-      border-end-start-radius: var(--md-sys-shape-corner-medium);
-      border-end-end-radius: var(--md-sys-shape-corner-medium);
-    }
+    [data-slot="split-button-menu-item"]
+  ):not([hidden])):not(:has(> [data-loom-menu-sub]) > *, [data-loom-menu-sub] > *)) {
+    --m3-menu-item-end-radius: var(--md-sys-shape-corner-medium);
   }
 
   :where(:is(

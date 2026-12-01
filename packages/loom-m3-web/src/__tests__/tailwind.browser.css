@@ -1,0 +1,4 @@
+@import "tailwindcss";
+@import "@southneuhof/loom-m3-core/styles/tailwind.css";
+
+@source inline("block grid rounded-none");

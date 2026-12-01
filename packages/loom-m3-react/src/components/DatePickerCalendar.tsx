@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react'
-import '@southneuhof/loom-m3-core/web/styles.css'
+import '@southneuhof/loom-m3-web/styles.css'
 import { useRipple, useWebParts } from '../lib/parts'
 export interface DatePickerCalendarProps {
   modelValue?: string | [string, string]
@@ -14,7 +14,8 @@ export interface DatePickerCalendarProps {
   nextIcon?: ReactNode
 }
 async function register() {
-  await import('@southneuhof/loom-m3-core/dom/sdk-slots.ts')
+  const { defineSdkSlots } = await import('@southneuhof/loom-m3-web/sdk-slots')
+  defineSdkSlots()
   await import('@ui-sdk/web/calendar')
 }
 export function DatePickerCalendar({ prevIcon, nextIcon, ...props }: DatePickerCalendarProps) {

@@ -1,5 +1,5 @@
 import { type MouseEvent, type ReactNode } from 'react'
-import '@southneuhof/loom-m3-core/web/styles.css'
+import '@southneuhof/loom-m3-web/styles.css'
 import type {
   ActionSize,
   ActionTone,
@@ -56,7 +56,8 @@ export interface SplitButtonProps extends HTMLAttributes<
   menu?: ReactNode
 }
 async function register() {
-  await import('@southneuhof/loom-m3-core/dom/sdk-slots.ts')
+  const { defineSdkSlots } = await import('@southneuhof/loom-m3-web/sdk-slots')
+  defineSdkSlots()
 }
 export function SplitButton({
   leading,

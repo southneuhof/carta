@@ -4,6 +4,7 @@
   "type": "module",
   "dependencies": {
     "@southneuhof/loom-m3-core": "workspace:*",
+    "@southneuhof/loom-m3-web": "workspace:*",
     "@southneuhof/loom-m3-react": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1"

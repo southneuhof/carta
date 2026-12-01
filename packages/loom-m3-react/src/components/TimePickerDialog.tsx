@@ -20,7 +20,8 @@ export interface TimePickerDialogProps extends Omit<ComponentProps<typeof TimePi
   trigger?: ReactNode
 }
 async function register() {
-  await import('@southneuhof/loom-m3-core/web/time-picker-dialog.ts')
+  const { defineTimePickerDialog } = await import('@southneuhof/loom-m3-web/time-picker-dialog')
+  await defineTimePickerDialog()
 }
 export function TimePickerDialog({ trigger, ...props }: TimePickerDialogProps) {
   const reactId = useId()

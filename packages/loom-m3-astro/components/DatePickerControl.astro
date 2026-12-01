@@ -12,7 +12,7 @@ import DialogTitle from './DialogTitle.astro'
 import Popover from './Popover.astro'
 import PopoverContent from './PopoverContent.astro'
 import TextField from './TextField.astro'
-import '@southneuhof/loom-m3-core/web/styles.css'
+import '@southneuhof/loom-m3-web/styles.css'
 
 interface Props extends Omit<ComponentProps<typeof DatePicker>, 'modelValue'> {
   modelValue?: DatePickerValue
@@ -128,6 +128,8 @@ const draftValues = selection === 'week' ? values.slice(0, 1) : values
 </loom-date-picker>
 
 <script>
-  import '@southneuhof/loom-m3-core/web/date-picker.ts'
+  import { defineDatePicker } from '@southneuhof/loom-m3-web/date-picker'
   import './ripple'
+
+  void defineDatePicker()
 </script>

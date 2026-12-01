@@ -2,7 +2,7 @@
 import type { HTMLAttributes } from 'astro/types'
 import type { Orientation, TimePickerMode } from '@southneuhof/loom-m3-core'
 import IconButton from './IconButton.astro'
-import '@southneuhof/loom-m3-core/web/styles.css'
+import '@southneuhof/loom-m3-web/styles.css'
 
 interface Props extends HTMLAttributes<'input'> {
   modelValue?: string
@@ -90,6 +90,8 @@ const parts = ['hour', 'minute'] as const
 </loom-time-picker>
 
 <script>
-  import '@southneuhof/loom-m3-core/dom/time-picker.ts'
+  import { defineTimePicker } from '@southneuhof/loom-m3-web/time-picker'
   import './ripple'
+
+  defineTimePicker()
 </script>
