@@ -105,9 +105,6 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
-patchedDependencies:
-  '@ui-sdk/core@0.1.0-beta.19': 8f1f063f0ce876e02713ef418a67c17d9fabcf0ae80c07568c3efc839a5554f6
-
 importers:
 
   .:
@@ -597,10 +594,10 @@ importers:
         version: link:../loom-m3-core
       '@ui-sdk/core':
         specifier: 0.1.0-beta.19
-        version: 0.1.0-beta.19(patch_hash=8f1f063f0ce876e02713ef418a67c17d9fabcf0ae80c07568c3efc839a5554f6)
+        version: 0.1.0-beta.19
       '@ui-sdk/web':
         specifier: 0.1.0-beta.19
-        version: 0.1.0-beta.19(@ui-sdk/core@0.1.0-beta.19(patch_hash=8f1f063f0ce876e02713ef418a67c17d9fabcf0ae80c07568c3efc839a5554f6))
+        version: 0.1.0-beta.19(@ui-sdk/core@0.1.0-beta.19)
       astro:
         specifier: ^5.0.0 || ^6.0.0
         version: 6.4.8(@types/node@24.13.3)(jiti@2.7.0)(lightningcss@1.32.0)(rollup@4.60.4)(supports-color@8.1.1)(terser@5.48.0)(tsx@4.22.4)(yaml@2.9.0)
@@ -619,10 +616,10 @@ importers:
     dependencies:
       '@ui-sdk/core':
         specifier: 0.1.0-beta.19
-        version: 0.1.0-beta.19(patch_hash=8f1f063f0ce876e02713ef418a67c17d9fabcf0ae80c07568c3efc839a5554f6)
+        version: 0.1.0-beta.19
       '@ui-sdk/web':
         specifier: 0.1.0-beta.19
-        version: 0.1.0-beta.19(@ui-sdk/core@0.1.0-beta.19(patch_hash=8f1f063f0ce876e02713ef418a67c17d9fabcf0ae80c07568c3efc839a5554f6))
+        version: 0.1.0-beta.19(@ui-sdk/core@0.1.0-beta.19)
       tailwind-merge:
         specifier: ^3.7.1
         version: 3.7.1
@@ -662,7 +659,7 @@ importers:
         version: link:../loom-m3-core
       '@ui-sdk/web':
         specifier: 0.1.0-beta.19
-        version: 0.1.0-beta.19(@ui-sdk/core@0.1.0-beta.19(patch_hash=8f1f063f0ce876e02713ef418a67c17d9fabcf0ae80c07568c3efc839a5554f6))
+        version: 0.1.0-beta.19(@ui-sdk/core@0.1.0-beta.19)
     devDependencies:
       '@types/react':
         specifier: ^19.2.0
@@ -684,10 +681,10 @@ importers:
         version: link:../loom-m3-core
       '@ui-sdk/core':
         specifier: 0.1.0-beta.19
-        version: 0.1.0-beta.19(patch_hash=8f1f063f0ce876e02713ef418a67c17d9fabcf0ae80c07568c3efc839a5554f6)
+        version: 0.1.0-beta.19
       '@ui-sdk/vue':
         specifier: 0.1.0-beta.19
-        version: 0.1.0-beta.19(@ui-sdk/core@0.1.0-beta.19(patch_hash=8f1f063f0ce876e02713ef418a67c17d9fabcf0ae80c07568c3efc839a5554f6))(vue@3.5.39(typescript@6.0.2))
+        version: 0.1.0-beta.19(@ui-sdk/core@0.1.0-beta.19)(vue@3.5.39(typescript@6.0.2))
     devDependencies:
       '@tailwindcss/vite':
         specifier: ^4.3.5
@@ -10111,16 +10108,16 @@ snapshots:
   '@typescript/typescript-win32-x64@7.0.2':
     optional: true
 
-  '@ui-sdk/core@0.1.0-beta.19(patch_hash=8f1f063f0ce876e02713ef418a67c17d9fabcf0ae80c07568c3efc839a5554f6)': {}
+  '@ui-sdk/core@0.1.0-beta.19': {}
 
-  '@ui-sdk/vue@0.1.0-beta.19(@ui-sdk/core@0.1.0-beta.19(patch_hash=8f1f063f0ce876e02713ef418a67c17d9fabcf0ae80c07568c3efc839a5554f6))(vue@3.5.39(typescript@6.0.2))':
+  '@ui-sdk/vue@0.1.0-beta.19(@ui-sdk/core@0.1.0-beta.19)(vue@3.5.39(typescript@6.0.2))':
     dependencies:
-      '@ui-sdk/core': 0.1.0-beta.19(patch_hash=8f1f063f0ce876e02713ef418a67c17d9fabcf0ae80c07568c3efc839a5554f6)
+      '@ui-sdk/core': 0.1.0-beta.19
       vue: 3.5.39(typescript@6.0.2)
 
-  '@ui-sdk/web@0.1.0-beta.19(@ui-sdk/core@0.1.0-beta.19(patch_hash=8f1f063f0ce876e02713ef418a67c17d9fabcf0ae80c07568c3efc839a5554f6))':
+  '@ui-sdk/web@0.1.0-beta.19(@ui-sdk/core@0.1.0-beta.19)':
     dependencies:
-      '@ui-sdk/core': 0.1.0-beta.19(patch_hash=8f1f063f0ce876e02713ef418a67c17d9fabcf0ae80c07568c3efc839a5554f6)
+      '@ui-sdk/core': 0.1.0-beta.19
 
   '@ungap/structured-clone@1.3.1': {}
 

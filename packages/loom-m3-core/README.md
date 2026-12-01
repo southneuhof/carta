@@ -12,11 +12,7 @@ Loom M3 Core provides the tokens, component CSS, and motion for the Vue, React, 
 | `@southneuhof/loom-m3-core/dom/*` | Browser helpers shared across adapters, such as ripple and circular progress. |
 | `@southneuhof/loom-m3-core/web/*` | Styles and browser bindings for UI SDK custom elements in React and Astro. |
 
-Put styles and motion shared by all adapters in Core. Use `web/` for behavior that depends on UI SDK custom elements. Each adapter owns its framework bindings, including props, slots or children, and lifecycle hooks.
-
-## UI SDK patch
-
-The workspace applies [a patch to `@ui-sdk/core@0.1.0-beta.19`](../../patches/ui-sdk-core-presence.patch) so popup content stays on screen through its close transition. For a separate pnpm workspace, copy the patch and its `patchedDependencies` entry from [the workspace configuration](../../pnpm-workspace.yaml).
+Use the UI SDK packages as published. Put styles and motion shared by all adapters in Core. Use `web/` for behavior that depends on UI SDK custom elements. Each adapter owns its framework bindings, including props, slots or children, and lifecycle hooks.
 
 ## Verify adapter coverage
 

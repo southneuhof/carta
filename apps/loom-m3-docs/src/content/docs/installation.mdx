@@ -7,17 +7,6 @@ import RegistryConfig from '../../components/RegistryConfig.astro'
 
 Loom M3 has packages for Vue, React, and Astro. Each package uses the same Loom M3 Core styles and motion. The component pages show Vue examples and the Vue API.
 
-## UI SDK patch
-
-Loom M3 uses a patch for `@ui-sdk/core@0.1.0-beta.19` so popup content stays on screen through its close transition. This repository applies the patch in `pnpm-workspace.yaml`.
-
-In a separate pnpm workspace, save the [UI SDK patch](/r/ui-sdk-core-presence.patch) as `patches/ui-sdk-core-presence.patch`. Add the entry below to `pnpm-workspace.yaml`, then run `pnpm install`.
-
-```yaml
-patchedDependencies:
-  '@ui-sdk/core@0.1.0-beta.19': patches/ui-sdk-core-presence.patch
-```
-
 ## Vue
 
 Use a Vue 3 project with [Tailwind CSS v4](https://tailwindcss.com/docs/installation/using-vite). If your project has no `components.json` file, initialize [shadcn-vue](https://www.shadcn-vue.com/docs/installation) first.
