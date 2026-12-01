@@ -26,6 +26,7 @@ const emit = defineEmits<{ click: [event: MouseEvent] }>()
   <ActionControl
     slot-name="fab"
     :as="as"
+    :href="href"
     :as-child="asChild"
     :disabled="disabled"
     :type="type"

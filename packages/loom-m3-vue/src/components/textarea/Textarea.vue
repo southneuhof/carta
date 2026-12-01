@@ -23,7 +23,8 @@ export interface TextareaProps {
 </script>
 
 <script setup lang="ts">
-import { computed, ref, useId, useTemplateRef, watch } from 'vue'
+import { formatFieldCounter, resolveFieldState } from '@southneuhof/loom-m3-core/contracts'
+import { computed, ref, useAttrs, useId, useTemplateRef, watch } from 'vue'
 import { resizeTextarea } from '@southneuhof/loom-m3-core'
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
 
@@ -32,13 +33,22 @@ defineOptions({ inheritAttrs: false })
 const props = withDefaults(defineProps<TextareaProps>(), { variant: 'outlined', rows: 3 })
 const modelValue = defineModel<string>({ default: '' })
 const input = useTemplateRef<HTMLTextAreaElement>('input')
+const attrs = useAttrs()
 const uid = useId()
 const inputId = computed(() => props.id ?? `textarea-${uid}`)
 const supportingId = `textarea-${uid}-supporting`
 const focused = ref(false)
-const isInvalid = computed(() => Boolean(props.error || props.errorText))
-const isFloated = computed(() => focused.value || modelValue.value.length > 0 || Boolean(props.placeholder))
-const supporting = computed(() => props.errorText || props.supportingText)
+const field = computed(() => resolveFieldState({
+  supportingText: props.supportingText,
+  errorText: props.errorText,
+  error: props.error,
+  ariaInvalid: attrs['aria-invalid'],
+  ariaDescribedBy: attrs['aria-describedby'],
+  supportingId,
+  placeholder: props.placeholder,
+  value: modelValue.value,
+  focused: focused.value,
+}))
 
 watch([input, modelValue, () => props.autoResize, () => props.rows], (_, __, cleanup) => {
   if (input.value && props.autoResize) cleanup(resizeTextarea(input.value, props.rows))
@@ -50,9 +60,9 @@ watch([input, modelValue, () => props.autoResize, () => props.rows], (_, __, cle
     data-slot="textarea"
     :data-variant="variant"
     :data-disabled="disabled || undefined"
-    :data-invalid="isInvalid || undefined"
+    :data-invalid="field.invalid || undefined"
     :data-focused="focused || undefined"
-    :data-floated="isFloated || undefined"
+    :data-floated="field.floated || undefined"
     :class="cn(props.class)"
   >
     <div data-slot="textarea-container">
@@ -66,7 +76,8 @@ watch([input, modelValue, () => props.autoResize, () => props.rows], (_, __, cle
         data-slot="textarea-label"
       >{{ label }}</label>
       <textarea
-        v-bind="{ ...$attrs, ...(isInvalid ? { 'aria-invalid': true } : {}) }"
+        v-bind="$attrs"
+        :aria-invalid="field.ariaInvalid"
         :id="inputId"
         ref="input"
         v-model="modelValue"
@@ -80,7 +91,7 @@ watch([input, modelValue, () => props.autoResize, () => props.rows], (_, __, cle
         :disabled="disabled"
         :readonly="readonly"
         :required="required"
-        :aria-describedby="[$attrs['aria-describedby'], supporting && supportingId].filter(Boolean).join(' ') || undefined"
+        :aria-describedby="field.describedBy"
         @focus="focused = true"
         @blur="focused = false"
       />
@@ -88,10 +99,10 @@ watch([input, modelValue, () => props.autoResize, () => props.rows], (_, __, cle
         <slot name="trailing" />
       </span>
     </div>
-    <div v-if="supporting || (showCounter && maxLength !== undefined)" data-slot="textarea-supporting-row">
-      <span v-if="supporting" :id="supportingId" data-slot="textarea-supporting">{{ supporting }}</span>
+    <div v-if="field.supporting || (showCounter && maxLength !== undefined)" data-slot="textarea-supporting-row">
+      <span v-if="field.supporting" :id="supportingId" data-slot="textarea-supporting">{{ field.supporting }}</span>
       <span v-if="showCounter && maxLength !== undefined" data-slot="textarea-counter">
-        {{ modelValue.length }}/{{ maxLength }}
+        {{ formatFieldCounter(modelValue.length, maxLength, '/') }}
       </span>
     </div>
   </div>

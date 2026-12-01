@@ -14,6 +14,8 @@ export interface SelectTriggerProps {
 </script>
 
 <script setup lang="ts">
+import { resolveFieldState } from '@southneuhof/loom-m3-core/contracts'
+import { chevronDown } from '@southneuhof/loom-m3-core/icons'
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { SelectTrigger as SdkTrigger } from '@ui-sdk/vue/select'
 import { computed, inject, useAttrs, useId } from 'vue'
@@ -28,8 +30,15 @@ const attrs = useAttrs()
 const id = useId()
 const labelId = `select-${id}-label`
 const supportingId = `select-${id}-supporting`
-const invalid = computed(() => Boolean(props.error || props.errorText))
-const supporting = computed(() => props.errorText || props.supportingText)
+const field = computed(() => resolveFieldState({
+  supportingText: props.supportingText,
+  errorText: props.errorText,
+  error: props.error,
+  ariaInvalid: attrs['aria-invalid'],
+  ariaDescribedBy: attrs['aria-describedby'],
+  supportingId,
+  placeholder: props.placeholder,
+}))
 const trigger = inject(selectTriggerKey)
 
 function setTrigger(instance: unknown) {
@@ -38,7 +47,7 @@ function setTrigger(instance: unknown) {
 </script>
 
 <template>
-  <div data-slot="select-field" :data-variant="variant" :data-floated="Boolean(placeholder) || undefined" :data-invalid="invalid || undefined">
+  <div data-slot="select-field" :data-variant="variant" :data-floated="field.floated || undefined" :data-invalid="field.invalid || undefined">
     <div data-slot="select-trigger-container">
       <fieldset v-if="variant === 'outlined'" data-slot="select-outline" aria-hidden="true">
         <legend data-slot="select-notch">{{ label }}</legend>
@@ -50,8 +59,8 @@ function setTrigger(instance: unknown) {
           ...attrs,
           id: String(attrs.id ?? id),
           'aria-labelledby': typeof attrs['aria-labelledby'] === 'string' ? attrs['aria-labelledby'] : attrs['aria-label'] ? undefined : label ? labelId : undefined,
-          ...(invalid ? { 'aria-invalid': true } : {}),
-          'aria-describedby': [attrs['aria-describedby'], supporting && supportingId].filter(Boolean).join(' ') || undefined,
+          'aria-invalid': field.ariaInvalid,
+          'aria-describedby': field.describedBy,
         }"
         :disabled="disabled || undefined"
         :class="cn(props.class)"
@@ -62,8 +71,8 @@ function setTrigger(instance: unknown) {
             <slot><SelectValue :placeholder="placeholder" /></slot>
             <span data-slot="select-trigger-icon" aria-hidden="true">
               <slot name="trailing-icon">
-                <svg data-slot="select-chevron" viewBox="0 -960 960 960" width="24" height="24" fill="currentColor">
-                  <path data-slot="select-chevron-glyph" d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
+                <svg v-bind="chevronDown.svg" data-slot="select-chevron" width="24" height="24">
+                  <path v-bind="chevronDown.path" data-slot="select-chevron-glyph" />
                 </svg>
               </slot>
             </span>
@@ -71,6 +80,6 @@ function setTrigger(instance: unknown) {
         </template>
       </SdkTrigger>
     </div>
-    <div v-if="supporting" :id="supportingId" data-slot="select-supporting">{{ supporting }}</div>
+    <div v-if="field.supporting" :id="supportingId" data-slot="select-supporting">{{ field.supporting }}</div>
   </div>
 </template>

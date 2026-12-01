@@ -11,10 +11,11 @@ export interface SelectContentProps extends FloatingPositionProps {
 </script>
 
 <script setup lang="ts">
+import { SELECT_SIDE_OFFSET, resolveMenuSurface } from '@southneuhof/loom-m3-core/contracts'
 import { animateMenuItems } from '@southneuhof/loom-m3-core'
 import { SelectContent as SdkContent } from '@ui-sdk/vue/select'
 import { inject, mergeProps } from 'vue'
-import { asHTMLElement, floatingHostAttrs, menuSurfaceName, useTriggerWidth } from '../../lib/floating'
+import { asHTMLElement, floatingHostAttrs, useTriggerWidth } from '../../lib/floating'
 import FloatingSurface from '../../lib/FloatingSurface.vue'
 import { selectTriggerKey } from './context'
 
@@ -29,7 +30,7 @@ const setContent = useTriggerWidth(() => asHTMLElement(props.anchor) ?? trigger?
     v-bind="mergeProps(floatingHostAttrs($attrs), { onTransitionrun: animateMenuItems })"
     :side="side"
     :align="align"
-    :side-offset="sideOffset"
+    :side-offset="sideOffset ?? SELECT_SIDE_OFFSET"
     :align-offset="alignOffset"
     :collision-padding="collisionPadding"
     :arrow-padding="arrowPadding"
@@ -38,7 +39,7 @@ const setContent = useTriggerWidth(() => asHTMLElement(props.anchor) ?? trigger?
     :keep-mounted="forceMount"
     class="m3-menu-motion"
     data-slot="select-content"
-    :data-surface="menuSurfaceName(layout, vibrant)"
+    :data-surface="resolveMenuSurface(layout, vibrant)"
   >
     <template #render="{ props: bindings }">
       <div v-bind="bindings" :ref="setContent" data-slot="select-content" data-menu-shadow :data-match-width="matchWidth ? 'exact' : undefined">

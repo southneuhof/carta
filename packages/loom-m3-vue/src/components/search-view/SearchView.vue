@@ -16,6 +16,7 @@ export interface SearchViewProps {
 </script>
 
 <script setup lang="ts">
+import { arrowBack, search } from '@southneuhof/loom-m3-core/icons'
 import { animateMenuItems, bindDockedSearch, isDockedSearchInteraction } from '@southneuhof/loom-m3-core'
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import type { ChangeDetails } from '@ui-sdk/core'
@@ -109,8 +110,8 @@ useRipple()
         <template v-if="$slots['clear-icon']" #clear-icon><slot name="clear-icon" /></template>
       </SearchBar>
       <button type="button" data-search-view-dismiss data-slot="search-view-close" class="m3-state-layer m3-focus-ring" :aria-label="closeLabel">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="m12 5-7 7 7 7M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        <svg v-bind="arrowBack.svg" width="24" height="24" aria-hidden="true">
+          <path v-bind="arrowBack.path" />
         </svg>
       </button>
     </div>
@@ -120,9 +121,8 @@ useRipple()
           <slot name="trigger" />
         </Primitive>
         <button v-else v-bind="bindings" type="button" data-slot="search-view-trigger" class="m3-state-layer m3-focus-ring">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <circle cx="10.5" cy="10.5" r="5.5" stroke="currentColor" stroke-width="2" />
-            <path d="m15 15 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          <svg v-bind="search.svg" width="24" height="24" aria-hidden="true">
+            <path v-bind="search.path" />
           </svg>
           {{ triggerLabel }}
         </button>
@@ -163,8 +163,8 @@ useRipple()
                       class="m3-state-layer m3-focus-ring"
                       :aria-label="closeLabel"
                     >
-                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                        <path d="m12 5-7 7 7 7M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                      <svg v-bind="arrowBack.svg" width="24" height="24" aria-hidden="true">
+                        <path v-bind="arrowBack.path" />
                       </svg>
                     </button>
                   </template>

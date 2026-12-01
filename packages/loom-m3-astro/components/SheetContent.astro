@@ -1,4 +1,6 @@
 ---
+import { resolveSheetDefaults } from '@southneuhof/loom-m3-core/contracts'
+import { close } from '@southneuhof/loom-m3-core/icons'
 import '@southneuhof/loom-m3-web/styles.css'
 import type { HTMLAttributes } from 'astro/types'
 import type { SheetSide } from '@southneuhof/loom-m3-core'
@@ -15,18 +17,19 @@ interface Props extends HTMLAttributes<'div'> {
 }
 
 const {
-  side = 'right', showDragHandle = side === 'bottom', showClose = side !== 'bottom',
+  side = 'right', showDragHandle, showClose,
   closeOnOutsideClick = true, closeOnEscape = true, initialFocus, finalFocus, ...attributes
 } = Astro.props
+const sheet = resolveSheetDefaults(side, showDragHandle, showClose)
 ---
 <ui-dialog-backdrop data-slot="sheet-overlay" data-loom-slot="sheet-overlay" class="m3-scrim-motion" hidden></ui-dialog-backdrop>
 <ui-dialog-content {...attributes} data-slot="sheet-content" data-loom-slot="sheet-content" data-side={side} initial-focus={initialFocus} final-focus={finalFocus} hidden>
-  {showDragHandle && <div data-slot="sheet-handle" aria-hidden="true"></div>}
+  {sheet.showDragHandle && <div data-slot="sheet-handle" aria-hidden="true"></div>}
   <loom-sheet-content data-close-outside={String(closeOnOutsideClick)} data-close-escape={String(closeOnEscape)}>
     <slot />
-    {showClose && (
+    {sheet.showCloseButton && (
       <SheetClose ariaLabel="Close">
-        <slot name="close-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></slot>
+        <slot name="close-icon"><svg {...close.svg} width="24" height="24" aria-hidden="true"><path {...close.path} /></svg></slot>
       </SheetClose>
     )}
   </loom-sheet-content>

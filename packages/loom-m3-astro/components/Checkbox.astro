@@ -1,4 +1,5 @@
 ---
+import { check, checkboxCheckMask, checkboxDash, checkboxDashMask } from '@southneuhof/loom-m3-core/icons'
 import type { HTMLAttributes } from 'astro/types'
 interface Props extends HTMLAttributes<'div'> {
   checked?: boolean | 'indeterminate'
@@ -10,16 +11,24 @@ interface Props extends HTMLAttributes<'div'> {
 }
 
 const { checked, error, 'aria-invalid': ariaInvalid, ...attributes } = Astro.props
+const checkMask = `m3-check-${crypto.randomUUID()}`
+const dashMask = `m3-dash-${crypto.randomUUID()}`
 ---
 
 <ui-checkbox {...attributes} data-slot="checkbox" data-invalid={error ? '' : undefined} aria-invalid={error || ariaInvalid} checked={checked === 'indeterminate' ? 'mixed' : checked?.toString()} aria-checked={checked === 'indeterminate' ? 'mixed' : checked ?? false} role="checkbox">
   <span data-slot="checkbox-box" aria-hidden="true">
     <span data-slot="checkbox-indicator">
-      <svg data-slot="checkbox-check" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2">
-        <path data-slot="checkbox-check-stroke" pathLength="1" d="m3 9 4 4 8-8" />
+      <svg {...check.svg} data-slot="checkbox-check">
+        <mask id={checkMask} data-slot="checkbox-check-mask">
+          <path {...checkboxCheckMask} data-slot="checkbox-check-stroke" />
+        </mask>
+        <path {...check.path} data-slot="checkbox-check-glyph" mask={`url(#${checkMask})`} />
       </svg>
-      <svg data-slot="checkbox-dash" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2">
-        <path data-slot="checkbox-dash-stroke" pathLength="1" d="M4 9h10" />
+      <svg {...checkboxDash.svg} data-slot="checkbox-dash">
+        <mask id={dashMask} data-slot="checkbox-dash-mask">
+          <path {...checkboxDashMask} data-slot="checkbox-dash-stroke" />
+        </mask>
+        <path {...checkboxDash.path} data-slot="checkbox-dash-glyph" mask={`url(#${dashMask})`} />
       </svg>
     </span>
   </span>

@@ -5,6 +5,7 @@ import type { ClassValue, CardVariant } from '@southneuhof/loom-m3-core'
 export interface CardProps {
   variant?: CardVariant
   interactive?: boolean
+  href?: string
   disabled?: boolean
   as?: string | Component
   asChild?: boolean
@@ -13,26 +14,38 @@ export interface CardProps {
 </script>
 
 <script setup lang="ts">
+import { resolveActionAttributes } from '@southneuhof/loom-m3-core/contracts'
+import { computed } from 'vue'
 import Primitive from '../../lib/Primitive.vue'
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { useRipple } from '../../lib/useRipple'
 
-const props = withDefaults(defineProps<CardProps>(), { variant: 'filled', interactive: false, disabled: false, as: 'div' })
+defineOptions({ inheritAttrs: false })
+
+const props = withDefaults(defineProps<CardProps>(), { variant: 'filled', interactive: false, disabled: false })
+
+const action = computed(() => resolveActionAttributes({
+  as: props.as,
+  defaultTag: 'div',
+  href: props.href,
+  disabled: props.disabled,
+}))
 
 useRipple()
 </script>
 
 <template>
   <Primitive
-    :as="as"
+    :as="action.tag"
     :as-child="asChild"
+    :disable-link="disabled"
     v-bind="{
-      disabled: as === 'button' && !asChild && disabled ? true : undefined,
-      'aria-disabled': disabled ? true : undefined,
+      ...action.attributes,
+      ...(asChild || action.tag === 'template' ? { type: undefined, disabled: undefined, 'aria-disabled': disabled || undefined } : {}),
+      ...$attrs,
     }"
     data-slot="card"
     :data-variant="variant"
-    :data-disabled="disabled ? '' : undefined"
     :data-interactive="interactive ? '' : undefined"
     :class="cn(props.class)"
   >

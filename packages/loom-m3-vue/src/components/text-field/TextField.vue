@@ -25,7 +25,8 @@ export interface TextFieldProps {
 </script>
 
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue'
+import { formatFieldCounter, resolveFieldState } from '@southneuhof/loom-m3-core/contracts'
+import { computed, ref, useAttrs, useId } from 'vue'
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
 
 defineOptions({ inheritAttrs: false })
@@ -35,13 +36,23 @@ const props = withDefaults(defineProps<TextFieldProps>(), {
   type: 'text',
 })
 const modelValue = defineModel<string>({ default: '' })
+const attrs = useAttrs()
 const uid = useId()
 const inputId = computed(() => props.id ?? `text-field-${uid}`)
 const supportingId = `text-field-${uid}-supporting`
 const focused = ref(false)
-const isInvalid = computed(() => Boolean(props.error || props.errorText))
-const isFloated = computed(() => focused.value || modelValue.value.length > 0 || Boolean(props.placeholder) || Boolean(props.prefix))
-const supporting = computed(() => props.errorText || props.supportingText)
+const field = computed(() => resolveFieldState({
+  supportingText: props.supportingText,
+  errorText: props.errorText,
+  error: props.error,
+  ariaInvalid: attrs['aria-invalid'],
+  ariaDescribedBy: attrs['aria-describedby'],
+  supportingId,
+  placeholder: props.placeholder,
+  value: modelValue.value,
+  focused: focused.value,
+  prefix: props.prefix,
+}))
 </script>
 
 <template>
@@ -49,9 +60,9 @@ const supporting = computed(() => props.errorText || props.supportingText)
     data-slot="text-field"
     :data-variant="variant"
     :data-disabled="disabled || undefined"
-    :data-invalid="isInvalid || undefined"
+    :data-invalid="field.invalid || undefined"
     :data-focused="focused || undefined"
-    :data-floated="isFloated || undefined"
+    :data-floated="field.floated || undefined"
     :class="cn(props.class)"
   >
     <div data-slot="text-field-container">
@@ -70,7 +81,8 @@ const supporting = computed(() => props.errorText || props.supportingText)
       <div data-slot="text-field-content">
         <span v-if="prefix" data-slot="text-field-prefix">{{ prefix }}</span>
         <input
-          v-bind="{ ...$attrs, ...(isInvalid ? { 'aria-invalid': true } : {}) }"
+          v-bind="$attrs"
+          :aria-invalid="field.ariaInvalid"
           :id="inputId"
           v-model="modelValue"
           data-slot="text-field-input"
@@ -83,20 +95,20 @@ const supporting = computed(() => props.errorText || props.supportingText)
           :disabled="disabled"
           :readonly="readonly"
           :required="required"
-          :aria-describedby="[$attrs['aria-describedby'], supporting && supportingId].filter(Boolean).join(' ') || undefined"
+          :aria-describedby="field.describedBy"
           @focus="focused = true"
           @blur="focused = false"
         >
-        <span v-if="suffix" v-show="!label || isFloated" data-slot="text-field-suffix">{{ suffix }}</span>
+        <span v-if="suffix" v-show="!label || field.floated" data-slot="text-field-suffix">{{ suffix }}</span>
       </div>
       <span v-if="$slots.trailing" data-slot="text-field-trailing">
         <slot name="trailing" />
       </span>
     </div>
-    <div v-if="supporting || (showCounter && maxLength !== undefined)" data-slot="text-field-supporting-row">
-      <span v-if="supporting" :id="supportingId" data-slot="text-field-supporting">{{ supporting }}</span>
+    <div v-if="field.supporting || (showCounter && maxLength !== undefined)" data-slot="text-field-supporting-row">
+      <span v-if="field.supporting" :id="supportingId" data-slot="text-field-supporting">{{ field.supporting }}</span>
       <span v-if="showCounter && maxLength !== undefined" data-slot="text-field-counter">
-        {{ modelValue.length }}/{{ maxLength }}
+        {{ formatFieldCounter(modelValue.length, maxLength, '/') }}
       </span>
     </div>
   </div>

@@ -5,6 +5,7 @@ export { DEFAULT_ALLOWED_OUTSIDE_SELECTORS, guardOutsidePress, isAllowedOutsideT
 export { syncTriggerWidth } from './dom/trigger-width.js'
 export { animateMenuItems } from './dom/menu-motion.js'
 export { circularProgress, circularWave, progress, progressMax, progressValue } from './math/progress.js'
+export { resolveSliderGeometry, sliderThumbLabel } from './math/slider.js'
 export { bindCircularProgress } from './dom/circular-progress.js'
 export { installRipple, rippleHosts } from './dom/ripple.js'
 export { bindAppBarScroll } from './dom/app-bar.js'

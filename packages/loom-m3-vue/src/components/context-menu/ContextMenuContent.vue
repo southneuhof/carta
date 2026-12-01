@@ -13,11 +13,12 @@ export interface ContextMenuContentProps extends FloatingPositionProps, Floating
 </script>
 
 <script setup lang="ts">
+import { SUBMENU_SIDE_OFFSET, resolveMenuSurface } from '@southneuhof/loom-m3-core/contracts'
 import { animateMenuItems } from '@southneuhof/loom-m3-core'
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { MenuContent as Root } from '@ui-sdk/vue/menu'
 import { computed, inject, mergeProps, onScopeDispose } from 'vue'
-import { floatingHostAttrs, menuSurfaceName } from '../../lib/floating'
+import { floatingHostAttrs } from '../../lib/floating'
 import FloatingSurface from '../../lib/FloatingSurface.vue'
 import Primitive from '../../lib/Primitive.vue'
 import { menuContext } from '../menu/context'
@@ -25,7 +26,7 @@ import { menuContext } from '../menu/context'
 defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(defineProps<ContextMenuContentProps>(), {
-  as: 'div', layout: 'standard', autoFocusOnOpen: true, restoreFocusOnClose: true, side: 'right', align: 'start', sideOffset: 2,
+  as: 'div', layout: 'standard', autoFocusOnOpen: true, restoreFocusOnClose: true, side: 'right', align: 'start', sideOffset: SUBMENU_SIDE_OFFSET,
 })
 const childHost = computed(() => props.asChild || props.as === 'template')
 const context = inject(menuContext)
@@ -54,7 +55,7 @@ onScopeDispose(() => {
         :as-child="asChild"
         :data-slot="$attrs['data-slot'] ?? 'context-menu-content'"
         :data-menu-shadow="childHost ? undefined : ''"
-        :data-surface="menuSurfaceName(layout, vibrant)"
+        :data-surface="resolveMenuSurface(layout, vibrant)"
         :data-state="state.open ? 'open' : 'closed'"
         :class="cn('m3-menu-motion', childHost && props.class)"
       >

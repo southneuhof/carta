@@ -1,4 +1,6 @@
 ---
+import { resolveActionAttributes } from '@southneuhof/loom-m3-core/contracts'
+import { splitChevron } from '@southneuhof/loom-m3-core/icons'
 import '@southneuhof/loom-m3-web/styles.css'
 import type { HTMLAttributes } from 'astro/types'
 import type { ActionSize, ActionTone, Alignment, MenuLayout, SplitButtonVariant } from '@southneuhof/loom-m3-core'
@@ -25,34 +27,31 @@ const {
   variant = 'filled', size = 'sm', tone = 'default', disabled, menuAriaLabel = 'More options',
   menuEnabled = true, menuLayout = 'standard', menuVibrant, align = 'end', sideOffset = 4, open, href, type = 'button', ...attributes
 } = Astro.props
-const Primary = href === undefined ? 'button' : 'a'
+const { tag: Primary, attributes: primaryAction } = resolveActionAttributes({ href, type, disabled, tone })
+const { attributes: trailingAction } = resolveActionAttributes({ disabled: disabled || !menuEnabled, tone })
 const triggerAttrs = menuEnabled ? { disabled } : {}
 const Trailing = menuEnabled ? 'ui-menu-trigger' : 'span'
 ---
 <loom-sdk-slots>
   <Menu defaultOpen={open}>
-    <div {...attributes} data-slot="split-button" data-variant={variant} data-tone={tone} data-size={size} data-disabled={disabled ? '' : undefined}>
+    <div {...attributes} data-slot="split-button" data-variant={variant} data-tone={primaryAction['data-tone']} data-size={size} data-disabled={primaryAction['data-disabled']}>
       <Primary
-        href={Primary === 'a' && !disabled ? href : undefined}
-        type={Primary === 'button' ? type : undefined}
-        disabled={Primary === 'button' && disabled}
-        role={Primary === 'a' && disabled ? 'link' : undefined}
-        aria-disabled={Primary === 'a' && disabled ? true : undefined}
-        data-slot="split-button-leading" data-m3-action="split-button-leading" data-variant={variant} data-size={size} data-tone={tone}
+        {...primaryAction}
+        data-slot="split-button-leading" data-m3-action="split-button-leading" data-variant={variant} data-size={size}
       >
         {Astro.slots.has('leading') && <span data-slot="split-button-leading-icon" aria-hidden="true"><slot name="leading" /></span>}
         <slot name="primary"><slot /></slot>
       </Primary>
       <Trailing {...triggerAttrs} data-loom-split-trigger>
         <button
-          type="button" data-slot="split-button-trailing" data-m3-action="split-button-trailing" disabled={disabled || !menuEnabled}
-          data-variant={variant} data-size={size} data-tone={tone}
+          {...trailingAction} data-slot="split-button-trailing" data-m3-action="split-button-trailing"
+          data-variant={variant} data-size={size}
           aria-label={menuAriaLabel} aria-expanded={menuEnabled ? Boolean(open) : undefined}
           aria-haspopup={menuEnabled ? 'menu' : undefined}
         >
           <span data-slot="split-button-trailing-icon" aria-hidden="true">
             <slot name="trailing">
-              <slot name="trailing-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m6 9 6 6 6-6z" /></svg></slot>
+              <slot name="trailing-icon"><svg {...splitChevron.svg}><path {...splitChevron.path} /></svg></slot>
             </slot>
           </span>
         </button>

@@ -11,6 +11,7 @@ export interface SearchBarProps {
 </script>
 
 <script setup lang="ts">
+import { close, search } from '@southneuhof/loom-m3-core/icons'
 import { useAttrs, useTemplateRef } from 'vue'
 import { useRipple } from '../../lib/useRipple'
 
@@ -62,7 +63,7 @@ useRipple()
   >
     <span data-slot="search-bar-leading" aria-hidden="true">
       <slot name="leading">
-        <svg data-slot="search-bar-search" width="24" height="24" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M380-320q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l224 224q11 11 11 28t-11 28q-11 11-28 11t-28-11L532-372q-30 24-69 38t-83 14Zm0-80q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z" /></svg>
+        <svg v-bind="search.svg" data-slot="search-bar-search" width="24" height="24" aria-hidden="true"><path v-bind="search.path" /></svg>
       </slot>
     </span>
     <input
@@ -85,7 +86,7 @@ useRipple()
       @click="clear"
     >
       <slot name="clear-icon">
-        <svg data-slot="search-bar-clear-icon" width="24" height="24" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z" /></svg>
+        <svg v-bind="close.svg" data-slot="search-bar-clear-icon" width="24" height="24" aria-hidden="true"><path v-bind="close.path" /></svg>
       </slot>
     </button>
     <span v-if="$slots.trailing" data-slot="search-bar-trailing">

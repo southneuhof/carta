@@ -14,6 +14,7 @@ export interface CheckboxProps {
 </script>
 
 <script setup lang="ts">
+import { check, checkboxCheckMask, checkboxDash, checkboxDashMask } from '@southneuhof/loom-m3-core/icons'
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { Checkbox as SdkCheckbox, CheckboxIndicator } from '@ui-sdk/vue/checkbox'
 import { computed, useId } from 'vue'
@@ -54,36 +55,17 @@ useRipple()
       <span data-slot="checkbox-box" aria-hidden="true">
         <CheckboxIndicator keep-mounted data-slot="checkbox-indicator">
           <slot name="indicator">
-            <svg data-slot="checkbox-check" viewBox="0 -960 960 960" fill="currentColor">
+            <svg v-bind="check.svg" data-slot="checkbox-check">
               <mask :id="checkMask" data-slot="checkbox-check-mask">
-                <path
-                  data-slot="checkbox-check-stroke"
-                  d="m210-468 172 172 367-369"
-                  fill="none"
-                  stroke="white"
-                  stroke-width="104"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  pathLength="1"
-                  stroke-dasharray="1 2"
-                />
+                <path v-bind="checkboxCheckMask" data-slot="checkbox-check-stroke" />
               </mask>
-              <path data-slot="checkbox-check-glyph" :mask="`url(#${checkMask})`" d="m382-354 339-339q12-12 28-12t28 12q12 12 12 28.5T777-636L410-268q-12 12-28 12t-28-12L182-440q-12-12-11.5-28.5T183-497q12-12 28.5-12t28.5 12l142 143Z" />
+              <path v-bind="check.path" data-slot="checkbox-check-glyph" :mask="`url(#${checkMask})`" />
             </svg>
-            <svg data-slot="checkbox-dash" viewBox="0 -960 960 960" fill="currentColor">
+            <svg v-bind="checkboxDash.svg" data-slot="checkbox-dash">
               <mask :id="dashMask" data-slot="checkbox-dash-mask">
-                <path
-                  data-slot="checkbox-dash-stroke"
-                  d="M240-480h480"
-                  fill="none"
-                  stroke="white"
-                  stroke-width="88"
-                  stroke-linecap="round"
-                  pathLength="1"
-                  stroke-dasharray="1 2"
-                />
+                <path v-bind="checkboxDashMask" data-slot="checkbox-dash-stroke" />
               </mask>
-              <path data-slot="checkbox-dash-glyph" :mask="`url(#${dashMask})`" d="M240-440q-17 0-28.5-11.5T200-480q0-17 11.5-28.5T240-520h480q17 0 28.5 11.5T760-480q0 17-11.5 28.5T720-440H240Z" />
+              <path v-bind="checkboxDash.path" data-slot="checkbox-dash-glyph" :mask="`url(#${dashMask})`" />
             </svg>
           </slot>
         </CheckboxIndicator>

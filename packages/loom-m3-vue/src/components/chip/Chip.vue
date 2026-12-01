@@ -12,6 +12,8 @@ export interface ChipProps {
 </script>
 
 <script setup lang="ts">
+import { resolveActionAttributes, resolveToggleAttributes } from '@southneuhof/loom-m3-core/contracts'
+import { check, close } from '@southneuhof/loom-m3-core/icons'
 import { computed, inject, useSlots } from 'vue'
 import type { FunctionalComponent } from 'vue'
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
@@ -34,6 +36,14 @@ const isSelected = computed(() => {
   if (groupSelection.value === 'single') return value === props.value
   return selected.value
 })
+const action = computed(() => ({
+  ...resolveActionAttributes({ disabled: isDisabled.value }).attributes,
+  ...resolveToggleAttributes({
+    nativeButton: false,
+    selected: isSelected.value,
+    ariaPressed: toggleVariant.value || groupSelection.value !== 'none' ? isSelected.value : undefined,
+  }).attributes,
+}))
 const showCheck = computed(() => props.variant === 'filter' && isSelected.value)
 const fieldChildren: FunctionalComponent = (_, { slots }) => slots.default?.()
 
@@ -47,7 +57,7 @@ function handleClick(event: MouseEvent) {
       group.modelValue.value = isSelected.value ? undefined : props.value
     }
   } else if (toggleVariant.value) {
-    selected.value = !selected.value
+    selected.value = resolveToggleAttributes({ selected: selected.value }).nextSelected
   }
   emit('click', event)
 }
@@ -62,23 +72,18 @@ useRipple()
     :class="removable ? cn(props.class) : undefined"
   >
     <button
-      v-bind="$attrs"
-      type="button"
+      v-bind="{ ...$attrs, ...action }"
       data-slot="chip"
       :data-variant="variant"
       :data-elevated="elevated || undefined"
-      :data-selected="isSelected || undefined"
-      :data-disabled="isDisabled || undefined"
       :data-state="isSelected ? 'checked' : 'unchecked'"
-      :aria-pressed="toggleVariant || groupSelection !== 'none' ? isSelected : undefined"
-      :disabled="isDisabled"
       :class="removable ? undefined : cn(props.class)"
       @click="handleClick"
     >
       <span v-if="showCheck" data-slot="chip-selected-icon" aria-hidden="true">
         <slot name="selected-icon">
-          <svg data-slot="chip-check" viewBox="0 -960 960 960" width="18" height="18" fill="currentColor">
-            <path data-slot="chip-check-glyph" d="m382-354 339-339q12-12 28-12t28 12q12 12 12 28.5T777-636L410-268q-12 12-28 12t-28-12L182-440q-12-12-11.5-28.5T183-497q12-12 28.5-12t28.5 12l142 143Z" />
+          <svg v-bind="check.svg" data-slot="chip-check" width="18" height="18">
+            <path v-bind="check.path" data-slot="chip-check-glyph" />
           </svg>
         </slot>
       </span>
@@ -100,8 +105,8 @@ useRipple()
       @click.stop="emit('remove', $event)"
     >
       <slot name="remove-icon">
-        <svg data-slot="chip-close" viewBox="0 -960 960 960" width="18" height="18" fill="currentColor" aria-hidden="true">
-          <path data-slot="chip-close-glyph" d="M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z" />
+        <svg v-bind="close.svg" data-slot="chip-close" width="18" height="18" aria-hidden="true">
+          <path v-bind="close.path" data-slot="chip-close-glyph" />
         </svg>
       </slot>
     </button>

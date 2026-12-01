@@ -1,4 +1,5 @@
 ---
+import { resolveActionAttributes } from '@southneuhof/loom-m3-core/contracts'
 import type { HTMLAttributes } from 'astro/types'
 import type { CardVariant } from '@southneuhof/loom-m3-core'
 
@@ -11,7 +12,7 @@ interface Props extends HTMLAttributes<'a'> {
 
 const {
   href,
-  as: Tag = href === undefined ? 'div' : 'a',
+  as,
   variant = 'filled',
   interactive,
   disabled,
@@ -19,16 +20,16 @@ const {
   role,
   ...attributes
 } = Astro.props
+const { tag: Tag, attributes: action } = resolveActionAttributes({
+  as, defaultTag: 'div', href, disabled, role, ariaDisabled,
+})
 ---
 <Tag
   {...attributes}
-  href={Tag === 'a' && !disabled ? href : undefined}
-  role={role ?? (Tag === 'a' && disabled ? 'link' : undefined)}
-  aria-disabled={ariaDisabled ?? (disabled ? true : undefined)}
+  {...action}
   data-slot="card"
   data-variant={variant}
   data-interactive={interactive ? '' : undefined}
-  data-disabled={disabled ? '' : undefined}
 >
   {Astro.slots.has('header') && <div data-slot="card-header"><slot name="header" /></div>}
   <slot />

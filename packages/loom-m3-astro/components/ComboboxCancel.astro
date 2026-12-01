@@ -1,4 +1,5 @@
 ---
+import { close } from '@southneuhof/loom-m3-core/icons'
 import '@southneuhof/loom-m3-web/styles.css'
 import type { HTMLAttributes } from 'astro/types'
 
@@ -8,7 +9,7 @@ const { disabled, 'aria-label': ariaLabel = 'Clear search', ...attributes } = As
 ---
 <ui-combobox-clear data-loom-combobox-part="">
   <button {...attributes} type="button" data-slot="combobox-cancel" data-m3-action="combobox-cancel" aria-label={ariaLabel} disabled={disabled}>
-    <slot><svg data-slot="combobox-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></slot>
+    <slot><svg {...close.svg} data-slot="combobox-close" width="20" height="20" aria-hidden="true"><path {...close.path} /></svg></slot>
   </button>
 </ui-combobox-clear>
 

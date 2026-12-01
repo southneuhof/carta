@@ -1,4 +1,5 @@
 ---
+import { resolveSliderGeometry, sliderThumbLabel } from '@southneuhof/loom-m3-core/math/slider'
 import '@southneuhof/loom-m3-web/styles.css'
 import type { HTMLAttributes } from 'astro/types'
 import type { ActionSize, Orientation } from '@southneuhof/loom-m3-core'
@@ -19,25 +20,13 @@ interface Props extends HTMLAttributes<'div'> {
 }
 
 const {
-  min = 0, max = 100, step = 1, modelValue = [min], disabled, showStops,
+  min = 0, max = 100, step = 1, modelValue, disabled, showStops,
   showValueIndicator = true, orientation = 'horizontal', size = 'xs', centered, ariaLabel, ...attributes
 } = Astro.props
-const values = (modelValue.length ? modelValue : [min]).map(value => Math.max(min, Math.min(max, value)))
-const centeredTrack = centered && values.length === 1
+const { values, centeredTrack, stops, activeStart, activeSize, thumbPercents, isStopActive } =
+  resolveSliderGeometry({ min, max, step, values: modelValue, centered, showStops })
 const insetIcon = Astro.slots.has('inset-icon')
-const steps = (max - min) / step
-const stops = showStops && steps > 0 && steps <= 25
-  ? Array.from({ length: Math.floor(steps + 1e-10) + 1 }, (_, index) => ({
-    value: min + index * step,
-    position: Math.min(1, index / steps),
-  }))
-  : []
-const start = values.length > 1 ? Math.min(...values) : min
-const end = Math.max(...values)
-const center = (min + max) / 2
-const activeStart = centeredTrack ? Math.min(center, end) : start
-const activeEnd = centeredTrack ? Math.max(center, end) : end
-const percent = (value: number) => max > min ? (value - min) / (max - min) * 100 : 0
+const rangeStyle = { '--m3-slider-active-start': `${activeStart}%`, '--m3-slider-active-size': `${activeSize}%` }
 ---
 <loom-sdk-slots>
   <loom-slider-display>
@@ -51,22 +40,22 @@ const percent = (value: number) => max > min ? (value - min) / (max - min) * 100
               data-loom-slot={centeredTrack ? undefined : 'slider-range'}
               data-inset-icon={!centeredTrack && values.length === 1 && insetIcon ? '' : undefined}
               data-loom-slider-centered={centeredTrack ? '' : undefined}
-              style={{ '--slider-indicator-start': `${percent(start)}%`, '--slider-indicator-size': `${percent(end) - percent(start)}%` }}
+              style={centeredTrack ? undefined : rangeStyle}
             >
-              {centeredTrack ? <div data-slot="slider-range"></div> : insetIcon && (
+              {centeredTrack ? <div data-slot="slider-range" style={rangeStyle}></div> : insetIcon && (
                 <span data-slot="slider-inset-icon" aria-hidden="true"><slot name="inset-icon" /></span>
               )}
             </ui-slider-indicator>
             {stops.map(({ value, position }) => (
               <span data-slot="slider-stop" data-value={value} aria-hidden="true"
-                data-active={value >= activeStart && value <= activeEnd ? '' : undefined}
+                data-active={isStopActive(value) ? '' : undefined}
                 style={{ '--m3-slider-stop-position': position }}></span>
             ))}
           </ui-slider-track>
           {values.map((value, index) => (
             <ui-slider-thumb data-slot="slider-thumb" data-m3-slider-positioned index={index}
-              aria-label={ariaLabel && values.length > 1 ? `${ariaLabel} ${index + 1}` : ariaLabel}
-              data-disabled={disabled ? '' : undefined} style={{ '--slider-thumb-position': `${percent(value)}%` }}>
+              aria-label={sliderThumbLabel(ariaLabel, values.length, index)}
+              data-disabled={disabled ? '' : undefined} style={{ '--slider-thumb-position': `${thumbPercents[index]}%` }}>
               {showValueIndicator && <span data-slot="slider-value-indicator" aria-hidden="true">{value}</span>}
             </ui-slider-thumb>
           ))}

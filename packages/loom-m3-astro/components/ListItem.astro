@@ -1,4 +1,5 @@
 ---
+import { resolveActionAttributes } from '@southneuhof/loom-m3-core/contracts'
 import type { ListItemLines } from '@southneuhof/loom-m3-core'
 import type { ActionAttributes } from './action-attributes'
 
@@ -13,7 +14,7 @@ interface Props extends Omit<ActionAttributes, 'value'> {
 
 const {
   href,
-  as: Tag = href === undefined ? 'li' : 'a',
+  as,
   lines = 1,
   variant = 'standard',
   interactive,
@@ -25,21 +26,17 @@ const {
   role,
   ...attributes
 } = Astro.props
+const { tag: Tag, attributes: action } = resolveActionAttributes({
+  as, defaultTag: 'li', href, disabled, role, ariaDisabled, type, selected, ariaPressed,
+})
 ---
 <Tag
   {...attributes}
-  href={Tag === 'a' && !disabled ? href : undefined}
-  type={Tag === 'button' ? type : undefined}
-  disabled={Tag === 'button' && disabled}
-  role={role ?? (Tag === 'a' && disabled ? 'link' : undefined)}
-  aria-disabled={ariaDisabled ?? (Tag !== 'button' && disabled ? true : undefined)}
-  aria-pressed={ariaPressed ?? (Tag === 'button' ? selected : undefined)}
+  {...action}
   data-slot="list-item"
   data-lines={lines}
   data-variant={variant}
   data-interactive={interactive ? '' : undefined}
-  data-selected={selected === undefined ? undefined : String(selected)}
-  data-disabled={disabled ? '' : undefined}
 >
   {Astro.slots.has('leading') && <span data-slot="list-item-leading"><slot name="leading" /></span>}
   <span data-slot="list-item-content">

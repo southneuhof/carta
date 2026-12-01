@@ -9,6 +9,7 @@ export interface AccordionTriggerProps {
 </script>
 
 <script setup lang="ts">
+import { chevronDown } from '@southneuhof/loom-m3-core/icons'
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { AccordionHeader, AccordionTrigger as Root } from '@ui-sdk/vue/accordion'
 import { inject } from 'vue'
@@ -50,8 +51,8 @@ useRipple()
           <span data-slot="accordion-trigger-label"><slot /></span>
           <span data-slot="accordion-trigger-icon" aria-hidden="true">
             <slot name="icon">
-              <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
-                <path transform="translate(0 24) scale(.025)" d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
+              <svg v-bind="chevronDown.svg" width="24" height="24" aria-hidden="true">
+                <path v-bind="chevronDown.path" />
               </svg>
             </slot>
           </span>

@@ -11,6 +11,8 @@ export interface SheetContentProps extends ModalInteractionProps {
 </script>
 
 <script setup lang="ts">
+import { resolveSheetDefaults } from '@southneuhof/loom-m3-core/contracts'
+import { computed } from 'vue'
 import CloseIcon from '../../lib/CloseIcon.vue'
 import ModalSurface from '../../lib/ModalSurface.vue'
 import SheetClose from './SheetClose.vue'
@@ -26,6 +28,7 @@ const props = withDefaults(defineProps<SheetContentProps>(), {
   autoFocusOnOpen: true,
   restoreFocusOnClose: true,
 })
+const sheet = computed(() => resolveSheetDefaults(props.side, props.showDragHandle, props.showClose))
 </script>
 
 <template>
@@ -41,9 +44,9 @@ const props = withDefaults(defineProps<SheetContentProps>(), {
     :class="props.class"
     :data-side="side"
   >
-    <div v-if="side === 'bottom' && (showDragHandle ?? true)" data-slot="sheet-handle" aria-hidden="true" />
+    <div v-if="sheet.showDragHandle" data-slot="sheet-handle" aria-hidden="true" />
     <slot />
-    <SheetClose v-if="showClose ?? side !== 'bottom'" ariaLabel="Close">
+    <SheetClose v-if="sheet.showCloseButton" ariaLabel="Close">
       <slot name="close-icon"><CloseIcon /></slot>
     </SheetClose>
   </ModalSurface>

@@ -1,4 +1,6 @@
 ---
+import { resolveActionAttributes } from '@southneuhof/loom-m3-core/contracts'
+import { check, close } from '@southneuhof/loom-m3-core/icons'
 import type { ChipVariant } from '@southneuhof/loom-m3-core'
 import type { ActionAttributes } from './action-attributes'
 import ChipField from './_internal/ChipField.astro'
@@ -13,7 +15,7 @@ interface Props extends ActionAttributes {
 
 const {
   href,
-  as: Tag = href === undefined ? 'button' : 'a',
+  as,
   variant = 'assist',
   selected,
   elevated,
@@ -26,29 +28,25 @@ const {
   role,
   ...attributes
 } = Astro.props
+const { tag: Tag, attributes: action } = resolveActionAttributes({
+  as, href, disabled, role, ariaDisabled, type, selected, ariaPressed,
+})
 const showCheck = variant === 'filter' && selected
 ---
 <ChipField {removable} class={className} {disabled} aria-disabled={ariaDisabled}>
   <Tag
     {...attributes}
-    class={removable ? undefined : className}
-    href={Tag === 'a' && !disabled ? href : undefined}
-    type={Tag === 'button' ? type : undefined}
-    disabled={Tag === 'button' && disabled}
-    role={role ?? (Tag === 'a' && disabled ? 'link' : undefined)}
-    aria-disabled={ariaDisabled ?? (Tag !== 'button' && disabled ? true : undefined)}
-    aria-pressed={ariaPressed ?? (Tag === 'button' ? selected : undefined)}
+    {...action}
+    {...{ class: removable ? undefined : className }}
     data-slot="chip"
     data-variant={variant}
-    data-selected={selected === undefined ? undefined : String(selected)}
     data-elevated={elevated ? '' : undefined}
-    data-disabled={disabled ? '' : undefined}
   >
     {showCheck ? (
       <span data-slot="chip-selected-icon" aria-hidden="true">
         <slot name="selected-icon">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="m5 12 4 4L19 6" />
+          <svg {...check.svg} width="18" height="18">
+            <path {...check.path} />
           </svg>
         </slot>
       </span>
@@ -58,7 +56,7 @@ const showCheck = variant === 'filter' && selected
   </Tag>
   <Fragment slot="remove-icon">
     <slot name="remove-icon">
-      <svg data-slot="chip-close" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+      <svg {...close.svg} data-slot="chip-close" width="18" height="18" aria-hidden="true"><path {...close.path} /></svg>
     </slot>
   </Fragment>
 </ChipField>

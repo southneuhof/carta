@@ -9,6 +9,7 @@ export interface PopoverContentProps extends FloatingPositionProps, FloatingInte
 </script>
 
 <script setup lang="ts">
+import { POPOVER_SIDE_OFFSET } from '@southneuhof/loom-m3-core/contracts'
 import { animateMenuItems } from '@southneuhof/loom-m3-core'
 import { PopoverContent as Content } from '@ui-sdk/vue/popover'
 import { inject, mergeProps, onScopeDispose, useTemplateRef } from 'vue'
@@ -22,7 +23,7 @@ defineOptions({ inheritAttrs: false })
 const props = withDefaults(defineProps<PopoverContentProps>(), {
   align: 'center',
   side: 'bottom',
-  sideOffset: 8,
+  sideOffset: POPOVER_SIDE_OFFSET,
   teleport: true,
   autoFocusOnOpen: true,
   restoreFocusOnClose: true,

@@ -1,4 +1,5 @@
 ---
+import { close } from '@southneuhof/loom-m3-core/icons'
 import '@southneuhof/loom-m3-web/styles.css'
 import type { HTMLAttributes } from 'astro/types'
 import type { DialogVariant } from '@southneuhof/loom-m3-core/types'
@@ -25,8 +26,8 @@ const Body = variant === 'basic' ? 'div' : Fragment
       <ui-dialog-close>
         <button type="button" data-slot="dialog-close" data-m3-action="dialog-close" aria-label="Close" data-dialog-dismiss>
           <slot name="close-icon">
-            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-              <path d="m6 6 12 12M18 6 6 18" />
+            <svg {...close.svg} width="24" height="24" aria-hidden="true">
+              <path {...close.path} />
             </svg>
           </slot>
         </button>

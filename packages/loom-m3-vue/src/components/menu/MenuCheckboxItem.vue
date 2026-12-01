@@ -13,6 +13,7 @@ export interface MenuCheckboxItemProps {
 </script>
 
 <script setup lang="ts">
+import { check } from '@southneuhof/loom-m3-core/icons'
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { MenuItem as Root } from '@ui-sdk/vue/menu'
 import { computed, mergeProps, ref, useAttrs } from 'vue'
@@ -62,8 +63,8 @@ useRipple()
           <span v-if="$slots.trailing" :data-slot="`${slotName}-trailing`"><slot name="trailing" /></span>
           <span v-if="checked" :data-slot="`${slotName}-indicator`" aria-hidden="true">
             <slot name="indicator">
-              <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
-                <path transform="translate(0 24) scale(.025)" d="m382-354 339-339q12-12 28-12t28 12q12 12 12 28.5T777-636L410-268q-12 12-28 12t-28-12L182-440q-12-12-11.5-28.5T183-497q12-12 28.5-12t28.5 12l142 143Z" />
+              <svg v-bind="check.svg" width="24" height="24" aria-hidden="true">
+                <path v-bind="check.path" />
               </svg>
             </slot>
           </span>

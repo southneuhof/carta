@@ -14,11 +14,12 @@ export interface MenuContentProps extends FloatingPositionProps, FloatingInterac
 </script>
 
 <script setup lang="ts">
+import { MENU_SIDE_OFFSET, resolveMenuSurface } from '@southneuhof/loom-m3-core/contracts'
 import { animateMenuItems } from '@southneuhof/loom-m3-core'
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { MenuContent as Root } from '@ui-sdk/vue/menu'
 import { computed, inject, mergeProps, onScopeDispose } from 'vue'
-import { floatingHostAttrs, menuSurfaceName, useTriggerWidth } from '../../lib/floating'
+import { floatingHostAttrs, useTriggerWidth } from '../../lib/floating'
 import FloatingSurface from '../../lib/FloatingSurface.vue'
 import Primitive from '../../lib/Primitive.vue'
 import { menuContext } from './context'
@@ -26,7 +27,7 @@ import { menuContext } from './context'
 defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(defineProps<MenuContentProps>(), {
-  as: 'div', layout: 'standard', autoFocusOnOpen: true, restoreFocusOnClose: true, side: 'bottom', align: 'start', sideOffset: 0,
+  as: 'div', layout: 'standard', autoFocusOnOpen: true, restoreFocusOnClose: true, side: 'bottom', align: 'start', sideOffset: MENU_SIDE_OFFSET,
 })
 const childHost = computed(() => props.asChild || props.as === 'template')
 const context = inject(menuContext)
@@ -57,7 +58,7 @@ const setContent = useTriggerWidth(() => context?.trigger.value ?? null)
         :as-child="asChild"
         :data-slot="$attrs['data-slot'] ?? 'menu-content'"
         :data-menu-shadow="childHost ? undefined : ''"
-        :data-surface="menuSurfaceName(layout, vibrant)"
+        :data-surface="resolveMenuSurface(layout, vibrant)"
         :data-state="state.open ? 'open' : 'closed'"
         :class="cn('m3-menu-motion', childHost && props.class)"
         :data-match-width="matchWidth ? 'expand' : undefined"

@@ -1,4 +1,5 @@
 ---
+import { resolveFieldState } from '@southneuhof/loom-m3-core/contracts'
 import type { HTMLAttributes } from 'astro/types'
 import type { FieldVariant } from '@southneuhof/loom-m3-core'
 
@@ -28,11 +29,12 @@ const {
   'aria-describedby': ariaDescribedBy,
   ...attributes
 } = Astro.props
-const supporting = errorText || supportingText
-const supportingId = supporting ? `${id}-supporting` : undefined
-const describedBy = [ariaDescribedBy, supportingId].filter(Boolean).join(' ') || undefined
+const supportingId = `${id}-supporting`
+const { supporting, ariaInvalid: invalid, describedBy, floated } = resolveFieldState({
+  error, errorText, supportingText, ariaInvalid, ariaDescribedBy, supportingId, placeholder,
+})
 ---
-<div class={className} data-slot="textarea" data-variant={variant} data-floated={placeholder ? '' : undefined}>
+<div class={className} data-slot="textarea" data-variant={variant} data-floated={floated ? '' : undefined}>
   <div data-slot="textarea-container">
     {variant === 'outlined' ? (
       <fieldset data-slot="textarea-outline" aria-hidden="true"><legend>{label}</legend></fieldset>
@@ -45,7 +47,7 @@ const describedBy = [ariaDescribedBy, supportingId].filter(Boolean).join(' ') ||
       placeholder={placeholder || (label ? ' ' : undefined)}
       class={inputClass}
       data-slot="textarea-input"
-      aria-invalid={error || errorText ? true : ariaInvalid}
+      aria-invalid={invalid}
       aria-describedby={describedBy}
     >{value}</textarea>
     {Astro.slots.has('trailing') && <span data-slot="textarea-trailing"><slot name="trailing" /></span>}

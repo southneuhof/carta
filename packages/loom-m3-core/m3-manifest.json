@@ -765,7 +765,7 @@
       {
         "id": "centered",
         "core": { "file": "packages/loom-m3-core/src/styles/components/selection.css", "match": "\\[data-slot=\"slider\"\\](?:\\[data-centered\\]|\\[data-variant=\"centered\"\\])" },
-        "vue": { "file": "packages/loom-m3-vue/src/components/slider/Slider.vue", "match": "\\bcentered\\?\\s*:\\s*boolean\\b[\\s\\S]*:data-centered=\"centeredTrack \\|\\| undefined\"" },
+        "vue": { "file": "packages/loom-m3-vue/src/components/slider/Slider.vue", "match": "\\bcentered\\?\\s*:\\s*boolean\\b[\\s\\S]*:data-centered=\"geometry\\.centeredTrack \\|\\| undefined\"" },
         "astro": { "file": "packages/loom-m3-astro/components/Slider.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bcentered\\?\\s*:\\s*boolean\\b(?=[\\s\\S]*?<ui-slider\\b[^>]*\\bdata-slot=\"slider\"[^>]*\\bdata-centered=\\{centeredTrack\\s*\\?)(?=[\\s\\S]*?\\bdata-slot=\"slider-range\")(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bdefineSliderDisplay\\(\\))" }
       },
       {

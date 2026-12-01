@@ -1,4 +1,6 @@
 ---
+import { resolveFieldState } from '@southneuhof/loom-m3-core/contracts'
+import { edit } from '@southneuhof/loom-m3-core/icons'
 import type { ComponentProps } from 'astro/types'
 import { dateFieldValue, requiresDatePickerConfirmation, type DatePickerValue, type DateSelection } from '@southneuhof/loom-m3-core'
 import DatePicker from '../DatePicker.astro'
@@ -23,17 +25,17 @@ const {
   modelValue, selection, mode = 'inline', label = selection === 'date' ? 'Date' : 'Date range',
   placeholder = selection === 'date' ? 'YYYY-MM-DD' : 'YYYY-MM-DD – YYYY-MM-DD',
   displayValue, minValue, maxValue, locale = 'en-US', disabled, error, supportingText, errorText,
-  name, required, id = `m3-date-${crypto.randomUUID()}`, confirmDocked, 'aria-describedby': describedBy,
+  name, required, id = `m3-date-${crypto.randomUUID()}`, confirmDocked, 'aria-describedby': ariaDescribedBy, 'aria-invalid': ariaInvalid,
   ...attributes
 } = Astro.props
 const range = selection !== 'date'
 const values = Array.isArray(modelValue) ? modelValue : range ? [modelValue, undefined] : [modelValue]
-const supporting = errorText || supportingText
-const invalid = error || Boolean(errorText)
 const popupId = `${id}-calendar`
 const validationId = `${id}-validation`
-const supportingId = supporting ? `${id}-supporting` : undefined
-const description = [describedBy, supportingId, validationId].filter(Boolean).join(' ')
+const supportingId = `${id}-supporting`
+const { supporting, invalid, ariaInvalid: fieldInvalid, describedBy: description } = resolveFieldState({
+  error, errorText, supportingText, ariaInvalid, ariaDescribedBy, supportingId, descriptionId: validationId,
+})
 const modal = mode === 'modal' || mode === 'modal-input'
 const typed = mode === 'modal-input'
 const confirm = requiresDatePickerConfirmation({ mode, selection, confirmDocked })
@@ -52,7 +54,7 @@ const draftValues = selection === 'week' ? values.slice(0, 1) : values
       <div data-date-native data-date-committed>
         <label for={inputId}>{range ? `${label} ${index ? 'end' : 'start'}` : label}</label>
         <input id={inputId} data-date-input type="date" value={value} name={name} min={minValue} max={maxValue}
-          disabled={disabled} required={required} aria-invalid={invalid || undefined} aria-describedby={description} />
+          disabled={disabled} required={required} aria-invalid={fieldInvalid} aria-describedby={description} />
       </div>
     )
   })}
@@ -72,7 +74,7 @@ const draftValues = selection === 'week' ? values.slice(0, 1) : values
     {modal && (
       <ui-dialog-trigger {disabled}>
         <button {id} type="button" data-slot="date-picker-trigger" data-m3-action="date-picker-trigger" data-date-trigger {disabled}
-          aria-label={`Choose ${label.toLowerCase()}`} aria-invalid={invalid || undefined} aria-describedby={description}>
+          aria-label={`Choose ${label.toLowerCase()}`} aria-invalid={fieldInvalid} aria-describedby={description}>
           {label && <span data-slot="date-picker-label">{label}</span>}
           <span data-slot="date-picker-value" data-placeholder={display ? undefined : ''}>{display || placeholder}</span>
           <slot name="calendar-icon"><CalendarIcon /></slot>
@@ -90,8 +92,8 @@ const draftValues = selection === 'week' ? values.slice(0, 1) : values
             <p data-date-summary aria-live="polite"></p>
             <IconButton size="xs" aria-label={typed ? 'Switch to calendar' : 'Switch to text input'} data-date-mode-toggle>
               <span data-date-show-calendar><CalendarIcon /></span>
-              <svg data-date-show-input viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25Zm17.71-10.04a.996.996 0 0 0 0-1.41l-2.51-2.51a.996.996 0 0 0-1.41 0L14.96 5.12l3.75 3.75 2-2.66Z" />
+              <svg {...edit.svg} data-date-show-input aria-hidden="true">
+                <path {...edit.path} />
               </svg>
             </IconButton>
           </div>

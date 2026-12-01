@@ -1,4 +1,5 @@
 ---
+import { close } from '@southneuhof/loom-m3-core/icons'
 import '@southneuhof/loom-m3-web/styles.css'
 import type { HTMLAttributes } from 'astro/types'
 
@@ -19,7 +20,7 @@ const { message, actionLabel, closable, duration = 4000, open = false, ...attrib
   )}
   {closable && (
     <button type="button" data-slot="snackbar-close" aria-label="Dismiss notification">
-      <slot name="close-icon"><svg data-slot="snackbar-close-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></slot>
+      <slot name="close-icon"><svg {...close.svg} data-slot="snackbar-close-icon" width="20" height="20" aria-hidden="true"><path {...close.path} /></svg></slot>
     </button>
   )}
 </loom-snackbar>

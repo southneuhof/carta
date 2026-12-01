@@ -1,4 +1,5 @@
 ---
+import { SELECT_SIDE_OFFSET, resolveMenuSurface } from '@southneuhof/loom-m3-core/contracts'
 import '@southneuhof/loom-m3-web/styles.css'
 import type { HTMLAttributes } from 'astro/types'
 import type { Alignment, MenuLayout, Side } from '@southneuhof/loom-m3-core'
@@ -15,10 +16,10 @@ interface Props extends HTMLAttributes<'div'> {
 }
 
 const {
-  layout = 'standard', vibrant, matchWidth = true, sideOffset = 4,
+  layout = 'standard', vibrant, matchWidth = true, sideOffset = SELECT_SIDE_OFFSET,
   alignOffset, class: className, style, ...attributes
 } = Astro.props
-const surface = vibrant ? (layout === 'grouped' ? 'grouped-vibrant' : 'vibrant') : layout
+const surface = resolveMenuSurface(layout, vibrant)
 ---
 <ui-combobox-content {...attributes} data-slot="combobox-content" class="m3-menu-motion" side-offset={sideOffset} align-offset={alignOffset}
   data-surface={surface} data-match-width={String(matchWidth)} data-menu-shadow hidden>

@@ -11,6 +11,7 @@ export interface SnackbarProps {
 </script>
 
 <script setup lang="ts">
+import { close } from '@southneuhof/loom-m3-core/icons'
 import { onMounted, watch } from 'vue'
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { useRipple } from '../../lib/useRipple'
@@ -67,7 +68,7 @@ useRipple()
       @click="onClose"
     >
       <slot name="close-icon">
-        <svg data-slot="snackbar-close-icon" width="20" height="20" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z" /></svg>
+        <svg v-bind="close.svg" data-slot="snackbar-close-icon" width="20" height="20" aria-hidden="true"><path v-bind="close.path" /></svg>
       </slot>
     </button>
   </div>

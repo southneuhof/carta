@@ -1,4 +1,5 @@
 ---
+import { formatFieldCounter, resolveFieldState } from '@southneuhof/loom-m3-core/contracts'
 import type { HTMLAttributes } from 'astro/types'
 import type { FieldVariant } from '@southneuhof/loom-m3-core'
 
@@ -34,13 +35,14 @@ const {
   'aria-describedby': ariaDescribedBy,
   ...attributes
 } = Astro.props
-const hasCounter = showCounter && maxLength !== undefined
+const hasCounter = showCounter && maxLength != null
 const Wrapper = hasCounter ? 'loom-text-field-counter' : 'div'
-const supporting = errorText || supportingText
-const supportingId = supporting ? `${id}-supporting` : undefined
-const describedBy = [ariaDescribedBy, supportingId].filter(Boolean).join(' ') || undefined
+const supportingId = `${id}-supporting`
+const { supporting, ariaInvalid: invalid, describedBy, floated } = resolveFieldState({
+  error, errorText, supportingText, ariaInvalid, ariaDescribedBy, supportingId, placeholder, prefix,
+})
 ---
-<Wrapper class={className} data-slot="text-field" data-variant={variant} data-floated={placeholder ? '' : undefined}>
+<Wrapper class={className} data-slot="text-field" data-variant={variant} data-floated={floated ? '' : undefined}>
   <div data-slot="text-field-container">
     {variant === 'outlined' ? (
       <fieldset data-slot="text-field-outline" aria-hidden="true"><legend>{label}</legend></fieldset>
@@ -57,7 +59,7 @@ const describedBy = [ariaDescribedBy, supportingId].filter(Boolean).join(' ') ||
         placeholder={placeholder || (label ? ' ' : undefined)}
         class={inputClass}
         data-slot="text-field-input"
-        aria-invalid={error || errorText ? true : ariaInvalid}
+        aria-invalid={invalid}
         aria-describedby={describedBy}
       />
       {suffix && <span data-slot="text-field-suffix">{suffix}</span>}
@@ -67,7 +69,7 @@ const describedBy = [ariaDescribedBy, supportingId].filter(Boolean).join(' ') ||
   {(supporting || hasCounter) && (
     <div data-slot="text-field-supporting-row">
       {supporting && <span id={supportingId} data-slot="text-field-supporting">{supporting}</span>}
-      {hasCounter && <span data-slot="text-field-counter">{String(attributes.value ?? '').length} / {maxLength}</span>}
+      {hasCounter && <span data-slot="text-field-counter">{formatFieldCounter(String(attributes.value ?? '').length, Number(maxLength))}</span>}
     </div>
   )}
 </Wrapper>

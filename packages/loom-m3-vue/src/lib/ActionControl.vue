@@ -1,8 +1,9 @@
 <script lang="ts">
-import type { ClassValue } from '@southneuhof/loom-m3-core'
+import type { ActionTone, ClassValue } from '@southneuhof/loom-m3-core'
 import type { Component } from 'vue'
 
 export interface ActionControlProps {
+  href?: string
   disabled?: boolean
   as?: string | Component
   asChild?: boolean
@@ -16,8 +17,9 @@ export interface ActionButtonProps extends ActionControlProps {
 </script>
 
 <script setup lang="ts">
+import { resolveActionAttributes } from '@southneuhof/loom-m3-core/contracts'
 import { Button as SdkButton } from '@ui-sdk/vue/button'
-import { onMounted, onUpdated, ref, useTemplateRef } from 'vue'
+import { computed, onMounted, onUpdated, ref, useTemplateRef } from 'vue'
 import type { ComponentPublicInstance } from 'vue'
 import Primitive from './Primitive.vue'
 import { useRipple } from './useRipple'
@@ -25,14 +27,16 @@ import { useRipple } from './useRipple'
 defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(defineProps<Omit<ActionControlProps, 'class'> & {
+  tone?: ActionTone
   slotName: 'button' | 'icon-button' | 'fab' | 'navigation-rail-item' | 'navigation-bar-item'
 }>(), {
-  as: 'button',
   type: 'button',
 })
 const emit = defineEmits<{ click: [event: MouseEvent] }>()
 const control = useTemplateRef<ComponentPublicInstance>('control')
 const isLink = ref(false)
+const action = computed(() => resolveActionAttributes(props))
+const childHost = computed(() => props.asChild || action.value.tag === 'template')
 
 function readElement() {
   const element: unknown = control.value?.$el
@@ -53,7 +57,7 @@ useRipple()
 
 <template>
   <SdkButton
-    v-bind="$attrs"
+    v-bind="{ ...$attrs, href }"
     :disabled="disabled"
     :focusable-when-disabled="isLink"
     :type="type"
@@ -62,9 +66,21 @@ useRipple()
     <template #render="{ props: bindings }">
       <Primitive
         ref="control"
-        v-bind="{ ...bindings, onClickCapture: blockDisabledClick }"
-        :as="as"
+        v-bind="{
+          ...bindings,
+          ...(!childHost && typeof action.tag === 'string' ? {
+            href: action.attributes.href,
+            type: action.attributes.type,
+            disabled: action.tag === 'button' ? action.attributes.disabled ?? bindings.disabled : undefined,
+            role: $attrs.role ?? action.attributes.role ?? bindings.role,
+            'aria-disabled': $attrs['aria-disabled'] ?? action.attributes['aria-disabled'] ?? bindings['aria-disabled'],
+          } : {}),
+          onClickCapture: blockDisabledClick,
+        }"
+        :as="action.tag"
+        :data-tone="tone === undefined ? $attrs['data-tone'] : action.attributes['data-tone']"
         :as-child="asChild"
+        :disable-link="disabled"
         :data-slot="slotName"
         :data-m3-action="slotName"
       >

@@ -1,5 +1,5 @@
 import { guardOutsidePress, syncTriggerWidth } from '@southneuhof/loom-m3-core'
-import type { Alignment, ClassValue, MenuLayout, MenuSurface, Side } from '@southneuhof/loom-m3-core'
+import type { Alignment, ClassValue, Side } from '@southneuhof/loom-m3-core'
 import { shallowRef, watchPostEffect } from 'vue'
 
 export interface FloatingPositionProps {
@@ -18,11 +18,6 @@ export interface FloatingInteractionProps {
   preserveOutsideInteraction?: boolean | readonly string[]
   autoFocusOnOpen?: boolean
   restoreFocusOnClose?: boolean
-}
-
-export function menuSurfaceName(layout: MenuLayout, vibrant: boolean): MenuSurface {
-  if (!vibrant) return layout
-  return layout === 'grouped' ? 'grouped-vibrant' : 'vibrant'
 }
 
 export function floatingHostAttrs({ style: _style, ...attrs }: Record<string, unknown>) {

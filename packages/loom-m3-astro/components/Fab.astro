@@ -1,4 +1,5 @@
 ---
+import { resolveActionAttributes } from '@southneuhof/loom-m3-core/contracts'
 import type { FabColor, FabSize } from '@southneuhof/loom-m3-core'
 import type { ActionAttributes } from './action-attributes'
 
@@ -13,7 +14,7 @@ interface Props extends ActionAttributes {
 
 const {
   href,
-  as: Tag = href === undefined ? 'button' : 'a',
+  as,
   size = 'md',
   color = 'primary',
   lowered,
@@ -26,21 +27,19 @@ const {
   role,
   ...attributes
 } = Astro.props
+const { tag: Tag, attributes: action } = resolveActionAttributes({
+  as, href, disabled, role, ariaDisabled, type,
+})
 ---
 <Tag
   {...attributes}
-  href={Tag === 'a' && !disabled ? href : undefined}
-  type={Tag === 'button' ? type : undefined}
-  disabled={Tag === 'button' && disabled}
-  role={role ?? (Tag === 'a' && disabled ? 'link' : undefined)}
+  {...action}
   aria-label={ariaLabelAttribute ?? ariaLabel}
-  aria-disabled={ariaDisabled ?? (Tag !== 'button' && disabled ? true : undefined)}
   data-slot="fab" data-m3-action="fab"
   data-size={size}
   data-color={color}
   data-lowered={lowered ? '' : undefined}
   data-extended={extended ? '' : undefined}
-  data-disabled={disabled ? '' : undefined}
 >
   <slot name="icon" />
   <slot />

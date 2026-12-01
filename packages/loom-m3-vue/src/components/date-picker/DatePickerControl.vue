@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { calendar, edit } from '@southneuhof/loom-m3-core/icons'
 import { computed, h, onBeforeUnmount, onMounted, ref, shallowRef, useAttrs, useId, useSlots, watch } from 'vue'
 import { dateFieldValue, formatDatePickerSummary, parseDatePickerInput, requiresDatePickerConfirmation } from '@southneuhof/loom-m3-core'
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
@@ -99,12 +100,11 @@ onMounted(() => {
 onBeforeUnmount(() => viewport?.removeEventListener('change', updateViewport))
 
 const CalendarIcon = () => h('svg', {
-  viewBox: '0 0 24 24',
-  fill: 'currentColor',
+  ...calendar.svg,
   'aria-hidden': true,
   'data-slot': 'date-picker-calendar-icon',
 }, [
-  h('path', { d: 'M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V6c0-1.1-.9-2-2-2Zm0 16H5V9h14v11ZM5 7V6h14v1H5Z' }),
+  h('path', calendar.path),
 ])
 
 watch(modelValue, value => {
@@ -331,7 +331,7 @@ useRipple()
             <p data-date-summary>{{ summary }}</p>
             <IconButton :ariaLabel="keyboard ? 'Switch to calendar' : 'Switch to text input'" size="xs" @click="switchInput">
               <CalendarIcon v-if="keyboard" />
-              <svg v-else viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25Zm17.71-10.04a.996.996 0 0 0 0-1.41l-2.51-2.51a.996.996 0 0 0-1.41 0L14.96 5.12l3.75 3.75 2-2.66Z" /></svg>
+              <svg v-bind="edit.svg" v-else aria-hidden="true"><path v-bind="edit.path" /></svg>
             </IconButton>
           </div>
         </DialogHeader>

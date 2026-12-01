@@ -1,4 +1,5 @@
 ---
+import { linearWave } from '@southneuhof/loom-m3-core/icons'
 import type { HTMLAttributes } from 'astro/types'
 import { progress } from '@southneuhof/loom-m3-core'
 
@@ -40,8 +41,8 @@ const waveId = wavy ? `m3-progress-wave-${crypto.randomUUID()}` : undefined
     {waveId && (
       <svg data-slot="linear-progress-wave" aria-hidden="true">
         <defs>
-          <pattern id={waveId} width="24" height="10" patternUnits="userSpaceOnUse">
-            <path d="M0 5C4 1 8 1 12 5S20 9 24 5" fill="none" stroke="currentColor" stroke-width="3" />
+          <pattern id={waveId} {...linearWave.pattern}>
+            <path {...linearWave.path} />
           </pattern>
         </defs>
         <rect width="100%" height="100%" fill={`url(#${waveId})`} />

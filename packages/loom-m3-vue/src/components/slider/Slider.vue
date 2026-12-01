@@ -17,6 +17,7 @@ export interface SliderProps {
 </script>
 
 <script setup lang="ts">
+import { resolveSliderGeometry, sliderThumbLabel } from '@southneuhof/loom-m3-core/math/slider'
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { Slider as SdkSlider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from '@ui-sdk/vue/slider'
 import { computed, mergeProps } from 'vue'
@@ -32,23 +33,19 @@ const props = withDefaults(defineProps<SliderProps>(), {
   orientation: 'horizontal',
   size: 'xs',
 })
-const modelValue = defineModel<number[]>({ default: () => [0] })
-const centeredTrack = computed(() => props.centered && modelValue.value.length === 1)
-const centerValue = computed(() => (props.min + props.max) / 2)
-const stops = computed(() => {
-  const steps = (props.max - props.min) / props.step
-  if (!props.showStops || !Number.isFinite(steps) || steps <= 0 || steps > 25) return []
-  return Array.from({ length: Math.floor(steps + 1e-10) + 1 }, (_, index) => ({
-    value: props.min + index * props.step,
-    position: Math.min(1, index / steps),
-  }))
+const modelValue = defineModel<number[]>()
+const geometry = computed(() => resolveSliderGeometry({
+  min: props.min,
+  max: props.max,
+  step: props.step,
+  values: modelValue.value,
+  centered: props.centered,
+  showStops: props.showStops,
+}))
+const values = computed({
+  get: () => geometry.value.values,
+  set: value => { modelValue.value = value },
 })
-const activeStart = computed(() => centeredTrack.value
-  ? Math.min(centerValue.value, ...modelValue.value)
-  : modelValue.value.length > 1 ? Math.min(...modelValue.value) : props.min)
-const activeEnd = computed(() => centeredTrack.value
-  ? Math.max(centerValue.value, ...modelValue.value)
-  : Math.max(...modelValue.value))
 
 useRipple()
 </script>
@@ -56,7 +53,7 @@ useRipple()
 <template>
   <SdkSlider
     v-bind="$attrs"
-    v-model="modelValue"
+    v-model="values"
     :min="min"
     :max="max"
     :step="step"
@@ -64,7 +61,7 @@ useRipple()
     :orientation="orientation"
     data-slot="slider"
     :data-size="size"
-    :data-centered="centeredTrack || undefined"
+    :data-centered="geometry.centeredTrack || undefined"
     :class="cn(props.class)"
   >
     <template #render="{ props: rootProps, children }">
@@ -82,8 +79,8 @@ useRipple()
           <div
             v-bind="rangeProps"
             data-slot="slider-range"
-            :data-inset-icon="!centeredTrack && modelValue.length === 1 && $slots['inset-icon'] ? '' : undefined"
-            :style="centeredTrack ? { width: '', height: '', 'inset-inline-start': '', bottom: '', '--m3-slider-range-size': 'var(--slider-indicator-size)' } : undefined"
+            :data-inset-icon="!geometry.centeredTrack && values.length === 1 && $slots['inset-icon'] ? '' : undefined"
+            :style="geometry.centeredTrack ? { width: '', height: '', 'inset-inline-start': '', bottom: '', '--m3-slider-active-start': `${geometry.activeStart}%`, '--m3-slider-active-size': `${geometry.activeSize}%` } : undefined"
           >
             <span v-if="$slots['inset-icon']" data-slot="slider-inset-icon" aria-hidden="true">
               <slot name="inset-icon" />
@@ -92,21 +89,21 @@ useRipple()
         </template>
       </SliderIndicator>
       <span
-        v-for="stop in stops"
+        v-for="stop in geometry.stops"
         :key="stop.value"
         data-slot="slider-stop"
         aria-hidden="true"
-        :data-active="(stop.value >= activeStart && stop.value <= activeEnd) || undefined"
+        :data-active="geometry.isStopActive(stop.value) || undefined"
         :style="{ '--m3-slider-stop-position': stop.position }"
       />
     </SliderTrack>
     <SliderThumb
-      v-for="(_, index) in modelValue"
+      v-for="(_, index) in values"
       :key="index"
       v-slot="{ state }"
       :index="index"
       data-slot="slider-thumb"
-      :aria-label="ariaLabel && modelValue.length > 1 ? `${ariaLabel} ${index + 1}` : ariaLabel"
+      :aria-label="sliderThumbLabel(ariaLabel, values.length, index)"
     >
       <span v-if="showValueIndicator" data-slot="slider-value-indicator" aria-hidden="true">{{ state.thumbValue }}</span>
     </SliderThumb>

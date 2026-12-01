@@ -1,4 +1,5 @@
 ---
+import { resolveActionAttributes } from '@southneuhof/loom-m3-core/contracts'
 import type { ActionShape, ActionSize, ActionTone, IconButtonVariant, IconButtonWidth } from '@southneuhof/loom-m3-core'
 import type { ActionAttributes } from './action-attributes'
 
@@ -16,7 +17,7 @@ interface Props extends ActionAttributes {
 
 const {
   href,
-  as: Tag = href === undefined ? 'button' : 'a',
+  as,
   variant = 'standard',
   size = 'sm',
   shape = 'round',
@@ -33,26 +34,20 @@ const {
   role,
   ...attributes
 } = Astro.props
+const { tag: Tag, attributes: action } = resolveActionAttributes({
+  as, href, disabled, role, ariaDisabled, type, toggle, selected, ariaPressed, tone,
+})
 ---
 <Tag
   {...attributes}
-  href={Tag === 'a' && !disabled ? href : undefined}
-  type={Tag === 'button' ? type : undefined}
-  disabled={Tag === 'button' && disabled}
-  role={role ?? (Tag === 'a' && disabled ? 'link' : undefined)}
+  {...action}
   aria-label={ariaLabelAttribute ?? ariaLabel}
-  aria-disabled={ariaDisabled ?? (Tag !== 'button' && disabled ? true : undefined)}
-  aria-pressed={toggle && Tag === 'button' ? (selected ?? false) : ariaPressed ?? (Tag === 'button' ? selected : undefined)}
   data-slot="icon-button"
   data-m3-action="icon-button"
   data-variant={variant}
   data-size={size}
   data-shape={shape}
-  data-tone={tone}
   data-width={width}
-  data-disabled={disabled ? '' : undefined}
-  data-toggle={toggle && Tag === 'button' ? '' : undefined}
-  data-selected={toggle ? String(selected ?? false) : selected === undefined ? undefined : String(selected)}
 >
   {toggle && Astro.slots.has('selected') ? (
     <>

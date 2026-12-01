@@ -1,4 +1,5 @@
 ---
+import { add, close } from '@southneuhof/loom-m3-core/icons'
 import type { HTMLAttributes } from 'astro/types'
 import type { FabMenuColor } from '@southneuhof/loom-m3-core'
 
@@ -18,10 +19,10 @@ const state = open ? 'open' : 'closed'
   <button type="button" disabled={disabled} data-slot="fab-menu-trigger" data-m3-action="fab-menu-trigger" data-state={state}
     aria-label={open ? closeAriaLabel : ariaLabel} aria-expanded={open} aria-controls={listId}>
     <span data-fab-icon="add" aria-hidden="true">
-      <slot name="icon"><svg data-slot="fab-menu-add" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5v14" /></svg></slot>
+      <slot name="icon"><svg {...add.svg} data-slot="fab-menu-add" width="24" height="24"><path {...add.path} /></svg></slot>
     </span>
     <span data-fab-icon="close" aria-hidden="true">
-      <slot name="close-icon"><svg data-slot="fab-menu-close" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 6 12 12M18 6 6 18" /></svg></slot>
+      <slot name="close-icon"><svg {...close.svg} data-slot="fab-menu-close" width="24" height="24"><path {...close.path} /></svg></slot>
     </span>
   </button>
   <div id={listId} role="group" aria-label={ariaLabel} data-slot="fab-menu-list" hidden={!open}><slot /></div>

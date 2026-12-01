@@ -6,6 +6,8 @@ export interface SplitButtonProps {
   size?: ActionSize
   tone?: ActionTone
   disabled?: boolean
+  href?: string
+  type?: 'button' | 'submit' | 'reset'
   menuAriaLabel?: string
   menuEnabled?: boolean
   menuLayout?: MenuLayout
@@ -17,6 +19,8 @@ export interface SplitButtonProps {
 </script>
 
 <script setup lang="ts">
+import { resolveActionAttributes } from '@southneuhof/loom-m3-core/contracts'
+import { splitChevron } from '@southneuhof/loom-m3-core/icons'
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { computed } from 'vue'
 import Button from '../button/Button.vue'
@@ -35,6 +39,7 @@ const props = withDefaults(defineProps<SplitButtonProps>(), {
 })
 const open = defineModel<boolean>('open', { default: false })
 const emit = defineEmits<{ click: [event: MouseEvent] }>()
+const primary = computed(() => resolveActionAttributes(props))
 const menuAttributes = computed(() => ({ 'aria-label': props.menuAriaLabel }))
 const segmentClass = 'm3-state-layer m3-focus-ring m3-touch-target'
 </script>
@@ -44,9 +49,9 @@ const segmentClass = 'm3-state-layer m3-focus-ring m3-touch-target'
     <div
       data-slot="split-button"
       :data-variant="variant"
-      :data-tone="tone"
+      :data-tone="primary.attributes['data-tone']"
       :data-size="size"
-      :data-disabled="disabled || undefined"
+      :data-disabled="primary.attributes['data-disabled']"
       :class="cn(props.class)"
     >
       <Button
@@ -54,18 +59,19 @@ const segmentClass = 'm3-state-layer m3-focus-ring m3-touch-target'
         :size="size"
         :tone="tone"
         :disabled="disabled"
+        :type="type"
         as-child
         @click="emit('click', $event)"
       >
         <Primitive v-if="$slots.primary" as-child data-slot="split-button-leading" data-m3-action="split-button-leading">
           <slot name="primary" :class="segmentClass" />
         </Primitive>
-        <button v-else data-slot="split-button-leading" data-m3-action="split-button-leading">
+        <component v-else :is="primary.tag" v-bind="primary.attributes" data-slot="split-button-leading" data-m3-action="split-button-leading">
           <span v-if="$slots.leading" data-slot="split-button-leading-icon" aria-hidden="true">
             <slot name="leading" />
           </span>
           <slot />
-        </button>
+        </component>
       </Button>
 
       <component
@@ -81,8 +87,8 @@ const segmentClass = 'm3-state-layer m3-focus-ring m3-touch-target'
           <button v-else data-slot="split-button-trailing" data-m3-action="split-button-trailing">
             <span data-slot="split-button-trailing-icon" aria-hidden="true">
               <slot name="trailing-icon">
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M12 14.975q-.2 0-.375-.062T11.3 14.7l-4.6-4.6q-.275-.275-.275-.7t.275-.7q.275-.275.475-.275t.7.275l3.9 3.9l3.9-3.9q.275-.275.7-.275t.7.275q.275.275.275.7t-.275.7l-4.6 4.6q-.15.15-.325.213t-.375.062" />
+                <svg v-bind="splitChevron.svg" aria-hidden="true">
+                  <path v-bind="splitChevron.path" />
                 </svg>
               </slot>
             </span>

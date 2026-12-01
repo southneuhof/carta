@@ -12,21 +12,23 @@ export interface BadgeProps {
 </script>
 
 <script setup lang="ts">
+import { resolveBadgeState } from '@southneuhof/loom-m3-core/contracts'
+import { computed, useSlots } from 'vue'
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
 
-const props = withDefaults(defineProps<BadgeProps>(), { max: 999, showZero: false, dot: false })
+const props = defineProps<BadgeProps>()
+const slots = useSlots()
+const badge = computed(() => resolveBadgeState({ ...props, hasContent: Boolean(slots.default) }))
 </script>
 
 <template>
   <span
-    v-if="dot || label || $slots.default || (count !== undefined && (count !== 0 || showZero))"
+    v-if="badge.kind !== 'hidden'"
     data-slot="badge"
-    :data-variant="dot ? 'small' : 'large'"
+    :data-variant="badge.kind === 'dot' ? 'small' : 'large'"
     :class="cn(props.class)"
   >
-    <template v-if="!dot">
-      <template v-if="label !== undefined">{{ label }}</template>
-      <slot v-else>{{ count !== undefined && count > max ? `${max}+` : String(count) }}</slot>
-    </template>
+    <template v-if="badge.kind === 'label' || badge.kind === 'count'">{{ badge.text }}</template>
+    <slot v-else-if="badge.kind === 'slot'" />
   </span>
 </template>

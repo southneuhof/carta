@@ -1,4 +1,5 @@
 ---
+import { arrowBack, search } from '@southneuhof/loom-m3-core/icons'
 import '@southneuhof/loom-m3-web/styles.css'
 import type { HTMLAttributes } from 'astro/types'
 import type { SearchViewVariant } from '@southneuhof/loom-m3-core'
@@ -46,8 +47,8 @@ const labelId = labelledBy ?? `m3-search-view-${crypto.randomUUID()}`
           <slot name="clear-icon" slot={Astro.slots.has('clear-icon') ? 'clear-icon' : 'default'} />
         </SearchBar>
         <button type="button" data-search-view-dismiss data-slot="search-view-close" class="m3-state-layer m3-focus-ring" aria-label={closeLabel}>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="m12 5-7 7 7 7M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          <svg {...arrowBack.svg} width="24" height="24" aria-hidden="true">
+            <path {...arrowBack.path} />
           </svg>
         </button>
       </loom-docked-search>
@@ -55,9 +56,8 @@ const labelId = labelledBy ?? `m3-search-view-${crypto.randomUUID()}`
       <Trigger disabled={disabled} data-search-view-trigger>
         <slot name="trigger">
           <button type="button" data-slot="search-view-trigger" data-m3-action="search-view-trigger" class="m3-state-layer m3-focus-ring" disabled={disabled}>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <circle cx="10.5" cy="10.5" r="5.5" stroke="currentColor" stroke-width="2" />
-              <path d="m15 15 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            <svg {...search.svg} width="24" height="24" aria-hidden="true">
+              <path {...search.path} />
             </svg>
             {triggerLabel}
           </button>
@@ -73,8 +73,8 @@ const labelId = labelledBy ?? `m3-search-view-${crypto.randomUUID()}`
         {!inlineDocked && <div data-slot="search-view-header">
           <Close>
             <button type="button" data-slot="search-view-close" data-m3-action="search-view-close" class="m3-state-layer m3-focus-ring" aria-label={closeLabel}>
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="m12 5-7 7 7 7M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              <svg {...arrowBack.svg} width="24" height="24" aria-hidden="true">
+                <path {...arrowBack.path} />
               </svg>
             </button>
           </Close>

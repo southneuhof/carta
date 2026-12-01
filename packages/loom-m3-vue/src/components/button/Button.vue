@@ -11,6 +11,8 @@ export interface ButtonProps extends ActionButtonProps {
 </script>
 
 <script setup lang="ts">
+import { resolveToggleAttributes } from '@southneuhof/loom-m3-core/contracts'
+import { computed } from 'vue'
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import ActionControl from '../../lib/ActionControl.vue'
 
@@ -21,10 +23,14 @@ const props = withDefaults(defineProps<ButtonProps>(), {
   shape: 'round',
 })
 const selected = defineModel<boolean>('selected', { default: false })
+const selection = computed(() => resolveToggleAttributes({
+  toggle: props.toggle,
+  selected: props.toggle ? selected.value : undefined,
+}))
 const emit = defineEmits<{ click: [event: MouseEvent] }>()
 
 function click(event: MouseEvent) {
-  if (props.toggle) selected.value = !selected.value
+  if (props.toggle) selected.value = selection.value.nextSelected
   emit('click', event)
 }
 </script>
@@ -33,15 +39,16 @@ function click(event: MouseEvent) {
   <ActionControl
     slot-name="button"
     :as="as"
+    :href="href"
     :as-child="asChild"
     :disabled="disabled"
     :type="type"
-    v-bind="{ 'aria-pressed': toggle ? selected : undefined }"
+    v-bind="{ 'aria-pressed': selection.attributes['aria-pressed'] }"
+    :data-selected="selection.attributes['data-selected']"
     :data-variant="variant"
-    :data-tone="tone === 'error' ? 'error' : undefined"
+    :tone="tone"
     :data-size="size"
     :data-shape="shape"
-    :data-selected="toggle ? selected : undefined"
     :class="cn(props.class)"
     @click="click"
   >

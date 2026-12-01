@@ -10,9 +10,17 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./icons": {
+      "types": "./dist/icons.d.ts",
+      "default": "./dist/icons.js"
+    },
     "./cn": {
       "types": "./dist/cn.d.ts",
       "default": "./dist/cn.js"
+    },
+    "./contracts": {
+      "types": "./dist/contracts.d.ts",
+      "default": "./dist/contracts.js"
     },
     "./types": {
       "types": "./dist/types.d.ts",
@@ -29,6 +37,10 @@
     "./math/progress": {
       "types": "./dist/math/progress.d.ts",
       "default": "./dist/math/progress.js"
+    },
+    "./math/slider": {
+      "types": "./dist/math/slider.d.ts",
+      "default": "./dist/math/slider.js"
     },
     "./dom/app-bar": {
       "types": "./dist/dom/app-bar.d.ts",

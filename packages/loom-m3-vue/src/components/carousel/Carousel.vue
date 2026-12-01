@@ -11,6 +11,7 @@ export interface CarouselProps {
 </script>
 
 <script setup lang="ts">
+import { chevronLeft, chevronRight } from '@southneuhof/loom-m3-core/icons'
 import { bindCarouselNavigation } from '@southneuhof/loom-m3-core'
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { useId, useTemplateRef, watch } from 'vue'
@@ -48,13 +49,13 @@ defineSlots<{ default?: () => unknown }>()
     </div>
     <div data-slot="carousel-controls">
       <IconButton data-carousel-prev variant="tonal" :ariaLabel="previousLabel" v-bind="{ 'aria-controls': trackId }">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="m15 6-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        <svg v-bind="chevronLeft.svg" width="24" height="24" aria-hidden="true">
+          <path v-bind="chevronLeft.path" />
         </svg>
       </IconButton>
       <IconButton data-carousel-next variant="tonal" :ariaLabel="nextLabel" v-bind="{ 'aria-controls': trackId }">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        <svg v-bind="chevronRight.svg" width="24" height="24" aria-hidden="true">
+          <path v-bind="chevronRight.path" />
         </svg>
       </IconButton>
     </div>

@@ -14,6 +14,7 @@ export interface SwitchProps {
 </script>
 
 <script setup lang="ts">
+import { check, close } from '@southneuhof/loom-m3-core/icons'
 import { Switch as SdkSwitch, SwitchThumb } from '@ui-sdk/vue/switch'
 import { computed, useId } from 'vue'
 import type { FunctionalComponent } from 'vue'
@@ -66,15 +67,15 @@ useRipple()
         />
         <span v-if="showIcons || $slots['thumb-on-icon']" data-slot="switch-thumb-on-icon">
           <slot name="thumb-on-icon">
-            <svg data-slot="switch-check" viewBox="0 -960 960 960" width="16" height="16" fill="currentColor">
-              <path data-slot="switch-check-glyph" d="m382-354 339-339q12-12 28-12t28 12q12 12 12 28.5T777-636L410-268q-12 12-28 12t-28-12L182-440q-12-12-11.5-28.5T183-497q12-12 28.5-12t28.5 12l142 143Z" />
+            <svg v-bind="check.svg" data-slot="switch-check" width="16" height="16">
+              <path v-bind="check.path" data-slot="switch-check-glyph" />
             </svg>
           </slot>
         </span>
         <span v-if="showIcons || $slots['thumb-off-icon']" data-slot="switch-thumb-off-icon">
           <slot name="thumb-off-icon">
-            <svg data-slot="switch-close" viewBox="0 -960 960 960" width="16" height="16" fill="currentColor">
-              <path data-slot="switch-close-glyph" d="M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z" />
+            <svg v-bind="close.svg" data-slot="switch-close" width="16" height="16">
+              <path v-bind="close.path" data-slot="switch-close-glyph" />
             </svg>
           </slot>
         </span>

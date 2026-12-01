@@ -1,4 +1,5 @@
 ---
+import { chevronLeft, chevronRight } from '@southneuhof/loom-m3-core/icons'
 import type { HTMLAttributes } from 'astro/types'
 import type { CarouselLayout } from '@southneuhof/loom-m3-core'
 import IconButton from './IconButton.astro'
@@ -29,13 +30,13 @@ const trackId = `m3-carousel-${crypto.randomUUID()}`
   </div>
   <div data-slot="carousel-controls">
     <IconButton data-carousel-prev variant="tonal" ariaLabel={previousLabel} aria-controls={trackId}>
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="m15 6-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      <svg {...chevronLeft.svg} width="24" height="24" aria-hidden="true">
+        <path {...chevronLeft.path} />
       </svg>
     </IconButton>
     <IconButton data-carousel-next variant="tonal" ariaLabel={nextLabel} aria-controls={trackId}>
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      <svg {...chevronRight.svg} width="24" height="24" aria-hidden="true">
+        <path {...chevronRight.path} />
       </svg>
     </IconButton>
   </div>

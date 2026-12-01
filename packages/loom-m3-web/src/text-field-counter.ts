@@ -1,3 +1,5 @@
+import { formatFieldCounter } from '@southneuhof/loom-m3-core/contracts'
+
 export function defineTextFieldCounter() {
   if (customElements.get('loom-text-field-counter')) return
 
@@ -22,7 +24,7 @@ export function defineTextFieldCounter() {
 
       this.#events = new AbortController()
       const { signal } = this.#events
-      const update = () => { counter.textContent = `${input.value.length} / ${input.maxLength}` }
+      const update = () => { counter.textContent = formatFieldCounter(input.value.length, input.maxLength) }
       this.addEventListener('input', update, { signal })
       input.form?.addEventListener('reset', () => {
         cancelAnimationFrame(this.#resetFrame)

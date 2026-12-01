@@ -96,6 +96,7 @@ it('blocks activation of disabled native and slotted controls', async () => {
   await expect.element(link).toHaveAttribute('aria-disabled', 'true')
   await expect.element(link).toHaveAttribute('data-disabled', '')
   await expect.element(link).not.toHaveAttribute('disabled')
+  await expect.element(link).not.toHaveAttribute('href')
   await userEvent.tab()
   await expect.element(link).toHaveFocus()
 

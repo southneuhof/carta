@@ -1,4 +1,5 @@
 ---
+import { check } from '@southneuhof/loom-m3-core/icons'
 import type { HTMLAttributes } from 'astro/types'
 import ComboboxItemIndicator from './ComboboxItemIndicator.astro'
 
@@ -13,7 +14,7 @@ const { textValue, ...attributes } = Astro.props
 <ui-combobox-item {...attributes} data-slot="combobox-item" label={textValue}>
   <span data-slot="combobox-item-text"><slot /></span>
   <ComboboxItemIndicator>
-    <slot name="indicator"><svg data-slot="combobox-item-check" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4 10-10" /></svg></slot>
+    <slot name="indicator"><svg {...check.svg} data-slot="combobox-item-check" width="20" height="20" aria-hidden="true"><path {...check.path} /></svg></slot>
   </ComboboxItemIndicator>
 </ui-combobox-item>
 

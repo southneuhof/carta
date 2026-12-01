@@ -1,4 +1,5 @@
 ---
+import { check } from '@southneuhof/loom-m3-core/icons'
 import type { HTMLAttributes } from 'astro/types'
 interface Props extends HTMLAttributes<'div'> {
   value: string
@@ -12,7 +13,7 @@ const { ...attributes } = Astro.props
 <ui-select-item {...attributes} data-slot="select-item">
   <ui-select-item-text data-slot="select-item-text"><slot /></ui-select-item-text>
   <ui-select-item-indicator data-slot="select-item-indicator" aria-hidden="true">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6" /></svg>
+    <svg {...check.svg} width="18" height="18"><path {...check.path} /></svg>
   </ui-select-item-indicator>
 </ui-select-item>
 

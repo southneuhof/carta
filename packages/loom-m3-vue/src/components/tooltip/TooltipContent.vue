@@ -15,6 +15,7 @@ export interface TooltipContentProps {
 </script>
 
 <script setup lang="ts">
+import { TOOLTIP_SIDE_OFFSET } from '@southneuhof/loom-m3-core/contracts'
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { TooltipContent as Content } from '@ui-sdk/vue/tooltip'
 import { computed, inject } from 'vue'
@@ -41,7 +42,7 @@ const padding = computed(() => {
     :data-state="tooltip?.state.value"
     :side="side ?? content?.side ?? 'top'"
     :align="align ?? content?.align"
-    :side-offset="sideOffset ?? content?.sideOffset ?? 6"
+    :side-offset="sideOffset ?? content?.sideOffset ?? TOOLTIP_SIDE_OFFSET"
     :align-offset="alignOffset ?? content?.alignOffset"
     :collision-padding="padding"
     :arrow-padding="arrowPadding ?? content?.arrowPadding"

@@ -11,6 +11,7 @@ export interface LinearProgressProps {
 </script>
 
 <script setup lang="ts">
+import { linearWave } from '@southneuhof/loom-m3-core/icons'
 import { computed, useId } from 'vue'
 import { progress } from '@southneuhof/loom-m3-core'
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
@@ -43,8 +44,8 @@ const waveId = useId()
     <div data-slot="linear-progress-indicator" :data-state="geometry.state" :data-value="geometry.value ?? undefined" :data-max="geometry.maximum">
       <svg v-if="wavy" data-slot="linear-progress-wave" aria-hidden="true">
         <defs>
-          <pattern :id="waveId" width="24" height="10" patternUnits="userSpaceOnUse">
-            <path d="M0 5C4 1 8 1 12 5S20 9 24 5" fill="none" stroke="currentColor" stroke-width="3" />
+          <pattern :id="waveId" v-bind="linearWave.pattern">
+            <path v-bind="linearWave.path" />
           </pattern>
         </defs>
         <rect width="100%" height="100%" :fill="`url(#${waveId})`" />

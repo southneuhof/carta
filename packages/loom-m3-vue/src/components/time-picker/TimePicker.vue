@@ -39,6 +39,7 @@ export function normalizeTime(value: string | undefined) {
 </script>
 
 <script setup lang="ts">
+import { timePickerMode } from '@southneuhof/loom-m3-core/icons'
 import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue'
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { Button as SdkButton } from '@ui-sdk/vue/button'
@@ -312,11 +313,11 @@ useRipple()
         v-bind="toggleAttrs"
         @click="toggleMode"
       >
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" :data-mode="mode" :data-visual-mode="visualMode">
-          <path data-time-icon="keyboard" d="M3 5h18v14H3zM7 9h.01M11 9h.01M15 9h.01M19 9h.01M7 12h.01M11 12h.01M15 12h.01M19 12h.01M8 16h8" />
-          <path data-time-icon="dial" d="M12 7v5l3 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0" />
-          <path data-time-icon="scroll" d="M6 8l3-3 3 3M9 5v14m3-3 3 3 3-3m-3 3V5" />
+        <svg v-bind="timePickerMode.svg" width="24" height="24"
+          aria-hidden="true" :data-mode="mode" :data-visual-mode="visualMode">
+          <path data-time-icon="keyboard" v-bind="timePickerMode.paths.keyboard" />
+          <path data-time-icon="dial" v-bind="timePickerMode.paths.dial" />
+          <path data-time-icon="scroll" v-bind="timePickerMode.paths.scroll" />
         </svg>
       </IconButton>
       <slot name="actions" />
