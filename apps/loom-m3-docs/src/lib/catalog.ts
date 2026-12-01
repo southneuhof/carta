@@ -81,8 +81,8 @@ const renderers: Record<ImplementationId, (name: string) => ImplementationDetail
     const position = (part: string) => order.get(part.toLowerCase()) ?? order.size
     const dependencies = registryDependencies(name)
     const installItems = new Set([name])
-    const code = source.replace(/@southneuhof\/loom-m3-vue\/(components\/[^'"\n]+\/index)/gu, (importPath, componentPath: string) => {
-      const entry = barrels.get(`src/${componentPath}.ts`)
+    const code = source.replace(/@southneuhof\/loom-m3-vue\/(components\/[^/'"\n]+)(?:\/index)?(?=['"])/gu, (importPath, componentPath: string) => {
+      const entry = barrels.get(`src/${componentPath}/index.ts`)
       if (!entry) throw new Error(`Registry entry missing for ${importPath} in ${name}`)
       if (!dependencies.has(entry.item)) installItems.add(entry.item)
       return entry.target.replace(/^src\//u, '@/').replace(/\/index\.ts$/u, '')

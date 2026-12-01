@@ -19,4 +19,17 @@ Set custom color roles after the theme import. Set the corresponding `on-*` role
 
 ## Motion
 
-Loom M3 uses shared motion tokens for its animations. Components respond to the browser's reduced motion preference.
+Vue, React, and Astro use the motion rules in Loom M3 Core. The component pattern determines which motion rules apply.
+
+| Component | Motion |
+| --- | --- |
+| [Accordion](/components/accordion/) | The panel expands or collapses as the trigger corners and chevron change. These changes use the same spring timing. |
+| [Menu](/components/menu/) and related popups | The menu reveals from its anchor edge as its items move in from the opposite direction. The surface retracts on close. Context menus, select menus, combobox lists, popovers, and docked date pickers use the same pattern. |
+| [Dialogs](/components/dialog/) and [sheets](/components/sheet/) | Dialogs and sheets animate their surfaces and scrims on open and close. Modal date and time pickers use dialog motion. |
+| [Search View](/components/search-view/) | Docked results use the menu reveal. Full-screen search uses the dialog transition. |
+| [Tooltip](/components/tooltip/) | Plain and rich tooltips scale between 80% and 100% and fade on open and close. Scale uses the fast spatial spring curve. Opacity uses the fast effects spring curve. |
+| [Wavy circular progress](/components/progress/) | An indeterminate arc grows and shrinks as it moves clockwise. A six-second cycle includes four eased quarter-turn pulses. |
+
+Loom M3 uses the CSS curves published for web implementations of the Expressive motion scheme. [Material 3 motion specs](https://m3.material.io/styles/motion/overview/specs)
+
+Components respond to the browser's reduced motion preference. For example, tooltips appear without a scale transition and wavy circular progress displays a static arc.

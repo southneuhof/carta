@@ -1,6 +1,6 @@
 export const componentDetailCopy: Partial<Record<string, { description: string; exampleTitle: string }>> = {
   accordion: {
-    description: 'Let users expand sections to read details in place.',
+    description: 'Let users expand sections to read details in place. The panel, trigger corners, and chevron move together.',
     exampleTitle: 'Expand a settings section',
   },
   'app-bar': {
@@ -40,7 +40,7 @@ export const componentDetailCopy: Partial<Record<string, { description: string; 
     exampleTitle: 'Open file actions with a right-click',
   },
   'date-picker': {
-    description: 'Let users choose a date or a date range with a calendar or keyboard input.',
+    description: 'Let users choose a date, a date range, or a week. Use an inline calendar, a docked picker, or a dialog.',
     exampleTitle: 'Choose a date or date range',
   },
   dialog: {
@@ -68,7 +68,7 @@ export const componentDetailCopy: Partial<Record<string, { description: string; 
     exampleTitle: 'One, two, and three lines of content',
   },
   'loading-indicator': {
-    description: 'Show that work is in progress when its duration is unknown.',
+    description: 'Show an activity with an unknown duration. Shapes change in place. Use the contained variant to add a circular background.',
     exampleTitle: 'Contained and uncontained indicators',
   },
   menu: {
@@ -88,7 +88,7 @@ export const componentDetailCopy: Partial<Record<string, { description: string; 
     exampleTitle: 'Open and close project details',
   },
   progress: {
-    description: 'Show how much of a task is complete, or indicate that a task is still running.',
+    description: 'Show how much of a task is complete, or indicate that a task is still running. Linear and circular indicators have flat and wavy variants.',
     exampleTitle: 'Linear and circular progress',
   },
   'radio-group': {
@@ -100,7 +100,7 @@ export const componentDetailCopy: Partial<Record<string, { description: string; 
     exampleTitle: 'Submit and clear a query',
   },
   'search-view': {
-    description: 'Open a search field and show results in a docked or full-screen view.',
+    description: 'Show matches below an editable field in docked search. Full-screen search opens the field and results in a dialog.',
     exampleTitle: 'Find trails in a docked or full-screen view',
   },
   select: {
@@ -144,7 +144,7 @@ export const componentDetailCopy: Partial<Record<string, { description: string; 
     exampleTitle: 'A character limit and a field that grows',
   },
   'time-picker': {
-    description: 'Let users choose a time with a dial, numeric fields, or scroll controls.',
+    description: 'Let users choose a time with a dial, numeric fields, or scroll controls. Open the picker in a dialog to confirm or cancel a draft time.',
     exampleTitle: 'Dial, numeric, and scroll input',
   },
   toolbar: {
@@ -152,7 +152,7 @@ export const componentDetailCopy: Partial<Record<string, { description: string; 
     exampleTitle: 'Floating and docked actions',
   },
   tooltip: {
-    description: 'Explain a control when users hover over it or move focus to it.',
+    description: 'Explain a control when users hover over it or move focus to it. Plain and rich tooltips scale and fade on open and close.',
     exampleTitle: 'Plain and rich tooltips',
   },
 }

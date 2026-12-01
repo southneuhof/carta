@@ -1,9 +1,19 @@
 # Loom M3 React
 
-Loom M3 React uses React 19, the shared Loom M3 styles, and the UI SDK browser controllers. Import the styles once at your application entry.
+Loom M3 React uses React 19.1 or later in the React 19 series. Loom M3 Core provides its styles and motion. Interactive components register the UI SDK custom elements and browser bindings they use.
+
+Declare the layer order and import Core in your app stylesheet. Import that stylesheet once at your app entry.
+
+```css
+@layer ui-sdk, theme, base, components, utilities;
+@import "@southneuhof/loom-m3-core/styles/core.css";
+```
+
+Use `@southneuhof/loom-m3-core/styles/tailwind.css` in place of `core.css` if your app uses Tailwind CSS v4.
+
+Import components by name from [the package entry](src/index.ts).
 
 ```tsx
-import '@southneuhof/loom-m3-core/styles/core.css'
 import { Button } from '@southneuhof/loom-m3-react'
 
 export function SaveButton({ onSave }: { onSave: () => void }) {

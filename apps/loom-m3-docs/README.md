@@ -31,8 +31,14 @@ The authored motifs begin with a morph between their compact and rest outlines. 
 
 Open `/?motion=merge` on the dev server to inspect two shapes joining and separating. Adjust the positions, radii, or blend distance in `src/lib/motion-studies.ts`.
 
+## Update component documentation
+
+Update the installation and theming guides in `src/content/docs/`. Edit component summaries and example titles in `src/lib/component-detail-copy.ts`.
+
+The live examples and API tables use the Vue implementation. Edit examples in the Vue workbench and keep each demo filename equal to its registry item name. Import components from the component index files so the docs can show the equivalent paths for a registry install.
+
+Run `pnpm --filter @southneuhof/loom-m3-vue catalog:generate` after changing Vue component props or slots. The docs build regenerates its API data from the same source.
+
 ## Add an implementation
 
 Register the implementation and its component entries in `src/lib/component-index.ts`. Use the same item name for each implementation of a component. Add a matching renderer in `src/lib/catalog.ts` with a preview, source example, install command, and API reference. Each preview can load its framework. Astro renders the page and its controls.
-
-The Vue implementation uses the demo files in `apps/loom-m3-workbench/src/demos`. Keep each demo filename equal to its registry item name. Use the registry component barrels in each demo. The docs use their registry targets to show imports for the installed files in the code disclosure.
