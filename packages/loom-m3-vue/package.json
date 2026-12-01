@@ -46,6 +46,7 @@
   },
   "files": [
     "CATALOG.md",
+    "LICENSE",
     "registry.json",
     "src/components",
     "src/index.ts",

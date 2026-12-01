@@ -2,9 +2,9 @@
 import {
   Accordion, AccordionContent, AccordionItem, AccordionTrigger,
   Button, Checkbox, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, IconButton,
-  DialogHeader, DialogTitle, DialogTrigger, Menu, MenuContent, MenuGroup, MenuItem,
-  MenuLabel, MenuSeparator, MenuTrigger, Popover, PopoverContent, PopoverTrigger,
-  RadioGroup, RadioGroupItem, Select, SelectContent, SelectItem, SelectTrigger,
+  DialogHeader, DialogTitle, DialogTrigger, Menu, MenuCheckboxItem, MenuContent, MenuGroup, MenuItem,
+  MenuLabel, MenuRadioGroup, MenuRadioItem, MenuSeparator, MenuTrigger, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger,
+  RadioGroup, RadioGroupItem, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue,
   Switch, Tabs, TabsContent, TabsList, TabsTrigger, Tooltip, TooltipContent, TooltipTrigger,
 } from '@southneuhof/loom-m3-astro'
 import '../fixture.css'
@@ -28,14 +28,26 @@ import '../fixture.css'
             <MenuSeparator />
             <MenuItem value="archive">Archive</MenuItem>
           </MenuGroup>
+          <MenuCheckboxItem closeOnSelect={false}>Show preview</MenuCheckboxItem>
+          <MenuCheckboxItem closeOnSelect={false}>Show comments</MenuCheckboxItem>
+          <MenuRadioGroup modelValue="list">
+            <MenuRadioItem value="list" closeOnSelect={false}>List view</MenuRadioItem>
+            <MenuRadioItem value="grid" closeOnSelect={false}>Grid view</MenuRadioItem>
+          </MenuRadioGroup>
         </MenuContent>
       </Menu>
 
-      <Select placeholder="Choose a plan">
-        <SelectTrigger aria-label="Plan" style="width: 224px" />
+      <Select>
+        <SelectTrigger aria-label="Plan" style="width: 224px">
+          <SelectValue slot="value" placeholder="Choose a plan" />
+        </SelectTrigger>
         <SelectContent>
-          <SelectItem value="basic">Basic</SelectItem>
-          <SelectItem value="plus">Plus</SelectItem>
+          <SelectGroup>
+            <SelectLabel>Individual plans</SelectLabel>
+            <SelectItem value="basic">Basic</SelectItem>
+            <SelectSeparator />
+            <SelectItem value="plus">Plus</SelectItem>
+          </SelectGroup>
         </SelectContent>
       </Select>
 
@@ -79,7 +91,11 @@ import '../fixture.css'
 
       <Popover>
         <PopoverTrigger>More information</PopoverTrigger>
-        <PopoverContent>Shipping is included.</PopoverContent>
+        <PopoverAnchor id="shipping-anchor" style="margin-inline-start: 80px">Shipping information</PopoverAnchor>
+        <PopoverContent anchor="#shipping-anchor" side="bottom" align="start">
+          Shipping is included.
+          <PopoverClose>Close information</PopoverClose>
+        </PopoverContent>
       </Popover>
 
       <Tooltip delay={0}>

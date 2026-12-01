@@ -1,6 +1,6 @@
 ---
 import '../fixture.css'
-import { Button, ButtonGroup, ButtonGroupItem, Checkbox, RadioGroup, RadioGroupItem, Switch, Chip, TextField, Menu, MenuTrigger, MenuContent, MenuSub, MenuSubTrigger, MenuSubContent, MenuItem, NavigationRail } from '@southneuhof/loom-m3-astro'
+import { Button, ButtonGroup, ButtonGroupItem, Checkbox, RadioGroup, RadioGroupItem, Switch, Chip, TextField, Menu, MenuTrigger, MenuContent, MenuSub, MenuSubTrigger, MenuSubContent, MenuItem, NavigationRail, NavigationRailItem } from '@southneuhof/loom-m3-astro'
 import IconButton from '@southneuhof/loom-m3-astro/components/IconButton.astro'
 ---
 <!doctype html>
@@ -34,7 +34,12 @@ import IconButton from '@southneuhof/loom-m3-astro/components/IconButton.astro'
 </Menu>
 <NavigationRail id="workspace-rail" ariaLabel="Workspace">
   <IconButton slot="header" ariaLabel="Expand workspace" aria-expanded="false" aria-controls="workspace-rail">☰</IconButton>
-  <a data-slot="navigation-rail-item" href="#home">Home</a>
+  <NavigationRailItem href="#home" active>
+    <span slot="icon">⌂</span>
+    <span slot="badge">2</span>
+    Home
+  </NavigationRailItem>
+  <NavigationRailItem disabled>Unavailable</NavigationRailItem>
 </NavigationRail>
 <form action="/client-gaps/" method="get">
   <ButtonGroup type="single" aria-label="Submission actions">

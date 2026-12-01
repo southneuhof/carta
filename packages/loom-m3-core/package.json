@@ -70,6 +70,14 @@
       "types": "./dist/dom/circular-progress.d.ts",
       "default": "./dist/dom/circular-progress.js"
     },
+    "./dom/context-menu": {
+      "types": "./dist/dom/context-menu.d.ts",
+      "default": "./dist/dom/context-menu.js"
+    },
+    "./dom/date-picker-keyboard": {
+      "types": "./dist/dom/date-picker-keyboard.d.ts",
+      "default": "./dist/dom/date-picker-keyboard.js"
+    },
     "./dom/menu-motion": {
       "types": "./dist/dom/menu-motion.d.ts",
       "default": "./dist/dom/menu-motion.js"

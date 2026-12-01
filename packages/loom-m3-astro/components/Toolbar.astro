@@ -6,22 +6,26 @@ interface Props extends HTMLAttributes<'div'> {
   variant?: ToolbarVariant
   color?: ToolbarColor
   orientation?: Orientation
+  loop?: boolean
 }
 
-const { variant = 'floating', color = 'standard', orientation = 'horizontal', ...attributes } = Astro.props
+const { variant = 'floating', color = 'standard', orientation = 'horizontal', loop = true, ...attributes } = Astro.props
 ---
 {(() => {
   const toolbar = (
-    <div
-      role="group"
+    <ui-toolbar
       {...attributes}
+      role="toolbar"
+      aria-orientation={orientation}
+      {orientation}
+      loop={String(loop)}
       data-slot="toolbar"
       data-variant={variant}
       data-color={color}
       data-orientation={orientation}
     >
       <slot />
-    </div>
+    </ui-toolbar>
   )
 
   return Astro.slots.has('action') ? (
@@ -33,5 +37,5 @@ const { variant = 'floating', color = 'standard', orientation = 'horizontal', ..
 })()}
 
 <script>
-  import './ripple'
+  import '@ui-sdk/web/toolbar'
 </script>

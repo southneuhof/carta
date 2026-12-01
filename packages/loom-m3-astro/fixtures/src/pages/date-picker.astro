@@ -8,13 +8,13 @@ import { DatePicker, DateRangePicker } from '@southneuhof/loom-m3-astro'
   <body><main>
 <form id="dates">
   <DatePicker name="date" label="Appointment" modelValue="2026-10-16" minValue="2026-10-10" mode="docked" />
-  <DateRangePicker label="Docked date range" modelValue={['2026-11-12', '2026-11-18']} mode="docked" />
+  <DateRangePicker modelValue={['2026-11-12', '2026-11-18']} mode="docked" />
   <DateRangePicker name="travel" label="Travel" modelValue={['2026-10-12', '2026-10-16']} mode="inline" />
   <DateRangePicker name="week" label="Work week" unit="week" locale="en-GB" modelValue={['2026-10-12', '2026-10-18']} />
   <DatePicker name="meeting" label="Meeting" modelValue="2026-10-16" mode="modal" />
   <DatePicker name="deadline" label="Deadline" modelValue="2026-10-16" minValue="2026-10-10" maxValue="2026-10-24" mode="modal-input" required />
   <DateRangePicker name="visit" label="Visit" modelValue={['2026-10-12', '2026-10-16']} mode="modal-input" />
-  <DatePicker disabled label="Disabled date" />
+  <DatePicker disabled />
 </form>
   </main></body>
 </html>

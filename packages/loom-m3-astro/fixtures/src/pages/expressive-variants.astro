@@ -1,7 +1,8 @@
 ---
 import '../fixture.css'
 import {
-  Button, CircularProgress, Fab, ListItem, NavigationBar, NavigationRail, Tabs, TabsContent, TabsList, TabsTrigger, Toolbar,
+  Button, CircularProgress, Fab, ListItem, NavigationBar, NavigationBarItem, NavigationRail, NavigationRailItem,
+  Tabs, TabsContent, TabsList, TabsTrigger, Toolbar, ToolbarButton,
 } from '@southneuhof/loom-m3-astro'
 
 const tabs = ['Overview', 'Catalog', 'New releases', 'Course reserves', 'Interlibrary loans', 'Account']
@@ -30,18 +31,19 @@ const tabs = ['Overview', 'Catalog', 'New releases', 'Course reserves', 'Interli
         <ListItem variant="segmented">Reading history</ListItem>
       </ul>
       <NavigationBar ariaLabel="Library sections" itemLayout="horizontal-medium" style="width: 100%">
-        <a href="#catalog" data-slot="navigation-bar-item" aria-current="page">
-          <span data-slot="navigation-bar-item-indicator" aria-hidden="true">◫</span>
-          <span data-slot="navigation-bar-item-label">Catalog</span>
-        </a>
+        <NavigationBarItem href="#catalog" active>
+          <span slot="icon">□</span>
+          <span slot="active-icon">◫</span>
+          Catalog
+        </NavigationBarItem>
       </NavigationBar>
       <NavigationRail ariaLabel="Library navigation" modal>
         <Button slot="trigger">Open library navigation</Button>
         <button slot="header" type="button" data-slot="navigation-rail-toggle">Close library navigation</button>
-        <a href="#catalog" data-slot="navigation-rail-item">
-          <span data-slot="navigation-rail-item-indicator" aria-hidden="true">◫</span>
-          <span data-slot="navigation-rail-item-label">Catalog</span>
-        </a>
+        <NavigationRailItem href="#catalog">
+          <span slot="icon">◫</span>
+          Catalog
+        </NavigationRailItem>
       </NavigationRail>
       <Button>Outside the navigation</Button>
       <Tabs defaultValue="Overview" style="width: 280px; max-width: 100%">
@@ -51,11 +53,13 @@ const tabs = ['Overview', 'Catalog', 'New releases', 'Course reserves', 'Interli
         {tabs.map(tab => <TabsContent value={tab}>{tab} details</TabsContent>)}
       </Tabs>
       <Toolbar aria-label="Formatting">
-        <Button>Bold</Button>
+        <ToolbarButton>Bold</ToolbarButton>
+        <ToolbarButton>Italic</ToolbarButton>
         <Fab slot="action" ariaLabel="Add a note">+</Fab>
       </Toolbar>
-      <Toolbar aria-label="Editing" orientation="vertical">
-        <Button>Undo</Button>
+      <Toolbar aria-label="Editing" orientation="vertical" loop={false}>
+        <ToolbarButton>Undo</ToolbarButton>
+        <ToolbarButton>Redo</ToolbarButton>
         <Fab slot="action" ariaLabel="Add a revision">+</Fab>
       </Toolbar>
     </main>

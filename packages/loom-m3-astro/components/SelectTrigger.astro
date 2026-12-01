@@ -3,6 +3,7 @@ import { resolveFieldState } from '@southneuhof/loom-m3-core/contracts'
 import { chevronDown } from '@southneuhof/loom-m3-core/icons'
 import type { HTMLAttributes } from 'astro/types'
 import type { FieldVariant } from '@southneuhof/loom-m3-core/types'
+import SelectValue from './SelectValue.astro'
 
 interface Props extends HTMLAttributes<'button'> {
   variant?: FieldVariant
@@ -25,7 +26,7 @@ const { supporting, ariaInvalid: invalid, describedBy, floated } = resolveFieldS
 <ui-select-trigger>
   <button {...attributes} type="button" data-slot="select-trigger" data-variant={variant} aria-invalid={invalid} aria-describedby={describedBy}
     data-floated={floated ? '' : undefined}>
-    <ui-select-value data-slot="select-value" placeholder={placeholder}></ui-select-value>
+    <slot name="value"><SelectValue {placeholder} /></slot>
     <span data-slot="select-trigger-icon" aria-hidden="true">
       <slot name="trailing"><svg {...chevronDown.svg} width="24" height="24"><path {...chevronDown.path} /></svg></slot>
     </span>

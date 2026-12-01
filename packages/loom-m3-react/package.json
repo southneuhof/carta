@@ -10,7 +10,7 @@
     "./components/_internal/*": null,
     "./components/*": "./src/components/*.tsx"
   },
-  "files": ["src"],
+  "files": ["LICENSE", "src"],
   "dependencies": {
     "@southneuhof/loom-m3-core": "workspace:*",
     "@ui-sdk/core": "0.1.0-beta.19",

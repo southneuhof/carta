@@ -1,0 +1,39 @@
+---
+import { resolveActionAttributes } from '@southneuhof/loom-m3-core/contracts'
+import type { ActionAttributes } from './action-attributes'
+
+interface Props extends ActionAttributes {
+  as?: 'button' | 'a'
+  active?: boolean
+}
+
+const { active, as, href, disabled, type, role, 'aria-disabled': ariaDisabled, 'aria-current': ariaCurrent, ...attributes } = Astro.props
+const { tag: Tag, attributes: action } = resolveActionAttributes({ as, href, disabled, type, role, ariaDisabled })
+---
+<Tag {...attributes} {...action} data-slot="navigation-rail-item" data-active={active ? '' : undefined}
+  aria-current={active ? 'page' : ariaCurrent}>
+  <span data-slot="navigation-rail-item-indicator" aria-hidden="true">
+    {active && Astro.slots.has('active-icon') ? <slot name="active-icon" /> : <slot name="icon" />}
+  </span>
+  <span data-slot="navigation-rail-item-label"><slot /></span>
+  {Astro.slots.has('badge') && <span data-slot="navigation-rail-item-badge" aria-hidden="true"><slot name="badge" /></span>}
+</Tag>
+
+<style>
+  @layer components {
+    :where([data-slot="navigation-rail-item"]) {
+      position: relative;
+    }
+
+    :global(:where([data-slot="navigation-rail"]:not([data-expanded]:not([data-expanded="false"]))))
+      :where([data-slot="navigation-rail-item"]:not([data-expanded]:not([data-expanded="false"])) [data-slot="navigation-rail-item-badge"]) {
+      position: absolute;
+      inset-block-start: calc(50% - 30px);
+      inset-inline-start: calc(50% + 8px);
+    }
+  }
+</style>
+
+<script>
+  import './ripple'
+</script>

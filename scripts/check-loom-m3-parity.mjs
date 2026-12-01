@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { parseArgs } from 'node:util'
@@ -8,6 +9,7 @@ const { values } = parseArgs({
     root: { type: 'string' },
   },
 })
+const ASTRO_EXCLUDED_EXPORTS = ['TooltipProvider']
 const root = resolve(values.root ?? resolve(import.meta.dirname, '..'))
 const manifestPath = values.manifest ?? resolve(root, 'packages/loom-m3-core/m3-manifest.json')
 const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
@@ -28,6 +30,28 @@ function readSource(file) {
     }
   }
   return sources.get(file)
+}
+
+function checkComponentExports() {
+  const vueEntry = readSource('packages/loom-m3-vue/src/index.ts')
+  const vue = [...vueEntry.matchAll(/^export \* from '\.\/components\/([^']+)'/gm)]
+    .flatMap(([, family]) => Array.from(
+      readSource(`packages/loom-m3-vue/src/components/${family}/index.ts`).matchAll(/^export \{ default as (\w+) \} from /gm),
+      ([, name]) => name,
+    )).sort()
+  const react = Array.from(
+    readSource('packages/loom-m3-react/src/index.ts').matchAll(/^export \{ ([^}]+) \} from '\.\/components\//gm),
+    ([, list]) => list.split(', ').filter(name => !name.startsWith('type ')),
+  ).flat().sort()
+  const astro = Array.from(
+    readSource('packages/loom-m3-astro/index.ts').matchAll(/^export \{ default as (\w+) \} from /gm),
+    ([, name]) => name,
+  ).sort()
+  assert.equal(vue.length, 121, 'Vue component export count')
+  assert.deepEqual(react, vue, 'React component exports must match Vue')
+  for (const name of ASTRO_EXCLUDED_EXPORTS) assert.ok(vue.includes(name), `Unknown framework-only export ${name}`)
+  assert.deepEqual(astro, vue.filter(name => !ASTRO_EXCLUDED_EXPORTS.includes(name)), 'Astro component exports must match Vue except framework-only exports')
+  console.log(`Component exports: ${vue.length} Vue, ${react.length} React, ${astro.length} Astro.`)
 }
 
 const rippleFile = 'packages/loom-m3-core/src/dom/ripple.ts'
@@ -79,4 +103,7 @@ for (const [target, files] of missingByPackage) {
   process.exitCode = 1
 }
 
-if (!process.exitCode) console.log('Loom M3 parity check passed.')
+if (!process.exitCode) {
+  if (!values.manifest) checkComponentExports()
+  console.log(`Loom M3 parity check passed for ${variantIds.size} variants.`)
+}

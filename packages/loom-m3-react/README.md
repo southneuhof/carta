@@ -1,6 +1,6 @@
 # Loom M3 React
 
-Loom M3 React uses React 19.1 or later in the React 19 series. Loom M3 Core provides its styles and motion. Interactive components register the UI SDK custom elements and browser bindings they use.
+Loom M3 React uses React 19.1 or later in the React 19 series. Loom M3 Core provides its styles, motion, and shared helpers. Interactive components use React primitives from `@ui-sdk/react`.
 
 Declare the layer order and import Core in your app stylesheet. Import that stylesheet once at your app entry.
 

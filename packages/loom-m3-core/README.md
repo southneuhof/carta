@@ -1,6 +1,6 @@
 # Loom M3 Core
 
-Loom M3 Core provides the tokens, component CSS, and motion for the Vue, React, and Astro packages. It also provides shared value calculations and browser behavior.
+Loom M3 Core provides tokens, component CSS, motion, value calculations, and DOM helpers. Its JavaScript entry points are safe to import on the server. Core uses framework-free primitives from `@ui-sdk/core`.
 
 ## Package paths
 
@@ -9,11 +9,13 @@ Loom M3 Core provides the tokens, component CSS, and motion for the Vue, React, 
 | `@southneuhof/loom-m3-core` | Shared types and helpers that adapters can use during server rendering. Invoke DOM helpers in the browser. |
 | `@southneuhof/loom-m3-core/styles/core.css` | The base theme, component styles, motion, and ripple. |
 | `@southneuhof/loom-m3-core/styles/tailwind.css` | Core styles and Material color utilities for Tailwind CSS v4. |
+| `@southneuhof/loom-m3-core/icons`, `/math/slider`, `/contracts` | Shared icon paths, slider geometry, and component defaults. |
+| `@southneuhof/loom-m3-core/date-picker`, `/time-picker` | Date and time calculations. |
 | `@southneuhof/loom-m3-core/shapes` | Normalized SVG paths and morphs for all 35 Material 3 Expressive shapes. |
-| `@southneuhof/loom-m3-core/dom/*` | Browser helpers shared across adapters, such as ripple and circular progress. |
+| `@southneuhof/loom-m3-core/dom/*` | Browser helpers shared across adapters, including `/dom/context-menu` and `/dom/date-picker-keyboard`. |
 | `@southneuhof/loom-m3-core/tailwind` | `twCn` and `cn` merge conflicting Tailwind utilities. Install the optional `tailwind-merge` peer to use this path. |
 
-Put styles and motion shared by all adapters in Core. Use `@southneuhof/loom-m3-web/styles.css` for custom-element styles. Import Web behavior from its feature path, such as `@southneuhof/loom-m3-web/time-picker`, and call the exported `define*()` or `install*()` function in the browser. Each adapter owns its props, slots or children, and lifecycle hooks.
+The Vue adapter uses Core and `@ui-sdk/vue`. The React adapter uses Core and `@ui-sdk/react`. The Astro adapter uses Core, Loom M3 Web, and `@ui-sdk/web`. Loom M3 Web provides styles and browser bindings for custom elements.
 
 The root `cn` helper joins class values in order. It preserves conflicting utilities.
 
@@ -23,7 +25,7 @@ Run `pnpm --filter '@southneuhof/loom-m3-web...' build` before running package c
 
 ## Verify adapter coverage
 
-Run `pnpm check:loom-m3-parity` from the repository root to check the entries in [the Loom M3 manifest](m3-manifest.json). Run `pnpm check:loom-m3-react-parity` to check the React exports and server-rendered examples.
+Run `pnpm check:loom-m3-parity` from the repository root to check the adapter exports and the entries in the Loom M3 manifest. Run `pnpm check:loom-m3-react-parity` to check the React server-rendered examples.
 
 ## Ripple attribution
 

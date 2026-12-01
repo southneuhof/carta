@@ -24,6 +24,6 @@ interface Props extends HTMLAttributes<'div'> {
 ---
 <DatePickerControl {...Astro.props} selection="date">
   <Fragment slot="calendar-icon"><slot name="calendar-icon"><CalendarIcon /></slot></Fragment>
-  <Fragment slot="prev-icon"><slot name="prev-icon">‹</slot></Fragment>
-  <Fragment slot="next-icon"><slot name="next-icon">›</slot></Fragment>
+  <slot name="prev-icon" slot="prev-icon"><span data-date-chevron="previous" aria-hidden="true"></span></slot>
+  <slot name="next-icon" slot="next-icon"><span data-date-chevron="next" aria-hidden="true"></span></slot>
 </DatePickerControl>

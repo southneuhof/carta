@@ -1,0 +1,10 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+interface Props extends HTMLAttributes<'div'> {
+  modelValue?: string
+}
+
+const { modelValue, ...attributes } = Astro.props
+---
+<ui-menu-radio-group {...attributes} data-slot="menu-radio-group" default-value={modelValue}><slot /></ui-menu-radio-group>

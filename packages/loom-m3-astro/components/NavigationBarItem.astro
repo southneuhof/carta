@@ -1,0 +1,24 @@
+---
+import { resolveActionAttributes } from '@southneuhof/loom-m3-core/contracts'
+import type { ActionAttributes } from './action-attributes'
+
+interface Props extends ActionAttributes {
+  as?: 'button' | 'a'
+  active?: boolean
+}
+
+const { active, as, href, disabled, type, role, 'aria-disabled': ariaDisabled, 'aria-current': ariaCurrent, ...attributes } = Astro.props
+const { tag: Tag, attributes: action } = resolveActionAttributes({ as, href, disabled, type, role, ariaDisabled })
+---
+<Tag {...attributes} {...action} data-slot="navigation-bar-item" data-active={active ? '' : undefined}
+  aria-current={active ? 'page' : ariaCurrent}>
+  <span data-slot="navigation-bar-item-indicator" aria-hidden="true">
+    {active && Astro.slots.has('active-icon') ? <slot name="active-icon" /> : <slot name="icon" />}
+    {Astro.slots.has('badge') && <span data-slot="navigation-bar-item-badge"><slot name="badge" /></span>}
+  </span>
+  <span data-slot="navigation-bar-item-label"><slot /></span>
+</Tag>
+
+<script>
+  import './ripple'
+</script>

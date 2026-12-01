@@ -1,0 +1,14 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+type Props = HTMLAttributes<'button'>
+
+const { disabled, type = 'button', ...attributes } = Astro.props
+---
+<ui-toolbar-button disabled={disabled} focusable-when-disabled="false">
+  <button {...attributes} {type} {disabled} data-slot="toolbar-button"><slot /></button>
+</ui-toolbar-button>
+
+<script>
+  import './ripple'
+</script>

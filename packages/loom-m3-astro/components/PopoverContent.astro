@@ -5,6 +5,7 @@ import type { HTMLAttributes } from 'astro/types'
 import type { Alignment, Side } from '@southneuhof/loom-m3-core/types'
 
 interface Props extends HTMLAttributes<'div'> {
+  anchor?: string
   side?: Side
   align?: Alignment
   sideOffset?: number

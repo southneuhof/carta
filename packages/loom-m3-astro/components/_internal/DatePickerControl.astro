@@ -2,7 +2,7 @@
 import { resolveFieldState } from '@southneuhof/loom-m3-core/contracts'
 import { edit } from '@southneuhof/loom-m3-core/icons'
 import type { ComponentProps } from 'astro/types'
-import { dateFieldValue, requiresDatePickerConfirmation, type DatePickerValue, type DateSelection } from '@southneuhof/loom-m3-core'
+import { dateFieldValue, datePickerFieldDefaults, requiresDatePickerConfirmation, type DatePickerValue, type DateSelection } from '@southneuhof/loom-m3-core'
 import DatePicker from '../DatePicker.astro'
 import DatePickerCalendar from './DatePickerCalendar.astro'
 import CalendarIcon from './CalendarIcon.astro'
@@ -22,12 +22,15 @@ interface Props extends Omit<ComponentProps<typeof DatePicker>, 'modelValue'> {
 }
 
 const {
-  modelValue, selection, mode = 'inline', label = selection === 'date' ? 'Date' : 'Date range',
-  placeholder = selection === 'date' ? 'YYYY-MM-DD' : 'YYYY-MM-DD – YYYY-MM-DD',
+  modelValue, selection, mode = 'inline', label: labelProp, placeholder: placeholderProp,
   displayValue, minValue, maxValue, locale = 'en-US', disabled, error, supportingText, errorText,
   name, required, id = `m3-date-${crypto.randomUUID()}`, confirmDocked, 'aria-describedby': ariaDescribedBy, 'aria-invalid': ariaInvalid,
   ...attributes
 } = Astro.props
+const defaults = datePickerFieldDefaults(selection)
+const label = labelProp ?? defaults.label
+const placeholder = placeholderProp ?? defaults.placeholder
+const triggerLabel = labelProp ? `Choose ${labelProp.toLowerCase()}` : label
 const range = selection !== 'date'
 const values = Array.isArray(modelValue) ? modelValue : range ? [modelValue, undefined] : [modelValue]
 const popupId = `${id}-calendar`
@@ -64,7 +67,7 @@ const draftValues = selection === 'week' ? values.slice(0, 1) : values
         <TextField {id} {label} {placeholder} value={display} {disabled} aria-required={required || undefined} error={invalid}
           aria-describedby={description} autocomplete="off" data-date-entry>
           <ui-popover-trigger slot="trailing" {disabled}>
-            <IconButton size="xs" {disabled} aria-label={`Choose ${label.toLowerCase()}`} data-date-trigger>
+            <IconButton size="xs" {disabled} aria-label={triggerLabel} data-date-trigger>
               <slot name="calendar-icon"><CalendarIcon /></slot>
             </IconButton>
           </ui-popover-trigger>
@@ -74,7 +77,7 @@ const draftValues = selection === 'week' ? values.slice(0, 1) : values
     {modal && (
       <ui-dialog-trigger {disabled}>
         <button {id} type="button" data-slot="date-picker-trigger" data-m3-action="date-picker-trigger" data-date-trigger {disabled}
-          aria-label={`Choose ${label.toLowerCase()}`} aria-invalid={fieldInvalid} aria-describedby={description}>
+          aria-label={triggerLabel} aria-invalid={fieldInvalid} aria-describedby={description}>
           {label && <span data-slot="date-picker-label">{label}</span>}
           <span data-slot="date-picker-value" data-placeholder={display ? undefined : ''}>{display || placeholder}</span>
           <slot name="calendar-icon"><CalendarIcon /></slot>
@@ -102,8 +105,8 @@ const draftValues = selection === 'week' ? values.slice(0, 1) : values
       <div data-date-calendar-panel hidden={typed}>
         <DatePickerCalendar {modelValue} min={minValue} max={maxValue} {locale} {disabled} {range}
           multiMonth={modal && selection === 'range'}>
-          <Fragment slot="prev-icon"><slot name="prev-icon">‹</slot></Fragment>
-          <Fragment slot="next-icon"><slot name="next-icon">›</slot></Fragment>
+          <slot name="prev-icon" slot="prev-icon" />
+          <slot name="next-icon" slot="next-icon" />
         </DatePickerCalendar>
       </div>
       {modal && (
