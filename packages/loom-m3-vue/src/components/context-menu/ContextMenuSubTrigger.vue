@@ -6,7 +6,6 @@ export interface ContextMenuSubTriggerProps {
   as?: string | Component
   asChild?: boolean
   disabled?: boolean
-  textValue?: string
   class?: ClassValue
 }
 </script>

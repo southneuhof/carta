@@ -21,6 +21,7 @@ import type { ChangeDetails } from '@ui-sdk/core'
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from '@ui-sdk/vue/dialog'
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from '@ui-sdk/vue/popover'
 import { computed, mergeProps, ref, useId, useSlots, useTemplateRef, watchPostEffect } from 'vue'
+import type { AriaAttributes } from 'vue'
 import Primitive from '../../lib/Primitive.vue'
 import FloatingSurface from '../../lib/FloatingSurface.vue'
 import { floatingHostAttrs } from '../../lib/floating'
@@ -97,7 +98,7 @@ useRipple()
         v-model="query"
         :placeholder="placeholder"
         :ariaLabel="ariaLabel"
-        :aria-controls="resultsId"
+        v-bind="{ 'aria-controls': resultsId } satisfies AriaAttributes"
         :clearable="clearable"
         :disabled="disabled"
         @submit="emit('submit', $event)"
@@ -135,9 +136,15 @@ useRipple()
       <template #render="{ props: bindings }">
         <Primitive
           :as="isDocked ? 'div' : 'template'"
-          v-bind="mergeProps(bindings, isDocked ? floatingHostAttrs($attrs) : $attrs, isDocked ? { onTransitionrun: animateMenuItems } : {})"
-          :aria-label="ariaLabel"
-          :aria-labelledby="typeof $attrs['aria-labelledby'] === 'string' ? $attrs['aria-labelledby'] : undefined"
+          v-bind="mergeProps(
+            bindings,
+            isDocked ? floatingHostAttrs($attrs) : $attrs,
+            isDocked ? { onTransitionrun: animateMenuItems } : {},
+            {
+              'aria-label': ariaLabel,
+              'aria-labelledby': typeof $attrs['aria-labelledby'] === 'string' ? $attrs['aria-labelledby'] : undefined,
+            } satisfies AriaAttributes,
+          )"
           :data-slot="isDocked ? 'popover-content' : undefined"
           :data-menu-shadow="isDocked ? '' : undefined"
           :data-search-view-frame="isDocked ? 'docked' : undefined"

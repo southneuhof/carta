@@ -6,7 +6,6 @@ export interface ComboboxContentProps extends FloatingPositionProps {
   layout?: MenuLayout
   vibrant?: boolean
   matchWidth?: boolean
-  position?: 'popper' | 'inline'
 }
 </script>
 
@@ -19,7 +18,7 @@ import FloatingSurface from '../../lib/FloatingSurface.vue'
 import { comboboxKey } from './context'
 
 defineOptions({ inheritAttrs: false })
-const props = withDefaults(defineProps<ComboboxContentProps>(), { layout: 'standard', position: 'popper' })
+const props = withDefaults(defineProps<ComboboxContentProps>(), { layout: 'standard' })
 const root = inject(comboboxKey)
 const setContent = useTriggerWidth(() => asHTMLElement(props.anchor) ?? root?.anchor.value ?? root?.input.value ?? null)
 </script>

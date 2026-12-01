@@ -9,7 +9,6 @@ export interface FloatingPositionProps {
   alignOffset?: number
   collisionPadding?: number
   arrowPadding?: number
-  avoidCollisions?: boolean
   forceMount?: boolean
   anchor?: Element | string | null
   class?: ClassValue
