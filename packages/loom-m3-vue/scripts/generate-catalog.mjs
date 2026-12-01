@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { globSync, readFileSync, writeFileSync } from 'node:fs'
-import { basename, join } from 'node:path'
+import { basename, dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 import { parse } from 'vue/compiler-sfc'
@@ -238,6 +238,16 @@ A question mark marks an optional model or prop.
 | --- | --- | --- | --- | --- | --- |
 `
 
+function exportedComponentPath(symbol) {
+  const declaration = symbol.declarations?.find(ts.isExportSpecifier)
+  if (!declaration || declaration.isTypeOnly) return
+
+  const { isTypeOnly, moduleSpecifier } = declaration.parent.parent
+  if (isTypeOnly || !moduleSpecifier || !ts.isStringLiteral(moduleSpecifier)) return
+
+  return relative(root, join(dirname(declaration.getSourceFile().fileName), moduleSpecifier.text))
+}
+
 const documented = new Set()
 const reference = groups.map((group) => {
   const entries = group.files.flatMap(({ path }) => {
@@ -246,7 +256,24 @@ const reference = groups.map((group) => {
     return [{ name: basename(path, '.vue'), path, ...describeComponent(path) }]
   })
   assert(entries.length, `${group.name} has no components`)
-  return { item: group.name, components: entries }
+
+  const publicNames = new Set()
+  for (const { path } of group.files.filter(({ path }) => path.endsWith('/index.ts'))) {
+    const source = program.getSourceFile(join(root, path))
+    const exports = checker.getExportsOfModule(checker.getSymbolAtLocation(source))
+    for (const symbol of exports) {
+      const name = symbol.getName()
+      if (publicNames.has(name)) continue
+      publicNames.add(name)
+      if (entries.some(entry => entry.name === name)) continue
+
+      const componentPath = exportedComponentPath(symbol)
+      if (components.has(componentPath)) {
+        entries.push({ name, path: componentPath, ...describeComponent(componentPath) })
+      }
+    }
+  }
+  return { item: group.name, components: entries, publicNames }
 })
 assert.deepEqual([...documented].sort(), files, 'The registry must cover every component')
 
@@ -257,15 +284,10 @@ const rows = reference.flatMap(({ item, components }) =>
 )
 const output = header + rows.join('\n') + '\n'
 if (process.argv.includes('--json')) {
-  const api = reference.map(({ item, components }, index) => {
-    const exports = groups[index].files
-      .filter(({ path }) => path.endsWith('/index.ts'))
-      .flatMap(({ path }) => {
-        const source = program.getSourceFile(join(root, path))
-        return checker.getExportsOfModule(checker.getSymbolAtLocation(source)).map(symbol => symbol.getName())
-      })
-    return { item, components: components.filter(({ name }) => exports.includes(name)) }
-  })
+  const api = reference.map(({ item, components, publicNames }) => ({
+    item,
+    components: components.filter(({ name }) => publicNames.has(name)),
+  }))
   process.stdout.write(JSON.stringify(api))
 } else if (process.argv.includes('--check')) {
   let current
