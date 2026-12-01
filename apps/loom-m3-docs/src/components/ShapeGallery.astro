@@ -25,7 +25,7 @@ const choices = [
           <Select {name} defaultValue={value} data-shape-select>
             <SelectTrigger aria-label={label} />
             <SelectContent style="max-block-size: 320px;">
-              {samples.map(shape => <SelectItem value={shape.name} data-ripple="off">{shape.label}</SelectItem>)}
+              {samples.map(shape => <SelectItem value={shape.name}>{shape.label}</SelectItem>)}
             </SelectContent>
           </Select>
         </div>

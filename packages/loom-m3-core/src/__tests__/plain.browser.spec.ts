@@ -253,7 +253,7 @@ it.each([
   expect(style('menu').boxShadow).toBe('none')
   const shadow = () => getComputedStyle(host, '::before')
   const shadowInset = () => Number.parseFloat(shadow().getPropertyValue(side))
-  const rowPosition = () => element('row').getBoundingClientRect()[axis] - element('surface').getBoundingClientRect()[axis]
+  const rowPosition = () => element('row').getBoundingClientRect()[axis] - element('reveal').getBoundingClientRect()[axis]
   const startingPosition = rowPosition()
   const collapsed = shadowInset()
   expect(shadow().boxShadow).not.toBe('none')
@@ -261,17 +261,18 @@ it.each([
   host.removeAttribute('data-starting-style')
   const [reveal] = element('reveal').getAnimations()
   reveal.currentTime = 110
-  const rowMotion = () => element('row').getAnimations().find(animation =>
+  const contentMotion = () => element('surface').getAnimations().find(animation =>
     animation instanceof CSSTransition && animation.transitionProperty === 'translate',
   )
-  const entry = rowMotion()
+  const entry = contentMotion()
   if (!entry) throw new Error('Expected content to slide against the opening reveal')
   entry.currentTime = 110
   const middlePosition = rowPosition()
-  const clipBox = element('reveal').getBoundingClientRect()
-  const paintBox = element('surface').getBoundingClientRect()
+  const menuBox = host.getBoundingClientRect()
+  const paintBox = element('reveal').getBoundingClientRect()
+  expect(style('reveal').backgroundColor).toBe('rgb(247, 242, 250)')
   expect([paintBox.left, paintBox.top, paintBox.right, paintBox.bottom]).toEqual([
-    clipBox.left, clipBox.top, clipBox.right, clipBox.bottom,
+    menuBox.left, menuBox.top, menuBox.right, menuBox.bottom,
   ])
   const shadowMotion = () => host.getAnimations({ subtree: true }).find(animation =>
     animation instanceof CSSTransition && animation.transitionProperty === side,
@@ -296,7 +297,7 @@ it.each([
   const exitShadow = shadowMotion()
   if (!exitShadow) throw new Error('Expected the shadow to follow the closing surface')
   exitShadow.currentTime = 75
-  const rowExit = rowMotion()
+  const rowExit = contentMotion()
   if (!rowExit) throw new Error('Expected content to slide against the closing reveal')
   rowExit.currentTime = 75
   expect((rowPosition() - restingPosition) * direction).toBeGreaterThan(0)
@@ -365,19 +366,19 @@ it('disables overlay motion and loading morphs when reduced motion is enabled', 
   try {
     mount(`
       <div id="menu" data-slot="menu-content" data-menu-shadow data-open data-starting-style>
-        <div data-menu-reveal><div data-menu-surface><div id="row" data-slot="menu-item">Menu</div></div></div>
+        <div data-menu-reveal><div id="surface" data-menu-surface><div data-slot="menu-item">Menu</div></div></div>
       </div>
       <div id="loading" data-slot="loading-indicator" role="progressbar" aria-label="Loading">
         <svg id="shape" data-slot="loading-indicator-shape"><path id="path"></path></svg>
       </div>
     `)
     expect(style('menu').animationName).toBe('none')
-    expect(style('row').translate).toBe('none')
+    expect(style('surface').translate).toBe('none')
     expect(style('shape').animationName).toBe('none')
     expect(style('path').animationName).toBe('none')
     expect(style('menu').visibility).toBe('visible')
     element('menu').setAttribute('data-ending-style', '')
-    expect(style('row').translate).toBe('none')
+    expect(style('surface').translate).toBe('none')
     expect(style('menu').visibility).toBe('hidden')
     expect(style('menu').pointerEvents).toBe('none')
   } finally {
@@ -552,6 +553,42 @@ it('starts one ripple at the pointer and removes it after release outside', asyn
   expect(clicks).toBe(0)
   expect(host.querySelector('[data-slot="ripple"]')).not.toBeNull()
   await expect.poll(() => host.querySelector('[data-slot="ripple"]')).toBeNull()
+})
+
+it('keeps the pressed option under the pointer at the bottom of a scrolling menu', async () => {
+  mount(`
+    <div id="menu" data-slot="select-content" data-menu-shadow data-side="bottom" data-open data-starting-style popover="manual">
+      <div data-menu-reveal>
+        <div id="list" data-slot="select-viewport" data-menu-surface role="listbox" style="max-height: 240px">
+          ${Array.from({ length: 20 }, (_, index) => `
+            <div id="option-${index}" data-slot="select-item" role="option" tabindex="-1">Option ${index}</div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `)
+  installRipple(document)
+  const menu = element('menu')
+  const list = element('list')
+  const option = element('option-17')
+  menu.showPopover()
+  menu.getBoundingClientRect()
+  menu.removeAttribute('data-starting-style')
+  await Promise.all(menu.getAnimations({ subtree: true }).map(animation => animation.finished))
+
+  list.scrollTop = list.scrollHeight
+  await page.getByRole('option', { name: 'Option 17', exact: true }).hover()
+  const originalScroll = list.scrollTop
+  let selected = false
+  option.addEventListener('click', () => { selected = true })
+  await commands.actionPointer('down')
+  try {
+    expect(option.querySelector('[data-slot="ripple"]')).not.toBeNull()
+    expect(list.scrollTop).toBe(originalScroll)
+  } finally {
+    await commands.actionPointer('up')
+  }
+  expect(selected).toBe(true)
 })
 
 it('starts a centered keyboard ripple and retains the focus-visible state layer', async () => {

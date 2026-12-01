@@ -37,6 +37,9 @@
       box-sizing: border-box;
       border-radius: var(--md-sys-shape-corner-large);
       color: var(--m3-menu-fg);
+    }
+
+    :where(&:not([data-menu-shadow]), & > [data-menu-reveal]) {
       background-color: var(--m3-menu-bg);
     }
 
@@ -167,8 +170,11 @@
 
     :where(&:not([data-menu-shadow]), & > [data-menu-reveal] > [data-menu-surface]) {
       padding: 0;
-      background-color: transparent;
       box-shadow: none;
+    }
+
+    :where(&:not([data-menu-shadow]), & > [data-menu-reveal]) {
+      background-color: transparent;
     }
   }
 
@@ -319,11 +325,10 @@
     text-align: start;
     user-select: none;
     --m3-menu-icon: var(--m3-menu-muted, var(--md-sys-color-on-surface-variant));
-    --m3-menu-item-effects:
+    transition:
       border-radius var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
       background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
       color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
-    transition: var(--m3-menu-translate, translate 0s), var(--m3-menu-item-effects);
     font-family: var(--md-ref-typeface-plain);
     font-size: 16px;
     line-height: 24px;

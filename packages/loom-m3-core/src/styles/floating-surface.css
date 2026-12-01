@@ -22,6 +22,7 @@
     display: grid;
     overflow: clip;
     max-height: var(--m3-popup-available-height);
+    border-radius: inherit;
   }
 
   :where([data-menu-reveal] > [data-menu-surface]) {
