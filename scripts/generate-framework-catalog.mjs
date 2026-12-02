@@ -8,8 +8,6 @@ const defaultRoot = resolve(scriptDir, '..')
 const requireFromLoom = createRequire(resolve(defaultRoot, 'packages/loom/package.json'))
 const ts = requireFromLoom('typescript')
 const vueSfc = requireFromLoom('vue/compiler-sfc')
-const requireFromVueCompiler = createRequire(requireFromLoom.resolve('vue/compiler-sfc'))
-const vueDom = requireFromVueCompiler('@vue/compiler-dom')
 
 function posixPath(root, filePath) {
   return relative(root, filePath).replaceAll('\\', '/')
@@ -17,7 +15,12 @@ function posixPath(root, filePath) {
 
 function parseTs(filePath) {
   const source = readFileSync(filePath, 'utf8')
-  return ts.createSourceFile(filePath, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
+  const script = filePath.endsWith('.vue') ? vueScript(vueSfc.parse(source, { filename: filePath }).descriptor) : source
+  return ts.createSourceFile(filePath, script, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
+}
+
+function vueScript(descriptor) {
+  return [descriptor.script?.content, descriptor.scriptSetup?.content].join('\n')
 }
 
 function propertyNameText(name) {
@@ -92,7 +95,7 @@ function resolveMembers(sf, name, visited = new Set()) {
   if (visited.has(key)) return []
   const next = new Set(visited).add(key)
   const imported = namedImports(sf).get(name)
-  if (imported && !imported.file.endsWith('.vue')) return resolveMembers(parseTs(imported.file), imported.exported, next)
+  if (imported) return resolveMembers(parseTs(imported.file), imported.exported, next)
 
   for (const stmt of sf.statements) {
     if (ts.isInterfaceDeclaration(stmt) && stmt.name.text === name) {
@@ -141,21 +144,36 @@ function camelCase(name) {
   return name.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase())
 }
 
-function extractSlots(templateContent, bindings) {
-  if (!templateContent) return []
+function parseExpression(value) {
+  return ts.createSourceFile('binding.ts', `(${value})`, ts.ScriptTarget.Latest, true).statements[0]?.expression?.expression
+}
+
+function literalSlotNames(expression) {
+  if (!expression) return []
+  if (ts.isStringLiteral(expression)) return [expression.text]
+  if (!ts.isConditionalExpression(expression)) return []
+  const whenTrue = literalSlotNames(expression.whenTrue)
+  const whenFalse = literalSlotNames(expression.whenFalse)
+  return whenTrue.length && whenFalse.length ? [...whenTrue, ...whenFalse] : []
+}
+
+function extractSlots(template, bindings) {
+  if (!template) return []
   const slots = []
   const visit = (node) => {
     if (node.type === 1 && node.tag === 'slot') {
       const nameAttr = node.props.find((prop) => prop.type === 6 && prop.name === 'name')
       const dynamicName = node.props.find((prop) => prop.type === 7 && prop.name === 'bind' && prop.arg?.content === 'name')
       const name = nameAttr?.value?.content ?? (dynamicName ? '[dynamic]' : 'default')
+      const dynamicExpression = dynamicName?.exp?.content
+      const literalNames = dynamicExpression ? literalSlotNames(parseExpression(dynamicExpression)) : []
       const shape = node.props.flatMap((prop) => {
         if (prop.type !== 7 || prop.name !== 'bind') return []
         if (prop.arg) return prop.arg.content === 'name' ? [] : [camelCase(prop.arg.content)]
         const value = prop.exp?.content
         if (!value) return []
         if (bindings.has(value)) return bindings.get(value)
-        const expression = ts.createSourceFile('binding.ts', `(${value})`, ts.ScriptTarget.Latest, true).statements[0]?.expression?.expression
+        const expression = parseExpression(value)
         if (!expression || !ts.isObjectLiteralExpression(expression)) return [`...${value}`]
         return expression.properties.flatMap((property) => {
           if (ts.isSpreadAssignment(property)) return [`...${typeText(property.expression)}`]
@@ -163,12 +181,14 @@ function extractSlots(templateContent, bindings) {
           return key ? [key] : []
         })
       })
-      const label = dynamicName?.exp?.content.match(/^`([^$]+)\$\{/)?.[1]
-      slots.push({ name, label: label ? `${label}${'{key}'}` : name, shape: [...new Set(shape)].join(', ') })
+      const label = dynamicExpression?.match(/^`([^$]+)\$\{/)?.[1]
+      for (const slotName of literalNames.length ? literalNames : [name]) {
+        slots.push({ name: slotName, label: label ? `${label}${'{key}'}` : slotName, shape: [...new Set(shape)].join(', ') })
+      }
     }
     for (const child of node.children ?? []) visit(child)
   }
-  visit(vueDom.baseParse(templateContent))
+  visit(template)
   return slots
 }
 
@@ -268,11 +288,11 @@ function slotContract(member) {
 function extractVueComponent(filePath) {
   const source = readFileSync(filePath, 'utf8')
   const { descriptor } = vueSfc.parse(source, { filename: filePath })
-  const scriptContent = descriptor.scriptSetup?.content ?? descriptor.script?.content ?? ''
-  const sf = ts.createSourceFile(filePath, scriptContent, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
+  const sf = ts.createSourceFile(filePath, vueScript(descriptor), ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
 
   const props = []
   const models = []
+  const events = new Set()
   const typedProps = []
   const typedSlots = new Map()
   const slotBindings = new Map()
@@ -293,6 +313,9 @@ function extractVueComponent(filePath) {
         const model = first && ts.isStringLiteral(first) ? `v-model:${first.text}` : 'v-model'
         models.push(model)
         if (type) typedProps.push(`${model}: ${typeText(type)}`)
+      }
+      if (callee === 'defineEmits' && type) {
+        for (const name of propNames(membersOfType(type, sf))) events.add(name)
       }
       if (callee === 'defineSlots' && type) {
         for (const member of membersOfType(type, sf)) {
@@ -331,7 +354,7 @@ function extractVueComponent(filePath) {
   }
   visit(sf)
 
-  const slots = extractSlots(descriptor.template?.content, slotBindings)
+  const slots = extractSlots(descriptor.template?.ast, slotBindings)
   const uniqueProps = [...new Set(props)].filter((name) => !isDomNoiseProp(name))
   if (commonProps) uniqueProps.push('...commonProps')
   const slotContracts = new Map(typedSlots)
@@ -341,6 +364,7 @@ function extractVueComponent(filePath) {
   }
   return {
     models: [...new Set(models)], props: uniqueProps, slots: [...new Set(slots.map((slot) => slot.name))],
+    events: [...events], slotNames: [...slotContracts.keys()],
     propDeclaration, typedProps: [...new Set(typedProps)],
     typedSlots: [...slotContracts].map(([name, shape]) => shape ? `${name}: ${shape}` : name),
   }
@@ -526,6 +550,76 @@ function extractTsSignature(filePath, symbolName) {
   return symbolName
 }
 
+function m3ComponentContract(file) {
+  const { models, props, slotNames, events } = extractVueComponent(file)
+  const modelProps = new Set(models.map((model) => model.split(':')[1] ?? 'modelValue'))
+  const customEvents = []
+  for (const event of events) {
+    const prop = event.startsWith('update:') ? event.slice('update:'.length) : undefined
+    if (props.includes(prop)) modelProps.add(prop)
+    else if (event !== 'click' && event !== 'blur') customEvents.push(`@${event}`)
+  }
+  return {
+    props: [...Array.from(modelProps, (prop) => prop === 'modelValue' ? 'v-model' : `v-model:${prop}`),
+      ...props.filter((prop) => prop !== 'as' && prop !== 'asChild' && !modelProps.has(prop))],
+    slots: slotNames,
+    events: customEvents,
+  }
+}
+
+function formatM3Contracts(parts, key) {
+  const contracts = new Map()
+  for (const part of parts) {
+    if (!part[key].length) continue
+    const contract = formatList(part[key]).replaceAll('|', '\\|')
+    if (!contracts.has(contract)) contracts.set(contract, [])
+    contracts.get(contract).push(part.name)
+  }
+  return [...contracts].map(([contract, names]) =>
+    names.length === parts.length ? contract : `${formatList(names)} (${contract})`,
+  ).join('<br>') || '-'
+}
+
+function m3TypeLines(file, typeNames) {
+  const program = ts.createProgram([file], { types: [], target: ts.ScriptTarget.ESNext })
+  const checker = program.getTypeChecker()
+  return program.getSourceFile(file).statements.flatMap((statement) => {
+    if (!ts.isTypeAliasDeclaration(statement) || !typeNames.has(statement.name.text)) return []
+    const type = checker.getTypeAtLocation(statement.type)
+    const members = type.isUnion() ? type.types : [type]
+    if (!members.every((member) => member.isLiteral())) return []
+    const values = members.map((member) => checker.typeToString(member)).join(' | ')
+    return [`- ${formatList([`${statement.name.text} = ${values}`])}`]
+  })
+}
+
+function buildM3Catalog(root) {
+  const index = parseTs(resolve(root, 'packages/loom-m3-vue/src/index.ts'))
+  const rows = ['| Component | Models and props | Slots | Events |', '|---|---|---|---|']
+  const typeNames = new Set()
+  for (const statement of index.statements) {
+    if (!ts.isExportDeclaration(statement) || !statement.moduleSpecifier || !ts.isStringLiteral(statement.moduleSpecifier)) continue
+    const specifier = statement.moduleSpecifier.text
+    if (specifier === '@southneuhof/loom-m3-core' && statement.exportClause && ts.isNamedExports(statement.exportClause)) {
+      for (const entry of statement.exportClause.elements) typeNames.add((entry.propertyName ?? entry.name).text)
+    }
+    if (statement.isTypeOnly || !specifier.startsWith('./components/')) continue
+    const barrel = resolveTsFile(index.fileName, specifier)
+    const parts = collectBarrelVueExports(barrel).map(({ name, file }) => ({ name, ...m3ComponentContract(file) }))
+    if (!parts.length) continue
+    rows.push(`| ${formatList(parts.map(({ name }) => name))} | ${formatM3Contracts(parts, 'props')} | ${formatM3Contracts(parts, 'slots')} | ${formatM3Contracts(parts, 'events')} |`)
+  }
+  return [
+    'Import these controls from `@southneuhof/loom-m3-vue`. Common props such as `as`, `asChild`, and `class` are omitted along with routine DOM attributes.',
+    '',
+    ...rows,
+    '',
+    '### M3 variant and enum types',
+    '',
+    ...m3TypeLines(resolve(root, 'packages/loom-m3-core/src/types.ts'), typeNames),
+  ]
+}
+
 function buildLoomCatalog(root) {
   const views = collectBarrelVueExports(resolve(root, 'packages/loom/src/components/views/index.ts'))
   const core = [
@@ -632,11 +726,13 @@ function buildLoomCatalog(root) {
     '',
     '## Material 3 UI controls',
     '',
-    'Loom re-exports `Button`, `IconButton`, `ButtonGroup`, `SplitButton`, `Card`, `Chip`, `ChipGroup`, `Badge`, `Divider`, `ListItem`, `Dialog`, `Sheet`, `Menu`, `ContextMenu`, `Popover`, `Tooltip`, `M3Tabs`, `Accordion`, `Skeleton`, `TextField`, `Textarea`, `Checkbox`, `RadioGroup`, `Switch`, `Select`, and `Combobox` directly from `@southneuhof/loom-m3-vue`.',
+    ...buildM3Catalog(root),
     '',
-    'Use `StatusChip` for semantic display statuses and Loom `Tabs` for routed navigation.',
+    '`@southneuhof/loom` re-exports the M3 `Tabs` root as `M3Tabs`. Use Loom `Tabs` for routed navigation and `StatusChip` for semantic display statuses.',
     '',
     '## Base and composite components',
+    '',
+    'Import `Icon` from `@southneuhof/loom`. Set `name` to a RemixIcon tag such as `filter`, `information`, `more-2`, `edit`, `delete-bin`, `eye`, `add`, `download`, or `arrow-right-up`. See [RemixIcon tags](src/components/base/remixicon-tags.ts).',
     '',
     renderTable([...base, ...composites]),
     '',
@@ -661,7 +757,7 @@ function buildLoomCatalog(root) {
     factoryLines.join('\n'),
     '',
     '- In `defineTable` and `defineDetail`, put display titles in top-level `labels`. Use entry `label` for an override. Table columns accept `sortable` and `read`. When a column sets `cell`, put `read` and `format` inside `cell`.',
-    '- Use `apps/web/src/manifest/navigation.ts` as the reference for `VisibleNavigationModule`. Use `kind`, `name`, `title`, `icon`, and `routes`. The navigation declaration also accepts `description`.',
+    '- Each module in `apps/web/src/manifest/navigation.ts` declares `kind`, `name`, `title`, `icon`, `description`, and `routes` for `VisibleNavigationModule`. Append new modules after the existing entries.',
     '',
     '## Resource custom commands and exports',
     '',

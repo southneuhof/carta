@@ -73,6 +73,8 @@ const removedNames = new Set([
 ])
 const removedModulePattern = /(?:^|\/)(?:fields|validation)(?:\/|$)|(?:^|\/)actionResource(?:\.[^/]*)?$/
 const componentPropRules = new Map([
+  ['Card', new Set(['color'])],
+  ['Button', new Set(['color', 'kind'])],
   ['Form', new Set(['form', 'formProps', 'run'])],
   ['DialogForm', new Set(['form', 'formProps', 'run'])],
   ['FormView', new Set(['schema', 'fields', 'submit', 'run', 'formProps', 'modelValue', 'load'])],
@@ -456,6 +458,7 @@ function analyzeTypeScript(source, file, lineOffset = 0) {
 
 function isLoomComponentImport(importedPath, file) {
   if (importedPath === '@southneuhof/loom' || importedPath.startsWith('@southneuhof/loom/')) return true
+  if (importedPath === '@southneuhof/loom-m3-vue' || importedPath.startsWith('@southneuhof/loom-m3-vue/components/')) return true
   if (!importedPath.startsWith('.')) return false
   const sourcePath = resolve(workspaceRoot, file)
   const importedFile = resolve(dirname(sourcePath), importedPath)

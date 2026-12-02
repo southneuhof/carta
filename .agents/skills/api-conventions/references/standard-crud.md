@@ -12,6 +12,10 @@ show table-derived and operation schemas. `userCreateSchema` accepts table inser
 `createUserSchema` accepts custom user-create input. Web imports follow the
 [API schema boundary](../../../../docs/architecture/web-application-architecture.md#api-schema-boundary).
 
+Limit `createEntity({ schemas: { create, update } })` to table columns and
+declared Drizzle relations, and put nested child arrays or custom fields in a
+separate operation schema with a custom `create` or `update` `run` callback.
+
 Reuse `optionalText` for nullable text. Preserve each table's audit nullability
 and foreign keys when adapting examples.
 

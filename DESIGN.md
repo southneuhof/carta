@@ -88,8 +88,9 @@ clear the pill.
   for short contextual input modals (including editing secondary detail
   sections), `ConfirmationDialog` for yes/no confirmations, `Dialog` for short
   list-triggered utilities and batch previews rather than dedicated routes, and
-  `Form` inside an existing container. Use `Sheet` with `SheetTrigger` and
-  `SheetContent` for an edge panel. Group multi-section forms with `sections`
+  `Form` inside an existing container. Use `Sheet` with `SheetTrigger` for an
+  edge panel. Inside `SheetContent`, place `SheetHeader`, a scrollable body
+  with `px-6`, and `SheetFooter`. Group multi-section forms with `sections`
   and place prerequisite fields before dependent fields. For computed or
   read-only value previews inside forms, prefer a disabled controlled Loom
   input for grid consistency, or plain typography without faux-input box
@@ -105,9 +106,11 @@ before building local wrappers. Keep left edges optically aligned.
   relations as names, states as labelled `StatusChip` components, attachments as previews or named
   links, and dates/hours/currency in one explicit application locale with
   `tabular-nums`.
-- **Material 3 roles.** Primary CTA = `Button` `variant="filled"` (`rounded-full`,
+- **Material 3 roles.** Primary CTA = `Button` `variant="filled"` (default `shape="round"`,
   rightmost). Secondary/record actions = `variant="outlined"` / `variant="tonal"`
-  / `variant="text"`. Filter chips = `ChipFilter` with M3 `Chip`. Queue rows = `ListItem` (`bg-primary-container` when selected).
+  / `variant="text"`. Filter chips = `ChipFilter` with M3 `Chip`. Use `ListItem`
+  for queue rows. Bind `:selected` for the active row. Pass
+  `as="button" type="button"` when the row is clickable.
 - **Theme and typography.** Keep clear weight/scale steps, muted metadata
   (`text-on-surface-variant`), restrained borders, and readable contrast in both
   light and dark themes.

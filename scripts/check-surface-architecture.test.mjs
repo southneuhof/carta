@@ -342,6 +342,28 @@ import { Form } from './local-form'
   assert.deepEqual(analyzeSource(localForm, 'apps/web/src/components/local-form-wrapper.vue'), [])
 })
 
+test('rejects removed M3 Card and Button props by import', () => {
+  const source = `<script setup lang="ts">
+import { Card, Fab } from '@southneuhof/loom-m3-vue'
+import { Button as Action } from '@southneuhof/loom-m3-vue/components/button'
+import { Button as LocalButton } from './local-controls'
+</script>
+<template>
+  <Card color="surfaceContainerHigh" />
+  <Action :color="tone" v-bind="{ kind: 'primary' }" />
+  <Card variant="filled" class="bg-surface-container-high" />
+  <Action variant="filled" tone="error" type="button" />
+  <Fab color="primary" />
+  <LocalButton color="primary" kind="action" />
+</template>`
+
+  assert.deepEqual(analyzeSource(source, 'sample.vue'), [
+    'sample.vue:7: <Card> cannot receive removed prop "color"',
+    'sample.vue:8: <Button> cannot receive removed prop "color"',
+    'sample.vue:8: <Button> cannot receive removed prop "kind"',
+  ])
+})
+
 test('checks Loom component props through canonical relative imports and aliases', () => {
   const source = `<script setup lang="ts">
 import FormControl from '../core/Form.vue'

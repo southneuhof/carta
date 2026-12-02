@@ -34,9 +34,11 @@ reading it front-to-back.
    - Resource (`*.resource.ts`): `defineResource({ key, identity, list, detail, create, update, delete, actions, exports })` backed by `createHonoResourceActions(...)` or `parseHonoResponse` / `runHonoMutation`.
    - Directory: `<ListView v-bind="resource.list()" title="...">`.
    - Detail: `<DetailView v-bind="resource.detail({ id })">` using `#title`, `#description`, `#controls` (rightmost), and `#body`, with one `defineDetail` map (`sections` for groups) and automatic Edit/Delete actions on standard CRUD details.
-   - Forms (including drawer and public forms): `<Form v-bind="form" />` with `defineForm({ schema, fields, submit })`.
-2. **Use the canonical UI controls.** Import pure UI controls from
-   `@southneuhof/loom-m3-vue` and framework components from `@southneuhof/loom`.
+   - Forms (including sheet and public forms): `<Form v-bind="form" />` with `defineForm({ schema, fields, submit })`.
+2. **Use the canonical UI controls.** Import pure M3 controls from
+   `@southneuhof/loom-m3-vue`. Import framework views, surfaces, inputs, `Icon`,
+   `StatusChip`, `Loader`, `ChipFilter`, `DialogForm`, `ConfirmationDialog`, and
+   routed `Tabs` from `@southneuhof/loom`.
    Use `IconButton` for icon-only actions, `Button tone="error"` for
    destructive actions, and `Sheet` with `SheetContent` for an edge panel.
    Use `Card variant="outlined" class="bg-surface-container p-4 gap-4"` when
@@ -46,6 +48,25 @@ reading it front-to-back.
    wrappers. Use component props, slots, and utility classes.
 3. **Follow [DESIGN.md](../../../DESIGN.md) for layout, emphasis, icons, and filters.**
    Gate custom actions with `command.can` and server `allowedOperations`.
+
+## M3 composition
+
+- Compose `Dialog`, `Sheet`, `Popover`, `Menu`, and `Tooltip` from their parts.
+  Use `v-model:open` to control visibility. `Dialog`, `Sheet`, and `Popover`
+  also expose `{ close }` in the default slot. Add `as-child` to the trigger
+  when it wraps an existing control. Use `@select` on `MenuItem` and wrap
+  `Tooltip` with `TooltipProvider`.
+- `SheetHeader` and `SheetFooter` provide `px-6`. `SheetContent` leaves body
+  padding to the caller. Wrap the body with `flex-1 overflow-y-auto px-6 py-3`.
+  Place actions in `SheetFooter`.
+- `ListItem` renders a `div` by default. Put the headline in the default slot.
+  Use `#overline`, `#supporting`, `#leading`, and `#trailing` for other content.
+  For a clickable row, pass `as="button" type="button"`. Bind `:selected` and
+  keep the component's selected background.
+- In `ListView`, add extra row `IconButton` actions in `#row-actions`. Use
+  `#row-actions-view` to replace View. Keep status and date columns compact
+  with `whitespace-nowrap` or `min-w-*` so sticky row actions leave room for
+  trailing columns.
 
 ## Resource and data binding
 

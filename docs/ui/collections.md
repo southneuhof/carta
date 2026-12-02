@@ -13,8 +13,8 @@ record presentation and does not replace loading, error, or empty content.
 
 ## Table and card views
 
-Read [DESIGN.md](../../DESIGN.md#page-structure) before adding a presentation
-switch, and use its [labels and spacing](../../DESIGN.md#text-and-spacing).
+Use the [page structure guidance](../../DESIGN.md#page-structure) for the labels
+and spacing of a presentation switch.
 Framework `Tabs` uses stable string values and parent-owned state.
 
 The presentation switch does not start another loader or own route query
@@ -143,11 +143,6 @@ Resource extraction keeps a complete primitive bag intact. Pass
 and the full `users.update(...)` page bag to FormView. `useCollection` reads
 the same managed collection for a custom page. The page views add layout and
 navigation; they do not start a second load or form session.
-
-The [display parity fixture](../../packages/loom/src/components/core/__tests__/DisplayParity.browser.spec.ts)
-uses one joined-relation accessor in Table, TreeTable, Detail, and extracted
-resource bags. The [export fixture](../../packages/loom/src/services/__tests__/export.spec.ts)
-checks the same accessor and format in workbook output.
 
 Use the Loom and web type checks to verify surface keys and component props.
 Run web lint and focused behavior tests for changed app owners. Review route
