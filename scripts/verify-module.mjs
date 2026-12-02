@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { appendFileSync, closeSync, mkdirSync, openSync, readFileSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
 import { resolve } from 'node:path'
@@ -7,6 +7,7 @@ import { parseArgs, stripVTControlCharacters } from 'node:util'
 const api = ['--filter', '@southneuhof/api']
 const web = ['--filter', '@southneuhof/framework-web']
 const options = {
+  scope: { type: 'string', default: 'all' },
   'api-test': { type: 'string' },
   'skip-api-test': { type: 'boolean' },
   'web-test': { type: 'string' },
@@ -17,8 +18,23 @@ const options = {
   help: { type: 'boolean' },
 }
 
+function resolveScope(scope) {
+  if (['all', 'web', 'api'].includes(scope)) return scope
+  if (scope !== 'changed') throw new Error('Give all, web, api, or changed for --scope.')
+
+  const status = spawnSync('git', ['status', '--porcelain=v1', '-z', '--untracked-files=all', '--no-renames'], { encoding: 'utf8' })
+  if (status.status !== 0 || !status.stdout) return 'all'
+  const paths = status.stdout.split('\0').filter(Boolean).map((entry) => entry.slice(3))
+  if (paths.every((path) => path.startsWith('apps/web/'))) return 'web'
+  if (paths.every((path) => path.startsWith('apps/api/'))) return 'api'
+  return 'all'
+}
+
 function resolveConcurrency(raw) {
-  if (raw === undefined) return Math.max(1, Math.min(3, Math.floor(availableParallelism() / 2)))
+  if (raw === undefined) {
+    const cpus = availableParallelism()
+    return Math.min(cpus, 3, Math.max(2, Math.floor(cpus / 2)))
+  }
   const parsed = Number.parseInt(raw, 10)
   if (!Number.isFinite(parsed) || parsed < 1 || String(parsed) !== raw.trim()) {
     throw new Error('Give a positive integer for --concurrency.')
@@ -40,11 +56,11 @@ async function runPool(items, concurrency, worker) {
   return results
 }
 
-function runCommand(command, log) {
+function runCommand(command, log, env) {
   const fd = openSync(log, 'w')
   let child
   try {
-    child = spawn('pnpm', command, { stdio: ['ignore', fd, fd] })
+    child = spawn('pnpm', command, { env, stdio: ['ignore', fd, fd] })
   } finally {
     closeSync(fd)
   }
@@ -64,14 +80,14 @@ function countNativeWarnings(output) {
   ).length
 }
 
-async function runStep([name, command], outDir) {
+async function runStep(name, command, outDir, env) {
   if (!command) return { name, status: 'SKIP', log: '-' }
 
   const log = `${name}.log`
   const path = resolve(outDir, log)
   const start = performance.now()
   console.log(`[start] ${name}`)
-  const code = await runCommand(command, path)
+  const code = await runCommand(command, path, env)
   const seconds = ((performance.now() - start) / 1000).toFixed(1)
   console.log(`[${code ? 'fail' : 'pass'} ${seconds}s] ${name}`)
   const output = code || name === 'web-lint' ? stripVTControlCharacters(readFileSync(path, 'utf8')) : ''
@@ -83,7 +99,7 @@ async function main() {
   const args = process.argv.slice(process.argv[2] === '--' ? 3 : 2)
   const { values } = parseArgs({ args, options })
   if (values.help) {
-    console.log('Usage: pnpm verify:module [--api-test <path> | --skip-api-test] [--web-test <path> | --skip-web-unit] [--concurrency <n>] [--fast] [--fail-fast]')
+    console.log('Usage: pnpm verify:module [--scope <all|web|api|changed>] [--api-test <path> | --skip-api-test] [--web-test <path> | --skip-web-unit] [--concurrency <n>] [--fast] [--fail-fast]')
     return
   }
   if ((values['api-test'] !== undefined && (values['skip-api-test'] || !values['api-test'].trim())) ||
@@ -91,35 +107,44 @@ async function main() {
     throw new Error('Give a nonempty focused test path or skip the suite.')
   }
   const concurrency = resolveConcurrency(values.concurrency)
+  const scope = resolveScope(values.scope)
+  const verifyApi = scope !== 'web'
+  const verifyWeb = scope !== 'api'
 
-  const preparation = [
-    ['api-build', [...api, 'build']],
-    ['routes-compile', [...api, 'routes:compile']],
-  ]
-  const skipWebUnit = values['skip-web-unit'] || (values.fast && values['web-test'] === undefined)
-  const checks = [
-    ['surface-architecture', ['run', 'test:surface-architecture']],
-    ['web-lint', [...web, 'lint']],
-    ['web-type-check', [...web, 'type-check']],
-    ['api-test', values['skip-api-test'] ? null : values['api-test'] ? [...api, 'test:focused', '--', values['api-test']] : [...api, 'test']],
-    ['web-unit', skipWebUnit ? null : values['web-test'] ? [...web, 'test:focused', '--', values['web-test']] : [...web, 'test:unit']],
-  ]
   const outDir = resolve('.local/verification/verify-module')
   mkdirSync(outDir, { recursive: true })
-  const results = []
-  let failed = false
-  const shouldStop = () => values['fail-fast'] && failed
-  for (const [name, command] of preparation) {
-    const result = await runStep([name, shouldStop() ? null : command], outDir)
-    if (result.code) failed = true
-    results.push(result)
+  const env = {
+    ...process.env,
+    NODE_COMPILE_CACHE: process.env.NODE_COMPILE_CACHE ?? resolve('.local/cache/verify-module-node'),
   }
-  const checkResults = await runPool(checks, concurrency, async ([name, command]) => {
-    const result = await runStep([name, shouldStop() ? null : command], outDir)
+  let failed = false
+  const check = async ([name, command, overrides]) => {
+    const result = await runStep(name, values['fail-fast'] && failed ? null : command, outDir, { ...env, ...overrides })
     if (result.code) failed = true
     return result
-  })
-  results.push(...checkResults)
+  }
+
+  const surface = ['surface-architecture', verifyWeb && ['run', 'check:surface-architecture']]
+  const compilation = check(['routes-compile', verifyApi && [...api, 'routes:compile']])
+  const earlySurface = verifyApi && verifyWeb && concurrency > 1 && !values['fail-fast'] ? check(surface) : null
+  const compile = await compilation
+  const routesReady = compile.code === 0
+  const apiEnv = { CARTA_TEST_ROUTES_READY: routesReady ? '1' : '0' }
+  const build = await check(['api-build', verifyApi && [...api, routesReady ? 'build:production' : 'build'], apiEnv])
+  const webEnv = { CARTA_SKIP_ROUTES_BUILD: !verifyApi || routesReady || build.code === 0 ? '1' : '0' }
+  const apiTest = values['api-test'] ? ['test:focused', '--', values['api-test']] : ['test']
+  const webUnit = values['web-test'] ? ['test:focused', '--', values['web-test']] : ['test:unit']
+  const skipWebUnit = values['skip-web-unit'] || (values.fast && values['web-test'] === undefined)
+  const checks = [
+    ['api-test', routesReady && !values['skip-api-test'] && [...api, ...apiTest], apiEnv],
+    ['web-type-check', verifyWeb && [...web, 'type-check'], webEnv],
+    ['web-unit', verifyWeb && !skipWebUnit && [...web, ...webUnit]],
+    ...(earlySurface ? [] : [surface]),
+    ['web-lint', verifyWeb && [...web, 'lint']],
+  ]
+  const results = [compile, build]
+  if (earlySurface) results.push(await earlySurface)
+  results.push(...await runPool(checks, concurrency, check))
   console.log(`\nLogs: ${outDir}\n`)
   const resultWidth = Math.max(...results.map(({ status }) => status.length), 'Result'.length) + 2
   console.log(`${'Step'.padEnd(22)}${'Result'.padEnd(resultWidth)}Log`)

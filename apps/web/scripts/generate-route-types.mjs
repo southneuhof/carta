@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto'
+import { readFile, rename, rm } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
 import process from 'node:process'
@@ -11,11 +13,17 @@ const { module } = await runnerImport(optionsPath, { root: appRoot, configFile: 
 const navigationPath = resolve(root, 'src/manifest/navigation.ts')
 const { module: manifest } = await runnerImport(navigationPath, { root: appRoot, configFile: false, envDir: false })
 const options = module.fileRouteOptions(manifest.navigation)
-const context = createRoutesContext(resolveOptions({ ...options, root, watch: false }))
+const declaration = resolve(root, options.dts)
+const temporary = `${declaration}.${randomUUID()}.tmp`
+const context = createRoutesContext(resolveOptions({ ...options, dts: temporary, root, watch: false }))
 
 try {
   await context.scanPages(false)
-  await context.writeConfigFiles()
+  const next = await readFile(temporary, 'utf8')
+  const previous = await readFile(declaration, 'utf8').catch((error) => {
+    if (error.code !== 'ENOENT') throw error
+  })
+  if (next !== previous) await rename(temporary, declaration)
 } finally {
-  context.stopWatcher()
+  await rm(temporary, { force: true })
 }

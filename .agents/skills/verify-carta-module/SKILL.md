@@ -56,9 +56,10 @@ Read [runtime instructions](references/runtime.md) for live checks and the
 Recipes do not add acceptance obligations. Update one only when changed paths
 need reusable instructions.
 
-During edits, run `pnpm verify:module --fast --api-test <spec>` from the
-repository root. Read all failed step summaries and correct the failures
-together. Run the full `pnpm verify:module` once at the end.
+During edits, run `pnpm verify:module --scope web` for web changes or
+`pnpm verify:module --scope api` for API changes from the repository root.
+Add `--fast` to omit the full web unit suite. Read all failed step summaries
+and correct the failures together. Run `pnpm verify:module` once at the end.
 Use `--api-test <path>` or `--web-test <path>` for selected tests. Use
 `--skip-api-test` or `--skip-web-unit` when the selected proof excludes that
 suite. Read the summary and the failed step logs in

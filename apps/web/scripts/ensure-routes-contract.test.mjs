@@ -247,18 +247,23 @@ function expectTypeError(result, code) {
 
 test('refreshes the real SDK contract and follows live API source types', { timeout: 180_000 }, () => {
   const current = fixture()
-  const first = runGuard(current)
+  const reuse = { CARTA_SKIP_ROUTES_BUILD: '1' }
+  const first = runGuard(current, reuse)
   assert.equal(first.status, 0, `${outputOf(first)}\n${first.error?.stack ?? ''}`)
   const initialResponse = compileConsumer(current, 'initial-response', responseConsumer('other', true))
   assert.equal(initialResponse.status, 0, outputOf(initialResponse))
 
   const contractPath = join(current.apiRoot, '.sprindle/routes.ts')
   const firstSource = readFileSync(contractPath, 'utf8')
-  const unchanged = runGuard(current)
+  const unchanged = runGuard(current, reuse)
   assert.equal(unchanged.status, 0, outputOf(unchanged))
+  assert.doesNotMatch(outputOf(unchanged), /sprindle-routes-build/)
   assert.equal(readFileSync(contractPath, 'utf8'), firstSource)
 
   put(join(current.apiRoot, 'src/shared/result.ts'), `export type Result = { state: 'current' }\n`)
+  const stale = runGuard(current, reuse)
+  assert.notEqual(stale.status, 0, outputOf(stale))
+  assert.match(outputOf(stale), /Route import agreement record is stale/)
   assert.equal(compileConsumer(current, 'live-new-response', responseConsumer('current')).status, 0)
   expectTypeError(compileConsumer(current, 'live-old-response', responseConsumer('other', true)), '2367')
   assert.equal(readFileSync(contractPath, 'utf8'), firstSource)

@@ -14,20 +14,22 @@ const buildArguments = ['--filter', '@southneuhof/api', 'routes:build']
 const buildCommand = `pnpm ${buildArguments.join(' ')}`
 
 async function main() {
-  const build = spawnSync('pnpm', buildArguments, {
-    cwd: repoRoot,
-    stdio: 'inherit',
-    shell: process.platform === 'win32',
-  })
+  const reuse = process.argv.includes('--skip-routes-build') || process.env.CARTA_SKIP_ROUTES_BUILD === '1'
+  if (!reuse || !existsSync(contractPath)) {
+    const build = spawnSync('pnpm', buildArguments, {
+      cwd: repoRoot,
+      stdio: 'inherit',
+      shell: process.platform === 'win32',
+    })
 
-  if (build.error || build.status !== 0) {
-    process.stderr.write(`routes-contract: command failed: ${buildCommand}\n`)
-    return build.status ?? 1
-  }
-
-  if (!existsSync(contractPath)) {
-    process.stderr.write(`routes-contract: command did not create apps/api/.sprindle/routes.ts: ${buildCommand}\n`)
-    return 1
+    if (build.error || build.status !== 0) {
+      process.stderr.write(`routes-contract: command failed: ${buildCommand}\n`)
+      return build.status ?? 1
+    }
+    if (!existsSync(contractPath)) {
+      process.stderr.write(`routes-contract: command did not create apps/api/.sprindle/routes.ts: ${buildCommand}\n`)
+      return 1
+    }
   }
 
   try {
