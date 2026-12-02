@@ -2,7 +2,11 @@ import { defineComponent, h, type PropType, type VNode } from 'vue'
 import { FileComponent, ImagePreviewMulti, StatusChip, type AssetValue, type DisplayRendererRegistriesInput } from '@southneuhof/loom'
 
 type ChipColor = 'primary' | 'secondary' | 'tertiary' | 'warning' | 'error' | 'info' | 'success' | 'neutral'
-type ChipOption = { color?: ChipColor; label?: string }
+type ChipOption = {
+  color?: ChipColor
+  label?: string
+  variant?: InstanceType<typeof StatusChip>['$props']['variant']
+}
 
 const chipRenderer = defineComponent({
   name: 'AppDisplayChipRenderer',
@@ -16,7 +20,7 @@ const chipRenderer = defineComponent({
   setup(props): () => VNode {
     return () => {
       const option = props.options[String(props.value)]
-      return h(StatusChip, { color: option?.color ?? null }, () => option?.label ?? String(props.value ?? '-'))
+      return h(StatusChip, { color: option?.color ?? null, variant: option?.variant }, () => option?.label ?? String(props.value ?? '-'))
     }
   },
 })

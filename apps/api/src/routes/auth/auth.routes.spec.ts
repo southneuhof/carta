@@ -6,7 +6,7 @@ import { eq } from 'drizzle-orm'
 import { app } from '../../app'
 import { closeDb, getDb } from '../../db'
 import { users } from '../(authenticated)/users/users.table'
-import { accounts, sessions } from './auth.entity'
+import { accounts, sessions } from './auth.table'
 
 function id(prefix: string) {
   return `auth-route-test-${prefix}-${crypto.randomUUID()}`
