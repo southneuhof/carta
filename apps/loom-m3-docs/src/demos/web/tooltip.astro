@@ -1,0 +1,21 @@
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 1rem">
+  <loom-tooltip delay-duration="300">
+    <loom-tooltip-trigger><loom-button variant="text">Plain tooltip</loom-button></loom-tooltip-trigger>
+    <loom-tooltip-content>Copy the project link</loom-tooltip-content>
+  </loom-tooltip>
+  <loom-tooltip delay-duration="300">
+    <loom-tooltip-trigger><loom-button variant="text">Rich tooltip</loom-button></loom-tooltip-trigger>
+    <loom-tooltip-content variant="rich">
+      <span slot="title">Link access</span>
+      Only project members can open this link.
+    </loom-tooltip-content>
+  </loom-tooltip>
+</div>
+
+<script>
+  import { defineTooltip } from '@southneuhof/loom-m3-web/tooltip'
+  import { defineButton } from '@southneuhof/loom-m3-web/button'
+
+  defineTooltip()
+  defineButton()
+</script>

@@ -1,0 +1,17 @@
+<div style="display: grid; gap: .75rem; min-width: 0">
+  <h3 class="m3-title-medium">Radio buttons</h3>
+  <loom-radio-group default-value="standard" aria-label="Delivery">
+    <loom-radio-group-item value="standard" label="Standard delivery"></loom-radio-group-item>
+    <loom-radio-group-item value="express" label="Express delivery"></loom-radio-group-item>
+  </loom-radio-group>
+  <loom-radio-group orientation="horizontal" default-value="monthly" aria-label="Billing period">
+    <loom-radio-group-item value="monthly" label="Monthly"></loom-radio-group-item>
+    <loom-radio-group-item value="yearly" label="Yearly"></loom-radio-group-item>
+  </loom-radio-group>
+</div>
+
+<script>
+  import { defineRadioGroup } from '@southneuhof/loom-m3-web/radio-group'
+
+  defineRadioGroup()
+</script>

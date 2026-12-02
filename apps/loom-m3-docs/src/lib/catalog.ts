@@ -119,11 +119,18 @@ export function componentImplementation(id: FrameworkId, name: string): Componen
 
   const command = `npm install ${packageName} @southneuhof/loom-m3-core`
   if (id === 'web') {
-    const code = webDemos[`../demos/web/${name}.astro`]
+    const demo = webDemos[`../demos/web/${name}.astro`]
+    if (!demo) throw new Error(`Missing Web Components demo for ${name}`)
+    const site = import.meta.env.SITE
+    const code = demo
+      .replace('<script>', '<script type="module">')
+      .replace("  import { mountDemo } from '../../lib/mount-web-demo'\n", '')
+      .replace(/mountDemo\(('[^']+'), demo =>/u, 'document.querySelectorAll($1).forEach(demo =>')
+      .replace(/src="(\/media\/trails\/[^"]+)"/gu, (source, path: string) => site ? `src="${new URL(path, site)}"` : source)
     const usage = { code: `import '${packageName}/define'`, language: 'js' }
     return {
       id, Preview, api, install: { command, setup, usage },
-      source: code ? { code: code.replace('<script>', '<script type="module">'), language } : undefined,
+      source: { code, language },
     }
   }
 

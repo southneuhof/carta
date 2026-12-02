@@ -1,0 +1,54 @@
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 1rem">
+  <loom-sheet>
+    <loom-sheet-trigger><loom-button variant="outlined">Left sheet</loom-button></loom-sheet-trigger>
+    <loom-sheet-content side="left">
+      <loom-sheet-header>
+        <loom-sheet-title>Filters</loom-sheet-title>
+        <loom-sheet-description>Choose which items appear in the list.</loom-sheet-description>
+      </loom-sheet-header>
+      <div style="display: grid; gap: .5rem; padding: .75rem 1.5rem">
+        <loom-checkbox label="Open items" checked></loom-checkbox>
+        <loom-checkbox label="Completed items"></loom-checkbox>
+      </div>
+      <loom-sheet-footer><loom-sheet-close><loom-button variant="filled">Done</loom-button></loom-sheet-close></loom-sheet-footer>
+    </loom-sheet-content>
+  </loom-sheet>
+  <loom-sheet>
+    <loom-sheet-trigger><loom-button variant="outlined">Right sheet</loom-button></loom-sheet-trigger>
+    <loom-sheet-content side="right">
+      <loom-sheet-header>
+        <loom-sheet-title>Filters</loom-sheet-title>
+        <loom-sheet-description>Choose which items appear in the list.</loom-sheet-description>
+      </loom-sheet-header>
+      <div style="display: grid; gap: .5rem; padding: .75rem 1.5rem">
+        <loom-checkbox label="Open items" checked></loom-checkbox>
+        <loom-checkbox label="Completed items"></loom-checkbox>
+      </div>
+      <loom-sheet-footer><loom-sheet-close><loom-button variant="filled">Done</loom-button></loom-sheet-close></loom-sheet-footer>
+    </loom-sheet-content>
+  </loom-sheet>
+  <loom-sheet>
+    <loom-sheet-trigger><loom-button variant="outlined">Bottom sheet</loom-button></loom-sheet-trigger>
+    <loom-sheet-content side="bottom" show-drag-handle>
+      <loom-sheet-header>
+        <loom-sheet-title>Filters</loom-sheet-title>
+        <loom-sheet-description>Choose which items appear in the list.</loom-sheet-description>
+      </loom-sheet-header>
+      <div style="display: grid; gap: .5rem; padding: .75rem 1.5rem">
+        <loom-checkbox label="Open items" checked></loom-checkbox>
+        <loom-checkbox label="Completed items"></loom-checkbox>
+      </div>
+      <loom-sheet-footer><loom-sheet-close><loom-button variant="filled">Done</loom-button></loom-sheet-close></loom-sheet-footer>
+    </loom-sheet-content>
+  </loom-sheet>
+</div>
+
+<script>
+  import { defineSheet } from '@southneuhof/loom-m3-web/sheet'
+  import { defineButton } from '@southneuhof/loom-m3-web/button'
+  import { defineCheckbox } from '@southneuhof/loom-m3-web/checkbox'
+
+  defineSheet()
+  defineButton()
+  defineCheckbox()
+</script>

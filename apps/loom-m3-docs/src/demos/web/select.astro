@@ -1,0 +1,45 @@
+<div style="display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); align-items: start">
+  <loom-select>
+    <loom-select-trigger label="Delivery method" placeholder="Choose a method"></loom-select-trigger>
+    <loom-select-content align="start" side-offset="4" aria-label="Delivery methods">
+      <loom-select-item value="standard">Standard</loom-select-item>
+      <loom-select-item value="express">Express</loom-select-item>
+    </loom-select-content>
+  </loom-select>
+  <loom-select default-value="weekly">
+    <loom-select-trigger variant="filled" label="Digest frequency"></loom-select-trigger>
+    <loom-select-content align="start" side-offset="4" aria-label="Digest frequency">
+      <loom-select-item value="daily">Daily</loom-select-item>
+      <loom-select-item value="weekly">Weekly</loom-select-item>
+    </loom-select-content>
+  </loom-select>
+  <loom-select>
+    <loom-select-trigger label="Office" placeholder="Choose an office"></loom-select-trigger>
+    <loom-select-content align="start" side-offset="4" aria-label="Offices">
+      <loom-select-group>
+        <loom-select-label>West</loom-select-label>
+        <loom-select-item value="lisbon">Lisbon</loom-select-item>
+        <loom-select-item value="barcelona">Barcelona</loom-select-item>
+      </loom-select-group>
+      <loom-select-separator></loom-select-separator>
+      <loom-select-group>
+        <loom-select-label>North</loom-select-label>
+        <loom-select-item value="oslo">Oslo</loom-select-item>
+        <loom-select-item value="stockholm">Stockholm</loom-select-item>
+      </loom-select-group>
+    </loom-select-content>
+  </loom-select>
+  <loom-select required>
+    <loom-select-trigger label="Time zone" error error-text="Select a time zone."></loom-select-trigger>
+    <loom-select-content align="start" side-offset="4" aria-label="Time zones">
+      <loom-select-item value="utc">UTC</loom-select-item>
+      <loom-select-item value="cet">Central European Time</loom-select-item>
+    </loom-select-content>
+  </loom-select>
+</div>
+
+<script>
+  import { defineSelect } from '@southneuhof/loom-m3-web/select'
+
+  defineSelect()
+</script>

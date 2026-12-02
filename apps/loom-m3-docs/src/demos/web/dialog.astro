@@ -1,0 +1,30 @@
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 1rem">
+  <loom-dialog>
+    <loom-dialog-trigger><loom-button variant="tonal">Basic dialog</loom-button></loom-dialog-trigger>
+    <loom-dialog-content variant="basic" show-close>
+      <loom-dialog-header>
+        <loom-dialog-title>Review changes</loom-dialog-title>
+        <loom-dialog-description>Your draft has changes ready for review.</loom-dialog-description>
+      </loom-dialog-header>
+      <loom-dialog-footer><loom-dialog-close><loom-button variant="filled">Done</loom-button></loom-dialog-close></loom-dialog-footer>
+    </loom-dialog-content>
+  </loom-dialog>
+  <loom-dialog>
+    <loom-dialog-trigger><loom-button variant="tonal">Fullscreen dialog</loom-button></loom-dialog-trigger>
+    <loom-dialog-content variant="fullscreen" show-close>
+      <loom-dialog-header>
+        <loom-dialog-title>Project settings</loom-dialog-title>
+        <loom-dialog-description>Manage settings for this project.</loom-dialog-description>
+      </loom-dialog-header>
+      <loom-dialog-footer><loom-dialog-close><loom-button variant="filled">Done</loom-button></loom-dialog-close></loom-dialog-footer>
+    </loom-dialog-content>
+  </loom-dialog>
+</div>
+
+<script>
+  import { defineDialog } from '@southneuhof/loom-m3-web/dialog'
+  import { defineButton } from '@southneuhof/loom-m3-web/button'
+
+  defineDialog()
+  defineButton()
+</script>

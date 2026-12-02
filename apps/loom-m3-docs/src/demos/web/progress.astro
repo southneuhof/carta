@@ -1,0 +1,32 @@
+<div style="display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); align-items: start">
+  <div style="display: grid; gap: .75rem; min-width: 0">
+    <h3 class="m3-title-medium">Linear</h3>
+    <div style="display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1rem">
+      <span>Determinate</span>
+      <loom-linear-progress value="60" aria-label="Determinate linear progress"></loom-linear-progress>
+      <span>Indeterminate</span>
+      <loom-linear-progress aria-label="Indeterminate linear progress"></loom-linear-progress>
+      <span>Wavy</span>
+      <loom-linear-progress value="45" wavy aria-label="Wavy linear progress"></loom-linear-progress>
+      <span>Wavy indeterminate</span>
+      <loom-linear-progress wavy aria-label="Wavy indeterminate linear progress"></loom-linear-progress>
+    </div>
+  </div>
+  <div style="display: grid; gap: .75rem; min-width: 0">
+    <h3 class="m3-title-medium">Circular</h3>
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 1rem">
+      <loom-circular-progress value="65" aria-label="Determinate circular progress"></loom-circular-progress>
+      <loom-circular-progress aria-label="Indeterminate circular progress"></loom-circular-progress>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 1rem">
+      <loom-circular-progress value="65" wavy aria-label="Wavy determinate circular progress"></loom-circular-progress>
+      <loom-circular-progress wavy aria-label="Wavy indeterminate circular progress"></loom-circular-progress>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { defineProgress } from '@southneuhof/loom-m3-web/progress'
+
+  defineProgress()
+</script>

@@ -1,0 +1,69 @@
+<div id="chip-example" style="display: grid; gap: 1rem">
+  <div style="display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); align-items: start">
+    <div style="display: grid; gap: .75rem; min-width: 0">
+      <h3 class="m3-title-medium">Actions and suggestions</h3>
+      <loom-chip-group aria-label="Actions and suggestions">
+        <loom-chip data-action>Open calendar</loom-chip>
+        <loom-chip variant="suggestion" elevated data-action>Try a different date</loom-chip>
+      </loom-chip-group>
+      <output style="display: block; min-height: 1.5em"></output>
+    </div>
+    <div style="display: grid; gap: .75rem; min-width: 0">
+      <h3 class="m3-title-medium">Single filter</h3>
+      <loom-chip-group selection="single" value="all" aria-label="File type">
+        <loom-chip variant="filter" value="all">All</loom-chip>
+        <loom-chip variant="filter" value="images">Images</loom-chip>
+        <loom-chip variant="filter" value="videos">Videos</loom-chip>
+      </loom-chip-group>
+    </div>
+    <div style="display: grid; gap: .75rem; min-width: 0">
+      <h3 class="m3-title-medium">Multiple filters</h3>
+      <loom-chip-group selection="multiple" value="available" aria-label="Stock filters">
+        <loom-chip variant="filter" value="available">Available</loom-chip>
+        <loom-chip variant="filter" value="on sale">On sale</loom-chip>
+        <loom-chip variant="filter" value="local">Local</loom-chip>
+      </loom-chip-group>
+    </div>
+    <div style="display: grid; gap: .75rem; min-width: 0">
+      <h3 class="m3-title-medium">Removable inputs</h3>
+      <loom-chip-group data-guests aria-label="Guests">
+        <loom-chip variant="input" removable>Avery</loom-chip>
+        <loom-chip variant="input" removable>Sam</loom-chip>
+      </loom-chip-group>
+      <loom-button data-restore variant="text" disabled style="justify-self: start">Restore guests</loom-button>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { defineChipGroup } from '@southneuhof/loom-m3-web/chip'
+  import { defineButton } from '@southneuhof/loom-m3-web/button'
+  import { mountDemo } from '../../lib/mount-web-demo'
+
+  defineButton()
+  defineChipGroup()
+
+  mountDemo('#chip-example', demo => {
+    const output = demo.querySelector('output')
+    for (const action of demo.querySelectorAll('loom-chip[data-action]')) {
+      action.addEventListener('click', () => {
+        if (output) output.textContent = action.textContent.trim()
+      })
+    }
+
+    const guests = demo.querySelector('loom-chip-group[data-guests]')
+    const restore = demo.querySelector('loom-button')
+    if (!guests || !restore) return
+
+    const chips = [...guests.querySelectorAll('loom-chip')]
+    for (const chip of chips) {
+      chip.addEventListener('remove', () => {
+        restore.disabled = false
+      })
+    }
+    restore.addEventListener('click', () => {
+      guests.append(...chips)
+      restore.disabled = true
+    })
+  })
+</script>

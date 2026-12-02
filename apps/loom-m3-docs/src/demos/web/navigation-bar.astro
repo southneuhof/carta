@@ -1,0 +1,42 @@
+<div id="navigation-bar-example" style="display: grid; gap: 1rem">
+  <loom-navigation-bar item-layout="horizontal-medium" aria-label="Project destinations">
+    <loom-navigation-bar-item data-destination="Overview" active>
+      <svg slot="icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M4 4h7v7H4zm9 0h7v7h-7zm-9 9h7v7H4zm9 0h7v7h-7z" />
+      </svg>
+      Overview
+    </loom-navigation-bar-item>
+    <loom-navigation-bar-item data-destination="Files">
+      <svg slot="icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M4 5h6l2 2h8v12H4z" />
+      </svg>
+      Files
+    </loom-navigation-bar-item>
+    <loom-navigation-bar-item data-destination="Members">
+      <svg slot="icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6m0 2c-4 0-7 2-7 4v2h14v-2c0-2-3-4-7-4" />
+      </svg>
+      Members
+    </loom-navigation-bar-item>
+  </loom-navigation-bar>
+  <output>Current destination: Overview</output>
+</div>
+
+<script>
+  import { defineNavigationBar } from '@southneuhof/loom-m3-web/navigation-bar'
+  import { mountDemo } from '../../lib/mount-web-demo'
+
+  defineNavigationBar()
+
+  mountDemo('#navigation-bar-example', demo => {
+    const items = demo.querySelectorAll('loom-navigation-bar-item')
+    const destination = demo.querySelector('output')
+    for (const item of items) {
+      item.addEventListener('click', () => {
+        const selected = item.dataset.destination
+        for (const option of items) option.active = option.dataset.destination === selected
+        if (destination) destination.textContent = 'Current destination: ' + selected
+      })
+    }
+  })
+</script>

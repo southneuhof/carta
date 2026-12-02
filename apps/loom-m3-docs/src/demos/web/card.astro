@@ -1,0 +1,20 @@
+<div style="display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); align-items: start">
+  <loom-card variant="elevated">
+    <h3 slot="header" class="m3-title-medium" style="margin: 0; padding: 1rem 1rem 0">Elevated</h3>
+    <p slot="footer" style="margin: 0; padding: 1rem">Project notes</p>
+  </loom-card>
+  <loom-card variant="filled">
+    <h3 slot="header" class="m3-title-medium" style="margin: 0; padding: 1rem 1rem 0">Filled</h3>
+    <p slot="footer" style="margin: 0; padding: 1rem">Project notes</p>
+  </loom-card>
+  <loom-card variant="outlined">
+    <h3 slot="header" class="m3-title-medium" style="margin: 0; padding: 1rem 1rem 0">Outlined</h3>
+    <p slot="footer" style="margin: 0; padding: 1rem">Project notes</p>
+  </loom-card>
+</div>
+
+<script>
+  import { defineCard } from '@southneuhof/loom-m3-web/card'
+
+  defineCard()
+</script>

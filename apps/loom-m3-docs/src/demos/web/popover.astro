@@ -1,0 +1,18 @@
+<loom-popover>
+  <loom-popover-trigger><loom-button variant="tonal">Project details</loom-button></loom-popover-trigger>
+  <loom-popover-content align="start" aria-label="Project details">
+    <div style="display: grid; width: min(16rem, 70vw); gap: .75rem; padding: 1rem">
+      <strong>Project Atlas</strong>
+      <p style="margin: 0">Access is limited to project members.</p>
+      <loom-popover-close><loom-button variant="text" style="justify-self: start">Close</loom-button></loom-popover-close>
+    </div>
+  </loom-popover-content>
+</loom-popover>
+
+<script>
+  import { definePopover } from '@southneuhof/loom-m3-web/popover'
+  import { defineButton } from '@southneuhof/loom-m3-web/button'
+
+  definePopover()
+  defineButton()
+</script>

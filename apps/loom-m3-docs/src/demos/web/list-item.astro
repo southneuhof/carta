@@ -1,0 +1,64 @@
+<div id="list-item-example" style="display: grid; gap: 1rem">
+  <ul aria-label="Updates" style="margin: 0; padding: 0; list-style: none; overflow: hidden; border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--md-sys-shape-corner-medium)">
+    <li>
+      <loom-list-item>
+        Inbox
+        <loom-badge slot="trailing" count="8" label="8 unread"></loom-badge>
+      </loom-list-item>
+    </li>
+    <li role="presentation"><loom-divider decorative></loom-divider></li>
+    <li>
+      <loom-list-item lines="2" selected>
+        Project updates
+        <span slot="supporting">Weekly project summary</span>
+        <loom-badge slot="trailing" count="1000"></loom-badge>
+      </loom-list-item>
+    </li>
+    <li role="presentation"><loom-divider decorative></loom-divider></li>
+    <li>
+      <loom-list-item lines="3">
+        Release notes
+        <span slot="overline">Engineering</span>
+        <span slot="supporting">Version 1.4 is ready</span>
+        <loom-badge slot="trailing" dot label="Unread"></loom-badge>
+      </loom-list-item>
+    </li>
+  </ul>
+  <div role="group" aria-label="Project notifications">
+    <loom-list-item interactive variant="segmented" lines="2">
+      All updates
+      <span slot="supporting">Every update in projects you follow</span>
+    </loom-list-item>
+    <loom-list-item interactive variant="segmented" lines="2" selected>
+      Mentions
+      <span slot="supporting">Messages that mention you</span>
+    </loom-list-item>
+    <loom-list-item interactive variant="segmented" lines="2">
+      Paused
+      <span slot="supporting">Silence project notifications</span>
+    </loom-list-item>
+  </div>
+</div>
+
+<script>
+  import { defineListItem, LoomListItemElement } from '@southneuhof/loom-m3-web/list-item'
+  import { defineBadge } from '@southneuhof/loom-m3-web/badge'
+  import { defineDivider } from '@southneuhof/loom-m3-web/divider'
+  import { mountDemo } from '../../lib/mount-web-demo'
+
+  defineListItem()
+  defineBadge()
+  defineDivider()
+
+  mountDemo('#list-item-example', demo => {
+    const items = demo.querySelectorAll('loom-list-item[interactive]')
+    for (const item of items) {
+      if (!(item instanceof LoomListItemElement)) continue
+      item.addEventListener('click', () => {
+        for (const option of items) {
+          if (option instanceof LoomListItemElement) option.selected = option === item
+        }
+      })
+    }
+  })
+</script>

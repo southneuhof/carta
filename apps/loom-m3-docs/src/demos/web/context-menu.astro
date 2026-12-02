@@ -1,0 +1,28 @@
+<div id="context-menu-example" style="display: grid; gap: 1rem">
+  <loom-context-menu>
+    <loom-context-menu-trigger tabindex="0" style="border: 1px dashed var(--md-sys-color-outline); border-radius: var(--md-sys-shape-corner-medium); padding: 1.5rem; display: block">Right-click for file actions</loom-context-menu-trigger>
+    <loom-context-menu-content aria-label="File actions">
+      <loom-context-menu-item>Duplicate</loom-context-menu-item>
+      <loom-context-menu-item>Move to folder</loom-context-menu-item>
+    </loom-context-menu-content>
+  </loom-context-menu>
+  <output style="display: block; min-height: 1.5em"></output>
+</div>
+
+<script>
+  import { defineContextMenu } from '@southneuhof/loom-m3-web/context-menu'
+  import { mountDemo } from '../../lib/mount-web-demo'
+
+  defineContextMenu()
+
+  mountDemo('#context-menu-example', demo => {
+    const output = demo.querySelector('output')
+    if (!output) return
+
+    for (const item of demo.querySelectorAll('loom-context-menu-item')) {
+      item.addEventListener('select', event => {
+        if (event.target === item) output.textContent = 'Selected ' + item.textContent?.trim()
+      })
+    }
+  })
+</script>

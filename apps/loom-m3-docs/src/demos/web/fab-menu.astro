@@ -1,0 +1,24 @@
+<div id="fab-menu-example" style="display: flex; justify-content: space-between; align-items: end; min-height: 15rem; gap: 1rem">
+  <output style="display: block; min-height: 1.5em"></output>
+  <loom-fab-menu aria-label="Create" close-aria-label="Close create actions" style="margin-inline-start: auto">
+    <loom-fab-menu-item data-message="Folder created">New folder</loom-fab-menu-item>
+    <loom-fab-menu-item data-message="Document created">New document</loom-fab-menu-item>
+  </loom-fab-menu>
+</div>
+
+<script>
+  import { defineFabMenu } from '@southneuhof/loom-m3-web/fab-menu'
+  import { mountDemo } from '../../lib/mount-web-demo'
+
+  defineFabMenu()
+
+  mountDemo('#fab-menu-example', demo => {
+    const output = demo.querySelector('output')
+    if (!output) return
+    for (const action of demo.querySelectorAll('loom-fab-menu-item')) {
+      action.addEventListener('select', () => {
+        output.textContent = action.getAttribute('data-message')
+      })
+    }
+  })
+</script>

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
 import { readFileSync } from 'node:fs'
-import { mkdir, rename, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import ts from 'typescript'
@@ -16,6 +16,9 @@ const vueRoot = packageRoot('vue')
 const registry = JSON.parse(readFileSync(join(vueRoot, 'registry.json'), 'utf8'))
 const families = registry.items.filter(({ type }) => type === 'registry:ui').map(({ name }) => name).sort()
 assert.equal(families.length, 40, 'Expected 40 Loom M3 component families')
+const webDemoFiles = await readdir(new URL('../src/demos/web/', import.meta.url))
+const webDemoFamilies = webDemoFiles.filter(file => file.endsWith('.astro')).map(file => file.slice(0, -6)).sort()
+assert.deepEqual(webDemoFamilies, families, 'Incomplete Web Components demo list')
 
 async function packageCatalog(framework) {
   const { stdout } = await run(process.execPath, [join(packageRoot(framework), 'scripts/generate-catalog.mjs'), '--json'])

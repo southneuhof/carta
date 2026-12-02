@@ -1,0 +1,31 @@
+<div style="display: grid; gap: 1.5rem">
+  <div style="display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); align-items: start">
+    <div style="display: grid; gap: .75rem; min-width: 0">
+      <h3 class="m3-title-medium">Inline calendar</h3>
+      <div style="overflow-x: auto">
+        <loom-date-picker mode="inline" label="Inline date" value="2026-11-12"></loom-date-picker>
+      </div>
+    </div>
+    <div style="display: grid; gap: 1.5rem">
+      <loom-date-picker mode="docked" label="Docked date" value="2026-11-12" min-value="2026-11-01"></loom-date-picker>
+      <loom-date-picker mode="modal" label="Modal date" value="2026-11-12"></loom-date-picker>
+      <loom-date-picker mode="modal-input" label="Modal date input" value="2026-11-12"></loom-date-picker>
+    </div>
+  </div>
+  <div style="display: grid; gap: .75rem; min-width: 0">
+    <h3 class="m3-title-medium">Date range pickers</h3>
+    <div style="display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); align-items: start">
+      <loom-date-range-picker mode="docked" label="Docked date range" start="2026-11-12" end="2026-11-18"></loom-date-range-picker>
+      <loom-date-range-picker mode="modal" label="Modal date range" start="2026-11-12" end="2026-11-18"></loom-date-range-picker>
+      <loom-date-range-picker mode="modal-input" label="Modal range input" start="2026-11-12" end="2026-11-18"></loom-date-range-picker>
+      <loom-date-range-picker mode="docked" label="Week" unit="week" locale="en-GB" start="2026-11-09" end="2026-11-15"></loom-date-range-picker>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { defineDatePicker, defineDateRangePicker } from '@southneuhof/loom-m3-web/date-picker'
+
+  await defineDatePicker()
+  defineDateRangePicker()
+</script>

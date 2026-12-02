@@ -1,0 +1,17 @@
+<div style="display: flex; align-items: center; gap: 1rem; min-height: 6rem; padding: 1rem; border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--md-sys-shape-corner-medium)">
+  <loom-skeleton shape="full" style="width: 3rem; height: 3rem; flex: none"></loom-skeleton>
+  <loom-divider orientation="vertical" style="height: 3rem" decorative></loom-divider>
+  <div style="display: grid; flex: 1; gap: .75rem">
+    <loom-skeleton shape="sm" style="width: 60%; height: 1.25rem"></loom-skeleton>
+    <loom-skeleton shape="xs" style="width: 100%; height: .75rem"></loom-skeleton>
+    <loom-skeleton shape="xs" style="width: 80%; height: .75rem"></loom-skeleton>
+  </div>
+</div>
+
+<script>
+  import { defineSkeleton } from '@southneuhof/loom-m3-web/skeleton'
+  import { defineDivider } from '@southneuhof/loom-m3-web/divider'
+
+  defineSkeleton()
+  defineDivider()
+</script>

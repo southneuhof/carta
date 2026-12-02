@@ -8,6 +8,7 @@ interface Props {
 const { demo } = Astro.props
 const demos = import.meta.glob<AstroComponentFactory>('../demos/web/*.astro', { eager: true, import: 'default' })
 const Demo = demos[`../demos/web/${demo}.astro`]
+if (!Demo) throw new Error(`Missing Web Components demo for ${demo}`)
 ---
 
-{Demo ? <Demo /> : <p>Live example pending.</p>}
+<Demo />

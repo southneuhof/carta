@@ -1,0 +1,11 @@
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 1rem">
+  <span>Inbox <loom-badge count="8" label="8 unread messages"></loom-badge></span>
+  <span>Updates <loom-badge count="1000" max="999"></loom-badge></span>
+  <span>Activity <loom-badge dot label="Unread activity"></loom-badge></span>
+</div>
+
+<script>
+  import { defineBadge } from '@southneuhof/loom-m3-web/badge'
+
+  defineBadge()
+</script>

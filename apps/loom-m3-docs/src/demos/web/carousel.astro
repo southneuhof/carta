@@ -1,0 +1,217 @@
+<div style="display: grid; gap: 1.5rem; min-width: 0">
+  <details>
+    <summary style="width: fit-content; cursor: pointer; color: var(--md-sys-color-primary)">Show all trail photos</summary>
+    <ul style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 1rem; margin: .75rem 0 0; padding: 0; list-style: none">
+      <li>
+        <figure style="margin: 0">
+          <img src="/media/trails/lake.webp" width="512" height="288" alt="Turquoise water below gray mountain peaks" loading="lazy" draggable="false">
+          <figcaption>Alpine lake</figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure style="margin: 0">
+          <img src="/media/trails/forest.webp" width="288" height="512" alt="Sunlight on a moss-covered boulder beside a path" loading="lazy" draggable="false">
+          <figcaption>Forest trail</figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure style="margin: 0">
+          <img src="/media/trails/canyon.webp" width="512" height="512" alt="Orange sandstone cliffs above a deep valley" loading="lazy" draggable="false">
+          <figcaption>Canyon rim</figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure style="margin: 0">
+          <img src="/media/trails/meadow.webp" width="384" height="512" alt="Yellow wildflowers below a mountain ridge" loading="lazy" draggable="false">
+          <figcaption>Wildflower meadow</figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure style="margin: 0">
+          <img src="/media/trails/coast.webp" width="512" height="320" alt="White waves breaking along a rocky coast" loading="lazy" draggable="false">
+          <figcaption>Coastal path</figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure style="margin: 0">
+          <img src="/media/trails/waterfall.webp" width="384" height="512" alt="Water falling between gray rocks and green ferns" loading="lazy" draggable="false">
+          <figcaption>Waterfall</figcaption>
+        </figure>
+      </li>
+    </ul>
+  </details>
+  <section style="display: grid; gap: .5rem; min-width: 0">
+    <h3 class="m3-title-medium">Multi-browse</h3>
+    <p style="margin: 0; color: var(--md-sys-color-on-surface-variant)">Large, medium, and small items change width as you scroll.</p>
+    <loom-carousel layout="multi-browse" aria-label="Multi-browse trail photos" style="--m3-carousel-item-height: clamp(9rem, 22vw, 13rem)">
+      <loom-carousel-item aria-label="Alpine lake">
+        <img src="/media/trails/lake.webp" width="512" height="288" alt="Turquoise water below gray mountain peaks" loading="lazy" draggable="false">
+        <span slot="label" aria-hidden="true">Alpine lake</span>
+      </loom-carousel-item>
+      <loom-carousel-item aria-label="Forest trail">
+        <img src="/media/trails/forest.webp" width="288" height="512" alt="Sunlight on a moss-covered boulder beside a path" loading="lazy" draggable="false">
+        <span slot="label" aria-hidden="true">Forest trail</span>
+      </loom-carousel-item>
+      <loom-carousel-item aria-label="Canyon rim">
+        <img src="/media/trails/canyon.webp" width="512" height="512" alt="Orange sandstone cliffs above a deep valley" loading="lazy" draggable="false">
+        <span slot="label" aria-hidden="true">Canyon rim</span>
+      </loom-carousel-item>
+      <loom-carousel-item aria-label="Wildflower meadow">
+        <img src="/media/trails/meadow.webp" width="384" height="512" alt="Yellow wildflowers below a mountain ridge" loading="lazy" draggable="false">
+        <span slot="label" aria-hidden="true">Wildflower meadow</span>
+      </loom-carousel-item>
+      <loom-carousel-item aria-label="Coastal path">
+        <img src="/media/trails/coast.webp" width="512" height="320" alt="White waves breaking along a rocky coast" loading="lazy" draggable="false">
+        <span slot="label" aria-hidden="true">Coastal path</span>
+      </loom-carousel-item>
+      <loom-carousel-item aria-label="Waterfall">
+        <img src="/media/trails/waterfall.webp" width="384" height="512" alt="Water falling between gray rocks and green ferns" loading="lazy" draggable="false">
+        <span slot="label" aria-hidden="true">Waterfall</span>
+      </loom-carousel-item>
+    </loom-carousel>
+  </section>
+  <section style="display: grid; gap: .5rem; min-width: 0">
+    <h3 class="m3-title-medium">Uncontained</h3>
+    <p style="margin: 0; color: var(--md-sys-color-on-surface-variant)">Equal-width items scroll past the edge.</p>
+    <loom-carousel layout="uncontained" aria-label="Uncontained trail photos" style="--m3-carousel-item-height: clamp(9rem, 22vw, 13rem)">
+      <loom-carousel-item aria-label="Alpine lake">
+        <img src="/media/trails/lake.webp" width="512" height="288" alt="Turquoise water below gray mountain peaks" loading="lazy" draggable="false">
+        <span slot="label" aria-hidden="true">Alpine lake</span>
+      </loom-carousel-item>
+      <loom-carousel-item aria-label="Forest trail">
+        <img src="/media/trails/forest.webp" width="288" height="512" alt="Sunlight on a moss-covered boulder beside a path" loading="lazy" draggable="false">
+        <span slot="label" aria-hidden="true">Forest trail</span>
+      </loom-carousel-item>
+      <loom-carousel-item aria-label="Canyon rim">
+        <img src="/media/trails/canyon.webp" width="512" height="512" alt="Orange sandstone cliffs above a deep valley" loading="lazy" draggable="false">
+        <span slot="label" aria-hidden="true">Canyon rim</span>
+      </loom-carousel-item>
+      <loom-carousel-item aria-label="Wildflower meadow">
+        <img src="/media/trails/meadow.webp" width="384" height="512" alt="Yellow wildflowers below a mountain ridge" loading="lazy" draggable="false">
+        <span slot="label" aria-hidden="true">Wildflower meadow</span>
+      </loom-carousel-item>
+      <loom-carousel-item aria-label="Coastal path">
+        <img src="/media/trails/coast.webp" width="512" height="320" alt="White waves breaking along a rocky coast" loading="lazy" draggable="false">
+        <span slot="label" aria-hidden="true">Coastal path</span>
+      </loom-carousel-item>
+      <loom-carousel-item aria-label="Waterfall">
+        <img src="/media/trails/waterfall.webp" width="384" height="512" alt="Water falling between gray rocks and green ferns" loading="lazy" draggable="false">
+        <span slot="label" aria-hidden="true">Waterfall</span>
+      </loom-carousel-item>
+    </loom-carousel>
+  </section>
+  <section style="display: grid; gap: .5rem; min-width: 0">
+    <h3 class="m3-title-medium">Uncontained multi-aspect ratio</h3>
+    <p style="margin: 0; color: var(--md-sys-color-on-surface-variant)">Wide, square, and portrait photos share one height.</p>
+    <loom-carousel layout="uncontained-multi-aspect" aria-label="Uncontained multi-aspect ratio trail photos" style="--m3-carousel-item-height: clamp(9rem, 22vw, 13rem)">
+      <loom-carousel-item aria-label="Alpine lake" style="--m3-carousel-item-aspect-ratio: 512 / 288">
+        <img src="/media/trails/lake.webp" width="512" height="288" alt="Turquoise water below gray mountain peaks" loading="lazy" draggable="false">
+        <span slot="label" aria-hidden="true">Alpine lake</span>
+      </loom-carousel-item>
+      <loom-carousel-item aria-label="Forest trail" style="--m3-carousel-item-aspect-ratio: 288 / 512">
+        <img src="/media/trails/forest.webp" width="288" height="512" alt="Sunlight on a moss-covered boulder beside a path" loading="lazy" draggable="false">
+        <span slot="label" aria-hidden="true">Forest trail</span>
+      </loom-carousel-item>
+      <loom-carousel-item aria-label="Canyon rim" style="--m3-carousel-item-aspect-ratio: 512 / 512">
+        <img src="/media/trails/canyon.webp" width="512" height="512" alt="Orange sandstone cliffs above a deep valley" loading="lazy" draggable="false">
+        <span slot="label" aria-hidden="true">Canyon rim</span>
+      </loom-carousel-item>
+      <loom-carousel-item aria-label="Wildflower meadow" style="--m3-carousel-item-aspect-ratio: 384 / 512">
+        <img src="/media/trails/meadow.webp" width="384" height="512" alt="Yellow wildflowers below a mountain ridge" loading="lazy" draggable="false">
+        <span slot="label" aria-hidden="true">Wildflower meadow</span>
+      </loom-carousel-item>
+      <loom-carousel-item aria-label="Coastal path" style="--m3-carousel-item-aspect-ratio: 512 / 320">
+        <img src="/media/trails/coast.webp" width="512" height="320" alt="White waves breaking along a rocky coast" loading="lazy" draggable="false">
+        <span slot="label" aria-hidden="true">Coastal path</span>
+      </loom-carousel-item>
+      <loom-carousel-item aria-label="Waterfall" style="--m3-carousel-item-aspect-ratio: 384 / 512">
+        <img src="/media/trails/waterfall.webp" width="384" height="512" alt="Water falling between gray rocks and green ferns" loading="lazy" draggable="false">
+        <span slot="label" aria-hidden="true">Waterfall</span>
+      </loom-carousel-item>
+    </loom-carousel>
+  </section>
+  <section style="display: grid; gap: .5rem; min-width: 0">
+    <h3 class="m3-title-medium">Hero</h3>
+    <p style="margin: 0; color: var(--md-sys-color-on-surface-variant)">One large item appears with a preview of the next item.</p>
+    <loom-carousel layout="hero" aria-label="Hero trail photos" style="--m3-carousel-item-height: clamp(9rem, 22vw, 13rem)">
+      <loom-carousel-item aria-label="Alpine lake">
+        <img src="/media/trails/lake.webp" width="512" height="288" alt="Turquoise water below gray mountain peaks" loading="lazy" draggable="false">
+        <span slot="label" aria-hidden="true">Alpine lake</span>
+      </loom-carousel-item>
+      <loom-carousel-item aria-label="Forest trail">
+        <img src="/media/trails/forest.webp" width="288" height="512" alt="Sunlight on a moss-covered boulder beside a path" loading="lazy" draggable="false">
+        <span slot="label" aria-hidden="true">Forest trail</span>
+      </loom-carousel-item>
+      <loom-carousel-item aria-label="Canyon rim">
+        <img src="/media/trails/canyon.webp" width="512" height="512" alt="Orange sandstone cliffs above a deep valley" loading="lazy" draggable="false">
+        <span slot="label" aria-hidden="true">Canyon rim</span>
+      </loom-carousel-item>
+      <loom-carousel-item aria-label="Wildflower meadow">
+        <img src="/media/trails/meadow.webp" width="384" height="512" alt="Yellow wildflowers below a mountain ridge" loading="lazy" draggable="false">
+        <span slot="label" aria-hidden="true">Wildflower meadow</span>
+      </loom-carousel-item>
+      <loom-carousel-item aria-label="Coastal path">
+        <img src="/media/trails/coast.webp" width="512" height="320" alt="White waves breaking along a rocky coast" loading="lazy" draggable="false">
+        <span slot="label" aria-hidden="true">Coastal path</span>
+      </loom-carousel-item>
+      <loom-carousel-item aria-label="Waterfall">
+        <img src="/media/trails/waterfall.webp" width="384" height="512" alt="Water falling between gray rocks and green ferns" loading="lazy" draggable="false">
+        <span slot="label" aria-hidden="true">Waterfall</span>
+      </loom-carousel-item>
+    </loom-carousel>
+  </section>
+  <section style="display: grid; gap: .5rem; min-width: 0">
+    <h3 class="m3-title-medium">Center-aligned hero</h3>
+    <p style="margin: 0; color: var(--md-sys-color-on-surface-variant)">Scroll to center a large item between two previews.</p>
+    <loom-carousel layout="center-aligned-hero" aria-label="Center-aligned hero trail photos" style="--m3-carousel-item-height: clamp(9rem, 22vw, 13rem)">
+      <loom-carousel-item aria-label="Alpine lake">
+        <img src="/media/trails/lake.webp" width="512" height="288" alt="Turquoise water below gray mountain peaks" loading="lazy" draggable="false">
+        <span slot="label" aria-hidden="true">Alpine lake</span>
+      </loom-carousel-item>
+      <loom-carousel-item aria-label="Forest trail">
+        <img src="/media/trails/forest.webp" width="288" height="512" alt="Sunlight on a moss-covered boulder beside a path" loading="lazy" draggable="false">
+        <span slot="label" aria-hidden="true">Forest trail</span>
+      </loom-carousel-item>
+      <loom-carousel-item aria-label="Canyon rim">
+        <img src="/media/trails/canyon.webp" width="512" height="512" alt="Orange sandstone cliffs above a deep valley" loading="lazy" draggable="false">
+        <span slot="label" aria-hidden="true">Canyon rim</span>
+      </loom-carousel-item>
+      <loom-carousel-item aria-label="Wildflower meadow">
+        <img src="/media/trails/meadow.webp" width="384" height="512" alt="Yellow wildflowers below a mountain ridge" loading="lazy" draggable="false">
+        <span slot="label" aria-hidden="true">Wildflower meadow</span>
+      </loom-carousel-item>
+      <loom-carousel-item aria-label="Coastal path">
+        <img src="/media/trails/coast.webp" width="512" height="320" alt="White waves breaking along a rocky coast" loading="lazy" draggable="false">
+        <span slot="label" aria-hidden="true">Coastal path</span>
+      </loom-carousel-item>
+      <loom-carousel-item aria-label="Waterfall">
+        <img src="/media/trails/waterfall.webp" width="384" height="512" alt="Water falling between gray rocks and green ferns" loading="lazy" draggable="false">
+        <span slot="label" aria-hidden="true">Waterfall</span>
+      </loom-carousel-item>
+    </loom-carousel>
+  </section>
+  <section style="display: grid; gap: .5rem; min-width: 0">
+    <h3 class="m3-title-medium">Full-screen</h3>
+    <p style="margin: 0; color: var(--md-sys-color-on-surface-variant)">Scroll vertically to snap between portrait photos.</p>
+    <loom-carousel layout="full-screen" aria-label="Full-screen trail photos" style="--m3-carousel-full-screen-height: clamp(24rem, 74svh, 34rem); width: min(100%, 21rem)">
+      <loom-carousel-item aria-label="Forest trail">
+        <img src="/media/trails/forest.webp" width="288" height="512" alt="Sunlight on a moss-covered boulder beside a path" loading="lazy" draggable="false">
+        <span slot="label" aria-hidden="true">Forest trail</span>
+      </loom-carousel-item>
+      <loom-carousel-item aria-label="Wildflower meadow">
+        <img src="/media/trails/meadow.webp" width="384" height="512" alt="Yellow wildflowers below a mountain ridge" loading="lazy" draggable="false">
+        <span slot="label" aria-hidden="true">Wildflower meadow</span>
+      </loom-carousel-item>
+      <loom-carousel-item aria-label="Waterfall">
+        <img src="/media/trails/waterfall.webp" width="384" height="512" alt="Water falling between gray rocks and green ferns" loading="lazy" draggable="false">
+        <span slot="label" aria-hidden="true">Waterfall</span>
+      </loom-carousel-item>
+    </loom-carousel>
+  </section>
+</div>
+
+<script>
+  import { defineCarousel } from '@southneuhof/loom-m3-web/carousel'
+
+  defineCarousel()
+</script>

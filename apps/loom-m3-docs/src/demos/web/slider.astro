@@ -1,0 +1,76 @@
+<div id="slider-example" style="display: grid; gap: 1rem">
+  <div style="display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); align-items: start">
+    <div style="display: grid; gap: .75rem; min-width: 0">
+      <h3 class="m3-title-medium">Volume</h3>
+      <div data-reading>
+        <loom-slider value="4" max="10" show-stops aria-label="Volume"></loom-slider>
+        <output>4</output>
+      </div>
+    </div>
+    <div style="display: grid; gap: .75rem; min-width: 0">
+      <h3 class="m3-title-medium">Price range</h3>
+      <div data-reading>
+        <loom-slider value="[20, 75]" step="5" show-stops aria-label="Price range"></loom-slider>
+        <output>20 – 75</output>
+      </div>
+    </div>
+    <div style="display: grid; gap: .75rem; min-width: 0">
+      <h3 class="m3-title-medium">Audio balance</h3>
+      <div data-reading>
+        <loom-slider value="-25" centered min="-100" max="100" step="25" show-stops aria-label="Audio balance"></loom-slider>
+        <output>-25</output>
+      </div>
+    </div>
+  </div>
+  <div style="display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .5rem 1rem">
+    <span>XS</span>
+    <loom-slider value="65" size="xs" aria-label="Volume, XS">
+      <svg slot="inset-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z" />
+      </svg>
+    </loom-slider>
+    <span>SM</span>
+    <loom-slider value="65" size="sm" aria-label="Volume, SM">
+      <svg slot="inset-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z" />
+      </svg>
+    </loom-slider>
+    <span>MD</span>
+    <loom-slider value="65" size="md" aria-label="Volume, MD">
+      <svg slot="inset-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z" />
+      </svg>
+    </loom-slider>
+    <span>LG</span>
+    <loom-slider value="65" size="lg" aria-label="Volume, LG">
+      <svg slot="inset-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z" />
+      </svg>
+    </loom-slider>
+    <span>XL</span>
+    <loom-slider value="65" size="xl" aria-label="Volume, XL">
+      <svg slot="inset-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z" />
+      </svg>
+    </loom-slider>
+  </div>
+</div>
+
+<script>
+  import { defineSlider } from '@southneuhof/loom-m3-web/slider'
+  import { mountDemo } from '../../lib/mount-web-demo'
+
+  defineSlider()
+
+  mountDemo('#slider-example', demo => {
+    for (const reading of demo.querySelectorAll('[data-reading]')) {
+      const slider = reading.querySelector('loom-slider')
+      const output = reading.querySelector('output')
+      if (!slider || !output) continue
+
+      slider.addEventListener('valuechange', event => {
+        if (event.target === slider) output.textContent = slider.value.join(' – ')
+      })
+    }
+  })
+</script>
