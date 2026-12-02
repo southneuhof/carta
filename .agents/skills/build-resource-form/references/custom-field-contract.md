@@ -9,6 +9,6 @@ For one form, use `input:<field-key>`. For reusable renderers, augment
 component type and register the same key. Preserve its Vue model and forward
 field/accessibility bindings to the editable control.
 
-Bind `controlBindings` only to a native or custom focusable control inside
-`#input:<key>`, and pass props such as `field`, `disabled`, `required`, and
-`error` directly to Loom `*Input` components.
+Bind `controlBindings` only to a native or custom focusable control inside `#input:<key>`.
+When you wrap a Loom `*Input` component inside `#input:<key>`, omit `controlBindings`.
+Pass `:field="field.key"`, `:disabled="disabled"`, `:required="field.required"`, and `:error="error"` directly to the component.
