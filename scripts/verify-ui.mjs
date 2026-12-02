@@ -190,6 +190,7 @@ async function verify(config) {
   process.on('unhandledRejection', abort).on('uncaughtException', abort).on('SIGINT', interrupt).on('SIGTERM', interrupt)
   const stopped = new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }))
   let browser
+  let workflowTimer
   const work = async () => {
     await servers.start(config)
     signal.throwIfAborted()
@@ -201,6 +202,8 @@ async function verify(config) {
     await captureRoutes(config, helpers, report.captures, signal)
     if (!config.script || signal.aborted) return
     report.workflow = { path: config.script, ok: false }
+    const deadline = Math.min(Math.max(config.timeout * 4, 120_000), 2_147_483_647)
+    workflowTimer = setTimeout(() => abort(new Error(`Workflow timed out after ${deadline} ms.`)), deadline)
     const { default: workflow } = await import(pathToFileURL(config.script).href)
     signal.throwIfAborted()
     const { newContext, loginContext, assertPageClean } = helpers
@@ -208,6 +211,7 @@ async function verify(config) {
     report.workflow.ok = true
   }
   await Promise.race([work(), stopped]).catch((error) => report.errors.push(message(error)))
+  clearTimeout(workflowTimer)
   const cleanup = [servers.close(), browser?.then((active) => active.close(), () => {})]
   for (const result of await Promise.allSettled(cleanup)) if (result.status === 'rejected') report.errors.push(message(result.reason))
   await immediate()

@@ -68,7 +68,7 @@ async function startServers({ apiUrl, webUrl, start, preview, routes }, { root, 
   await Promise.all([
     (start && local(apiUrl) || routes.some((route) => route.credentials)) && service(apiUrl, new URL('/health', apiUrl), async () => {
       const manifest = resolve(api, '.sprindle/routes.mjs')
-      const source = resolve(api, 'src/routes')
+      const source = resolve(api, 'src')
       const modified = readdirSync(source, { recursive: true, withFileTypes: true }).reduce((latest, entry) =>
         Math.max(latest, statSync(resolve(entry.parentPath, entry.name)).mtimeMs), statSync(source).mtimeMs)
       if ((statSync(manifest, { throwIfNoEntry: false })?.mtimeMs ?? -1) < modified) {

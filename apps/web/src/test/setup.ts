@@ -1,3 +1,4 @@
+import { setActivePinia } from 'pinia'
 import { afterEach } from 'vitest'
 import type {} from 'vitest/jsdom'
 
@@ -15,6 +16,7 @@ if (!Element.prototype.getAnimations) {
 }
 
 afterEach(() => {
+  setActivePinia(undefined)
   globalThis.localStorage.clear()
   globalThis.sessionStorage.clear()
 })

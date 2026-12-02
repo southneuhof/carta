@@ -6,9 +6,9 @@ hierarchy, or contrast.
 
 ## 1. Static and lint gate
 
-- Run `pnpm verify:module` (covers web lint, type check, and
-  `test:surface-architecture`). Wait for it to finish before you run
-  `pnpm verify:ui`.
+- Run `pnpm verify:module && pnpm verify:ui --config <path.json>` in one
+  foreground command. Module verification checks web lint, types, and surface
+  architecture.
 - Resolve every new native-control `vue/no-restricted-syntax` warning
   (`button`, `input`, `select`, `textarea`, `table`, `form`) rather than
   ignoring warnings because ESLint exits `0`. Keep a warning only for a

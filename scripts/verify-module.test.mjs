@@ -8,19 +8,32 @@ import { fileURLToPath } from 'node:url'
 
 const verifier = fileURLToPath(new URL('./verify-module.mjs', import.meta.url))
 
-function run(t, args, { stageSize = 0, failure, changes } = {}) {
+function run(t, args, { stageSize = 0, failure, changes, committed = [] } = {}) {
   const cwd = mkdtempSync(join(tmpdir(), 'verify-module-'))
   t.after(() => rmSync(cwd, { recursive: true, force: true }))
   const bin = join(cwd, 'bin')
   mkdirSync(bin)
   if (changes) {
-    assert.equal(spawnSync('git', ['init', '--quiet'], { cwd }).status, 0)
-    writeFileSync(join(cwd, '.git/info/exclude'), '/bin/\n')
-    for (const file of changes) {
+    const git = (...args) => {
+      const result = spawnSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.com', ...args], { cwd, encoding: 'utf8' })
+      assert.equal(result.status, 0, result.stderr)
+    }
+    const put = (file) => {
       const path = join(cwd, file)
       mkdirSync(dirname(path), { recursive: true })
       writeFileSync(path, '')
     }
+    git('init', '--quiet')
+    writeFileSync(join(cwd, '.git/info/exclude'), '/bin/\n')
+    if (committed.length) {
+      git('commit', '--quiet', '--allow-empty', '-m', 'Base')
+      git('branch', 'verify-base')
+      git('branch', '--set-upstream-to=verify-base')
+      committed.forEach(put)
+      git('add', '--', ...committed)
+      git('commit', '--quiet', '-m', 'Change API')
+    }
+    changes.forEach(put)
   }
   const callsPath = join(bin, 'calls.jsonl')
   const command = join(bin, 'pnpm')
@@ -114,6 +127,14 @@ const apiSteps = ['routes:compile', 'build:production', 'test']
 const webChecks = ['type-check', 'check:surface-architecture', 'lint']
 const webSteps = ['type-check', 'test:unit', 'check:surface-architecture', 'lint']
 const allSteps = [...apiSteps, ...webSteps]
+
+test('includes committed API changes and uncommitted web changes in changed scope', (t) => {
+  const result = run(t, ['--scope', 'changed', '--concurrency', '1'], {
+    committed: ['apps/api/src/routes/new.ts'], changes: ['apps/web/new.vue'],
+  })
+  assert.equal(result.status, 0, result.stdout + result.stderr)
+  assert.deepEqual(result.calls.map((call) => call.at(-1)), allSteps)
+})
 
 for (const [args, changes, steps] of [
   [['--scope', 'web'], undefined, webSteps],

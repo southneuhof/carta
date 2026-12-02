@@ -22,9 +22,17 @@ function resolveScope(scope) {
   if (['all', 'web', 'api'].includes(scope)) return scope
   if (scope !== 'changed') throw new Error('Give all, web, api, or changed for --scope.')
 
-  const status = spawnSync('git', ['status', '--porcelain=v1', '-z', '--untracked-files=all', '--no-renames'], { encoding: 'utf8' })
-  if (status.status !== 0 || !status.stdout) return 'all'
+  const git = (...args) => spawnSync('git', args, { encoding: 'utf8' })
+  const status = git('status', '--porcelain=v1', '-z', '--untracked-files=all', '--no-renames')
+  if (status.status !== 0) return 'all'
   const paths = status.stdout.split('\0').filter(Boolean).map((entry) => entry.slice(3))
+  for (const base of ['@{upstream}', 'origin/main', 'main']) {
+    const diff = git('diff', '--name-only', '--no-renames', '-z', `${base}...HEAD`, '--')
+    if (diff.status !== 0) continue
+    paths.push(...diff.stdout.split('\0').filter(Boolean))
+    break
+  }
+  if (!paths.length) return 'all'
   if (paths.every((path) => path.startsWith('apps/web/'))) return 'web'
   if (paths.every((path) => path.startsWith('apps/api/'))) return 'api'
   return 'all'

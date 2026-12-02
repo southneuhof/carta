@@ -71,6 +71,8 @@ target, drops its tables, applies migrations, and seeds the database.
 
 For selected browser checks, run `pnpm verify:ui --config <path.json>` (see
 [runtime instructions](references/runtime.md#browser-proof-only-when-selected)).
+When both checks are required, run
+`pnpm verify:module && pnpm verify:ui --config <path.json>` in one foreground command.
 After a correction, repeat the affected checks.
 
 Use [$test-audit](../test-audit/SKILL.md) for new or changed tests and
