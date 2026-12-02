@@ -54,6 +54,10 @@ type ActualUsersQueryUsesStringValues = Assert<Equal<Exclude<ActualUsersQuery[ke
 const actualUsersActions = createHonoResourceActions(rpc.users, { querySchema })
 declare const route: Route
 const typedActions = createHonoResourceActions(route, { querySchema })
+declare const optionalQueryRoute: {
+  list: { $get: Endpoint<{ query?: { active?: 'true' | 'false' } }, { data: Row[]; total: number }, 200> }
+}
+const optionalQueryActions = createHonoResourceActions(optionalQueryRoute, { querySchema: z.object({ active: z.boolean().optional() }) })
 declare const createOnlyRoute: CreateOnlyRoute
 declare const detailAndUpdateRoute: DetailAndUpdateRoute
 const createOnlyActions = createHonoResourceActions(createOnlyRoute)
@@ -67,6 +71,7 @@ const optionLoad: OptionLoad<Row> = typedActions.list
 const createOnlyResult: Promise<Row> = createOnlyActions.create({ name: 'Only create' })
 const detailAndUpdateResult: Promise<Row> = detailAndUpdateActions.update('1', { name: 'Updated' })
 type ListQueryMatchesSchema = Assert<Equal<Parameters<typeof typedActions.list>[0]['query'], z.output<typeof querySchema>>>
+type OptionalListQueryIsInferred = Assert<Equal<Parameters<typeof optionalQueryActions.list>[0]['query'], { active?: boolean | undefined }>>
 type CreateOnlyActionsOmitList = Assert<Equal<'list' extends keyof typeof createOnlyActions ? true : false, false>>
 type DetailAndUpdateActionsOmitList = Assert<Equal<'list' extends keyof typeof detailAndUpdateActions ? true : false, false>>
 
@@ -116,11 +121,12 @@ const routeTypeProof: [
   DetailAndUpdatePayloadAcceptsEndpoint,
   DetailAndUpdatePayloadMatchesEndpoint,
   ListQueryMatchesSchema,
+  OptionalListQueryIsInferred,
   CreateOnlyActionsOmitList,
   DetailAndUpdateActionsOmitList,
   ActualUsersQueryUsesOpenFilterMap,
   ActualUsersQueryUsesStringValues,
-] = [true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+] = [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
 
 void [actions, actualUsersActions, createOnlyResult, detailAndUpdateResult, createPayload, updatePayload, queryContext, listResult, optionLoad, routeTypeProof]
 
