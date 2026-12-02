@@ -16,6 +16,7 @@ const options = Object.fromEntries([
   ...['start-servers', 'preview', 'help'].map((name) => [name, { type: 'boolean' }]),
 ])
 const message = (error) => error instanceof Error ? error.message : String(error)
+const asList = (value) => typeof value === 'string' ? [value] : value
 
 function readEnv(dir) {
   const path = resolve(dir, '.env')
@@ -56,10 +57,12 @@ export function readConfig(args, cwd = process.cwd()) {
     if (url.origin !== webUrl.origin || url.username || url.password) throw new Error(`Route ${route.name} must use the web origin.`)
     const credentials = route.auth === false ? undefined : route.auth === true ? login ?? {} : route.auth ?? login
     const viewports = [...new Set(route.viewports ?? defaultViewports)]
-    const colorModes = [...new Set(route.themes ?? themes)]
+    const colorModes = asList(route.themes ?? file.themes ?? ['light'])
+    const click = asList(route.click ?? [])
     if (!viewports.length || viewports.some((name) => !Object.hasOwn(sizes, name))) throw new Error('Use desktop or mobile viewports.')
-    if (!colorModes.length || colorModes.some((theme) => !themes.includes(theme))) throw new Error('Use light or dark themes.')
-    return { ...route, url: url.href, credentials, viewports, themes: colorModes }
+    if (!Array.isArray(colorModes) || !colorModes.length || colorModes.some((theme) => !themes.includes(theme))) throw new Error('Use light or dark themes.')
+    if (!Array.isArray(click) || click.some((selector) => typeof selector !== 'string' || !selector.trim())) throw new Error(`Route ${route.name} needs nonempty click selectors.`)
+    return { ...route, url: url.href, credentials, viewports, themes: [...new Set(colorModes)], click }
   })
   if (new Set(routes.map(({ name }) => name.toLowerCase())).size !== routes.length) throw new Error('Route names must be unique.')
   const base = path ? dirname(path) : cwd
@@ -113,9 +116,19 @@ function browserHelpers(browser, { apiUrl, webUrl, timeout, login }) {
     return sessions.get(key)
   }
   async function assertPageClean(page) {
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)
+    const { overflow, brokenImages } = await page.evaluate(() => ({
+      overflow: document.documentElement.scrollWidth > innerWidth + 1,
+      brokenImages: Array.from(document.images)
+        .filter((img) => {
+          if (!img.complete || img.naturalWidth !== 0 || !img.checkVisibility({ visibilityProperty: true, opacityProperty: true })) return false
+          const { width, height } = img.getBoundingClientRect()
+          return width > 0 && height > 0
+        })
+        .map((img) => img.currentSrc || img.getAttribute('src') || '(no source)'),
+    }))
     const errors = [...(pages.get(page) ?? [])]
     if (overflow) errors.push('Horizontal page overflow.')
+    if (brokenImages.length) errors.push(`Broken images: ${brokenImages.join(', ')}`)
     if (errors.length) throw new Error(errors.join('\n'))
   }
   return { newContext, loginContext, assertPageClean, authenticated }
@@ -124,17 +137,22 @@ function browserHelpers(browser, { apiUrl, webUrl, timeout, login }) {
 async function navigate(page, url, { webUrl, apiUrl, timeout }, signal) {
   const origins = [webUrl.origin, apiUrl.origin]
   const pending = new Set()
-  const start = Date.now()
-  let quietSince = start
+  const navigationStart = Date.now()
+  let quietSince = navigationStart
   page.on('request', (request) => { if (origins.includes(new URL(request.url()).origin)) pending.add(request) })
   const finish = (request) => { if (pending.delete(request)) quietSince = Date.now() }
   page.on('requestfinished', finish).on('requestfailed', finish)
   const response = await page.goto(url, { waitUntil: 'domcontentloaded' })
   if (response?.status() >= 400) throw new Error(`Navigation failed (HTTP ${response.status()}).`)
-  while (pending.size || Date.now() - quietSince < 300) {
-    if (page.isClosed() || Date.now() - start >= timeout) throw new Error('Local requests did not settle.')
-    await delay(50, undefined, { signal })
+  async function settle(start = Date.now()) {
+    quietSince = Math.max(start, quietSince)
+    while (pending.size || Date.now() - quietSince < 300) {
+      if (page.isClosed() || Date.now() - start >= timeout) throw new Error('Local requests did not settle.')
+      await delay(50, undefined, { signal })
+    }
   }
+  await settle(navigationStart)
+  return settle
 }
 
 async function captureRoutes(config, helpers, captures, signal) {
@@ -151,12 +169,14 @@ async function captureRoutes(config, helpers, captures, signal) {
         if (location.origin === origin) try { localStorage.setItem('colorPreference', JSON.stringify(theme)) } catch {}
       }, { origin: config.webUrl.origin, theme })
       const page = await context.newPage()
-      await navigate(page, route.url, config, signal)
+      const settle = await navigate(page, route.url, config, signal)
       const destination = new URL(page.url())
       if (destination.origin !== config.webUrl.origin) throw new Error('The route redirected to another origin.')
       if (route.credentials && destination.pathname === '/auth/login' && new URL(route.url).pathname !== '/auth/login') throw new Error('The route redirected to login.')
       if (route.waitFor) await page.getByText(route.waitFor).first().waitFor({ state: 'visible' })
       if (route.selector) await page.locator(route.selector).first().waitFor({ state: 'visible' })
+      for (const selector of route.click) await page.locator(selector).click()
+      if (route.click.length) await settle()
       const screenshot = `${route.name}-${viewport}-${theme}.png`
       await page.screenshot({ path: resolve(config.outDir, screenshot), fullPage: true })
       result.screenshot = screenshot
@@ -176,6 +196,25 @@ async function captureRoutes(config, helpers, captures, signal) {
       }
     }
   }))
+}
+
+async function captureContactSheet(browser, outDir, captures, timeout) {
+  const path = resolve(outDir, 'contact-sheet.png')
+  const panels = captures.map(({ route, viewport, theme, screenshot }) => {
+    const png = readFileSync(resolve(outDir, screenshot)).toString('base64')
+    return `<figure><figcaption>${route} · ${viewport} · ${theme}</figcaption><img src="data:image/png;base64,${png}"></figure>`
+  })
+  const page = await browser.newPage({ viewport: { width: sizes.desktop.width, height: 1 } })
+  try {
+    await page.setContent(`<!doctype html><style>
+      body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 16px; background: #e5e7eb; font: 18px system-ui; }
+      figure { margin: 0; } figcaption { padding: 8px; background: white; } img { display: block; width: 100%; }
+    </style>${panels.join('')}`, { timeout })
+    await page.screenshot({ path, fullPage: true, timeout })
+    return path
+  } finally {
+    await page.context().close()
+  }
 }
 
 async function verify(config) {
@@ -200,6 +239,8 @@ async function verify(config) {
     signal.throwIfAborted()
     const helpers = browserHelpers(active, config)
     await captureRoutes(config, helpers, report.captures, signal)
+    const successful = report.captures.filter(({ ok }) => ok)
+    if (successful.length >= 2 && !signal.aborted) report.contactSheet = await captureContactSheet(active, outDir, successful, config.timeout)
     if (!config.script || signal.aborted) return
     report.workflow = { path: config.script, ok: false }
     const deadline = Math.min(Math.max(config.timeout * 4, 120_000), 2_147_483_647)
@@ -224,7 +265,7 @@ async function verify(config) {
   report.ok = failures === 0 && report.errors.length === 0
   const reportPath = resolve(outDir, 'report.json')
   writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`)
-  const summary = JSON.stringify({ ok: report.ok, captures: report.captures.length, failures, workflow: report.workflow?.ok, errors: report.errors, report: reportPath })
+  const summary = JSON.stringify({ ok: report.ok, captures: report.captures.length, failures, workflow: report.workflow?.ok, errors: report.errors, report: reportPath, contactSheet: report.contactSheet })
   await new Promise((done) => process.stdout.write(`${summary}\n`, done))
   process.exit(report.ok ? 0 : 1)
 }

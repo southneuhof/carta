@@ -6,17 +6,31 @@ import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { isExpectedAnonymousMeConsoleError, readConfig } from './verify-ui.mjs'
 
 const exec = promisify(execFile)
 
-test('captures desktop by default and accepts an explicit mobile viewport', () => {
+test('defaults to desktop light and accepts an explicit mobile viewport', () => {
   const args = ['--routes', 'login=/auth/login']
   const config = readConfig(args)
   assert.deepEqual(config.routes[0].viewports, ['desktop'])
+  assert.deepEqual(config.routes[0].themes, ['light'])
   assert.deepEqual(config.viewportSizes.desktop, { width: 1440, height: 900 })
   assert.deepEqual(readConfig([...args, '--viewports', 'mobile']).routes[0].viewports, ['mobile'])
+})
+
+test('accepts a theme name or list and a click selector or ordered list', (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), 'verify-ui-config-'))
+  t.after(() => rmSync(cwd, { recursive: true, force: true }))
+  writeFileSync(join(cwd, 'config.json'), JSON.stringify({ routes: [
+    { name: 'single', path: '/', themes: 'dark', click: '#open' },
+    { name: 'multiple', path: '/', themes: ['light', 'dark'], click: ['#open', '#details'] },
+  ] }))
+  const { routes } = readConfig(['--config', 'config.json', '--routes', 'single=/,multiple=/'], cwd)
+  assert.deepEqual(routes.map(({ themes }) => themes), [['dark'], ['light', 'dark']])
+  assert.deepEqual(routes.map(({ click }) => click), [['#open'], ['#open', '#details']])
 })
 
 test('filters the browser error for anonymous /me HTTP 401 only', () => {
@@ -32,6 +46,56 @@ async function listen(server, port = 0) {
   await once(server, 'listening')
   return server.address().port
 }
+
+test('captures the settled click result and makes a contact sheet from clean pages', async (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), 'verify-ui-capture-'))
+  const brokenImage = 'data:image/png;base64,AAAA'
+  const server = createServer((request, response) => {
+    if (request.url === '/changed') {
+      setTimeout(() => response.end('Loaded'), 450)
+      return
+    }
+    response.setHeader('Content-Type', 'text/html')
+    if (request.url === '/interactive') response.end(`
+      <style>body { margin: 0; }</style>
+      <button id="open" onclick="document.querySelector('#load').hidden = false">Open</button>
+      <button id="load" hidden onclick="fetch('/changed').then(() => document.body.style.minHeight = '1050px')">Load</button>
+    `)
+    else response.end(`<img src="${brokenImage}" ${request.url === '/broken' ? '' : 'hidden'}><img src="${brokenImage}" width="0" height="0">`)
+  })
+  t.after(() => { server.close(); rmSync(cwd, { recursive: true, force: true }) })
+  const webUrl = `http://127.0.0.1:${await listen(server)}`
+  const configPath = join(cwd, 'config.json')
+  writeFileSync(configPath, JSON.stringify({ webUrl, outDir: 'out', routes: [
+    { name: 'interactive', path: '/interactive', selector: '#open', click: ['#open', '#load'] },
+    { name: 'plain', path: '/plain' },
+    { name: 'broken', path: '/broken' },
+  ] }))
+  const { stdout } = await exec(process.execPath, [fileURLToPath(new URL('./verify-ui.mjs', import.meta.url)), '--config', configPath], { timeout: 20_000 })
+    .catch((error) => { assert.equal(error.code, 1); return error })
+  const summary = JSON.parse(stdout)
+  const report = JSON.parse(readFileSync(summary.report, 'utf8'))
+  if (report.errors.some((error) => error.includes("Executable doesn't exist at"))) {
+    t.skip('Playwright Chromium is not installed.')
+    return
+  }
+  assert.deepEqual(report.errors, [])
+  assert.equal(summary.failures, 1)
+  assert.deepEqual(report.captures.map(({ theme, ok }) => [theme, ok]), [['light', true], ['light', true], ['light', false]])
+  assert.equal(report.captures[2].error, `Broken images: ${brokenImage}`)
+  const dimensions = (path) => {
+    const png = readFileSync(path)
+    assert.equal(png.toString('hex', 0, 8), '89504e470d0a1a0a')
+    return [png.readUInt32BE(16), png.readUInt32BE(20)]
+  }
+  assert.deepEqual(dimensions(join(cwd, 'out/interactive-desktop-light.png')), [1440, 1050])
+  const sheet = join(cwd, 'out/contact-sheet.png')
+  assert.equal(summary.contactSheet, sheet)
+  assert.equal(report.contactSheet, sheet)
+  const [sheetWidth, sheetHeight] = dimensions(sheet)
+  assert.equal(sheetWidth, 1440)
+  assert.ok(sheetHeight > 500 && sheetHeight < 900)
+})
 
 test('reuses the healthy API and releases the owned web port after an unhandled rejection', async (t) => {
   const cwd = mkdtempSync(join(tmpdir(), 'verify-ui-'))

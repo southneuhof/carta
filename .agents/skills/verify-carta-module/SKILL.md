@@ -35,8 +35,8 @@ Loom, and shared adapter behavior. Reuse existing proof before adding tests.
 | Changed behavior | Default proof |
 |---|---|
 | Standard CRUD, Views, inputs, resource declarations | Required lint and type checks; configuration review |
-| Selected business rules, persistence, permissions, side effects | Real route or operation with its database |
-| Consequential business calculation or decision | Focused unit test when cheapest |
+| Selected business rules, persistence, permissions, side effects | API tests against the real route or operation with its database |
+| Consequential business calculation or decision | Focused API unit test when cheapest |
 | Business queries or data scope | Server test with distinguishing records |
 | Business journey requiring browser interaction | Focused browser proof when lower boundaries cannot establish it |
 | External integration outcome | Current provider evidence or authorized bounded live check; mocks alone are insufficient |
@@ -69,11 +69,17 @@ If the disposable test database schema is out of sync, run
 `pnpm --filter @southneuhof/api db:refresh:test`. This command checks the test
 target, drops its tables, applies migrations, and seeds the database.
 
-For selected browser checks, run `pnpm verify:ui --config <path.json>` (see
-[runtime instructions](references/runtime.md#browser-proof-only-when-selected)).
-When both checks are required, run
-`pnpm verify:module && pnpm verify:ui --config <path.json>` in one foreground command.
-After a correction, repeat the affected checks.
+For selected browser checks, run `pnpm verify:ui --config <path.json>`. Use
+route `click` entries for visible states and review the generated
+`contact-sheet.png` when at least two captures pass. Run the module and UI
+checks serially. After a correction, repeat the affected checks.
+
+API tests own all database state transitions and business rules. Use
+`--script` in the same `verify:ui` run only for custom client state that
+`vue-tsc`, API tests, and declarative clicks cannot prove. Keep the script to
+20 to 30 lines. Examples include live client calculations and manual multi-pane
+mutation and refresh. See
+[runtime instructions](references/runtime.md#browser-proof-only-when-selected).
 
 Use [$test-audit](../test-audit/SKILL.md) for new or changed tests and
 [UI review](../web-ui-surfaces/references/verification.md) for changed web wiring.
