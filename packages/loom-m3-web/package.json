@@ -11,6 +11,46 @@
       "default": "./dist/index.js"
     },
     "./styles.css": "./dist/styles.css",
+    "./button": {
+      "types": "./dist/components/button.d.ts",
+      "default": "./dist/components/button.js"
+    },
+    "./icon-button": {
+      "types": "./dist/components/icon-button.d.ts",
+      "default": "./dist/components/icon-button.js"
+    },
+    "./button-group": {
+      "types": "./dist/components/button-group.d.ts",
+      "default": "./dist/components/button-group.js"
+    },
+    "./split-button": {
+      "types": "./dist/components/split-button.d.ts",
+      "default": "./dist/components/split-button.js"
+    },
+    "./card": {
+      "types": "./dist/components/card.d.ts",
+      "default": "./dist/components/card.js"
+    },
+    "./divider": {
+      "types": "./dist/components/divider.d.ts",
+      "default": "./dist/components/divider.js"
+    },
+    "./badge": {
+      "types": "./dist/components/badge.d.ts",
+      "default": "./dist/components/badge.js"
+    },
+    "./skeleton": {
+      "types": "./dist/components/skeleton.d.ts",
+      "default": "./dist/components/skeleton.js"
+    },
+    "./list-item": {
+      "types": "./dist/components/list-item.d.ts",
+      "default": "./dist/components/list-item.js"
+    },
+    "./fab": {
+      "types": "./dist/components/fab.d.ts",
+      "default": "./dist/components/fab.js"
+    },
     "./action-toggle": {
       "types": "./dist/action-toggle.d.ts",
       "default": "./dist/action-toggle.js"

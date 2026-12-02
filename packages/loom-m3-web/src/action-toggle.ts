@@ -9,7 +9,7 @@ export function installActionToggle(root = document) {
   const { Element, HTMLButtonElement } = root.defaultView ?? window
   root.addEventListener('click', event => {
     if (event.defaultPrevented || !(event.target instanceof Element)) return
-    const button = event.target.closest('button[data-toggle]')
+    const button = event.target.closest('button[data-toggle]:not([data-loom-control])')
     if (!(button instanceof HTMLButtonElement) || button.matches(':disabled, [aria-disabled="true"]')) return
     const action = button.dataset.m3Action ?? button.dataset.slot
     if (action !== 'button' && action !== 'icon-button') return

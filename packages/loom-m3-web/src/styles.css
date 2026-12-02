@@ -141,3 +141,97 @@
     color: var(--m3-date-cell-today-color, var(--md-sys-color-on-secondary-container));
   }
 }
+
+@layer base {
+  :where(loom-card, loom-list-item) > :where(button[data-loom-control], a[data-loom-control]) {
+    appearance: none;
+    margin: 0;
+    border: 0;
+    padding: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+    text-decoration: none;
+  }
+}
+
+@layer components {
+  :where(
+    :is(loom-button, loom-icon-button, loom-button-group-item, loom-split-button, loom-split-button-menu-item,
+      loom-card, loom-list-item, loom-fab, loom-fab-menu-item):not([hidden]),
+    [data-slot="list-item-body"],
+    [data-slot="fab-icon"]
+  ) {
+    display: contents;
+  }
+
+  :where(loom-divider, loom-badge, loom-skeleton, loom-fab-menu):where([hidden]),
+  loom-icon-button :where([data-slot="icon-button-icon"][hidden]) {
+    display: none;
+  }
+
+  :where(loom-skeleton:not([hidden])) {
+    display: block;
+  }
+
+  :where(loom-fab [data-slot="fab-icon"] > svg) {
+    width: var(--m3-fab-icon);
+    height: var(--m3-fab-icon);
+    flex-shrink: 0;
+  }
+
+  :where(loom-button-group-item > button[data-shape="square"]:not([data-variant="connected"])) {
+    --m3-btn-radius-round: var(--m3-btn-radius-square);
+  }
+
+  loom-button-group-item > :where(button[data-variant="connected"]) {
+    border-radius: var(--m3-bg-corner);
+  }
+
+  loom-button-group-item:first-child > :where(button[data-variant="connected"]) {
+    border-start-start-radius: var(--m3-btn-radius-round);
+  }
+
+  loom-button-group-item:last-child > :where(button[data-variant="connected"]) {
+    border-end-end-radius: var(--m3-btn-radius-round);
+  }
+
+  loom-button-group-item:first-child > :where(button[data-variant="connected"][data-orientation="horizontal"]),
+  loom-button-group-item:last-child > :where(button[data-variant="connected"][data-orientation="vertical"]) {
+    border-end-start-radius: var(--m3-btn-radius-round);
+  }
+
+  loom-button-group-item:last-child > :where(button[data-variant="connected"][data-orientation="horizontal"]),
+  loom-button-group-item:first-child > :where(button[data-variant="connected"][data-orientation="vertical"]) {
+    border-start-end-radius: var(--m3-btn-radius-round);
+  }
+
+  loom-split-button-menu-item :where([data-loom-slot="split-button-menu-item"]) {
+    --m3-menu-item-start-radius: var(--md-sys-shape-corner-extra-small);
+    --m3-menu-item-end-radius: var(--md-sys-shape-corner-extra-small);
+  }
+
+  :nth-child(1 of loom-split-button-menu-item:not([hidden]), ui-menu-item:not([hidden])):where(loom-split-button-menu-item)
+    :where([data-loom-slot="split-button-menu-item"]) {
+    --m3-menu-item-start-radius: var(--md-sys-shape-corner-medium);
+  }
+
+  :nth-last-child(1 of loom-split-button-menu-item:not([hidden]), ui-menu-item:not([hidden])):where(loom-split-button-menu-item)
+    :where([data-loom-slot="split-button-menu-item"]) {
+    --m3-menu-item-end-radius: var(--md-sys-shape-corner-medium);
+  }
+
+  :where(loom-list-item[data-variant="segmented"]:has(+ loom-list-item[data-variant="segmented"]))
+    > :where([data-slot="list-item"]) {
+    border-end-start-radius: var(--md-sys-shape-corner-extra-small);
+    border-end-end-radius: var(--md-sys-shape-corner-extra-small);
+  }
+
+  :where(loom-list-item[data-variant="segmented"] + loom-list-item[data-variant="segmented"])
+    > :where([data-slot="list-item"]) {
+    margin-block-start: 2px;
+    border-start-start-radius: var(--md-sys-shape-corner-extra-small);
+    border-start-end-radius: var(--md-sys-shape-corner-extra-small);
+  }
+}
