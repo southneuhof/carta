@@ -1,0 +1,59 @@
+---
+import { Carousel, CarouselItem } from '@southneuhof/loom-m3-astro'
+import type { CarouselLayout } from '@southneuhof/loom-m3-core'
+
+const photos = [
+  { file: 'lake', name: 'Alpine lake', width: 512, height: 288, alt: 'Turquoise water below gray mountain peaks' },
+  { file: 'forest', name: 'Forest trail', width: 288, height: 512, alt: 'Sunlight on a moss-covered boulder beside a path' },
+  { file: 'canyon', name: 'Canyon rim', width: 512, height: 512, alt: 'Orange sandstone cliffs above a deep valley' },
+  { file: 'meadow', name: 'Wildflower meadow', width: 384, height: 512, alt: 'Yellow wildflowers below a mountain ridge' },
+  { file: 'coast', name: 'Coastal path', width: 512, height: 320, alt: 'White waves breaking along a rocky coast' },
+  { file: 'waterfall', name: 'Waterfall', width: 384, height: 512, alt: 'Water falling between gray rocks and green ferns' },
+]
+const layouts = [
+  { layout: 'multi-browse', title: 'Multi-browse', description: 'Large, medium, and small items change width as you scroll.' },
+  { layout: 'uncontained', title: 'Uncontained', description: 'Equal-width items scroll past the edge.' },
+  { layout: 'uncontained-multi-aspect', title: 'Uncontained multi-aspect ratio', description: 'Wide, square, and portrait photos share one height.' },
+  { layout: 'hero', title: 'Hero', description: 'One large item appears with a preview of the next item.' },
+  { layout: 'center-aligned-hero', title: 'Center-aligned hero', description: 'Scroll to center a large item between two previews.' },
+  { layout: 'full-screen', title: 'Full-screen', description: 'Scroll vertically to snap between portrait photos.' },
+] satisfies { layout: CarouselLayout; title: string; description: string }[]
+const imageUrl = (file: string) => `/media/trails/${file}.webp`
+---
+
+<div style="display: grid; gap: 1.5rem; min-width: 0">
+  <details>
+    <summary style="width: fit-content; cursor: pointer; color: var(--md-sys-color-primary)">Show all trail photos</summary>
+    <ul style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 1rem; margin: .75rem 0 0; padding: 0; list-style: none">
+      {photos.map(({ file, name, width, height, alt }) => (
+        <li>
+          <figure style="margin: 0">
+            <img src={imageUrl(file)} {width} {height} {alt} loading="lazy" draggable="false" />
+            <figcaption>{name}</figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+  </details>
+  {layouts.map(({ layout, title, description }) => {
+    const fullscreen = layout === 'full-screen'
+    const slides = fullscreen ? photos.filter(photo => photo.height > photo.width) : photos
+    return (
+      <section style="display: grid; gap: .5rem; min-width: 0">
+        <h3 class="m3-title-medium">{title}</h3>
+        <p style="margin: 0; color: var(--md-sys-color-on-surface-variant)">{description}</p>
+        <Carousel {layout} ariaLabel={title + ' trail photos'} style={fullscreen
+          ? '--m3-carousel-full-screen-height: clamp(24rem, 74svh, 34rem); width: min(100%, 21rem)'
+          : '--m3-carousel-item-height: clamp(9rem, 22vw, 13rem)'}>
+          {slides.map(({ file, name, width, height, alt }) => (
+            <CarouselItem ariaLabel={name} style={layout === 'uncontained-multi-aspect'
+              ? `--m3-carousel-item-aspect-ratio: ${width} / ${height}` : undefined}>
+              <img src={imageUrl(file)} {width} {height} {alt} loading="lazy" draggable="false" />
+              <span slot="label" aria-hidden="true">{name}</span>
+            </CarouselItem>
+          ))}
+        </Carousel>
+      </section>
+    )
+  })}
+</div>

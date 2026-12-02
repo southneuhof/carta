@@ -16,9 +16,21 @@ const vueRoot = packageRoot('vue')
 const registry = JSON.parse(readFileSync(join(vueRoot, 'registry.json'), 'utf8'))
 const families = registry.items.filter(({ type }) => type === 'registry:ui').map(({ name }) => name).sort()
 assert.equal(families.length, 40, 'Expected 40 Loom M3 component families')
-const webDemoFiles = await readdir(new URL('../src/demos/web/', import.meta.url))
-const webDemoFamilies = webDemoFiles.filter(file => file.endsWith('.astro')).map(file => file.slice(0, -6)).sort()
-assert.deepEqual(webDemoFamilies, families, 'Incomplete Web Components demo list')
+const demos = {
+  web: ['../src/demos/web/', '.astro'],
+  vue: ['../../loom-m3-workbench/src/demos/', '.vue'],
+  react: ['../../loom-m3-react-workbench/src/demos/', '.tsx'],
+  astro: ['../src/demos/astro/', '.astro'],
+}
+
+await Promise.all(Object.entries(demos).map(async ([framework, [path, extension]]) => {
+  const files = await readdir(new URL(path, import.meta.url), { withFileTypes: true })
+  const demoFamilies = new Set(files
+    .filter(file => file.isFile() && file.name.endsWith(extension))
+    .map(file => file.name.slice(0, -extension.length)))
+  const missing = families.filter(family => !demoFamilies.has(family))
+  assert.equal(missing.length, 0, `Missing ${framework} demos: ${missing.join(', ')}`)
+}))
 
 async function packageCatalog(framework) {
   const { stdout } = await run(process.execPath, [join(packageRoot(framework), 'scripts/generate-catalog.mjs'), '--json'])
@@ -74,3 +86,4 @@ await Promise.all(Object.entries(catalogs).map(async ([framework, catalog]) => {
   await writeFile(temporary, JSON.stringify(catalog, null, 2) + '\n')
   await rename(temporary, new URL(name, generated))
 }))
+console.log(`Prepared ${families.length} component families for Web, Vue, React, and Astro.`)

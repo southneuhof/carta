@@ -1,0 +1,30 @@
+---
+import { CircularProgress, LinearProgress } from '@southneuhof/loom-m3-astro'
+---
+
+<div style="display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); align-items: start">
+  <div style="display: grid; gap: .75rem; min-width: 0">
+    <h3 class="m3-title-medium">Linear</h3>
+    <div style="display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1rem">
+      <span>Determinate</span>
+      <LinearProgress value={60} ariaLabel="Determinate linear progress" />
+      <span>Indeterminate</span>
+      <LinearProgress ariaLabel="Indeterminate linear progress" />
+      <span>Wavy</span>
+      <LinearProgress value={45} wavy ariaLabel="Wavy linear progress" />
+      <span>Wavy indeterminate</span>
+      <LinearProgress wavy ariaLabel="Wavy indeterminate linear progress" />
+    </div>
+  </div>
+  <div style="display: grid; gap: .75rem; min-width: 0">
+    <h3 class="m3-title-medium">Circular</h3>
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 1rem">
+      <CircularProgress value={65} ariaLabel="Determinate circular progress" />
+      <CircularProgress ariaLabel="Indeterminate circular progress" />
+    </div>
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 1rem">
+      <CircularProgress value={65} wavy ariaLabel="Wavy determinate circular progress" />
+      <CircularProgress wavy ariaLabel="Wavy indeterminate circular progress" />
+    </div>
+  </div>
+</div>

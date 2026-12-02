@@ -15,11 +15,9 @@ const { id, source, Preview } = implementation
 
 <section id={id + '-preview'} class="docs-implementation-section">
   <h2>{title}</h2>
-  {source ? (
-    <DocsExample codeId={id + '-code'} source={source}>
-      <Preview demo={name} />
-    </DocsExample>
-  ) : <Preview demo={name} />}
+  <DocsExample codeId={id + '-code'} source={source}>
+    <Preview demo={name} />
+  </DocsExample>
 </section>
 
 <ImplementationReference implementation={implementation} />

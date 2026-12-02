@@ -17,10 +17,10 @@ const { framework, component: { name, title, description } } = Astro.props
 const implementation = componentImplementation(framework, name)
 const detail = componentDetailCopy[name]
 const button = name === 'button'
-const exampleTitle = implementation.source ? detail?.exampleTitle ?? 'Example' : 'Example'
+const exampleTitle = detail?.exampleTitle ?? 'Example'
 const headings = [
   { depth: 2, slug: framework + '-preview', text: exampleTitle },
-  ...(implementation.source ? [{ depth: 3, slug: framework + '-code', text: 'Example code' }] : []),
+  { depth: 3, slug: framework + '-code', text: 'Example code' },
   ...referenceHeadings(framework),
 ]
 ---

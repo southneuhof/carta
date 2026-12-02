@@ -1,0 +1,11 @@
+---
+import { Checkbox } from '@southneuhof/loom-m3-astro'
+---
+
+<div style="display: grid; gap: .75rem; min-width: 0">
+  <h3 class="m3-title-medium">Checkboxes</h3>
+  <label class="flex items-center gap-2"><Checkbox aria-label="Include files" checked /><span>Include files</span></label>
+  <label class="flex items-center gap-2"><Checkbox aria-label="Shared folders" checked="indeterminate" /><span>Shared folders</span></label>
+  <label class="flex items-center gap-2"><Checkbox aria-label="Accept terms" error required /><span>Accept terms</span></label>
+  <label class="flex items-center gap-2"><Checkbox aria-label="Archived files" disabled /><span>Archived files</span></label>
+</div>

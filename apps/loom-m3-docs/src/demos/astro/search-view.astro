@@ -1,0 +1,57 @@
+---
+import { Button, SearchView } from '@southneuhof/loom-m3-astro'
+---
+
+<div id="search-view-example" style="display: grid; gap: 1rem">
+  <div style="display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); align-items: start">
+    <div data-trail-search style="display: grid; gap: .75rem; min-width: 0">
+      <h3 class="m3-title-medium">Docked</h3>
+      <SearchView variant="docked" ariaLabel="Find trails" placeholder="Find a trail">
+        <div style="padding: .5rem 1rem">
+          <ul aria-label="Trails" style="margin: 0; padding: 0; list-style: none">
+            <li style="padding: .75rem .25rem; border-block-end: 1px solid var(--md-sys-color-outline-variant)">Lakeside trail</li>
+            <li style="padding: .75rem .25rem; border-block-end: 1px solid var(--md-sys-color-outline-variant)">Pine forest walk</li>
+            <li style="padding: .75rem .25rem; border-block-end: 1px solid var(--md-sys-color-outline-variant)">North ridge loop</li>
+            <li style="padding: .75rem .25rem; border-block-end: 1px solid var(--md-sys-color-outline-variant)">Meadow path</li>
+          </ul>
+          <p data-empty hidden>No trails found.</p>
+        </div>
+      </SearchView>
+    </div>
+    <div data-trail-search style="display: grid; gap: .75rem; min-width: 0">
+      <h3 class="m3-title-medium">Full-screen</h3>
+      <SearchView variant="full-screen" ariaLabel="Find trails" placeholder="Find a trail">
+        <Button variant="tonal" slot="trigger">Full-screen search</Button>
+        <div style="padding: .5rem 1rem">
+          <ul aria-label="Trails" style="margin: 0; padding: 0; list-style: none">
+            <li style="padding: .75rem .25rem; border-block-end: 1px solid var(--md-sys-color-outline-variant)">Lakeside trail</li>
+            <li style="padding: .75rem .25rem; border-block-end: 1px solid var(--md-sys-color-outline-variant)">Pine forest walk</li>
+            <li style="padding: .75rem .25rem; border-block-end: 1px solid var(--md-sys-color-outline-variant)">North ridge loop</li>
+            <li style="padding: .75rem .25rem; border-block-end: 1px solid var(--md-sys-color-outline-variant)">Meadow path</li>
+          </ul>
+          <p data-empty hidden>No trails found.</p>
+        </div>
+      </SearchView>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const demo = document.getElementById('search-view-example')
+    if (!demo) return
+    for (const section of demo.querySelectorAll('[data-trail-search]')) {
+      const input = section.querySelector<HTMLInputElement>('input[type="search"]')
+      const trails = [...section.querySelectorAll('li')]
+      const empty = section.querySelector('[data-empty]')
+
+      input?.addEventListener('input', () => {
+        const query = input.value.trim().toLowerCase()
+        for (const trail of trails) {
+          trail.hidden = !trail.textContent.toLowerCase().includes(query)
+        }
+        empty?.toggleAttribute('hidden', trails.some(trail => !trail.hidden))
+      })
+    }
+  })
+</script>

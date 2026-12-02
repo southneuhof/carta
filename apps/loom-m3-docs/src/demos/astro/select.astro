@@ -1,0 +1,50 @@
+---
+import {
+  Select, SelectContent, SelectGroup, SelectItem, SelectLabel,
+  SelectSeparator, SelectTrigger,
+} from '@southneuhof/loom-m3-astro'
+---
+
+<div style="display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); align-items: start">
+  <Select>
+    <span class="m3-label-large" id="select-label-delivery-method">Delivery method</span>
+    <SelectTrigger aria-labelledby="select-label-delivery-method" placeholder="Choose a method" />
+    <SelectContent align="start" sideOffset={4} aria-label="Delivery methods">
+      <SelectItem value="standard">Standard</SelectItem>
+      <SelectItem value="express">Express</SelectItem>
+    </SelectContent>
+  </Select>
+  <Select defaultValue="weekly">
+    <span class="m3-label-large" id="select-label-digest-frequency">Digest frequency</span>
+    <SelectTrigger variant="filled" aria-labelledby="select-label-digest-frequency" />
+    <SelectContent align="start" sideOffset={4} aria-label="Digest frequency">
+      <SelectItem value="daily">Daily</SelectItem>
+      <SelectItem value="weekly">Weekly</SelectItem>
+    </SelectContent>
+  </Select>
+  <Select>
+    <span class="m3-label-large" id="select-label-office">Office</span>
+    <SelectTrigger aria-labelledby="select-label-office" placeholder="Choose an office" />
+    <SelectContent align="start" sideOffset={4} aria-label="Offices">
+      <SelectGroup>
+        <SelectLabel>West</SelectLabel>
+        <SelectItem value="lisbon">Lisbon</SelectItem>
+        <SelectItem value="barcelona">Barcelona</SelectItem>
+      </SelectGroup>
+      <SelectSeparator />
+      <SelectGroup>
+        <SelectLabel>North</SelectLabel>
+        <SelectItem value="oslo">Oslo</SelectItem>
+        <SelectItem value="stockholm">Stockholm</SelectItem>
+      </SelectGroup>
+    </SelectContent>
+  </Select>
+  <Select required>
+    <span class="m3-label-large" id="select-label-time-zone">Time zone</span>
+    <SelectTrigger aria-labelledby="select-label-time-zone" error errorText="Select a time zone." />
+    <SelectContent align="start" sideOffset={4} aria-label="Time zones">
+      <SelectItem value="utc">UTC</SelectItem>
+      <SelectItem value="cet">Central European Time</SelectItem>
+    </SelectContent>
+  </Select>
+</div>

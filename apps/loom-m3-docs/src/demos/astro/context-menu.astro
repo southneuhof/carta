@@ -1,0 +1,29 @@
+---
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from '@southneuhof/loom-m3-astro'
+---
+
+<div id="context-menu-example" style="display: grid; gap: 1rem">
+  <ContextMenu>
+    <ContextMenuTrigger tabindex={0} style="border: 1px dashed var(--md-sys-color-outline); border-radius: var(--md-sys-shape-corner-medium); padding: 1.5rem; display: block">Right-click for file actions</ContextMenuTrigger>
+    <ContextMenuContent aria-label="File actions">
+      <ContextMenuItem>Duplicate</ContextMenuItem>
+      <ContextMenuItem>Move to folder</ContextMenuItem>
+    </ContextMenuContent>
+  </ContextMenu>
+  <output style="display: block; min-height: 1.5em"></output>
+</div>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const demo = document.getElementById('context-menu-example')
+    if (!demo) return
+    const output = demo.querySelector('output')
+    if (!output) return
+
+    for (const item of demo.querySelectorAll('[data-slot="context-menu-item"]')) {
+      item.addEventListener('select', () => {
+        output.textContent = 'Selected ' + item.textContent.trim()
+      })
+    }
+  })
+</script>

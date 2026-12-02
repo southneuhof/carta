@@ -1,0 +1,9 @@
+---
+import { Badge } from '@southneuhof/loom-m3-astro'
+---
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 1rem">
+  <span>Inbox <Badge count={8} label="8 unread messages" /></span>
+  <span>Updates <Badge count={1000} max={999} /></span>
+  <span>Activity <Badge dot label="Unread activity" /></span>
+</div>

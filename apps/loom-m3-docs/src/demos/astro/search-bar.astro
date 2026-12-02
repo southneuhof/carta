@@ -1,0 +1,27 @@
+---
+import { SearchBar } from '@southneuhof/loom-m3-astro'
+---
+
+<div id="search-bar-example" style="display: grid; gap: 1rem">
+  <SearchBar class="max-w-[30rem]" ariaLabel="Search project files" placeholder="Search project files" />
+  <output></output>
+</div>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const demo = document.getElementById('search-bar-example')
+    if (!demo) return
+    const input = demo.querySelector<HTMLInputElement>('input[type="search"]')
+    const output = demo.querySelector('output')
+    if (!input || !output) return
+
+    input.addEventListener('keydown', event => {
+      if (!(event instanceof KeyboardEvent) || event.key !== 'Enter') return
+      const query = input.value.trim()
+      output.textContent = query ? 'Search for “' + query + '”' : ''
+    })
+    input.addEventListener('input', () => {
+      if (!input.value) output.textContent = ''
+    })
+  })
+</script>

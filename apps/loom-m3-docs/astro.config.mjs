@@ -39,6 +39,9 @@ export default defineConfig({
   server: { port: 5181 },
   vite: {
     build: { cssMinify: 'lightningcss' },
+    resolve: {
+      alias: [{ find: /^(\..*\/media\/carousel\/[^/]+\.webp)$/u, replacement: '$1?url' }],
+    },
     ssr: {
       noExternal: [
         '@southneuhof/loom-m3-core',

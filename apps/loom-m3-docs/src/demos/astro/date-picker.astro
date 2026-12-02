@@ -1,0 +1,28 @@
+---
+import { DatePicker, DateRangePicker } from '@southneuhof/loom-m3-astro'
+---
+
+<div style="display: grid; gap: 1.5rem">
+  <div style="display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); align-items: start">
+    <div style="display: grid; gap: .75rem; min-width: 0">
+      <h3 class="m3-title-medium">Inline calendar</h3>
+      <div style="overflow-x: auto">
+        <DatePicker mode="inline" label="Inline date" modelValue="2026-11-12" />
+      </div>
+    </div>
+    <div style="display: grid; gap: 1.5rem">
+      <DatePicker mode="docked" label="Docked date" modelValue="2026-11-12" minValue="2026-11-01" />
+      <DatePicker mode="modal" label="Modal date" modelValue="2026-11-12" />
+      <DatePicker mode="modal-input" label="Modal date input" modelValue="2026-11-12" />
+    </div>
+  </div>
+  <div style="display: grid; gap: .75rem; min-width: 0">
+    <h3 class="m3-title-medium">Date range pickers</h3>
+    <div style="display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); align-items: start">
+      <DateRangePicker mode="docked" label="Docked date range" modelValue={['2026-11-12', '2026-11-18']} />
+      <DateRangePicker mode="modal" label="Modal date range" modelValue={['2026-11-12', '2026-11-18']} />
+      <DateRangePicker mode="modal-input" label="Modal range input" modelValue={['2026-11-12', '2026-11-18']} />
+      <DateRangePicker mode="docked" label="Week" unit="week" locale="en-GB" modelValue={['2026-11-09', '2026-11-15']} />
+    </div>
+  </div>
+</div>

@@ -1,0 +1,22 @@
+---
+import { LoadingIndicator } from '@southneuhof/loom-m3-astro'
+---
+
+<div style="display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); align-items: start">
+  <div style="display: grid; gap: .75rem; min-width: 0">
+    <h3 class="m3-title-medium">Uncontained</h3>
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 1rem">
+      <LoadingIndicator size="sm" label="Uncontained loading, sm" />
+      <LoadingIndicator size="md" label="Uncontained loading, md" />
+      <LoadingIndicator size="lg" label="Uncontained loading, lg" />
+    </div>
+  </div>
+  <div style="display: grid; gap: .75rem; min-width: 0">
+    <h3 class="m3-title-medium">Contained</h3>
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 1rem">
+      <LoadingIndicator size="sm" contained label="Contained loading, sm" />
+      <LoadingIndicator size="md" contained label="Contained loading, md" />
+      <LoadingIndicator size="lg" contained label="Contained loading, lg" />
+    </div>
+  </div>
+</div>

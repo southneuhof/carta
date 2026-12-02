@@ -1,0 +1,15 @@
+---
+import { RadioGroup, RadioGroupItem } from '@southneuhof/loom-m3-astro'
+---
+
+<div style="display: grid; gap: .75rem; min-width: 0">
+  <h3 class="m3-title-medium">Radio buttons</h3>
+  <RadioGroup defaultValue="standard" aria-label="Delivery">
+    <div class="flex items-center gap-2"><RadioGroupItem value="standard" aria-label="Standard delivery" /><span>Standard delivery</span></div>
+    <div class="flex items-center gap-2"><RadioGroupItem value="express" aria-label="Express delivery" /><span>Express delivery</span></div>
+  </RadioGroup>
+  <RadioGroup orientation="horizontal" defaultValue="monthly" aria-label="Billing period">
+    <div class="flex items-center gap-2"><RadioGroupItem value="monthly" aria-label="Monthly" /><span>Monthly</span></div>
+    <div class="flex items-center gap-2"><RadioGroupItem value="yearly" aria-label="Yearly" /><span>Yearly</span></div>
+  </RadioGroup>
+</div>

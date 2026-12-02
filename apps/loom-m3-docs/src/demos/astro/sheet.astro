@@ -1,0 +1,27 @@
+---
+import {
+  Checkbox, Sheet, SheetClose, SheetContent, SheetDescription,
+  SheetFooter, SheetHeader, SheetTitle, SheetTrigger,
+} from '@southneuhof/loom-m3-astro'
+
+const sides = ['left', 'right', 'bottom'] as const
+---
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 1rem">
+  {sides.map(side => (
+    <Sheet>
+      <SheetTrigger class="capitalize" data-m3-action="button" data-variant="outlined" data-shape="round" data-size="sm">{side} sheet</SheetTrigger>
+      <SheetContent {side} showDragHandle={side === 'bottom'}>
+        <SheetHeader>
+          <SheetTitle>Filters</SheetTitle>
+          <SheetDescription>Choose which items appear in the list.</SheetDescription>
+        </SheetHeader>
+        <div style="display: grid; gap: .5rem; padding: .75rem 1.5rem">
+          <label class="flex items-center gap-2"><Checkbox aria-label="Open items" checked /><span>Open items</span></label>
+          <label class="flex items-center gap-2"><Checkbox aria-label="Completed items" /><span>Completed items</span></label>
+        </div>
+        <SheetFooter><SheetClose data-variant="filled" data-shape="round" data-size="sm">Done</SheetClose></SheetFooter>
+      </SheetContent>
+    </Sheet>
+  ))}
+</div>

@@ -30,7 +30,7 @@ type ApiComponent = VueComponent | ReactComponent | AstroComponent | WebComponen
 export type ComponentImplementation = {
   id: FrameworkId
   install: { command: string; setup: string; usage?: { code: string; language: string } }
-  source?: { code: string; language: string }
+  source: { code: string; language: string }
   api: ApiComponent[]
   Preview: AstroComponentFactory
 }
@@ -135,8 +135,8 @@ export function componentImplementation(id: FrameworkId, name: string): Componen
   }
 
   const code = id === 'astro' ? astroDemos[`../demos/astro/${name}.astro`] : reactDemos[`../../../loom-m3-react-workbench/src/demos/${name}.tsx`]
-  if (id === 'react' && !code) throw new Error(`Missing React workbench demo for ${name}`)
+  if (!code) throw new Error(`Missing ${id} demo for ${name}`)
   const importStatement = `import { ${api.map(component => component.name).join(', ')} } from '${packageName}'`
   const usage = { code: id === 'astro' ? `---\n${importStatement}\n---` : importStatement, language }
-  return { id, Preview, api, install: { command, setup, usage }, source: code ? { code, language } : undefined }
+  return { id, Preview, api, install: { command, setup, usage }, source: { code, language } }
 }

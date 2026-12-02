@@ -1,0 +1,78 @@
+---
+import { Slider } from '@southneuhof/loom-m3-astro'
+---
+
+<div id="slider-example" style="display: grid; gap: 1rem">
+  <div style="display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); align-items: start">
+    <div style="display: grid; gap: .75rem; min-width: 0">
+      <h3 class="m3-title-medium">Volume</h3>
+      <div data-reading>
+        <Slider modelValue={[4]} max={10} showStops ariaLabel="Volume" />
+        <output>4</output>
+      </div>
+    </div>
+    <div style="display: grid; gap: .75rem; min-width: 0">
+      <h3 class="m3-title-medium">Price range</h3>
+      <div data-reading>
+        <Slider modelValue={[20, 75]} step={5} showStops ariaLabel="Price range" />
+        <output>20 – 75</output>
+      </div>
+    </div>
+    <div style="display: grid; gap: .75rem; min-width: 0">
+      <h3 class="m3-title-medium">Audio balance</h3>
+      <div data-reading>
+        <Slider modelValue={[-25]} centered min={-100} max={100} step={25} showStops ariaLabel="Audio balance" />
+        <output>-25</output>
+      </div>
+    </div>
+  </div>
+  <div style="display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .5rem 1rem">
+    <span>XS</span>
+    <Slider modelValue={[65]} size="xs" ariaLabel="Volume, XS">
+      <svg slot="inset-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z" />
+      </svg>
+    </Slider>
+    <span>SM</span>
+    <Slider modelValue={[65]} size="sm" ariaLabel="Volume, SM">
+      <svg slot="inset-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z" />
+      </svg>
+    </Slider>
+    <span>MD</span>
+    <Slider modelValue={[65]} size="md" ariaLabel="Volume, MD">
+      <svg slot="inset-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z" />
+      </svg>
+    </Slider>
+    <span>LG</span>
+    <Slider modelValue={[65]} size="lg" ariaLabel="Volume, LG">
+      <svg slot="inset-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z" />
+      </svg>
+    </Slider>
+    <span>XL</span>
+    <Slider modelValue={[65]} size="xl" ariaLabel="Volume, XL">
+      <svg slot="inset-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z" />
+      </svg>
+    </Slider>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const demo = document.getElementById('slider-example')
+    if (!demo) return
+    for (const reading of demo.querySelectorAll('[data-reading]')) {
+      const slider = reading.querySelector('ui-slider')
+      const output = reading.querySelector('output')
+      if (!slider || !output) continue
+
+      slider.addEventListener('valuechange', event => {
+        const value = event.detail.value
+        output.textContent = Array.isArray(value) ? value.join(' – ') : String(value)
+      })
+    }
+  })
+</script>

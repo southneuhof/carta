@@ -1,0 +1,40 @@
+---
+import { Fab, Toolbar, ToolbarButton } from '@southneuhof/loom-m3-astro'
+---
+
+<div id="toolbar-example" style="display: grid; justify-items: start; gap: 1.5rem">
+  <Toolbar variant="docked" aria-label="Edit selection">
+    <ToolbarButton data-action="Cut">Cut</ToolbarButton>
+    <ToolbarButton data-action="Copy">Copy</ToolbarButton>
+    <ToolbarButton data-action="Paste">Paste</ToolbarButton>
+  </Toolbar>
+  <Toolbar variant="docked" color="vibrant" aria-label="Review changes">
+    <ToolbarButton data-action="Previous">Previous</ToolbarButton>
+    <ToolbarButton data-action="Next">Next</ToolbarButton>
+  </Toolbar>
+  <Toolbar variant="floating" color="vibrant" aria-label="Manage files">
+    <ToolbarButton data-action="Sort">Sort</ToolbarButton>
+    <ToolbarButton data-action="Filter">Filter</ToolbarButton>
+    <Fab slot="action" size="sm" color="solid-primary" ariaLabel="Create file" data-action="Create file">
+      <svg slot="icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z" />
+      </svg>
+    </Fab>
+  </Toolbar>
+  <output style="display: block; min-height: 1.5em"></output>
+</div>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const demo = document.getElementById('toolbar-example')
+    if (!demo) return
+    const output = demo.querySelector('output')
+    if (!output) return
+
+    for (const item of demo.querySelectorAll('[data-action]')) {
+      item.addEventListener('click', () => {
+        output.textContent = item.getAttribute('data-action')
+      })
+    }
+  })
+</script>
