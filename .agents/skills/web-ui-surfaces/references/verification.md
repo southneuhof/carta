@@ -31,14 +31,14 @@ hierarchy, or contrast.
 After `pnpm verify:module` finishes, run `pnpm verify:ui --config <path.json>`
 from the repository root. See
 [Runtime proof](../../verify-carta-module/references/runtime.md#browser-proof-only-when-selected).
-Select representative changed routes, typically one per module or surface
-pattern. Capture each selected route in desktop light mode (`1440px`), at
-mobile width (`375px`), and in dark mode. Add a route only when it shows a
-changed pattern that the selected routes do not cover. Keep the browser
-`--timeout` at `30000` ms or higher for the first page load on cold Vite.
-Read `report.json` and inspect the saved PNGs for layout framing, spacing
-(`gap-2`), hierarchy, zero horizontal overflow (`375px`), bottom navigation
-pill clearance, and dark-mode contrast. See [DESIGN.md](../../../../DESIGN.md).
+Select representative changed routes, usually one per module or surface
+pattern. Capture each route at 1440 px in light and dark modes. Include any
+interactive workflow in the same `pnpm verify:ui` run. After a visual change,
+use `--routes` to capture only the routes that changed. Keep the browser
+`--timeout` at 30000 ms or more for the first load of a new Vite server.
+Read `report.json` and inspect the PNGs for layout framing, spacing (`gap-2`),
+hierarchy, horizontal overflow, and contrast in both modes. See
+[DESIGN.md](../../../../DESIGN.md).
 
 Select automated proof through [$verify-carta-module](../../verify-carta-module/SKILL.md).
 For documentation-only changes, check source facts, links, and scope.
