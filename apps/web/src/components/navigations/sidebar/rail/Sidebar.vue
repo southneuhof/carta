@@ -3,7 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { activeNavigationModule, matchesNavigationPath, visibleNavigation, type VisibleNavigationModule, type VisibleNavigationRoute } from '@/manifest'
 import { allowsPermission } from '@/framework/adapters/bundle'
-import Icon from '@southneuhof/loom/components/base/Icon.vue'
+import { Icon } from '@southneuhof/loom'
 import ProfileSegment from '../../layouts/ProfileSegment.vue'
 
 const route = useRoute()

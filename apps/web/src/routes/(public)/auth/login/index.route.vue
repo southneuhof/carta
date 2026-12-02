@@ -6,10 +6,7 @@ import Logo from '@/assets/corporate/common/Logo.vue'
 import { resolvePostLoginRoute } from '@/router/navigation'
 import { consumePostLoginRedirect } from '@/utils/post-login-redirect'
 import { Button, Card } from '@southneuhof/loom-m3-vue'
-import Toast from '@southneuhof/loom/components/base/Toast.vue'
-import Loader from '@southneuhof/loom/components/base/Loader.vue'
-import TextInput from '@southneuhof/loom/components/inputs/TextInput.vue'
-import PasswordInput from '@southneuhof/loom/components/inputs/PasswordInput.vue'
+import { Toast, Loader, TextInput, PasswordInput } from '@southneuhof/loom'
 import { rpc } from '@/framework/rpc'
 
 const loginMessage = ref<{ message: string; type: 'error' | 'warning' | 'info' | 'success' | undefined }>({ message: '', type: undefined })

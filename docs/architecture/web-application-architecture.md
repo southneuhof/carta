@@ -238,7 +238,7 @@ export const users = defineResource({
       submit: output => usersActions.update(id, output),
     }),
   },
-  delete: { permission: 'delete-users', run: usersActions.delete },
+  delete: { permission: 'delete-users', run: (record) => usersActions.delete(record.id) },
 })
 ```
 

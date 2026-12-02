@@ -7,12 +7,10 @@ import { useColorPreference } from './stores/colorpreference'
 import { Toaster } from 'vue-sonner'
 import config from './config'
 import { Button } from '@southneuhof/loom-m3-vue'
-import Icon from '@southneuhof/loom/components/base/Icon.vue'
-import LoadingState from '@southneuhof/loom/components/base/LoadingState.vue'
 import { reloadPage } from './reload'
 import { errorMessage as getErrorMessage } from './framework/adapters/data/normalize'
 import { identityError, identityStatus } from './framework/identity'
-import { setPageReadinessError } from '@southneuhof/loom'
+import { Icon, LoadingState, setPageReadinessError } from '@southneuhof/loom'
 
 const error = ref<Error | null>(null)
 const identityFailed = computed(() => identityStatus.value === 'failed')

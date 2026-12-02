@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { titleCase } from '@southneuhof/utilities/string'
-import Icon from '@southneuhof/loom/components/base/Icon.vue'
+import { Icon } from '@southneuhof/loom'
 import type { NavigationIcon, VisibleNavigationEntry } from '@/manifest'
 
 type NavItemRoute = { title: string; icon: NavigationIcon | 'user' | 'arrow-left'; routes?: VisibleNavigationEntry[] }

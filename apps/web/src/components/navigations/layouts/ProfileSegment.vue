@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import services from '@/utils/services'
 import { useColorPreference } from '@/stores/colorpreference'
 import { identity } from '@/framework/identity'
-import Icon from '@southneuhof/loom/components/base/Icon.vue'
+import { Icon } from '@southneuhof/loom'
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@southneuhof/loom-m3-vue'
 
 const profileData = computed(() => identity.value?.user)

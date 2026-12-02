@@ -80,10 +80,6 @@ export default defineConfig(({ command, mode }) => {
           replacement: fileURLToPath(new URL('../../packages/loom/src/index.ts', import.meta.url)),
         },
         {
-          find: /^@southneuhof\/loom\//,
-          replacement: fileURLToPath(new URL('../../packages/loom/src/', import.meta.url)),
-        },
-        {
           find: /^@southneuhof\/sdk$/,
           replacement: fileURLToPath(new URL('../../packages/sdk/src/index.ts', import.meta.url)),
         },

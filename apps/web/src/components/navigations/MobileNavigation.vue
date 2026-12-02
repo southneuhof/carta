@@ -6,7 +6,7 @@ import { AnimatePresence, MotionConfig, motion, useReducedMotion, type $Transiti
 import { activeNavigationEntry, visibleNavigation } from '@/manifest'
 import { allowsPermission } from '@/framework/adapters/bundle'
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger, IconButton } from '@southneuhof/loom-m3-vue'
-import Icon from '@southneuhof/loom/components/base/Icon.vue'
+import { Icon } from '@southneuhof/loom'
 import ProfileSegment from './layouts/ProfileSegment.vue'
 import Logo from '@/assets/corporate/common/Logo.vue'
 import { routeBreadcrumbs } from './breadcrumbs'

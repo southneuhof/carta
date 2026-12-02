@@ -38,7 +38,7 @@ reading it front-to-back.
 2. **Use the canonical UI controls.** Import pure M3 controls from
    `@southneuhof/loom-m3-vue`. Import framework views, surfaces, inputs, `Icon`,
    `StatusChip`, `Loader`, `ChipFilter`, `DialogForm`, `ConfirmationDialog`, and
-   routed `Tabs` from `@southneuhof/loom`.
+   `ViewTabs` from `@southneuhof/loom`.
    Use `IconButton` for icon-only actions, `Button tone="error"` for
    destructive actions, and `Sheet` with `SheetContent` for an edge panel.
    Use `Card variant="outlined" class="bg-surface-container p-4 gap-4"` when
@@ -51,6 +51,10 @@ reading it front-to-back.
 
 ## M3 composition
 
+- Set the `ariaLabel` prop on `IconButton` and `SearchBar` for an accessible
+  name. Under `checkUnknownProps`, use `:aria-label` for a dynamic value.
+- Use `ViewTabs` from `@southneuhof/loom` for local `Table` / `Cards` switches
+  and for routed tabs with `RoutedTabItem` targets.
 - Compose `Dialog`, `Sheet`, `Popover`, `Menu`, and `Tooltip` from their parts.
   Use `v-model:open` to control visibility. `Dialog`, `Sheet`, and `Popover`
   also expose `{ close }` in the default slot. Add `as-child` to the trigger
@@ -78,5 +82,8 @@ pages, and `useCollection` when a custom page owns a collection presentation.
 Bound commands invalidate their own resource; declare `invalidates` on resource
 writes and commands for cross-resource refreshes. Use `runHonoMutation` from
 `@/framework/hono` for custom write endpoints.
+
+`defineResource.delete.run` receives a record. `createHonoResourceActions(...).delete`
+takes an ID. Bind it with `run: (record) => api.delete(record.id)`.
 
 Complete every gate in [UI review](references/verification.md) before finishing.

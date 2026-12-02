@@ -7,7 +7,7 @@ vi.mock('@southneuhof/loom', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@southneuhof/loom')>()
   return {
     ...actual,
-    Tabs: defineComponent({
+    ViewTabs: defineComponent({
       props: { items: { type: Array, default: () => [] } },
       setup: (props) => () =>
         h(

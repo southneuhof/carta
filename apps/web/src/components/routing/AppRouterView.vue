@@ -2,7 +2,7 @@
 import { computed, inject, unref } from 'vue'
 import { RouterView, useRoute, useRouter, viewDepthKey } from 'vue-router'
 import type { RouteNamedMap } from 'vue-router/auto-routes'
-import LoadingState from '@southneuhof/loom/components/base/LoadingState.vue'
+import { LoadingState } from '@southneuhof/loom'
 import { keyManager } from '@/stores/keyManager'
 
 const route = useRoute()

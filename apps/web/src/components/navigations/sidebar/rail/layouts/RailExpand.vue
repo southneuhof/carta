@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { titleCase } from '@southneuhof/utilities/string'
 import ProfileSegment from '../../../layouts/ProfileSegment.vue'
-import Icon from '@southneuhof/loom/components/base/Icon.vue'
+import { Icon } from '@southneuhof/loom'
 import type { VisibleNavigationModule } from '@/manifest'
 
 defineProps<{ menus?: VisibleNavigationModule }>()

@@ -1,7 +1,7 @@
 # Collections and selection controls
 
 Read this file for tables, card collections, collection states, `ChipFilter`,
-and `Tabs`.
+and `ViewTabs`.
 
 ## Collection states
 
@@ -15,7 +15,7 @@ record presentation and does not replace loading, error, or empty content.
 
 Use the [page structure guidance](../../DESIGN.md#page-structure) for the labels
 and spacing of a presentation switch.
-Framework `Tabs` uses stable string values and parent-owned state.
+`ViewTabs` uses stable string values and parent-owned state for local switches.
 
 The presentation switch does not start another loader or own route query
 state.
@@ -112,11 +112,11 @@ The parent supplies the initial value for a required selection. `ChipFilter`
 does not select an arbitrary first option and does not add an `All` option.
 The route owns query state and resets paging when the filter changes.
 
-## Tabs
+## ViewTabs
 
-Use framework `Tabs` for a local surface or presentation with exactly one
-selected item. Use Loom `Tabs` with `RoutedTabItem` targets for route navigation. Tabs
-are not clearable and do not own router query state.
+Import `ViewTabs` from `@southneuhof/loom`. For a local view switch, bind one
+selected item with `v-model`. For route navigation, use `RoutedTabItem` targets.
+The switch keeps one selection. The route owns the query state.
 
 A required query filter remains a `ChipFilter`; its required selection does
 not turn it into a tab surface.

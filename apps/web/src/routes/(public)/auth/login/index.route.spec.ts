@@ -18,10 +18,12 @@ vi.mock('vue-router', () => ({
 
 vi.mock('@/assets/corporate/common/Logo.vue', () => ({ default: { name: 'Logo' } }))
 vi.mock('@southneuhof/loom-m3-vue', () => ({ Card: { name: 'Card' }, Button: { name: 'Button' } }))
-vi.mock('@southneuhof/loom/components/base/Toast.vue', () => ({ default: { name: 'Toast' } }))
-vi.mock('@southneuhof/loom/components/base/Loader.vue', () => ({ default: { name: 'Loader' } }))
-vi.mock('@southneuhof/loom/components/inputs/TextInput.vue', () => ({ default: { name: 'TextInput' } }))
-vi.mock('@southneuhof/loom/components/inputs/PasswordInput.vue', () => ({ default: { name: 'PasswordInput' } }))
+vi.mock('@southneuhof/loom', () => ({
+  Toast: { name: 'Toast' },
+  Loader: { name: 'Loader' },
+  TextInput: { name: 'TextInput' },
+  PasswordInput: { name: 'PasswordInput' },
+}))
 
 vi.mock('@/framework/identity', () => ({
   refreshIdentity: mocks.refreshIdentity,

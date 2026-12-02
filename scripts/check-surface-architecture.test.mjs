@@ -342,6 +342,19 @@ import { Form } from './local-form'
   assert.deepEqual(analyzeSource(localForm, 'apps/web/src/components/local-form-wrapper.vue'), [])
 })
 
+test('rejects private Loom component paths in web source', () => {
+  const file = 'apps/web/src/example.ts'
+  const source = `import Icon from '@southneuhof/loom/components/base/Icon.vue'
+const Preview = import('@southneuhof/loom/components/utils/FileComponent.vue')
+import { ViewTabs } from '@southneuhof/loom'
+import { Tabs } from '@southneuhof/loom-m3-vue/components/tabs'`
+
+  assert.deepEqual(analyzeSource(source, file), [
+    `${file}:1: import Loom components from "@southneuhof/loom"`,
+    `${file}:2: import Loom components from "@southneuhof/loom"`,
+  ])
+})
+
 test('rejects removed M3 Card and Button props by import', () => {
   const source = `<script setup lang="ts">
 import { Card, Fab } from '@southneuhof/loom-m3-vue'
@@ -428,7 +441,8 @@ const provider = { list: () => [] }
 
 test('keeps form and detail fields, command handlers, and provider lists valid', () => {
   const source = `<script setup lang="ts">
-import { Button, Detail, Form } from '@southneuhof/loom'
+import { Detail, Form } from '@southneuhof/loom'
+import { Button } from '@southneuhof/loom-m3-vue'
 const provider = { list: () => [] }
 provider.list()
 const command = { run: () => undefined }

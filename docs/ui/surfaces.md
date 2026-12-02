@@ -32,7 +32,7 @@ uses quick inline filters only and does not need the built-in filter popover.
 Set `body-variant="plain"` when a custom `#collection` card grid or board sits
 directly on the page background without an outer body card.
 
-Use [collections.md](collections.md) to select `ChipFilter` or `Tabs`.
+Use [collections.md](collections.md) to select `ChipFilter` or `ViewTabs` from `@southneuhof/loom`.
 
 ## Page composition
 

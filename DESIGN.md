@@ -39,9 +39,9 @@ clear the pill.
   opens a `DialogForm` rather than embedding live forms directly on a detail
   page. Keep infrequent reference metadata in a `Dialog` rather than cluttering
   the main flow with inline disclosures or low-priority tabs. Show a single
-  operational child collection in a framed `Card` directly below `DetailView`;
-  use routed `Tabs` (`RoutedTabItem` + `AppRouterView`) only for multiple
-  primary operational sections with independent linkable state.
+  operational child collection in a framed `Card` directly below `DetailView`.
+  For multiple sections with separate URLs, use `ViewTabs` from
+  `@southneuhof/loom` with `RoutedTabItem` and `AppRouterView`.
 - **Custom workspaces.** Give the primary work region clear width dominance,
   populate a default selection in split workspaces so no blank stub appears,
   and keep key comparison context visible.
@@ -51,7 +51,7 @@ clear the pill.
   labeled filter or form fields so controls stay comfortably grouped without
   stretching apart across empty space, and `gap-1` for tight inline label/fact
   pairs or compact icon rows. Put primary name/reference first, then status,
-  dates, and amounts. Add a `Table` / `Cards` `Tabs` switch only when both views
+  dates, and amounts. Add a `Table` / `Cards` switch with `ViewTabs` only when both views
   serve the task.
 
 ## Actions and forms
@@ -72,7 +72,7 @@ clear the pill.
   - Add icon with text: labeled header/toolbar actions, reference dialog or
     navigation triggers. Use `Button` with `#leading` or `#trailing` for
     icons. Use a trailing `arrow-right-up` for navigation. Include icons on standalone
-    destructive actions outside confirmation footers, and visual-mode `Tabs`
+    destructive actions outside confirmation footers, and `ViewTabs` view switches
     (`table`, `layout-grid`).
   - Omit icon: routine text commits and dismissals in form or dialog footers,
     repeated unselected list/card buttons, inline recovery links, and

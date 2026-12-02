@@ -1,8 +1,5 @@
-import { defineComponent, h, type PropType } from 'vue'
-import type { AssetValue, DisplayRendererRegistriesInput } from '@southneuhof/loom'
-import StatusChip from '@southneuhof/loom/components/base/StatusChip.vue'
-import ImagePreviewMulti from '@southneuhof/loom/components/base/ImagePreviewMulti.vue'
-import FileComponent from '@southneuhof/loom/components/utils/FileComponent.vue'
+import { defineComponent, h, type PropType, type VNode } from 'vue'
+import { FileComponent, ImagePreviewMulti, StatusChip, type AssetValue, type DisplayRendererRegistriesInput } from '@southneuhof/loom'
 
 type ChipColor = 'primary' | 'secondary' | 'tertiary' | 'warning' | 'error' | 'info' | 'success' | 'neutral'
 type ChipOption = { color?: ChipColor; label?: string }
@@ -16,7 +13,7 @@ const chipRenderer = defineComponent({
       default: () => ({}),
     },
   },
-  setup(props) {
+  setup(props): () => VNode {
     return () => {
       const option = props.options[String(props.value)]
       return h(StatusChip, { color: option?.color ?? null }, () => option?.label ?? String(props.value ?? '-'))

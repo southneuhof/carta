@@ -28,12 +28,14 @@ hierarchy, or contrast.
 
 ## 3. Rendered visual inspection
 
-Run `pnpm verify:ui --config <path.json>` from the repository root (see
-[Runtime proof](../../verify-carta-module/references/runtime.md#browser-proof-only-when-selected))
-across desktop (`1440px`) light mode, narrow (`375px`) mobile width, and dark
-mode. Choose representative changed routes, typically one per module or surface
-pattern. Keep the browser `--timeout` at `30000` ms or higher for the first page
-load on cold Vite. Run `--script` separately if route captures exceed 12 screenshots.
+After `pnpm verify:module` finishes, run `pnpm verify:ui --config <path.json>`
+from the repository root. See
+[Runtime proof](../../verify-carta-module/references/runtime.md#browser-proof-only-when-selected).
+Select representative changed routes, typically one per module or surface
+pattern. Capture each selected route in desktop light mode (`1440px`), at
+mobile width (`375px`), and in dark mode. Add a route only when it shows a
+changed pattern that the selected routes do not cover. Keep the browser
+`--timeout` at `30000` ms or higher for the first page load on cold Vite.
 Read `report.json` and inspect the saved PNGs for layout framing, spacing
 (`gap-2`), hierarchy, zero horizontal overflow (`375px`), bottom navigation
 pill clearance, and dark-mode contrast. See [DESIGN.md](../../../../DESIGN.md).
