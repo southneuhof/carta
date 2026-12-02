@@ -15,7 +15,7 @@ import { staticRouteName } from '../file-routing/names'
 
 const cleanup: (() => void | Promise<void>)[] = []
 afterEach(async () => {
-  await Promise.all(cleanup.splice(0).map((run) => run()))
+  await Promise.all(cleanup.splice(0).map((run) => run())).finally(() => vi.useRealTimers())
   resetResourceActionRegistry()
   resetResourceRuntimeForTests()
 })
@@ -44,7 +44,7 @@ function makeRoles(key: string, userId: string) {
   })
 }
 
-async function fixture() {
+async function fixture(path: string) {
   const roles = makeRoles('fixture-roles', 'u1')
   const backTo = roles.detail({ id: 'r1' }).backTo
   if (!backTo) throw new Error('Expected the detail page route.')
@@ -92,18 +92,10 @@ async function fixture() {
   await context.scanPages(false)
   context.stopWatcher()
   const router = createRouter({ history: createMemoryHistory(), routes })
+  await router.push(path)
   const host = document.createElement('div')
   document.body.appendChild(host)
   const app = createApp(defineComponent(() => () => h(RouterView)))
-  app.component(
-    'Transition',
-    defineComponent({
-      setup:
-        (_, { slots }) =>
-        () =>
-          slots.default?.(),
-    })
-  )
   app.use(createPinia()).use(router).mount(host)
   cleanup.push(() => (app.unmount(), host.remove()))
   return { router, host }
@@ -129,12 +121,15 @@ describe('generated nested navigation', () => {
   })
 
   it('uses scoped page Back on fresh direct entry', async () => {
-    const { router, host } = await fixture()
-    await router.push('/users/u1/detail/roles/r1/detail')
-    await vi.waitFor(() => expect(host.querySelector('a[aria-label="Back"]')).not.toBeNull())
+    vi.useFakeTimers()
+    const { router, host } = await fixture('/users/u1/detail/roles/r1/detail')
+    await vi.runAllTimersAsync()
+    const back = host.querySelector<HTMLAnchorElement>('a[aria-label="Back"]')
+    if (!back) throw new Error('Expected the Back link.')
     expect(host.textContent).not.toContain('user-detail')
-    host.querySelector<HTMLAnchorElement>('a[aria-label="Back"]')!.click()
-    await vi.waitFor(() => expect(router.currentRoute.value.fullPath).toBe('/users/u1/detail/roles'))
+    back.click()
+    await vi.runAllTimersAsync()
+    expect(router.currentRoute.value.fullPath).toBe('/users/u1/detail/roles')
     expect(host.textContent).toContain('user-detailrole-list')
   })
 })
