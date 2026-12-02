@@ -1,3 +1,5 @@
+import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 import { afterAll, describe, expect, it } from 'vitest'
 import { hashPassword } from 'better-auth/crypto'
 import { eq } from 'drizzle-orm'
@@ -27,6 +29,30 @@ async function credentialUser(statusCode: 'active' | 'non_active') {
 
 describe('authentication session admission', () => {
   afterAll(() => closeDb())
+
+  it('loads the generated source manifest before the application', () => {
+    const script = `
+      const { default: manifest } = await import('./.sprindle-test/routes.mjs')
+      const { createApp } = await import('./src/create-app.ts')
+      const { closeDb } = await import('./src/db.ts')
+      try {
+        const root = manifest.flatMap(({ scopes }) => scopes).find(({ config }) => config.identity)
+        const request = new Request('http://localhost/api/auth/get-session')
+        const identity = await root.config.identity({ c: { req: { raw: request } } })
+        const response = await createApp(manifest).request(request)
+        process.stdout.write(JSON.stringify({ identity, status: response.status, session: await response.json() }))
+      } finally {
+        await closeDb()
+      }
+    `
+    const child = spawnSync(process.execPath, ['--import', 'tsx', '--input-type=module', '--eval', script], {
+      cwd: fileURLToPath(new URL('../../..', import.meta.url)),
+      encoding: 'utf8',
+      timeout: 10_000,
+    })
+    expect(child.status, child.error?.message ?? child.stderr).toBe(0)
+    expect(JSON.parse(child.stdout)).toEqual({ identity: null, status: 200, session: null })
+  })
 
   it('creates sessions for active credentials and rejects inactive credentials', async () => {
     const active = await credentialUser('active')

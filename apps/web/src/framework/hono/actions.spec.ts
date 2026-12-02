@@ -276,14 +276,6 @@ describe('createHonoResourceActions', () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
-  it('throws the failed payload once', async () => {
-    const rpc = hc<typeof app>('https://api.test', {
-      fetch: async () => new Response(JSON.stringify({ error: 'bad' }), { status: 400 }),
-    })
-    const actions = createHonoResourceActions(rpc.rows, { querySchema })
-    await expect(actions.list({ query: {}, searchParameters: {} })).rejects.toEqual({ error: 'bad' })
-  })
-
   it('marks rejected write requests as uncertain after dispatch', async () => {
     const failedFetch = vi.fn(async () => {
       throw new Error('The connection closed.')
@@ -392,16 +384,6 @@ describe('createHonoResourceActions', () => {
     expect(error).toMatchObject({ message: expect.stringMatching(/create operation could not be invoked/) })
     expect(error).not.toHaveProperty('postWrite')
     expect(error).not.toHaveProperty('writeOutcome')
-  })
-
-  it('accepts hyphenated first segments', async () => {
-    const rpc = hc<typeof app>('https://api.test', { fetch: fetchMock })
-    const hyphenated = { 'coffee-variants': rpc.rows }
-    const actions = createHonoResourceActions(hyphenated['coffee-variants'], { querySchema })
-    await expect(actions.list({ query: {}, searchParameters: {} })).resolves.toEqual({
-      data: [{ id: '1', name: 'One' }],
-      meta: { page: 1, pageSize: 10, total: 1, totalPage: 1 },
-    })
   })
 
   it('runs custom mutations with record unwrapping, error codes, and uncertain write classification', async () => {

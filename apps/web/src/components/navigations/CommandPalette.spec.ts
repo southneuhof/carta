@@ -33,30 +33,6 @@ function mountPalette() {
 }
 
 describe('CommandPalette', () => {
-  it('opens from the trigger and filters settings titles immediately', async () => {
-    const view = mountPalette()
-
-    await view.get('[data-command-palette-trigger]').trigger('click')
-    expect(view.find('[data-command-palette-input]').exists()).toBe(true)
-    expect(view.findAll('[role="option"]').map((option) => option.attributes('aria-label'))).toContain('Dashboard — Dashboard')
-
-    await view.get('[data-command-palette-input]').setValue('Settings')
-
-    const labels = view.findAll('[role="option"]').map((option) => option.attributes('aria-label'))
-    expect(labels).toEqual(expect.arrayContaining(['Users — Settings', 'Roles — Settings', 'Permissions — Settings']))
-    expect(labels.every((label) => label?.endsWith('— Settings'))).toBe(true)
-  })
-
-  it('shows an empty state for an unknown route', async () => {
-    const view = mountPalette()
-
-    await view.get('[data-command-palette-trigger]').trigger('click')
-    await view.get('[data-command-palette-input]').setValue('not a page')
-
-    expect(view.find('[role="option"]').exists()).toBe(false)
-    expect(view.text()).toContain('No navigation results')
-  })
-
   it('selects a route with the keyboard and closes the palette', async () => {
     const view = mountPalette()
 

@@ -7,7 +7,6 @@ import { useColorPreference } from './stores/colorpreference'
 import { Toaster } from 'vue-sonner'
 import config from './config'
 import { Button } from '@southneuhof/loom-m3-vue'
-import { reloadPage } from './reload'
 import { errorMessage as getErrorMessage } from './framework/adapters/data/normalize'
 import { identityError, identityStatus } from './framework/identity'
 import { Icon, LoadingState, setPageReadinessError } from '@southneuhof/loom'
@@ -31,6 +30,10 @@ function goBack() {
     if (!failure) error.value = null
   })
   router.back()
+}
+
+function reloadPage() {
+  window.location.reload()
 }
 
 onErrorCaptured((err, instance, info) => {

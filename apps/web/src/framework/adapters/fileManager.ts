@@ -8,7 +8,7 @@ function isFolder(input: unknown): input is StoredFolder {
   return folder.kind === 'folder' && typeof folder.id === 'string' && typeof folder.parentId === 'string' && typeof folder.name === 'string'
 }
 
-export function canonicalAsset(input: StoredAsset | StoredFolder, parentId: string | null = null): ManagedAsset {
+function canonicalAsset(input: StoredAsset | StoredFolder, parentId: string | null = null): ManagedAsset {
   const folder = isFolder(input) ? input : undefined
   if (folder) return folder
 

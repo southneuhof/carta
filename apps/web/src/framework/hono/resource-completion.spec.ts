@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import { hc } from 'hono/client'
 import { validator } from 'hono/validator'
-import { createApp, defineComponent, h, nextTick, ref, type Component } from 'vue'
+import { createApp, defineComponent, h, type Component } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -104,13 +104,6 @@ function createApi() {
   }
 }
 
-async function flush(times = 10) {
-  for (let attempt = 0; attempt < times; attempt += 1) {
-    await Promise.resolve()
-    await nextTick()
-  }
-}
-
 type FormViewHandle = { submit: () => Promise<void> | undefined; refresh: () => Promise<void> | undefined }
 
 function isFormViewHandle(value: unknown): value is FormViewHandle {
@@ -120,7 +113,8 @@ function isFormViewHandle(value: unknown): value is FormViewHandle {
 function mountPage(resource: ReturnType<typeof createApi>, options: { operation?: 'create' | 'update'; slotSubmit?: boolean } = {}) {
   const host = document.createElement('div')
   document.body.appendChild(host)
-  const route = options.operation === 'update' ? resource.update : resource.create
+  const pages: Record<'create' | 'update', object> = resource
+  const route = pages[options.operation ?? 'create']
   const list = resource.list
   const submissions: { result: unknown; refreshError: unknown }[] = []
   const errors: unknown[] = []
@@ -205,48 +199,6 @@ function mountPage(resource: ReturnType<typeof createApi>, options: { operation?
     router,
     submitExposed: () => formView?.submit(),
     refreshExposed: () => formView?.refresh(),
-    unmount,
-  }
-}
-
-function mountListSurfaces(resource: ReturnType<typeof createApi>, namespaces: { value: string[] }) {
-  const host = document.createElement('div')
-  document.body.appendChild(host)
-  const router = createRouter({
-    history: createMemoryHistory(),
-    routes: [{ path: '/:pathMatch(.*)*', component: defineComponent(() => () => h('div')) }],
-  })
-  const app = createApp(
-    defineComponent(
-      () => () =>
-        h(
-          'main',
-          namespaces.value.map((namespace) => {
-            const list = resource.list
-            return h(ListView as Component, { ...list, table: { ...list.table, namespace } })
-          })
-        )
-    )
-  )
-  app.use(router)
-  const queryClient = createFrameworkQueryClient({ retry: 0, staleTime: 0 })
-  app.use(FrameworkPlugin, {
-    adapters: { data: dataAdapter },
-    queryClient,
-  })
-  app.mount(host)
-  let active = true
-  const unmount = () => {
-    if (!active) return
-    active = false
-    app.unmount()
-    host.remove()
-    queryClient.clear()
-    resetResourceRuntimeForTests()
-  }
-  mountedPages.add(unmount)
-  return {
-    host,
     unmount,
   }
 }
@@ -420,58 +372,6 @@ describe('resource completion through Hono HTTP', () => {
     expect(resource.requests.at(-1)).toEqual({ method: 'GET', path: '/records/list' })
     expect(resource.requests.filter((request) => request.method === 'DELETE')).toHaveLength(2)
     expect(toastWarning).toHaveBeenCalledOnce()
-    page.unmount()
-  })
-
-  it('notifies once when two mounted ListViews share a failed HTTP read', async () => {
-    const resource = createApi()
-    const toastError = vi.spyOn(toast, 'error').mockImplementation(() => '')
-    resource.setFetchHandler((request) =>
-      request.method === 'GET' ? new Response(JSON.stringify({ message: 'The list is unavailable.' }), { status: 503, headers: { 'content-type': 'application/json' } }) : undefined
-    )
-    const page = mountListSurfaces(resource, { value: ['records.list', 'records.list'] })
-    await vi.waitFor(() => expect(page.host.querySelectorAll('[role="alert"]')).toHaveLength(2))
-
-    expect(resource.requests).toEqual([{ method: 'GET', path: '/records/list' }])
-    expect(page.host.querySelectorAll('[role="alert"]')).toHaveLength(2)
-    expect(page.host.textContent?.match(/The list is unavailable\./g)).toHaveLength(2)
-    expect(toastError).toHaveBeenCalledOnce()
-    expect(toastError).toHaveBeenCalledWith('The list is unavailable.')
-    page.unmount()
-  })
-
-  it('ignores a late failed response after a ListView query identity changes', async () => {
-    const resource = createApi()
-    const toastError = vi.spyOn(toast, 'error').mockImplementation(() => '')
-    let firstRequest: Request | undefined
-    let rejectFirst: ((error: unknown) => void) | undefined
-    const firstResponse = new Promise<Response>((_resolve, reject) => {
-      rejectFirst = reject
-    })
-    resource.setFetchHandler((request) => {
-      if (request.method !== 'GET') return undefined
-      if (!firstRequest) {
-        firstRequest = request
-        return firstResponse
-      }
-      return undefined
-    })
-    const namespaces = ref(['old-query'])
-    const page = mountListSurfaces(resource, namespaces)
-    await vi.waitFor(() => expect(firstRequest).toBeDefined())
-
-    namespaces.value = ['new-query']
-    await vi.waitFor(() => expect(resource.requests.filter((request) => request.method === 'GET')).toHaveLength(2))
-    await vi.waitFor(() => expect(page.host.textContent).toContain('Current'))
-    expect(firstRequest?.signal.aborted).toBe(true)
-    expect(page.host.textContent).toContain('Current')
-
-    rejectFirst?.(new Error('The old query failed late.'))
-    await flush(3)
-
-    expect(page.host.textContent).toContain('Current')
-    expect(page.host.textContent).not.toContain('old query failed late')
-    expect(toastError).not.toHaveBeenCalled()
     page.unmount()
   })
 

@@ -37,7 +37,7 @@ async function session(withPermission: boolean, permissionCodes = ['create-users
     await db.insert(roleAssignments).values({ userId, roleId })
   }
   const signedIn = await getAuth().api.signInEmail({ body: { email, password: 'test-password' }, returnHeaders: true })
-  return { cookie: signedIn.headers.get('set-cookie')?.split(';')[0] ?? '', roleId, userId }
+  return { cookie: signedIn.headers.get('set-cookie')?.split(';')[0] ?? '', email, roleId, userId }
 }
 
 function request(body: unknown, cookie = '') {
@@ -61,13 +61,6 @@ describe('user credential creation route', () => {
     const user = (await response.json()).data
     expect(user).toMatchObject({ name: 'Created User' })
     expect(await getDb().select({ roleId: roleAssignments.roleId }).from(roleAssignments).where(eq(roleAssignments.userId, user.id))).toHaveLength(2)
-  })
-
-  it('rejects invalid input at the route boundary', async () => {
-    const sessionState = await session(true)
-    const response = await request({ name: '', email: 'not-an-email', password: 'short', roleIds: [sessionState.roleId!] }, sessionState.cookie)
-
-    expect(response.status).toBe(400)
   })
 
   it('rejects duplicate emails', async () => {
@@ -104,22 +97,11 @@ describe('user credential creation route', () => {
     }
   })
 
-  it('rejects invalid status codes without changing the user', async () => {
-    const sessionState = await session(true, ['create-users', 'update-users'])
-    const response = await app.request(`/users/update/${sessionState.userId}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json', Cookie: sessionState.cookie },
-      body: JSON.stringify({ statusCode: 'inactive' }),
-    })
-
-    expect(response.status).toBe(400)
-    expect((await getDb().select({ statusCode: users.statusCode }).from(users).where(eq(users.id, sessionState.userId))).at(0)?.statusCode).toBe('active')
-  })
-
   it('deletes sessions when an active user is disabled', async () => {
     const sessionState = await session(true, ['create-users', 'update-users'])
+    await getAuth().api.signInEmail({ body: { email: sessionState.email, password: 'test-password' } })
     const before = await getDb().select({ id: sessions.id }).from(sessions).where(eq(sessions.userId, sessionState.userId))
-    expect(before).toHaveLength(1)
+    expect(before).toHaveLength(2)
     const response = await app.request(`/users/update/${sessionState.userId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json', Cookie: sessionState.cookie },

@@ -1,6 +1,7 @@
 import { fileURLToPath, URL } from 'node:url'
 
-import { defineConfig, loadEnv, type Plugin } from 'vite'
+import { loadEnv, type Plugin } from 'vite'
+import { configDefaults, defineConfig } from 'vitest/config'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 import VueRouter from 'vue-router/vite'
@@ -24,11 +25,23 @@ const legacyLoomColors: Plugin = {
   },
 }
 
+const domSpecs = [
+  'components/**/*.spec.ts',
+  'framework/acceptance/*.spec.ts',
+  'framework/adapters/{bundle,data/normalize}.spec.ts',
+  'framework/hono/*.spec.ts',
+  'framework/identity.spec.ts',
+  'router/__tests__/{guards,navigation,nested-navigation}.spec.ts',
+  'routes/**/*.spec.ts',
+  'utils/__tests__/services.spec.ts',
+]
+
 export default defineConfig(({ command, mode }) => {
+  const isTest = Boolean(process.env.VITEST)
   const env = loadEnv(mode, process.cwd(), '')
   const rawPort = env.WEB_PORT
   const port = rawPort === undefined || rawPort === '' ? Number.NaN : Number(rawPort)
-  if (command === 'serve' && !process.env.VITEST) {
+  if (command === 'serve' && !isTest) {
     if (!Number.isInteger(port) || port < 1 || port > 65535) {
       throw new Error('WEB_PORT is missing or invalid in apps/web/.env. Set WEB_PORT to a port 1-65535.')
     }
@@ -50,9 +63,9 @@ export default defineConfig(({ command, mode }) => {
     },
     plugins: [
       schemaBoundary,
-      tailwindcss(),
+      !isTest && tailwindcss(),
       legacyLoomColors,
-      VueRouter(fileRouteOptions(navigation)),
+      !isTest && VueRouter(fileRouteOptions(navigation)),
       vue({
         script: {
           defineModel: true,
@@ -89,21 +102,35 @@ export default defineConfig(({ command, mode }) => {
         },
       ],
     },
-    esbuild: {
-      jsxFactory: 'h',
-      jsxFragment: 'Fragment',
-    },
+    esbuild: isTest
+      ? undefined
+      : {
+          jsxFactory: 'h',
+          jsxFragment: 'Fragment',
+        },
     test: {
-      environment: 'jsdom',
-      setupFiles: [fileURLToPath(new URL('./src/test/setup.ts', import.meta.url))],
+      css: false,
+      isolate: false,
+      maxWorkers: 2,
+      pool: 'threads',
       testTimeout: 30000,
       hookTimeout: 30000,
       teardownTimeout: 10000,
-      poolOptions: {
-        forks: {
-          maxWorkers: 2,
+      projects: [
+        {
+          extends: true,
+          test: { name: 'node', exclude: [...configDefaults.exclude, ...domSpecs] },
         },
-      },
+        {
+          extends: true,
+          test: {
+            name: 'dom',
+            include: domSpecs,
+            environment: 'jsdom',
+            setupFiles: [fileURLToPath(new URL('./src/test/setup.ts', import.meta.url))],
+          },
+        },
+      ],
     },
   }
 })
