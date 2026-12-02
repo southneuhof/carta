@@ -32,9 +32,9 @@
       loom-snackbar
     )[hidden],
     ui-combobox-clear[data-loom-combobox-part]:not(:defined),
-    loom-date-picker:not([data-ready]) > [data-date-enhanced],
-    loom-date-picker[data-ready] > [data-date-committed],
-    loom-date-picker > [data-date-validation]:empty,
+    :is(loom-date-picker, loom-date-range-picker):not([data-ready]) > [data-date-enhanced],
+    :is(loom-date-picker, loom-date-range-picker)[data-ready] > [data-date-committed],
+    :is(loom-date-picker, loom-date-range-picker) > [data-date-validation]:empty,
     loom-time-picker :is(
       [data-time-native],
       [data-time-enhanced],
@@ -317,5 +317,55 @@
 
   :where(loom-accordion-item:has(+ loom-accordion-item) > [data-slot="accordion-item"]:not([data-open], [data-state="open"])) {
     --m3-accordion-end-corner: var(--md-sys-shape-corner-extra-small);
+  }
+}
+
+@layer components {
+  :where(
+    :is(loom-app-bar, loom-toolbar, loom-toolbar-button, loom-navigation-rail, loom-navigation-rail-item,
+      loom-navigation-bar, loom-search-view):not([hidden]),
+    loom-toolbar-button > ui-toolbar-button
+  ) {
+    display: contents;
+  }
+
+  :where(:is(loom-app-bar, loom-toolbar, loom-toolbar-button, loom-navigation-rail, loom-navigation-rail-item,
+    loom-navigation-bar, loom-navigation-bar-item, loom-carousel, loom-carousel-item, loom-search-view)[hidden],
+    loom-app-bar :is([data-slot="app-bar-title"], [data-slot="app-bar-subtitle"])[hidden]) {
+    display: none;
+  }
+
+  loom-navigation-bar-item:where([data-slot="navigation-bar-item"]) {
+    padding: 0;
+  }
+
+  :where(loom-navigation-bar-item > [data-loom-control]) {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    align-items: inherit;
+    justify-content: inherit;
+    flex-direction: inherit;
+    gap: inherit;
+    padding-inline: 4px;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-decoration: none;
+    cursor: inherit;
+  }
+
+  :where(loom-navigation-bar-item > [data-loom-control]:focus-visible) {
+    outline: 3px solid var(--md-sys-color-secondary);
+    outline-offset: 2px;
+  }
+
+  @container m3-navigation-bar (min-width: 600px) {
+    :where([data-slot="navigation-bar"][data-item-layout="horizontal-medium"] > loom-navigation-bar-item > [data-loom-control]) {
+      padding-inline: 16px;
+    }
   }
 }

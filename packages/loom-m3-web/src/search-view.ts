@@ -1,9 +1,8 @@
+import '@ui-sdk/web/popover'
 import type { UiPopoverElement } from '@ui-sdk/web'
 import { bindDockedSearch, isDockedSearchInteraction } from '@southneuhof/loom-m3-core/dom/search-view'
 
 export async function defineDockedSearch() {
-  await import('@ui-sdk/web/popover')
-
   if (customElements.get('loom-docked-search')) return
 
   class DockedSearch extends HTMLElement {
@@ -41,3 +40,5 @@ export async function defineDockedSearch() {
 
   customElements.define('loom-docked-search', DockedSearch)
 }
+
+export { defineSearchView, LoomSearchViewElement } from './components/search-view.js'

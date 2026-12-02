@@ -1,0 +1,283 @@
+import type { UiCalendarElement } from '@ui-sdk/web/calendar'
+import type { DateSelection } from '@southneuhof/loom-m3-core/types'
+import {
+  availableDatePickerWeek, dateFieldValue, datePickerMonth, formatDatePickerSummary, isISODate,
+  normalizeDatePickerValue, parseDatePickerInput, type DatePickerValue,
+} from '@southneuhof/loom-m3-core/date-picker'
+
+type Dates = DatePickerValue | null
+
+export function bindDatePicker(this: HTMLElement, signal: AbortSignal, changedValue?: () => void) {
+  const calendar = this.querySelector<UiCalendarElement>('ui-calendar')
+  const popup = this.querySelector<HTMLElement>('[data-date-popup]')
+  const modal = this.querySelector('ui-dialog')
+  const docked = this.querySelector('ui-popover')
+  const dockedContent = this.querySelector('ui-popover-content')
+  const anchor = this.querySelector('[data-date-anchor]')
+  const trigger = this.querySelector<HTMLButtonElement>('[data-date-trigger]')
+  const entry = this.querySelector<HTMLInputElement>('input[data-date-entry], [data-date-entry] input')
+  const textField = changedValue ? this.querySelector<HTMLElementTagNameMap['loom-text-field']>('loom-text-field[data-date-entry]') : null
+  const setEntry = (value: string) => {
+    if (textField) textField.value = value
+    else if (entry) entry.value = value
+  }
+  const display = this.querySelector('[data-slot="date-picker-value"]')
+  const validation = this.querySelector('[data-date-validation]')
+  const confirm = this.querySelector<HTMLButtonElement>('[data-date-confirm]')
+  const cancel = this.querySelector<HTMLButtonElement>('[data-date-cancel]')
+  const modeToggle = this.querySelector<HTMLButtonElement>('[data-date-mode-toggle]')
+  const inputPanel = this.querySelector<HTMLElement>('[data-date-input-panel]')
+  const calendarPanel = this.querySelector<HTMLElement>('[data-date-calendar-panel]')
+  const summary = this.querySelector<HTMLElement>('[data-date-summary]')
+  const fields = Array.from(this.querySelectorAll<HTMLInputElement>('input[data-date-input]'))
+  const [start] = fields
+  const drafts = [...this.querySelectorAll<HTMLInputElement>('input[data-date-draft]')]
+  if (!start || !popup || (!calendar && !drafts.length)) return
+  const overlay = modal ?? docked
+
+  let resetFrame = 0
+  signal.addEventListener('abort', () => cancelAnimationFrame(resetFrame), { once: true })
+  const selection: DateSelection = this.dataset.selection === 'week' ? 'week' : fields.length === 2 ? 'range' : 'date'
+  const startsInInput = this.dataset.mode === 'modal-input'
+  const constraints = () => ({ selection, locale: this.lang, min: start.min, max: start.max })
+  const parseInput = (text: string) => parseDatePickerInput(text, constraints())
+  const invalidMessage = selection === 'date' ? 'Enter a valid date.' : 'Enter a valid date range.'
+  let inputView = startsInInput
+  let editing = false
+  let committing = false
+  const read = ([first, last]: HTMLInputElement[]): Dates => {
+    last?.setCustomValidity(first.valueAsNumber > last.valueAsNumber ? 'Enter an end date on or after the start date.' : '')
+    if (!first.value || !first.validity.valid || (last && !last.value)) return null
+    return last ? (last.validity.valid ? [first.value, last.value] : null) : first.value
+  }
+  const readFields = () => read(fields)
+  const clearValidation = () => {
+    if (validation) validation.textContent = ''
+    entry?.setCustomValidity('')
+    entry?.setAttribute('aria-invalid', String(this.hasAttribute('data-invalid')))
+  }
+  const updateDisplay = () => {
+    const committed = readFields()
+    const text = this.dataset.displayValue ?? dateFieldValue(committed)
+    if (fields.every(field => field.validity.valid)) clearValidation()
+    if (display) {
+      display.textContent = text || this.dataset.placeholder || ''
+      display.toggleAttribute('data-placeholder', !text)
+    }
+    if (entry && !editing) setEntry(entry === this.ownerDocument.activeElement ? dateFieldValue(committed) : text)
+  }
+  const setCandidate = (value: Dates) => {
+    if (confirm) confirm.disabled = !value || start.disabled
+    if (summary) {
+      summary.textContent = formatDatePickerSummary(value, selection, this.lang)
+    }
+  }
+  const setDraft = (value: Dates) => {
+    if (calendar) calendar.value = value
+    setCandidate(value)
+  }
+  const readDraft = () => {
+    const values = drafts.map(field => field.value.trim())
+    const value = parseInput(values.join(' – ')) ?? null
+    for (const [index, field] of drafts.entries()) {
+      const invalid = Boolean(values[index] && !isISODate(values[index])) ||
+        (!value && values.every(Boolean) && index === drafts.length - 1)
+      field.setAttribute('aria-invalid', String(invalid))
+    }
+    setCandidate(value)
+    return value
+  }
+  const syncDraftInputs = (value: Dates) => {
+    const values = Array.isArray(value) ? value : [value ?? '']
+    for (const [index, field] of drafts.entries()) field.value = values[index] ?? ''
+  }
+  const setInputView = (next: boolean) => {
+    inputView = next
+    if (!(modeToggle && inputPanel && calendarPanel)) return
+    inputPanel.hidden = !next
+    calendarPanel.hidden = next
+    popup.dataset.dateView = next ? 'input' : 'calendar'
+    modeToggle.setAttribute('aria-label', next ? 'Switch to calendar' : 'Switch to text input')
+  }
+  let draft = readFields()
+  const resetDraft = () => {
+    draft = readFields()
+    setDraft(draft)
+    syncDraftInputs(draft)
+    if (inputView) readDraft()
+  }
+  const commit = (value: Dates) => {
+    const values = Array.isArray(value) ? value : [value ?? '']
+    const changed = fields.filter((field, index) => field.value !== (values[index] ?? ''))
+    fields.forEach((field, index) => { field.value = values[index] ?? '' })
+    updateDisplay()
+    committing = true
+    for (const field of changed) {
+      field.dispatchEvent(new Event('input', { bubbles: true }))
+      field.dispatchEvent(new Event('change', { bubbles: true }))
+    }
+    committing = false
+    if (changed.length) changedValue?.()
+  }
+  const close = () => overlay?.api.setOpen(false)
+  start.form?.addEventListener('reset', event => {
+    cancelAnimationFrame(resetFrame)
+    resetFrame = requestAnimationFrame(() => {
+      if (event.defaultPrevented) return
+      clearValidation()
+      resetDraft()
+      updateDisplay()
+    })
+  }, { signal })
+  for (const field of fields) {
+    field.addEventListener('input', updateDisplay, { signal })
+    field.addEventListener('change', () => {
+      if (!committing) {
+        resetDraft()
+        changedValue?.()
+      }
+      updateDisplay()
+    }, { signal })
+    field.addEventListener('invalid', event => {
+      event.preventDefault()
+      if (validation) validation.textContent = field.validationMessage
+      const focusTarget = entry ?? trigger ?? calendar?.querySelector<HTMLElement>('[tabindex="0"]')
+      focusTarget?.focus()
+    }, { signal })
+  }
+  updateDisplay()
+
+  if (modal) {
+    const viewport = this.dataset.mode === 'modal' ? this.ownerDocument.defaultView?.matchMedia('(max-width: 599px)') : undefined
+    const backdrop = modal.querySelector('ui-dialog-backdrop')
+    const updateVariant = () => {
+      const fullscreen = Boolean(viewport?.matches)
+      const variant = fullscreen ? 'fullscreen' : 'basic'
+      popup.dataset.variant = variant
+      popup.toggleAttribute('data-show-close', fullscreen)
+      if (backdrop) backdrop.dataset.variant = variant
+      popup.classList.toggle('m3-dialog-motion', !fullscreen)
+      backdrop?.classList.toggle('m3-scrim-motion', !fullscreen)
+    }
+    updateVariant()
+    viewport?.addEventListener('change', updateVariant, { signal })
+  }
+  if (entry && docked && dockedContent) {
+    const open = (event: Event, initialFocus: 'auto' | 'none') => {
+      if (docked.open || entry.matches(':disabled')) return
+      dockedContent.initialFocus = initialFocus
+      docked.api.setOpen(true, { event })
+    }
+    entry.addEventListener('click', event => open(event, 'none'), { signal })
+    entry.addEventListener('keydown', event => {
+      if (event.altKey && event.key === 'ArrowDown') {
+        event.preventDefault()
+        if (docked.open) {
+          const target = popup.querySelector<HTMLElement>('[role="grid"] [tabindex="0"]') ?? popup
+          target.focus()
+        } else open(event, 'auto')
+      }
+    }, { signal })
+    entry.addEventListener('focus', () => {
+      if (!entry.validity.customError) setEntry(dateFieldValue(readFields()))
+    }, { signal })
+    entry.addEventListener('blur', () => {
+      if (!entry.validity.customError) setEntry(this.dataset.displayValue ?? dateFieldValue(readFields()))
+    }, { signal })
+    entry.addEventListener('input', () => {
+      const value = parseInput(entry.value)
+      if (value === undefined) {
+        entry.setCustomValidity(invalidMessage)
+        entry.setAttribute('aria-invalid', 'true')
+        if (validation) validation.textContent = invalidMessage
+        setCandidate(null)
+        return
+      }
+      clearValidation()
+      draft = value
+      setDraft(value)
+      if (calendar && value) calendar.month = datePickerMonth(Array.isArray(value) ? value[0] : value)
+      editing = true
+      commit(value)
+      editing = false
+    }, { signal })
+  }
+  overlay?.addEventListener('openchange', event => {
+    if (!(event instanceof CustomEvent) || typeof event.detail?.value !== 'boolean') return
+    const { value: open, reason, event: source } = event.detail
+    if (!open) {
+      const target = reason === 'focus-out' && source instanceof FocusEvent ? source.relatedTarget : source?.target
+      if ((reason === 'focus-out' || reason === 'outside-press') && target instanceof Node && anchor?.contains(target)) {
+        event.preventDefault()
+      }
+      return
+    }
+    if (dockedContent && reason === 'trigger-press') dockedContent.initialFocus = 'auto'
+    setInputView(startsInInput)
+    resetDraft()
+    if (calendar && start.value) calendar.month = datePickerMonth(start.value)
+  }, { signal })
+  modeToggle?.addEventListener('click', () => {
+    if (inputView) {
+      draft = readDraft() ?? draft
+      setInputView(false)
+      setDraft(draft)
+    } else {
+      syncDraftInputs(draft)
+      setInputView(true)
+      readDraft()
+    }
+  }, { signal })
+  const confirmDraft = () => {
+    const value = inputView ? readDraft() : draft
+    if (!value || start.disabled || confirm?.disabled) return
+    commit(value)
+    close()
+  }
+  for (const field of drafts) field.addEventListener('input', readDraft, { signal })
+  inputPanel?.addEventListener('keydown', event => {
+    if (event.key !== 'Enter') return
+    event.preventDefault()
+    confirmDraft()
+  }, { signal })
+  calendar?.addEventListener('anchorchange', event => {
+    const date = event.detail?.value
+    if (typeof date !== 'string' || start.disabled) return
+    if (selection !== 'week') {
+      if (confirm) confirm.disabled = true
+      if (summary) summary.textContent = `${formatDatePickerSummary(date, selection, this.lang)} – End date`
+      return
+    }
+
+    event.preventDefault()
+    const week = availableDatePickerWeek(date, this.lang, start.min, start.max)
+    if (!week) return
+    draft = week
+    setDraft(draft)
+    if (!confirm) {
+      commit(draft)
+      if (trigger) queueMicrotask(close)
+    }
+  }, { signal })
+  calendar?.addEventListener('valuechange', event => {
+    if (changedValue) event.stopPropagation()
+    if (start.disabled || !event.detail) return
+    const value = normalizeDatePickerValue(event.detail.value, constraints())
+    if (value === undefined) return
+    draft = value
+    if (confirm) setCandidate(draft)
+    else if (draft) {
+      commit(draft)
+      if (trigger) queueMicrotask(close)
+    }
+  }, { signal })
+  confirm?.addEventListener('click', confirmDraft, { signal })
+  cancel?.addEventListener('click', close, { signal })
+  setInputView(startsInInput)
+  resetDraft()
+  const show = () => {
+    if (!signal.aborted) this.setAttribute('data-ready', '')
+  }
+  if (overlay) void customElements.whenDefined(overlay.localName).then(show)
+  else show()
+}

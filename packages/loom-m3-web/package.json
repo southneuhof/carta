@@ -198,16 +198,42 @@
     "./time-picker-dialog": {
       "types": "./dist/time-picker-dialog.d.ts",
       "default": "./dist/time-picker-dialog.js"
+    },
+    "./toolbar": {
+      "types": "./dist/components/toolbar.d.ts",
+      "default": "./dist/components/toolbar.js"
+    },
+    "./navigation-rail": {
+      "types": "./dist/components/navigation-rail.d.ts",
+      "default": "./dist/components/navigation-rail.js"
+    },
+    "./navigation-bar": {
+      "types": "./dist/components/navigation-bar.d.ts",
+      "default": "./dist/components/navigation-bar.js"
+    },
+    "./app-bar": {
+      "types": "./dist/components/app-bar.d.ts",
+      "default": "./dist/components/app-bar.js"
+    },
+    "./carousel": {
+      "types": "./dist/components/carousel.d.ts",
+      "default": "./dist/components/carousel.js"
+    },
+    "./define": {
+      "types": "./dist/define.d.ts",
+      "default": "./dist/define.js"
     }
   },
   "files": [
     "dist",
     "LICENSE",
     "NOTICE",
-    "README.md"
+    "README.md",
+    "CATALOG.md"
   ],
   "sideEffects": [
-    "**/*.css"
+    "**/*.css",
+    "./dist/define.js"
   ],
   "dependencies": {
     "@southneuhof/loom-m3-core": "workspace:*",
@@ -230,6 +256,8 @@
     "prepack": "pnpm run build",
     "type-check": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
-    "test:browser": "vitest run --config vitest.browser.config.ts"
+    "test:browser": "vitest run --config vitest.browser.config.ts",
+    "catalog:generate": "node scripts/generate-catalog.mjs",
+    "catalog:check": "node scripts/generate-catalog.mjs --check"
   }
 }
