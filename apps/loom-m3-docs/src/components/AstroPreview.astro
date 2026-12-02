@@ -1,0 +1,13 @@
+---
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js'
+
+interface Props {
+  demo: string
+}
+
+const { demo } = Astro.props
+const demos = import.meta.glob<AstroComponentFactory>('../demos/astro/*.astro', { eager: true, import: 'default' })
+const Demo = demos[`../demos/astro/${demo}.astro`]
+---
+
+{Demo ? <Demo /> : <p>Live example pending.</p>}

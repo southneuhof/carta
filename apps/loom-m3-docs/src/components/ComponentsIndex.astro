@@ -1,0 +1,320 @@
+---
+import Button from '@southneuhof/loom-m3-astro/Button.astro'
+import Chip from '@southneuhof/loom-m3-astro/Chip.astro'
+import IconButton from '@southneuhof/loom-m3-astro/IconButton.astro'
+import ComponentHeroMedia from './ComponentHeroMedia.astro'
+import DocsHero from './DocsHero.astro'
+import DocsToc from './DocsToc.astro'
+import DocsLayout from '../layouts/DocsLayout.astro'
+import { componentGroups } from '../lib/component-groups'
+import { frameworkMetadata, frameworkPath, type FrameworkId } from '../lib/frameworks'
+import '../styles/docs.css'
+
+interface Props {
+  framework: FrameworkId
+  unprefixedWeb?: boolean
+}
+
+const { framework, unprefixedWeb } = Astro.props
+const path = (suffix: string) => frameworkPath(framework, suffix, { unprefixedWeb })
+const { description } = frameworkMetadata(framework)
+const headings = componentGroups.map(({ id, title }) => ({ slug: id, text: title }))
+---
+
+<DocsLayout title="Components" description={description}>
+  <div class="catalog">
+    <DocsHero id="catalog-title" title="Components" description={description}>
+      <Button as="a" href={path("/installation/")} variant="tonal">Installation <span slot="trailing" class="catalog-arrow" aria-hidden="true">→</span></Button>
+      <div slot="media" class="catalog-art">
+        <div class="catalog-art-sheet">
+          <div class="catalog-art-chips">
+            <Chip as="span" variant="filter" selected>Design</Chip>
+            <Chip as="span" variant="filter">Code</Chip>
+          </div>
+          <span class="catalog-art-progress"></span>
+        </div>
+        <div class="catalog-art-actions">
+          <Button as="span">Save changes</Button>
+          <IconButton as="span" variant="outlined" ariaLabel="Add">+</IconButton>
+        </div>
+        <div class="catalog-art-switch">
+          <span class="catalog-art-track"><i class="catalog-art-check"></i></span><span>Updates</span>
+        </div>
+      </div>
+    </DocsHero>
+
+    <div class="catalog-body docs-section-layout">
+      <DocsToc title="Components" headings={headings} />
+      <article class="catalog-sections">
+        {componentGroups.map(({ id, title, components }) => (
+          <section class="catalog-section" id={id} aria-labelledby={`${id}-title`}>
+            <h2 id={`${id}-title`}>{title}</h2>
+            <div class="catalog-grid">
+              {components.map(component => (
+                <a
+                  href={path(`/components/${component.name}/`)}
+                  data-docs-component-card={component.name}
+                  aria-labelledby={`catalog-${component.name}`}
+                  class="catalog-link m3-state-layer m3-focus-ring"
+                >
+                  <div class="catalog-example" aria-hidden="true" inert>
+                    <ComponentHeroMedia name={component.name} compact />
+                  </div>
+                  <div class="catalog-card-body">
+                    <div class="catalog-card-title">
+                      <h3 id={`catalog-${component.name}`}>{component.title}</h3>
+                      <span class="catalog-arrow" aria-hidden="true">→</span>
+                    </div>
+                    <p>{component.description}</p>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </section>
+        ))}
+      </article>
+    </div>
+  </div>
+</DocsLayout>
+
+<style>
+  .catalog {
+    container-type: inline-size;
+    min-inline-size: 0;
+    padding-block-end: 4rem;
+  }
+
+  .catalog-body {
+    display: grid;
+    gap: 1.5rem;
+    inline-size: min(100%, 82rem);
+    margin-inline: auto;
+    padding-block-start: clamp(1.5rem, 6cqi, 6rem);
+  }
+
+  .catalog-sections {
+    container-type: inline-size;
+    display: grid;
+    min-inline-size: 0;
+    gap: clamp(3rem, 6cqi, 7rem);
+  }
+
+  @container (width >= 48rem) {
+    .catalog-body { inline-size: min(94%, 82rem); }
+  }
+
+  .catalog-art {
+    position: relative;
+    display: grid;
+    place-items: center;
+    isolation: isolate;
+  }
+
+  .catalog-art::before {
+    position: absolute;
+    z-index: -1;
+    inline-size: 74%;
+    aspect-ratio: 1;
+    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: 39%;
+    transform: rotate(-23deg);
+    background: var(--md-sys-color-secondary-container);
+    content: '';
+  }
+
+  .catalog-art-sheet,
+  .catalog-art-actions,
+  .catalog-art-switch {
+    grid-area: 1 / 1;
+    max-inline-size: calc(100% - 24px);
+  }
+
+  .catalog-art-sheet {
+    display: grid;
+    align-self: start;
+    gap: 18px;
+    inline-size: min(82%, 265px);
+    margin-block-start: clamp(28px, 5vw, 72px);
+    padding: 18px;
+    border-radius: var(--md-sys-shape-corner-large);
+    background: var(--md-sys-color-surface-container-lowest);
+    transform: translateX(-6%) rotate(-8deg);
+  }
+
+  .catalog-art-actions {
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transform: translate(9%, 20%) rotate(-8deg);
+  }
+
+  .catalog-art-chips { display: flex; gap: .5rem; }
+  .catalog-art-progress {
+    display: block;
+    block-size: .375rem;
+    border-radius: var(--md-sys-shape-corner-full);
+    background:
+      radial-gradient(circle at calc(100% - .1875rem) 50%, var(--md-sys-color-primary) .1625rem, transparent .2rem),
+      linear-gradient(90deg, var(--md-sys-color-primary) 62%, transparent 62% 65%, var(--md-sys-color-secondary-container) 65%)
+        center / 100% .25rem no-repeat;
+  }
+
+  .catalog-art-switch {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    justify-self: center;
+    padding: 14px 18px;
+    border-radius: var(--md-sys-shape-corner-full);
+    color: var(--md-sys-color-on-tertiary-container);
+    background: var(--md-sys-color-tertiary-container);
+    transform: translate(-31%, 118%) rotate(-8deg);
+  }
+
+  .catalog-art-track {
+    display: flex;
+    justify-content: end;
+    inline-size: 3rem;
+    padding: .25rem;
+    border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-sys-color-primary);
+  }
+  .catalog-art-track .catalog-art-check {
+    display: grid;
+    place-items: center;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    border-radius: var(--md-sys-shape-corner-full);
+    color: var(--md-sys-color-primary);
+    background: var(--md-sys-color-on-primary);
+  }
+
+  .catalog-art-check::before {
+    display: block;
+    inline-size: .325rem;
+    block-size: .6rem;
+    rotate: 43deg;
+    translate: 0 -.07rem;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    content: '';
+  }
+
+  .catalog-section h2 {
+    margin: 0 0 clamp(1rem, 2cqi, 1.5rem);
+    padding-inline: clamp(.5rem, 1.8cqi, 1.5rem);
+    color: var(--md-sys-color-on-surface);
+    font-size: clamp(2.25rem, 4.3cqi, 3.5625rem);
+    font-weight: 475;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+  }
+
+  .catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .catalog-link {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    overflow: clip;
+    border-radius: 1.5rem;
+    background: var(--md-sys-color-surface-container);
+    text-decoration: none;
+  }
+
+  .catalog-card-body {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    min-block-size: 124px;
+    padding: clamp(18px, 2vw, 28px);
+  }
+
+  .catalog-card-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .catalog-card-title h3 {
+    margin: 0;
+    color: var(--md-sys-color-on-surface);
+    font-size: clamp(1.125rem, 1.8vw, 1.5rem);
+    font-weight: 550;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+  }
+
+  .catalog-arrow {
+    flex-shrink: 0;
+    font-size: 1.18em;
+    line-height: 0.8;
+  }
+
+  .catalog-card-title .catalog-arrow {
+    color: var(--md-sys-color-primary);
+  }
+
+  .catalog-card-body p {
+    margin: 0;
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: 0.94rem;
+    line-height: 1.45;
+  }
+
+  .catalog-example {
+    container-type: inline-size;
+    display: grid;
+    block-size: clamp(10.5rem, 22cqi, 12.5rem);
+    overflow: clip;
+    border-radius: inherit;
+    background: var(--md-sys-color-primary-container);
+  }
+
+  .catalog-link:nth-child(3n + 2) .catalog-example {
+    background: var(--md-sys-color-secondary-container);
+  }
+
+  .catalog-link:nth-child(3n) .catalog-example {
+    background: var(--md-sys-color-surface-container-highest);
+  }
+
+  @container (width < 45rem) {
+    .catalog-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @container (max-width: 680px) {
+    .catalog-art-sheet {
+      inline-size: min(74%, 230px);
+      margin-block-start: 12px;
+      padding: 12px;
+    }
+
+    .catalog-art-actions {
+      align-self: start;
+      margin-block-start: 5.375rem;
+      transform: translateX(12%) rotate(-5deg);
+    }
+
+    .catalog-art-switch {
+      align-self: end;
+      margin-block-end: .625rem;
+      padding: 8px 12px;
+      transform: translateX(-25%) rotate(-5deg);
+    }
+  }
+
+  @container (width < 29rem) {
+    .catalog-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -3,6 +3,7 @@ import IconButton from '@southneuhof/loom-m3-astro/IconButton.astro'
 import DocsNavigation from '../components/DocsNavigation.astro'
 import DocsBrand from '../components/DocsBrand.astro'
 import DocsSearch from '../components/DocsSearch.astro'
+import { frameworkFromPath, frameworkPath, frameworkSuffix, hasFrameworkPrefix } from '../lib/frameworks'
 import '../styles/layout.css'
 
 interface Props {
@@ -10,16 +11,22 @@ interface Props {
 }
 
 const { title } = Astro.props
-const componentPage = /^\/components\/[^/]+\/?$/.test(Astro.url.pathname)
+const { pathname } = Astro.url
+const framework = frameworkFromPath(pathname)
+const prefixed = hasFrameworkPrefix(pathname)
+const suffix = frameworkSuffix(pathname)
+const componentPage = suffix?.startsWith('/components/') && suffix !== '/components/'
+const componentsIndex = frameworkPath(framework, '/components/', { unprefixedWeb: !prefixed })
+const indexable = prefixed || ['/', '/theming/', '/shape-library/'].includes(pathname.replace(/\/?$/, '/'))
 const production = import.meta.env.PROD
 ---
 
-<div class="loom-docs">
+<div class="loom-docs" data-docs-framework={framework}>
   <a class="docs-skip m3-focus-ring" href="#content">Skip to content</a>
   <div class="docs-shell">
     <aside class="docs-sidebar">
-      <DocsBrand />
-      <DocsNavigation />
+      <DocsBrand framework={framework} />
+      <DocsNavigation framework={framework} prefixed={prefixed} />
     </aside>
     <header class="docs-toolbar">
       <IconButton type="button" class="docs-menu-toggle" ariaLabel="Open navigation" aria-controls="docs-mobile-navigation" aria-expanded="false">
@@ -27,7 +34,7 @@ const production = import.meta.env.PROD
       </IconButton>
       <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
         <ol>
-          {componentPage && <li><a href="/components/" class="m3-focus-ring">Components</a><span aria-hidden="true">/</span></li>}
+          {componentPage && <li><a href={componentsIndex} class="m3-focus-ring">Components</a><span aria-hidden="true">/</span></li>}
           <li><span aria-current="page">{title}</span></li>
         </ol>
       </nav>
@@ -40,26 +47,28 @@ const production = import.meta.env.PROD
       </div>
     </header>
     <div class="docs-content-frame">
-      <main id="content" class="docs-main" tabindex="-1" data-pagefind-body>
+      <main id="content" class="docs-main" tabindex="-1" data-pagefind-body={indexable || undefined}
+        data-pagefind-ignore={indexable ? undefined : 'all'} data-pagefind-filter={`framework:${suffix ? framework : 'shared'}`}>
         <div data-docs-page><slot /></div>
       </main>
     </div>
   </div>
   <dialog id="docs-mobile-navigation" class="docs-mobile-nav" aria-label="Documentation navigation">
     <div class="docs-mobile-nav-header">
-      <DocsBrand />
+      <DocsBrand framework={framework} />
       <form method="dialog">
         <IconButton type="submit" ariaLabel="Close navigation" autofocus>
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
         </IconButton>
       </form>
     </div>
-    <DocsNavigation />
+    <DocsNavigation framework={framework} prefixed={prefixed} />
   </dialog>
 </div>
 
 <script>
   import { swapFunctions } from 'astro:transitions/client'
+  import { syncFramework } from '../lib/framework-preference'
   import { setupPageMotion } from '../lib/page-motion'
 
   const root = document.documentElement
@@ -79,22 +88,21 @@ const production = import.meta.env.PROD
   const drawer = document.querySelector<HTMLDialogElement>('#docs-mobile-navigation')
   const content = document.getElementById('content')
   const breadcrumbs = document.querySelector('.docs-breadcrumbs')
-  const navigationLinks = document.querySelectorAll('.docs-navigation a')
   const scrollPositions = new Map<string, number>()
 
   if (content) setupPageMotion(content, scrollPositions)
 
   document.addEventListener('astro:before-swap', event => {
     const page = content?.querySelector('[data-docs-page]')
-    const nextPage = event.newDocument.querySelector('#content [data-docs-page]')
+    const nextContent = event.newDocument.getElementById('content')
+    const nextPage = nextContent?.querySelector('[data-docs-page]')
     const nextBreadcrumbs = event.newDocument.querySelector('.docs-breadcrumbs')
-    if (!content || !page || !breadcrumbs || !nextPage || !nextBreadcrumbs) return
+    if (!content || !page || !breadcrumbs || !nextContent || !nextPage || !nextBreadcrumbs) return
 
     const nextRoot = event.newDocument.documentElement
     nextRoot.dataset.theme = root.dataset.theme
     nextRoot.classList.toggle('dark', root.classList.contains('dark'))
 
-    const currentHref = event.newDocument.querySelector('.docs-sidebar a[aria-current="page"]')?.getAttribute('href')
     event.swap = () => {
       scrollPositions.set(event.from.href, content.scrollTop)
       const focusContent = drawer?.open || content.contains(document.activeElement)
@@ -107,12 +115,23 @@ const production = import.meta.env.PROD
       document.querySelector('.astro-route-announcer')?.remove()
 
       breadcrumbs.replaceChildren(...nextBreadcrumbs.childNodes)
-      for (const link of navigationLinks) {
-        const active = link.getAttribute('href') === currentHref
-        if (active) link.setAttribute('aria-current', 'page')
-        else link.removeAttribute('aria-current')
-        link.setAttribute('data-variant', active ? 'tonal' : 'text')
+      const updatedElements = '.docs-navigation a, .docs-nav-group'
+      const nextElements = event.newDocument.querySelectorAll(updatedElements)
+      for (const [index, element] of Array.from(document.querySelectorAll(updatedElements)).entries()) {
+        const nextElement = nextElements[index]
+        if (!nextElement) continue
+        for (const attribute of ['href', 'aria-current', 'data-variant', 'open']) {
+          const value = nextElement.getAttribute(attribute)
+          if (value === null) element.removeAttribute(attribute)
+          else element.setAttribute(attribute, value)
+        }
       }
+      for (const attribute of ['data-pagefind-body', 'data-pagefind-ignore', 'data-pagefind-filter']) {
+        const value = nextContent.getAttribute(attribute)
+        if (value === null) content.removeAttribute(attribute)
+        else content.setAttribute(attribute, value)
+      }
+      syncFramework(event.to.pathname)
 
       content.scrollTop = event.navigationType === 'traverse'
         ? scrollPositions.get(event.to.href) ?? 0

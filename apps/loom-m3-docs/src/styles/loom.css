@@ -3,7 +3,11 @@
 @import "tailwindcss/preflight.css" layer(base);
 @import "tailwindcss/utilities.css" layer(utilities);
 @import "@southneuhof/loom-m3-core/styles/tailwind.css";
+@import "@southneuhof/loom-m3-web/styles.css";
 @source "../../../loom-m3-workbench/src/demos";
+@source "../../../loom-m3-react-workbench/src/demos";
+@source "../../../../packages/loom-m3-react/src";
+@source "../../../../packages/loom-m3-web/src";
 @source "../../../../packages/loom-m3-vue/src";
 @source "../../../../packages/loom-m3-astro/components";
 

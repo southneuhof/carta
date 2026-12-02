@@ -1,0 +1,11 @@
+---
+import ReactDemo from './ReactDemo'
+
+interface Props {
+  demo: string
+}
+
+const { demo } = Astro.props
+---
+
+<ReactDemo client:only="react" demo={demo} />

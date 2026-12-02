@@ -3,6 +3,7 @@ import DocsLayout from './DocsLayout.astro'
 import DocsHero from '../components/DocsHero.astro'
 import DocsToc from '../components/DocsToc.astro'
 import { articleLinks } from '../lib/component-groups'
+import { frameworkFromPath, frameworkPath, frameworkSuffix, hasFrameworkPrefix } from '../lib/frameworks'
 import '../styles/docs.css'
 
 interface Props {
@@ -21,7 +22,12 @@ const {
 } = Astro.props
 const sections = headings.filter(({ depth }) => depth <= 3)
 const path = Astro.url.pathname.replace(/\/?$/, '/')
-const index = articleLinks.findIndex(({ href }) => href === path)
+const suffix = frameworkSuffix(path)
+const framework = frameworkFromPath(path)
+const articlePath = (href: string) => frameworkSuffix(href)
+  ? frameworkPath(framework, href, { unprefixedWeb: !hasFrameworkPrefix(path) })
+  : href
+const index = articleLinks.findIndex(({ href }) => href === (suffix ?? path))
 const previous = articleLinks[index - 1]
 const next = index >= 0 ? articleLinks[index + 1] : undefined
 ---
@@ -49,8 +55,8 @@ const next = index >= 0 ? articleLinks[index + 1] : undefined
       {pagination && (previous || next) && (
         <footer class="docs-pagination" data-pagefind-ignore>
           <nav aria-label="Adjacent pages">
-            {previous && <a href={previous.href}><span>Previous</span>{previous.title}</a>}
-            {next && <a href={next.href}><span>Next</span>{next.title}</a>}
+            {previous && <a href={articlePath(previous.href)} data-framework-link={frameworkSuffix(previous.href)}><span>Previous</span>{previous.title}</a>}
+            {next && <a href={articlePath(next.href)} data-framework-link={frameworkSuffix(next.href)}><span>Next</span>{next.title}</a>}
           </nav>
         </footer>
       )}

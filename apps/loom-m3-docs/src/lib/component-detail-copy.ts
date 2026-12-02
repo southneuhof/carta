@@ -11,6 +11,10 @@ export const componentDetailCopy: Partial<Record<string, { description: string; 
     description: 'Mark an item with a count or a status dot.',
     exampleTitle: 'Unread counts and status dots',
   },
+  button: {
+    description: 'Use buttons to start an action or toggle a setting.',
+    exampleTitle: 'Variants and sizes',
+  },
   'button-group': {
     description: 'Group related actions, or let users select one or more options from a set.',
     exampleTitle: 'Selection and actions',

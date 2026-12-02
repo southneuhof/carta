@@ -1,19 +1,31 @@
 ---
 import Button from '@southneuhof/loom-m3-astro/Button.astro'
 import { componentGroups, docsLinks } from '../lib/component-groups'
+import { frameworkPath, frameworkSuffix, type FrameworkId } from '../lib/frameworks'
 
+interface Props {
+  framework: FrameworkId
+  prefixed: boolean
+}
+
+const { framework, prefixed } = Astro.props
+const linkPath = (suffix: string) => frameworkPath(framework, suffix, { unprefixedWeb: !prefixed })
 const path = Astro.url.pathname.replace(/\/?$/, '/')
 ---
 
 <nav aria-label="Main navigation" class="docs-navigation">
-  {docsLinks.map(({ href, title, icon }) => (
-    <Button href={href} variant={path === href ? 'tonal' : 'text'} aria-current={path === href ? 'page' : undefined} class="docs-nav-link">
-      <svg slot="leading" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icon} /></svg>
-      <span>{title}</span>
-    </Button>
-  ))}
+  {docsLinks.map(({ href, title, icon }) => {
+    const suffix = frameworkSuffix(href)
+    const target = suffix ? linkPath(suffix) : href
+    return (
+      <Button href={target} data-framework-link={suffix} variant={path === target ? 'tonal' : 'text'} aria-current={path === target ? 'page' : undefined} class="docs-nav-link">
+        <svg slot="leading" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icon} /></svg>
+        <span>{title}</span>
+      </Button>
+    )
+  })}
   {componentGroups.map(group => (
-    <details class="docs-nav-group" open={group.components.some(({ name }) => path === `/components/${name}/`)}>
+    <details class="docs-nav-group" open={group.components.some(({ name }) => path === linkPath(`/components/${name}/`))}>
       <summary class="m3-focus-ring">
         <Button as="span" variant="text" class="docs-nav-link">
           <span>{group.title}</span>
@@ -21,9 +33,13 @@ const path = Astro.url.pathname.replace(/\/?$/, '/')
         </Button>
       </summary>
       <ul>
-        {group.components.map(({ name, title }) => (
-          <li><Button href={`/components/${name}/`} variant={path === `/components/${name}/` ? 'tonal' : 'text'} aria-current={path === `/components/${name}/` ? 'page' : undefined} class="docs-nav-link">{title}</Button></li>
-        ))}
+        {group.components.map(({ name, title }) => {
+          const suffix = `/components/${name}/`
+          const target = linkPath(suffix)
+          return (
+            <li><Button href={target} data-framework-link={suffix} variant={path === target ? 'tonal' : 'text'} aria-current={path === target ? 'page' : undefined} class="docs-nav-link">{title}</Button></li>
+          )
+        })}
       </ul>
     </details>
   ))}

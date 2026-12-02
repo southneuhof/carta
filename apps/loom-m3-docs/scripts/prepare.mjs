@@ -1,12 +1,73 @@
-import { execFileSync } from 'node:child_process'
+import assert from 'node:assert/strict'
+import { execFile } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { mkdir, rename, writeFile } from 'node:fs/promises'
-import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
+import { promisify } from 'node:util'
+import ts from 'typescript'
+import { cleanType, packageRoot, visit } from './catalog-source.mjs'
+import { extractAstroCatalog } from './extract-astro-catalog.mjs'
+import { extractReactCatalog } from './extract-react-catalog.mjs'
+import { supplementVueCatalog } from './extract-vue-source.mjs'
 
-const generator = new URL('../../../packages/loom-m3-vue/scripts/generate-catalog.mjs', import.meta.url)
+const run = promisify(execFile)
 const generated = new URL('../.generated/', import.meta.url)
-const temporary = new URL(`catalog-${process.pid}.json`, generated)
-const catalog = execFileSync(process.execPath, [fileURLToPath(generator), '--json'])
+const vueRoot = packageRoot('vue')
+const registry = JSON.parse(readFileSync(join(vueRoot, 'registry.json'), 'utf8'))
+const families = registry.items.filter(({ type }) => type === 'registry:ui').map(({ name }) => name).sort()
+assert.equal(families.length, 40, 'Expected 40 Loom M3 component families')
+
+async function packageCatalog(framework) {
+  const { stdout } = await run(process.execPath, [join(packageRoot(framework), 'scripts/generate-catalog.mjs'), '--json'])
+  return JSON.parse(stdout)
+}
+
+function webRoots(component) {
+  if (component.roots.length) return component.roots
+  const path = join(packageRoot('web'), component.path)
+  const source = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest, true)
+  const roots = new Set()
+  visit(source, node => {
+    if (!ts.isCallExpression(node) || !ts.isPropertyAccessExpression(node.expression) || node.expression.name.text !== 'setupLabel') return
+    const [_, field, control = field] = node.arguments
+    if (!field || !ts.isStringLiteral(field) || field.text !== component.tag.slice('loom-'.length)) return
+    roots.add(field.text + '-field')
+    if (control && ts.isStringLiteral(control)) roots.add(control.text)
+  })
+  return [...roots]
+}
+
+const [vueSource, webSource] = await Promise.all([packageCatalog('vue'), packageCatalog('web')])
+const vue = supplementVueCatalog(vueSource)
+const web = webSource.map(({ item, components }) => ({
+  item,
+  components: components.map(({ props, attributes, ...component }) => ({
+    ...component,
+    roots: webRoots(component),
+    props: props.map(cleanType),
+    attributes: attributes.map(attribute => ({ ...attribute, type: cleanType(attribute.type) })),
+  })),
+}))
+
+const catalogs = {
+  vue,
+  web,
+  react: extractReactCatalog(vue),
+  astro: await extractAstroCatalog(vue),
+}
+
+for (const [framework, catalog] of Object.entries(catalogs)) {
+  assert.deepEqual(catalog.map(({ item }) => item).sort(), families, `Incomplete ${framework} family list`)
+  for (const { item, components } of catalog) {
+    assert(components.length, `Missing ${framework} components for ${item}`)
+    assert.equal(new Set(components.map(({ name }) => name)).size, components.length, `Duplicate ${framework} components for ${item}`)
+  }
+}
 
 await mkdir(generated, { recursive: true })
-await writeFile(temporary, catalog)
-await rename(temporary, new URL('catalog.json', generated))
+await Promise.all(Object.entries(catalogs).map(async ([framework, catalog]) => {
+  const name = `catalog-${framework}.json`
+  const temporary = new URL(`${name}.${process.pid}`, generated)
+  await writeFile(temporary, JSON.stringify(catalog, null, 2) + '\n')
+  await rename(temporary, new URL(name, generated))
+}))

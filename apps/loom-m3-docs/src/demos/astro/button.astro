@@ -1,0 +1,32 @@
+---
+import { Button } from '@southneuhof/loom-m3-astro'
+import type { ActionSize, ButtonVariant } from '@southneuhof/loom-m3-core'
+
+const variants: ButtonVariant[] = ['elevated', 'filled', 'tonal', 'outlined', 'text']
+const sizes: ActionSize[] = ['xs', 'sm', 'md', 'lg', 'xl']
+---
+
+<div class="grid gap-6">
+  <div class="flex flex-wrap items-center justify-center gap-4">
+    {variants.map(variant => <Button variant={variant} class="capitalize">{variant}</Button>)}
+  </div>
+  <div class="flex flex-wrap items-center justify-center gap-4">
+    {sizes.map(size => <Button size={size} variant="tonal" class="uppercase">{size}</Button>)}
+  </div>
+  <div class="flex flex-wrap items-center justify-center gap-4">
+    <Button toggle>
+      <svg slot="leading" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="m16 9 3 3v2h-6v7l-1 1-1-1v-7H5v-2l3-3V4H6V2h12v2h-2z" />
+      </svg>
+      Pin
+    </Button>
+    <Button variant="outlined" shape="square" toggle selected>
+      Save
+      <svg slot="trailing" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="m9 16.17-4.17-4.17-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+      </svg>
+    </Button>
+    <Button disabled>Disabled</Button>
+    <Button variant="outlined" disabled>Disabled outline</Button>
+  </div>
+</div>
