@@ -65,9 +65,10 @@ reading it front-to-back.
   Place actions in `SheetFooter`.
 - `ListItem` renders a `div` by default. Put the headline in the default slot.
   Use `#overline`, `#supporting`, `#leading`, and `#trailing` for other content.
-  For a clickable row, pass `as="button" type="button"`. Bind `:selected` to
-  set the active state and keep the component's selected background.
-  `checkUnknownProps` rejects `aria-pressed` on `ListItem`.
+  Pass `as="button"` for a clickable row. `ListItem` sets `type="button"`
+  automatically. Bind `:selected` to set the active state and keep the
+  component's selected background. `checkUnknownProps` rejects explicit `type`
+  or `aria-pressed` props on `ListItem`.
 - In `ListView`, add extra row `IconButton` actions in `#row-actions`. Use
   `#row-actions-view` to replace View. Keep status and date columns compact
   with `whitespace-nowrap` or `min-w-*` so sticky row actions leave room for

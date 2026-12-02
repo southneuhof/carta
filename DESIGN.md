@@ -109,8 +109,8 @@ before building local wrappers. Keep left edges optically aligned.
 - **Material 3 roles.** Primary CTA = `Button` `variant="filled"` (default `shape="round"`,
   rightmost). Secondary/record actions = `variant="outlined"` / `variant="tonal"`
   / `variant="text"`. Filter chips = `ChipFilter` with M3 `Chip`. Use `ListItem`
-  for queue rows. Bind `:selected` for the active row. Pass
-  `as="button" type="button"` when the row is clickable.
+  for queue rows. Bind `:selected` for the active row. Pass `as="button"` for a
+  clickable row.
 - **Theme and typography.** Keep clear weight/scale steps, muted metadata
   (`text-on-surface-variant`), restrained borders, and readable contrast in both
   light and dark themes.
