@@ -259,3 +259,63 @@
     animation-play-state: var(--m3-ambient-animation-play-state, paused);
   }
 }
+
+@layer components {
+  :where(
+    :is([data-loom-part], loom-tooltip-provider):not([hidden]),
+    [data-loom-dialog-body]:not([data-slot])
+  ) {
+    display: contents;
+  }
+
+  :where([data-loom-part][hidden], loom-tooltip-provider[hidden],
+    :is(ui-select-item-indicator, ui-menu-item-indicator)[hidden],
+    :is(loom-menu-checkbox-item, loom-context-menu-checkbox-item) [aria-hidden][hidden],
+    ui-combobox-clear[data-loom-combobox-part][hidden]
+  ) {
+    display: none;
+  }
+
+  :where([data-slot="dialog-content"][data-show-close] :is([data-slot="dialog-body"], [data-loom-dialog-body]):has(> [data-slot="dialog-header"]:not(.sr-only)) > ui-dialog-close > [data-dialog-dismiss]) {
+    position: absolute;
+    inset-block-start: var(--m3-dialog-close-inset);
+    inset-inline-end: var(--m3-dialog-close-inset);
+  }
+
+  :where(loom-menu-item, loom-menu-checkbox-item, loom-menu-radio-item, loom-menu-sub,
+    loom-context-menu-item, loom-context-menu-checkbox-item, loom-context-menu-radio-item, loom-context-menu-sub,
+    loom-select-item, loom-combobox-item) :where([data-loom-slot]:is([role^="menuitem"], [role="option"])) {
+    --m3-menu-item-start-radius: var(--md-sys-shape-corner-extra-small);
+    --m3-menu-item-end-radius: var(--md-sys-shape-corner-extra-small);
+  }
+
+  :where(:nth-child(1 of :is(
+    loom-menu-item, loom-menu-checkbox-item, loom-menu-radio-item, loom-menu-sub,
+    loom-context-menu-item, loom-context-menu-checkbox-item, loom-context-menu-radio-item, loom-context-menu-sub,
+    loom-select-item, loom-combobox-item
+  ):not([hidden], :has(> [hidden]), :has(> ui-menu-sub > [hidden] > ui-menu-sub-trigger)))) {
+    :where(& > [role^="menuitem"], & > [role="option"],
+      & > ui-menu-sub > :is(loom-menu-sub-trigger, loom-context-menu-sub-trigger) > ui-menu-sub-trigger) {
+      --m3-menu-item-start-radius: var(--md-sys-shape-corner-medium);
+    }
+  }
+
+  :where(:nth-last-child(1 of :is(
+    loom-menu-item, loom-menu-checkbox-item, loom-menu-radio-item, loom-menu-sub,
+    loom-context-menu-item, loom-context-menu-checkbox-item, loom-context-menu-radio-item, loom-context-menu-sub,
+    loom-select-item, loom-combobox-item
+  ):not([hidden], :has(> [hidden]), :has(> ui-menu-sub > [hidden] > ui-menu-sub-trigger)))) {
+    :where(& > [role^="menuitem"], & > [role="option"],
+      & > ui-menu-sub > :is(loom-menu-sub-trigger, loom-context-menu-sub-trigger) > ui-menu-sub-trigger) {
+      --m3-menu-item-end-radius: var(--md-sys-shape-corner-medium);
+    }
+  }
+
+  :where(loom-accordion-item + loom-accordion-item > [data-slot="accordion-item"]:not([data-open], [data-state="open"])) {
+    --m3-accordion-start-corner: var(--md-sys-shape-corner-extra-small);
+  }
+
+  :where(loom-accordion-item:has(+ loom-accordion-item) > [data-slot="accordion-item"]:not([data-open], [data-state="open"])) {
+    --m3-accordion-end-corner: var(--md-sys-shape-corner-extra-small);
+  }
+}
