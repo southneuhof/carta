@@ -51,6 +51,46 @@
       "types": "./dist/components/fab.d.ts",
       "default": "./dist/components/fab.js"
     },
+      "./loading-indicator": {
+        "types": "./dist/components/loading-indicator.d.ts",
+        "default": "./dist/components/loading-indicator.js"
+      },
+      "./progress": {
+        "types": "./dist/components/progress.d.ts",
+        "default": "./dist/components/progress.js"
+      },
+      "./text-field": {
+        "types": "./dist/components/text-field.d.ts",
+        "default": "./dist/components/text-field.js"
+      },
+      "./textarea": {
+        "types": "./dist/components/textarea.d.ts",
+        "default": "./dist/components/textarea.js"
+      },
+      "./checkbox": {
+        "types": "./dist/components/checkbox.d.ts",
+        "default": "./dist/components/checkbox.js"
+      },
+      "./radio-group": {
+        "types": "./dist/components/radio-group.d.ts",
+        "default": "./dist/components/radio-group.js"
+      },
+      "./switch": {
+        "types": "./dist/components/switch.d.ts",
+        "default": "./dist/components/switch.js"
+      },
+      "./chip": {
+        "types": "./dist/components/chip.d.ts",
+        "default": "./dist/components/chip.js"
+      },
+      "./slider": {
+        "types": "./dist/components/slider.d.ts",
+        "default": "./dist/components/slider.js"
+      },
+      "./search-bar": {
+        "types": "./dist/components/search-bar.d.ts",
+        "default": "./dist/components/search-bar.js"
+      },
     "./action-toggle": {
       "types": "./dist/action-toggle.d.ts",
       "default": "./dist/action-toggle.js"

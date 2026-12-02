@@ -142,21 +142,21 @@
   }
 }
 
-@layer base {
-  :where(loom-card, loom-list-item) > :where(button[data-loom-control], a[data-loom-control]) {
-    appearance: none;
-    margin: 0;
-    border: 0;
-    padding: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    text-align: inherit;
-    text-decoration: none;
-  }
-}
-
 @layer components {
+  @layer reset {
+    :where(loom-card, loom-list-item) > :where(button[data-loom-control], a[data-loom-control]) {
+      appearance: none;
+      margin: 0;
+      border: 0;
+      padding: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-align: inherit;
+      text-decoration: none;
+    }
+  }
+
   :where(
     :is(loom-button, loom-icon-button, loom-button-group-item, loom-split-button, loom-split-button-menu-item,
       loom-card, loom-list-item, loom-fab, loom-fab-menu-item):not([hidden]),
@@ -233,5 +233,29 @@
     margin-block-start: 2px;
     border-start-start-radius: var(--md-sys-shape-corner-extra-small);
     border-start-end-radius: var(--md-sys-shape-corner-extra-small);
+  }
+
+  :where(loom-chip, loom-checkbox, loom-radio-group-item, loom-switch):where(:not([data-slot], [hidden])),
+  :where(ui-slider-indicator[data-loom-slider-range]) {
+    display: contents;
+  }
+
+  :where(loom-radio-group, loom-linear-progress, loom-text-field, loom-textarea, loom-slider) {
+    display: block;
+  }
+
+  :where(
+    :is(loom-text-field, loom-textarea, loom-search-bar, loom-linear-progress, loom-chip-group, loom-chip,
+      loom-checkbox, loom-radio-group-item, loom-radio-group, loom-switch, loom-slider)[hidden],
+    loom-text-field [data-slot="text-field-suffix"][hidden]
+  ) {
+    display: none;
+  }
+
+  :where(
+    loom-circular-progress [data-slot="circular-progress"][data-offscreen] [data-slot="circular-progress-indicator"],
+    loom-linear-progress[data-offscreen] :is([data-slot="linear-progress-indicator"], [data-slot="linear-progress-wave"])
+  ) {
+    animation-play-state: var(--m3-ambient-animation-play-state, paused);
   }
 }
