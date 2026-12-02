@@ -1,0 +1,228 @@
+---
+import Button from '@southneuhof/loom-m3-astro/Button.astro'
+import Dialog from '@southneuhof/loom-m3-astro/Dialog.astro'
+import DialogContent from '@southneuhof/loom-m3-astro/DialogContent.astro'
+import IconButton from '@southneuhof/loom-m3-astro/IconButton.astro'
+import ListItem from '@southneuhof/loom-m3-astro/ListItem.astro'
+import SearchBar from '@southneuhof/loom-m3-astro/SearchBar.astro'
+---
+
+<Dialog id="docs-search-dialog" closeOnOutsidePress>
+  <ui-dialog-trigger>
+    <IconButton id="docs-search-open" ariaLabel="Search docs" aria-haspopup="dialog" aria-controls="docs-search">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <circle cx="10.5" cy="10.5" r="5.5" /><path d="m15 15 5 5" />
+      </svg>
+    </IconButton>
+  </ui-dialog-trigger>
+  <DialogContent id="docs-search" class="docs-search" aria-label="Search docs" initialFocus="#docs-search-query" finalFocus="#docs-search-open">
+    <SearchBar id="docs-search-query" placeholder="Search docs" ariaLabel="Search docs" aria-controls="docs-search-results" autocomplete="off" clearable />
+    <div class="docs-search-expansion" inert>
+      <div class="docs-search-results">
+        <p class="docs-search-status" role="status"></p>
+        <ul id="docs-search-results" aria-label="Search results"></ul>
+      </div>
+    </div>
+    <template id="docs-search-hit">
+      <li>
+        <ListItem href="/" lines={2} interactive>
+          <span data-hit-title></span>
+          <span slot="supporting" data-hit-excerpt></span>
+        </ListItem>
+      </li>
+    </template>
+    <template id="docs-search-more">
+      <li><Button variant="text">Show more results</Button></li>
+    </template>
+  </DialogContent>
+</Dialog>
+
+<script is:inline type="module">
+  const trigger = document.getElementById('docs-search-open')
+  const dialog = document.getElementById('docs-search-dialog')
+  const surface = document.getElementById('docs-search')
+  const expansion = surface.querySelector('.docs-search-expansion')
+  const query = document.getElementById('docs-search-query')
+  const results = document.getElementById('docs-search-results')
+  const status = surface.querySelector('[role="status"]')
+  const template = document.getElementById('docs-search-hit')
+  const moreTemplate = document.getElementById('docs-search-more')
+  const pagefindPath = '/pagefind/pagefind.js'
+  const pageSize = 15
+  let request = 0
+  let timer
+
+  trigger.addEventListener('click', () => {
+    void import(pagefindPath).then(pagefind => pagefind.init()).catch(() => {})
+  })
+
+  document.addEventListener('keydown', event => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k' && !event.defaultPrevented) {
+      if (document.querySelector('dialog[open]') || dialog.open) return
+      event.preventDefault()
+      trigger.click()
+    }
+  })
+
+  results.addEventListener('click', event => {
+    if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.target.closest('a')) {
+      dialog.open = false
+    }
+  })
+
+  document.addEventListener('astro:before-swap', () => {
+    dialog.open = false
+  })
+
+  query.addEventListener('input', () => {
+    window.clearTimeout(timer)
+    const term = query.value.trim()
+    const current = ++request
+    if (!term) {
+      expansion.inert = true
+      return
+    }
+    results.inert = true
+
+    timer = window.setTimeout(async () => {
+      try {
+        const pagefind = await import(pagefindPath)
+        const { results: matches } = await pagefind.search(term)
+        if (current !== request) return
+        const showPage = async (start, moveFocus) => {
+          const hits = await Promise.all(matches.slice(start, start + pageSize).map(match => match.data()))
+          if (current !== request) return
+          if (start === 0) {
+            results.replaceChildren()
+            status.textContent = matches.length === 0 ? 'No results found.'
+              : matches.length === 1 ? '1 result' : `${matches.length} results`
+          }
+          const links = hits.map(hit => {
+            const item = template.content.cloneNode(true)
+            const link = item.querySelector('a')
+            link.href = hit.url
+            item.querySelector('[data-hit-title]').textContent = hit.meta.title ?? hit.url
+            item.querySelector('[data-hit-excerpt]').innerHTML = hit.excerpt
+            results.append(item)
+            return link
+          })
+          expansion.inert = false
+          results.inert = false
+          if (moveFocus) links[0]?.focus()
+          const next = start + pageSize
+          if (next >= matches.length) return
+
+          const more = moreTemplate.content.firstElementChild.cloneNode(true)
+          const button = more.querySelector('button')
+          button.addEventListener('click', async () => {
+            button.disabled = true
+            try {
+              await showPage(next, true)
+              more.remove()
+            } catch {
+              button.disabled = false
+              if (current === request) status.textContent = 'More results could not load. Try again.'
+            }
+          })
+          results.append(more)
+        }
+
+        await showPage(0, false)
+      } catch {
+        if (current === request) {
+          results.replaceChildren()
+          status.textContent = 'Search could not load. Try again.'
+          expansion.inert = false
+          results.inert = false
+        }
+      }
+    }, 180)
+  })
+</script>
+
+<style>
+  #docs-search {
+    --search-top: clamp(1rem, 10dvh, 6rem);
+    --m3-dialog-inset-position: var(--search-top) 0 auto;
+    --m3-dialog-translate: none;
+    --m3-dialog-inset: 0;
+    --m3-dialog-background: var(--md-sys-color-surface-container-low);
+    width: min(42rem, calc(100% - 2rem));
+    min-width: 0;
+    max-width: none;
+    max-height: none;
+    margin-inline: auto;
+    gap: 0;
+  }
+
+  #docs-search > :global([data-slot="dialog-body"]) { overflow: visible; }
+
+  #docs-search :global([data-slot="search-bar"]) {
+    position: relative;
+    min-width: 0;
+    border-radius: var(--md-sys-shape-corner-extra-large);
+    outline: none;
+  }
+
+  .docs-search-expansion {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .docs-search-expansion:not([inert]) {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .docs-search-results {
+    min-block-size: 0;
+    max-block-size: min(25rem, 52dvh, calc(100dvh - var(--search-top) - 4.5rem));
+    overflow: auto;
+    overscroll-behavior: contain;
+    border-end-start-radius: var(--md-sys-shape-corner-extra-large);
+    border-end-end-radius: var(--md-sys-shape-corner-extra-large);
+  }
+
+  .docs-search-status {
+    padding: .625rem 1.25rem .375rem;
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: .875rem;
+  }
+
+  #docs-search-results:not(:empty) { padding: 0 .5rem .75rem; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .docs-search-expansion {
+      transition:
+        grid-template-rows var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-overlay-enter-easing),
+        opacity var(--md-sys-motion-spring-fast-effects-duration) linear,
+        visibility var(--md-sys-motion-spring-default-effects-duration) linear;
+    }
+
+    .docs-search-expansion:not([inert]) {
+      transition:
+        grid-template-rows var(--md-sys-motion-spring-slow-effects-duration) var(--md-sys-motion-overlay-enter-easing),
+        opacity var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+    }
+  }
+
+  .docs-search :global([data-hit-excerpt]) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .docs-search :global(mark) {
+    color: var(--md-sys-color-on-secondary-container);
+    background: var(--md-sys-color-secondary-container);
+    border-radius: .25rem;
+  }
+
+  @media (max-width: 36rem) {
+    #docs-search { --search-top: 1rem; }
+  }
+</style>

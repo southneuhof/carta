@@ -1,0 +1,97 @@
+---
+import Menu from '@southneuhof/loom-m3-astro/Menu.astro'
+import MenuContent from '@southneuhof/loom-m3-astro/MenuContent.astro'
+import MenuItem from '@southneuhof/loom-m3-astro/MenuItem.astro'
+import LoomWordmark from './LoomWordmark.astro'
+
+const frameworks = ['React', 'Vue', 'Astro']
+---
+
+<div class="docs-brand-row">
+  <a class="docs-brand m3-focus-ring" href="/"><LoomWordmark />{' '}<span>M3</span></a>
+  <span class="docs-framework-prefix">for</span>
+  <Menu>
+    <ui-menu-trigger>
+      <button type="button" class="docs-framework-trigger m3-focus-ring" aria-label="Documentation framework: Vue">
+        <span data-framework-label>Vue</span>
+        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m4 6 4 4 4-4" />
+        </svg>
+      </button>
+    </ui-menu-trigger>
+    <MenuContent>
+      {frameworks.map(framework => (
+        <MenuItem data-framework={framework}>
+          {framework}
+        </MenuItem>
+      ))}
+    </MenuContent>
+  </Menu>
+</div>
+
+<script>
+  import { navigate } from 'astro:transitions/client'
+
+  const items = document.querySelectorAll<HTMLElement>('[data-framework]')
+  const labels = document.querySelectorAll('[data-framework-label]')
+  const reflectFramework = (framework: string) => {
+    for (const label of labels) {
+      label.textContent = framework
+      label.parentElement?.setAttribute('aria-label', 'Documentation framework: ' + framework)
+    }
+  }
+
+  try {
+    const framework = sessionStorage.getItem('loom-m3-docs-framework')
+    if (framework && Array.from(items).some(item => item.dataset.framework === framework)) reflectFramework(framework)
+  } catch {}
+
+  for (const item of items) {
+    const framework = item.dataset.framework
+    if (!framework) continue
+    item.addEventListener('select', () => {
+      reflectFramework(framework)
+      try { sessionStorage.setItem('loom-m3-docs-framework', framework) } catch {}
+      void navigate('/installation/#' + framework.toLowerCase())
+    })
+  }
+</script>
+
+<style>
+  .docs-framework-prefix {
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: .875rem;
+  }
+
+  .docs-framework-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    min-block-size: 2rem;
+    padding-inline: 0;
+    color: var(--md-sys-color-on-surface);
+    font-size: .875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .docs-framework-trigger:is(:hover, :focus-visible, [aria-expanded="true"]) {
+    color: color-mix(in srgb, var(--md-sys-color-on-surface) 40%, var(--md-sys-color-primary));
+  }
+
+  .docs-framework-trigger:is(:active, [aria-expanded="true"]) {
+    color: var(--md-sys-color-primary);
+  }
+
+  .docs-framework-trigger[aria-expanded="true"] svg { rotate: 180deg; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .docs-framework-trigger {
+      transition: color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+    }
+
+    .docs-framework-trigger svg {
+      transition: rotate var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
+    }
+  }
+</style>

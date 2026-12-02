@@ -4,7 +4,6 @@
   --docs-sidebar-width: 17rem;
   --docs-toolbar-height: 3.5rem;
   --docs-frame-gap: 0px;
-  --docs-frame-border: 0px;
   --docs-frame-radius: 0px;
   --docs-content-inset-start: 0px;
   --docs-view-transition-easing: cubic-bezier(.2, 0, 0, 1);
@@ -18,13 +17,6 @@
   color: var(--md-sys-color-on-surface);
   font-family: var(--md-ref-typeface-plain);
   line-height: 1.5;
-  --pf-text: var(--md-sys-color-on-surface);
-  --pf-font: var(--md-ref-typeface-plain);
-  --pf-text-secondary: var(--md-sys-color-on-surface-variant);
-  --pf-background: var(--md-sys-color-surface-container-low);
-  --pf-border: var(--md-sys-color-outline-variant);
-  --pf-hover: var(--md-sys-color-surface-container-high);
-  --pf-outline-focus: var(--md-sys-color-primary);
 }
 
 .docs-shell {
@@ -45,7 +37,6 @@
   gap: .375rem;
   min-inline-size: 0;
   padding-inline: .5rem;
-  border-block-end: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .docs-breadcrumbs { min-inline-size: 0; }
@@ -60,7 +51,6 @@
 .docs-breadcrumbs li a, .docs-breadcrumbs li [aria-hidden] { color: var(--md-sys-color-on-surface-variant); }
 .docs-breadcrumbs li [aria-current] { overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
 .docs-toolbar-actions { gap: .25rem; justify-content: end; }
-.docs-toolbar-actions pagefind-modal-trigger { display: block; }
 
 .docs-content-frame {
   display: grid;
@@ -82,12 +72,18 @@
   padding: var(--docs-content-padding);
 }
 
+.docs-brand-row {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  padding-inline-start: 1rem;
+}
+
 .docs-brand {
   display: flex;
   align-items: center;
   gap: .35em;
   min-block-size: 3.5rem;
-  padding-inline: 1.25rem;
   font-size: .875rem;
   font-weight: 600;
   letter-spacing: -.01em;
@@ -104,26 +100,10 @@
   overscroll-behavior-block: contain;
 }
 
-.docs-nav-link {
-  display: flex;
-  align-items: center;
-  gap: .75rem;
-  min-block-size: 2.5rem;
-  padding: .5rem .75rem;
-  border-radius: var(--md-sys-shape-corner-medium);
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: .875rem;
-  font-weight: 500;
-  text-decoration: none;
-}
-.docs-nav-link svg { flex-shrink: 0; }
-.docs-nav-link[aria-current="page"],
-.docs-nav-group:not([open]):has(a[aria-current="page"]) > summary {
-  background: var(--md-sys-color-primary-container);
-  color: var(--md-sys-color-on-primary-container);
-  box-shadow: var(--shadow-sm);
-}
-.docs-nav-group summary { justify-content: space-between; cursor: pointer; }
+.docs-navigation .docs-nav-link { inline-size: 100%; justify-content: start; }
+.docs-navigation .docs-nav-link[data-variant="text"] { --m3-action-fg: var(--md-sys-color-on-surface-variant); }
+.docs-nav-group summary { list-style: none; cursor: pointer; }
+.docs-nav-group summary .docs-nav-link { justify-content: space-between; }
 .docs-nav-group summary::-webkit-details-marker { display: none; }
 .docs-nav-group > summary svg { rotate: 0deg; }
 .docs-nav-group[open] > summary svg { rotate: 180deg; }
@@ -185,7 +165,6 @@
 @media (min-width: 64rem) {
   :root {
     --docs-frame-gap: 1rem;
-    --docs-frame-border: 1px;
     --docs-frame-radius: var(--md-sys-shape-corner-large);
     --docs-content-inset-start: var(--docs-sidebar-width);
   }
@@ -208,7 +187,6 @@
     grid-area: 2 / 2;
     margin-inline-end: var(--docs-frame-gap);
     margin-block-end: var(--docs-frame-gap);
-    border: var(--docs-frame-border) solid var(--md-sys-color-outline-variant);
     border-radius: var(--docs-frame-radius);
     box-shadow: 0 18px 50px -24px color-mix(in srgb, var(--md-sys-color-shadow) 42%, transparent);
   }
@@ -220,12 +198,11 @@
   [data-docs-shared-page] { view-transition-name: docs-component-hero; }
 
   ::view-transition {
-    --end-inset: calc(var(--docs-frame-gap) + var(--docs-frame-border));
     clip-path: inset(
-      calc(var(--docs-toolbar-height) + var(--docs-frame-border))
-      var(--end-inset) var(--end-inset)
-      calc(var(--docs-content-inset-start) + var(--docs-frame-border))
-      round calc(var(--docs-frame-radius) - var(--docs-frame-border))
+      var(--docs-toolbar-height)
+      var(--docs-frame-gap) var(--docs-frame-gap)
+      var(--docs-content-inset-start)
+      round var(--docs-frame-radius)
     );
     pointer-events: none;
   }
@@ -242,7 +219,7 @@
 
   ::view-transition-group(docs-page) { animation-duration: var(--docs-page-transition-duration); }
   ::view-transition-old(docs-page),
-  ::view-transition-new(docs-page) { mix-blend-mode: normal; }
+  ::view-transition-new(docs-page) { mix-blend-mode: plus-lighter; }
   ::view-transition-old(docs-page) {
     animation: docs-fade-out var(--docs-page-transition-duration) var(--docs-view-transition-easing) both;
   }
@@ -259,13 +236,15 @@
   }
   ::view-transition-image-pair(docs-component-hero) {
     overflow: clip;
-    animation: docs-hero-corners var(--docs-hero-transition-duration) var(--docs-hero-transition-easing) both;
+    animation:
+      docs-hero-corners var(--docs-hero-transition-duration) var(--docs-hero-transition-easing) both,
+      docs-hero-surface var(--docs-hero-transition-duration) var(--docs-view-transition-easing) both;
   }
   ::view-transition-old(docs-component-hero),
   ::view-transition-new(docs-component-hero) {
     block-size: 100%;
-    object-fit: cover;
-    mix-blend-mode: plus-lighter;
+    object-fit: contain;
+    mix-blend-mode: normal;
   }
   ::view-transition-old(docs-component-hero) {
     animation: docs-hero-fade-out var(--docs-hero-transition-duration) var(--docs-view-transition-easing) both;
@@ -286,13 +265,13 @@
 }
 
 @keyframes docs-fade-out {
-  from { opacity: 1; }
-  30%, to { opacity: 0; }
+  from, 10% { opacity: 1; }
+  60%, to { opacity: 0; }
 }
 
 @keyframes docs-fade-in {
-  from, 30% { opacity: 0; }
-  to { opacity: 1; }
+  from, 10% { opacity: 0; }
+  60%, to { opacity: 1; }
 }
 
 @keyframes docs-page-settle {
@@ -305,12 +284,17 @@
   50% { border-radius: var(--md-sys-shape-corner-extra-large-increased); }
 }
 
+@keyframes docs-hero-surface {
+  from, 74%, to { background-color: transparent; }
+  30%, 40% { background-color: var(--md-sys-color-surface-container-low); }
+}
+
 @keyframes docs-hero-fade-out {
-  from, 14% { opacity: 1; }
-  54%, to { opacity: 0; }
+  from { opacity: 1; }
+  30%, to { opacity: 0; }
 }
 
 @keyframes docs-hero-fade-in {
-  from, 14% { opacity: 0; }
-  54%, to { opacity: 1; }
+  from, 40% { opacity: 0; }
+  74%, to { opacity: 1; }
 }

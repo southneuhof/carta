@@ -1,7 +1,8 @@
 ---
 import IconButton from '@southneuhof/loom-m3-astro/IconButton.astro'
 import DocsNavigation from '../components/DocsNavigation.astro'
-import LoomWordmark from '../components/LoomWordmark.astro'
+import DocsBrand from '../components/DocsBrand.astro'
+import DocsSearch from '../components/DocsSearch.astro'
 import '../styles/layout.css'
 
 interface Props {
@@ -13,13 +14,11 @@ const componentPage = /^\/components\/[^/]+\/?$/.test(Astro.url.pathname)
 const production = import.meta.env.PROD
 ---
 
-{production && <link rel="stylesheet" href="/pagefind/pagefind-component-ui.css" />}
-{production && <script is:inline type="module" src="/pagefind/pagefind-component-ui.js"></script>}
 <div class="loom-docs">
   <a class="docs-skip m3-focus-ring" href="#content">Skip to content</a>
   <div class="docs-shell">
     <aside class="docs-sidebar">
-      <a class="docs-brand m3-focus-ring" href="/"><LoomWordmark />{' '}<span>M3</span></a>
+      <DocsBrand />
       <DocsNavigation />
     </aside>
     <header class="docs-toolbar">
@@ -33,7 +32,7 @@ const production = import.meta.env.PROD
         </ol>
       </nav>
       <div class="docs-toolbar-actions" aria-label="Global actions">
-        {production && <pagefind-modal-trigger hide-shortcut placeholder="Search docs"></pagefind-modal-trigger>}
+        {production && <DocsSearch />}
         <IconButton type="button" class="docs-theme-control" ariaLabel="Change color theme">
           <svg class="docs-moon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M20.5 15A9 9 0 0 1 9 3.5 9 9 0 1 0 20.5 15Z" /></svg>
           <svg class="docs-sun" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" /></svg>
@@ -48,7 +47,7 @@ const production = import.meta.env.PROD
   </div>
   <dialog id="docs-mobile-navigation" class="docs-mobile-nav" aria-label="Documentation navigation">
     <div class="docs-mobile-nav-header">
-      <a class="docs-brand m3-focus-ring" href="/"><LoomWordmark />{' '}<span>M3</span></a>
+      <DocsBrand />
       <form method="dialog">
         <IconButton type="submit" ariaLabel="Close navigation" autofocus>
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
@@ -57,7 +56,6 @@ const production = import.meta.env.PROD
     </div>
     <DocsNavigation />
   </dialog>
-  {production && <pagefind-modal></pagefind-modal>}
 </div>
 
 <script>
@@ -110,8 +108,10 @@ const production = import.meta.env.PROD
 
       breadcrumbs.replaceChildren(...nextBreadcrumbs.childNodes)
       for (const link of navigationLinks) {
-        if (link.getAttribute('href') === currentHref) link.setAttribute('aria-current', 'page')
+        const active = link.getAttribute('href') === currentHref
+        if (active) link.setAttribute('aria-current', 'page')
         else link.removeAttribute('aria-current')
+        link.setAttribute('data-variant', active ? 'tonal' : 'text')
       }
 
       content.scrollTop = event.navigationType === 'traverse'
