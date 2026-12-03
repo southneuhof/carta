@@ -8,7 +8,7 @@ function modelAttribute(value: unknown) {
 }
 
 export abstract class LoomChoiceRoot<K extends 'ui-select' | 'ui-combobox', Model> extends LoomOpenRoot<K> {
-  static override observedAttributes = [...LoomOpenRoot.observedAttributes, 'value', 'default-value', 'multiple', 'disabled', 'name', 'required']
+  static override observedAttributes = [...LoomOpenRoot.observedAttributes, 'value', 'default-value', 'multiple', 'disabled', 'name', 'required', 'form']
   #initial?: { value: Model }
   #default?: { value: Model }
   #initialized = false
@@ -65,7 +65,10 @@ export abstract class LoomChoiceRoot<K extends 'ui-select' | 'ui-combobox', Mode
     const initial = this.defaultValue
     const defaultValue = Array.isArray(initial) && initial.every(value => typeof value === 'string') ? initial.join(',') :
       typeof initial === 'string' ? initial : undefined
-    setAttributes(this.sdk, { 'default-value': defaultValue, multiple: this.multiple, disabled: this.disabled, required: this.required, name: this.name })
+    setAttributes(this.sdk, {
+      'default-value': defaultValue, multiple: this.multiple, disabled: this.disabled,
+      required: this.required, name: this.name, form: strAttr(this, 'form'),
+    })
     if (!this.#initialized) {
       const value = this.initialValue()
       if (value != null) this.sdk.value = value

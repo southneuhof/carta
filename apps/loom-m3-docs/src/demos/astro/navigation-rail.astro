@@ -56,9 +56,12 @@ import { Button, NavigationRail, NavigationRailItem } from '@southneuhof/loom-m3
 </div>
 
 <script>
-  document.addEventListener('astro:page-load', () => {
+  const bound = new WeakSet<HTMLElement>()
+
+  function init() {
     const demo = document.getElementById('navigation-rail-example')
-    if (!demo) return
+    if (!demo || bound.has(demo)) return
+    bound.add(demo)
     const items = demo.querySelectorAll<HTMLElement>('[data-slot="navigation-rail-item"]')
     const output = demo.querySelector('output')
     for (const item of items) {
@@ -84,5 +87,8 @@ import { Button, NavigationRail, NavigationRailItem } from '@southneuhof/loom-m3
       toggle.setAttribute('aria-label', action + ' navigation')
     })
     observer.observe(toggle, { attributeFilter: ['aria-expanded'] })
-  })
+  }
+
+  init()
+  document.addEventListener('astro:page-load', init)
 </script>

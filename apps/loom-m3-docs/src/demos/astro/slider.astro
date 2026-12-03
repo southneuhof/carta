@@ -61,9 +61,12 @@ import { Slider } from '@southneuhof/loom-m3-astro'
 </div>
 
 <script>
-  document.addEventListener('astro:page-load', () => {
+  const bound = new WeakSet<HTMLElement>()
+
+  function init() {
     const demo = document.getElementById('slider-example')
-    if (!demo) return
+    if (!demo || bound.has(demo)) return
+    bound.add(demo)
     for (const reading of demo.querySelectorAll('[data-reading]')) {
       const slider = reading.querySelector('ui-slider')
       const output = reading.querySelector('output')
@@ -74,5 +77,8 @@ import { Slider } from '@southneuhof/loom-m3-astro'
         output.textContent = Array.isArray(value) ? value.join(' – ') : String(value)
       })
     }
-  })
+  }
+
+  init()
+  document.addEventListener('astro:page-load', init)
 </script>

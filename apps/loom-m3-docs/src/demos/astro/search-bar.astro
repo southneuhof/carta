@@ -8,9 +8,12 @@ import { SearchBar } from '@southneuhof/loom-m3-astro'
 </div>
 
 <script>
-  document.addEventListener('astro:page-load', () => {
+  const bound = new WeakSet<HTMLElement>()
+
+  function init() {
     const demo = document.getElementById('search-bar-example')
-    if (!demo) return
+    if (!demo || bound.has(demo)) return
+    bound.add(demo)
     const input = demo.querySelector<HTMLInputElement>('input[type="search"]')
     const output = demo.querySelector('output')
     if (!input || !output) return
@@ -23,5 +26,8 @@ import { SearchBar } from '@southneuhof/loom-m3-astro'
     input.addEventListener('input', () => {
       if (!input.value) output.textContent = ''
     })
-  })
+  }
+
+  init()
+  document.addEventListener('astro:page-load', init)
 </script>

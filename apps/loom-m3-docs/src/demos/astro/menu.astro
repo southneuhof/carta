@@ -49,9 +49,12 @@ import {
 </div>
 
 <script>
-  document.addEventListener('astro:page-load', () => {
+  const bound = new WeakSet<HTMLElement>()
+
+  function init() {
     const demo = document.getElementById('menu-example')
-    if (!demo) return
+    if (!demo || bound.has(demo)) return
+    bound.add(demo)
     const output = demo.querySelector('output')
     if (!output) return
 
@@ -60,5 +63,8 @@ import {
         output.textContent = 'Selected ' + item.textContent.trim()
       })
     }
-  })
+  }
+
+  init()
+  document.addEventListener('astro:page-load', init)
 </script>

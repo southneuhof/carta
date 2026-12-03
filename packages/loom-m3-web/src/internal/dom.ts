@@ -124,6 +124,7 @@ export abstract class LoomElement extends HTMLElementBase {
         this.#slots = collectSlots(this)
         this.#initialized = true
         this.setup(this.#slots)
+        this.#upgradeProperties()
       }
       this.#sync()
     }
@@ -142,6 +143,23 @@ export abstract class LoomElement extends HTMLElementBase {
 
   attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null) {
     if (oldValue !== newValue && this.#initialized && this.isConnected) this.#sync()
+  }
+
+  #upgradeProperties() {
+    for (const key of Reflect.ownKeys(this)) {
+      let prototype: object | null = Object.getPrototypeOf(this)
+      while (prototype) {
+        const descriptor = Object.getOwnPropertyDescriptor(prototype, key)
+        if (descriptor) {
+          if (descriptor.set) {
+            const value: unknown = Reflect.get(this, key)
+            if (Reflect.deleteProperty(this, key)) Reflect.set(this, key, value)
+          }
+          break
+        }
+        prototype = Object.getPrototypeOf(prototype)
+      }
+    }
   }
 
   #sync() {

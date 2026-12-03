@@ -76,12 +76,39 @@ it('uses the same connected radii and inherited size for all positions in both m
 })
 
 it('submits with the native control as the browser form submitter', async () => {
-  document.body.innerHTML = '<form><loom-button type="submit">Save</loom-button></form>'
-  const submit = vi.fn((event: SubmitEvent) => event.preventDefault())
-  element('form').addEventListener('submit', submit)
+  document.body.innerHTML = '<form><loom-button type="submit" name="intent" value="save">Save</loom-button></form>'
+  const form = element('form')
+  const submit = vi.fn((event: SubmitEvent) => {
+    event.preventDefault()
+    return new FormData(form, event.submitter).get('intent')
+  })
+  form.addEventListener('submit', submit)
   const save = page.getByRole('button', { name: 'Save' })
   await save.click()
   expect(submit.mock.calls[0]?.[0].submitter).toBe(save.element())
+  expect(submit).toHaveReturnedWith('save')
+})
+
+it('submits a form by ID from an external button', async () => {
+  document.body.innerHTML = '<form id="order"></form><loom-button type="submit" form="order">Order</loom-button>'
+  const form = element('form')
+  const host = element('loom-button')
+  const button = element('button', host)
+  const submit = vi.fn((event: SubmitEvent) => {
+    event.preventDefault()
+    return new FormData(form, event.submitter).get('intent')
+  })
+  form.addEventListener('submit', submit)
+  expect(button.form).toBe(form)
+
+  host.form = undefined
+  expect(button.form).toBeNull()
+  host.form = 'order'
+  host.name = 'intent'
+  host.value = 'order'
+  await page.getByRole('button', { name: 'Order' }).click()
+  expect(submit.mock.calls[0]?.[0].submitter).toBe(button)
+  expect(submit).toHaveReturnedWith('order')
 })
 
 it('renders the card surface, segmented rows, and badge with Core CSS', async () => {

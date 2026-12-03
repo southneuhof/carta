@@ -37,9 +37,12 @@ import { Button, SearchView } from '@southneuhof/loom-m3-astro'
 </div>
 
 <script>
-  document.addEventListener('astro:page-load', () => {
+  const bound = new WeakSet<HTMLElement>()
+
+  function init() {
     const demo = document.getElementById('search-view-example')
-    if (!demo) return
+    if (!demo || bound.has(demo)) return
+    bound.add(demo)
     for (const section of demo.querySelectorAll('[data-trail-search]')) {
       const input = section.querySelector<HTMLInputElement>('input[type="search"]')
       const trails = [...section.querySelectorAll('li')]
@@ -53,5 +56,8 @@ import { Button, SearchView } from '@southneuhof/loom-m3-astro'
         empty?.toggleAttribute('hidden', trails.some(trail => !trail.hidden))
       })
     }
-  })
+  }
+
+  init()
+  document.addEventListener('astro:page-load', init)
 </script>

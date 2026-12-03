@@ -47,11 +47,16 @@ const cities = ['Barcelona', 'Berlin', 'Copenhagen', 'Lisbon', 'Oslo', 'Stockhol
 </div>
 
 <script>
-  document.addEventListener('astro:page-load', () => {
-    const picker = document.querySelector<HTMLElementTagNameMap['ui-combobox']>('#cities-picker')
-    const selected = document.querySelector('[data-selected-cities]')
-    const template = document.querySelector<HTMLTemplateElement>('#city-chip')
+  const bound = new WeakSet<HTMLElement>()
+
+  function init() {
+    const demo = document.getElementById('combobox-example')
+    if (!demo || bound.has(demo)) return
+    const picker = demo.querySelector<HTMLElementTagNameMap['ui-combobox']>('#cities-picker')
+    const selected = demo.querySelector('[data-selected-cities]')
+    const template = demo.querySelector<HTMLTemplateElement>('#city-chip')
     if (!picker || !selected || !template) return
+    bound.add(demo)
 
     const render = (value: unknown) => {
       const cities = Array.isArray(value) ? value : []
@@ -66,9 +71,12 @@ const cities = ['Barcelona', 'Berlin', 'Copenhagen', 'Lisbon', 'Oslo', 'Stockhol
       }))
     }
 
-    render(picker.value)
+    void customElements.whenDefined('ui-combobox').then(() => render(picker.value))
     picker.addEventListener('valuechange', event => {
       render(event.detail.value)
     })
-  })
+  }
+
+  init()
+  document.addEventListener('astro:page-load', init)
 </script>

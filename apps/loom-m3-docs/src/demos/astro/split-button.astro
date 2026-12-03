@@ -31,9 +31,12 @@ const actions = ['Save a copy', 'Export as PDF', 'Download']
 </div>
 
 <script>
-  document.addEventListener('astro:page-load', () => {
+  const bound = new WeakSet<HTMLElement>()
+
+  function init() {
     const demo = document.getElementById('split-button-example')
-    if (!demo) return
+    if (!demo || bound.has(demo)) return
+    bound.add(demo)
     const output = demo.querySelector('output')
     if (!output) return
 
@@ -49,5 +52,8 @@ const actions = ['Save a copy', 'Export as PDF', 'Download']
         output.textContent = item.textContent.trim() + ' · Saves: ' + saves
       })
     }
-  })
+  }
+
+  init()
+  document.addEventListener('astro:page-load', init)
 </script>

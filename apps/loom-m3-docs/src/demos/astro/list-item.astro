@@ -39,14 +39,20 @@ import { Badge, Divider, ListItem } from '@southneuhof/loom-m3-astro'
 </div>
 
 <script>
-  document.addEventListener('astro:page-load', () => {
+  const bound = new WeakSet<HTMLElement>()
+
+  function init() {
     const demo = document.getElementById('list-item-example')
-    if (!demo) return
+    if (!demo || bound.has(demo)) return
+    bound.add(demo)
     const items = demo.querySelectorAll('[data-slot="list-item"][data-interactive]')
     for (const item of items) {
       item.addEventListener('click', () => {
         for (const option of items) option.setAttribute('aria-pressed', String(option === item))
       })
     }
-  })
+  }
+
+  init()
+  document.addEventListener('astro:page-load', init)
 </script>

@@ -1,6 +1,7 @@
 import { afterEach, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import core from '@southneuhof/loom-m3-core/styles/core.css?inline'
+import { defineTextField } from '../components/text-field.js'
 import web from '../styles.css?inline'
 
 const sheet = document.createElement('style')
@@ -19,6 +20,20 @@ function element(id: string) {
 function style(id: string, pseudo?: string) {
   return getComputedStyle(element(id), pseudo)
 }
+
+it('renders a text field value set before registration', () => {
+  const field = document.createElement('loom-text-field')
+  expect(customElements.get('loom-text-field')).toBeUndefined()
+  field.setAttribute('value', 'initial')
+  field.value = 'pre-upgrade'
+  document.body.append(field)
+
+  defineTextField()
+
+  expect(field.querySelector('input')?.value).toBe('pre-upgrade')
+  field.value = 'updated'
+  expect(field.querySelector('input')?.value).toBe('updated')
+})
 
 it('hides picker labels and closed Web surfaces without Tailwind', async () => {
   sheet.textContent = web + core

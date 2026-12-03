@@ -63,15 +63,19 @@ function describeAttributes(node, chain) {
   const observed = checker.getPropertyOfType(staticType, 'observedAttributes')
   const attributes = new Map(strings(observed?.valueDeclaration?.initializer).map(name => [name, { name, type: 'string' }]))
   for (const property of checker.getPropertiesOfType(instanceType)) {
+    if (property.name.startsWith('#')) continue
     const accessors = (property.declarations ?? []).filter(member =>
       (ts.isGetAccessorDeclaration(member) || ts.isSetAccessorDeclaration(member)) &&
+      !ts.isPrivateIdentifier(member.name) &&
       chain.includes(member.parent) && !(ts.getCombinedModifierFlags(member) & (ts.ModifierFlags.Protected | ts.ModifierFlags.Private)),
     )
     if (!accessors.length) continue
     const name = attributeName(property.name)
     const setter = accessors.find(ts.isSetAccessorDeclaration)
     if (!attributes.has(name) && accessors.every(member => member.parent.name?.text === 'LoomElement')) continue
-    const type = setter ? checker.getTypeAtLocation(setter.parameters[0]) :
+    const getter = accessors.find(ts.isGetAccessorDeclaration)
+    const writeType = setter && checker.getTypeAtLocation(setter.parameters[0])
+    const type = writeType && (!getter || writeType !== checker.getTypeAtLocation(getter)) ? writeType :
       checker.getTypeOfSymbolAtLocation(property, node)
     const value = {
       property: property.name,

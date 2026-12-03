@@ -27,9 +27,12 @@ import { NavigationBar, NavigationBarItem } from '@southneuhof/loom-m3-astro'
 </div>
 
 <script>
-  document.addEventListener('astro:page-load', () => {
+  const bound = new WeakSet<HTMLElement>()
+
+  function init() {
     const demo = document.getElementById('navigation-bar-example')
-    if (!demo) return
+    if (!demo || bound.has(demo)) return
+    bound.add(demo)
     const items = demo.querySelectorAll<HTMLElement>('[data-slot="navigation-bar-item"]')
     const output = demo.querySelector('output')
     for (const item of items) {
@@ -44,5 +47,8 @@ import { NavigationBar, NavigationBarItem } from '@southneuhof/loom-m3-astro'
         if (output) output.textContent = 'Current destination: ' + selected
       })
     }
-  })
+  }
+
+  init()
+  document.addEventListener('astro:page-load', init)
 </script>

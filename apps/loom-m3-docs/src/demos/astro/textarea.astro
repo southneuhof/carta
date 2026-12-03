@@ -11,9 +11,12 @@ import { Textarea } from '@southneuhof/loom-m3-astro'
 </div>
 
 <script>
-  document.addEventListener('astro:page-load', () => {
+  const bound = new WeakSet<HTMLElement>()
+
+  function init() {
     const demo = document.getElementById('textarea-example')
-    if (!demo) return
+    if (!demo || bound.has(demo)) return
+    bound.add(demo)
     const field = demo.querySelector<HTMLTextAreaElement>('#description')
     const count = demo.querySelector('output')
     if (!field || !count) return
@@ -21,5 +24,8 @@ import { Textarea } from '@southneuhof/loom-m3-astro'
     field.addEventListener('input', () => {
       count.textContent = field.value.length + ' / ' + field.maxLength
     })
-  })
+  }
+
+  init()
+  document.addEventListener('astro:page-load', init)
 </script>

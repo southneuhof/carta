@@ -128,4 +128,3 @@ export function dateCalendar(doc: Document, slots: Slots, { range, multiMonth, d
   calendar.addEventListener('monthchange', () => queueMicrotask(update))
   return { calendar, update }
 }
-

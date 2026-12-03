@@ -13,9 +13,12 @@ import { Button, Snackbar } from '@southneuhof/loom-m3-astro'
 </div>
 
 <script>
-  document.addEventListener('astro:page-load', () => {
+  const bound = new WeakSet<HTMLElement>()
+
+  function init() {
     const demo = document.getElementById('snackbar-example')
-    if (!demo) return
+    if (!demo || bound.has(demo)) return
+    bound.add(demo)
     const notice = demo.querySelector('loom-snackbar')
     const message = notice?.querySelector('[data-slot="snackbar-message"]')
     const undo = notice?.querySelector('[data-slot="snackbar-action"]')
@@ -32,5 +35,8 @@ import { Button, Snackbar } from '@southneuhof/loom-m3-astro'
     demo.querySelector('[data-save]')?.addEventListener('click', () => show('Changes saved'))
     demo.querySelector('[data-archive]')?.addEventListener('click', () => show('Draft archived', true))
     notice.addEventListener('action', () => show('Draft restored'))
-  })
+  }
+
+  init()
+  document.addEventListener('astro:page-load', init)
 </script>

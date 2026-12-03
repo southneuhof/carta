@@ -1,9 +1,10 @@
 import {
-  frameworkFromPath, frameworkMetadata, frameworkPath, frameworkSuffix, hasFrameworkPrefix, isFramework,
+  defaultFramework, frameworkFromPath, frameworkMetadata, frameworkPath, frameworkSuffix, hasFrameworkPrefix, isFramework,
   type FrameworkId,
 } from './frameworks'
 
 const storageKey = 'loom-m3-docs-framework'
+const sharedPageHrefs = new WeakMap<HTMLAnchorElement, string>()
 let preference: FrameworkId | undefined
 
 export function rememberFramework(framework: FrameworkId) {
@@ -41,6 +42,15 @@ export function syncFramework(pathname: string) {
     for (const link of shell.querySelectorAll<HTMLAnchorElement>('[data-framework-link]')) {
       const suffix = link.dataset.frameworkLink
       if (suffix) link.href = frameworkPath(framework, suffix)
+    }
+    for (const link of shell.querySelectorAll<HTMLAnchorElement>('[data-docs-page] a[href^="/"]:not([data-framework-link])')) {
+      const href = sharedPageHrefs.get(link) ?? link.getAttribute('href') ?? ''
+      const path = href.split(/[?#]/, 1)[0] ?? ''
+      if (hasFrameworkPrefix(path)) continue
+      const suffix = frameworkSuffix(path)
+      if (!suffix) continue
+      sharedPageHrefs.set(link, href)
+      link.setAttribute('href', framework === defaultFramework ? href : frameworkPath(framework, suffix) + href.slice(path.length))
     }
   }
 

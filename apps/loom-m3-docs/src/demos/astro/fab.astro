@@ -42,9 +42,12 @@ import { Fab } from '@southneuhof/loom-m3-astro'
 </div>
 
 <script>
-  document.addEventListener('astro:page-load', () => {
+  const bound = new WeakSet<HTMLElement>()
+
+  function init() {
     const demo = document.getElementById('fab-example')
-    if (!demo) return
+    if (!demo || bound.has(demo)) return
+    bound.add(demo)
     const output = demo.querySelector('output')
     if (!output) return
 
@@ -53,5 +56,8 @@ import { Fab } from '@southneuhof/loom-m3-astro'
         output.textContent = item.getAttribute('data-message')
       })
     }
-  })
+  }
+
+  init()
+  document.addEventListener('astro:page-load', init)
 </script>

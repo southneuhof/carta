@@ -43,9 +43,12 @@ const filters = [
 </div>
 
 <script>
-  document.addEventListener('astro:page-load', () => {
+  const bound = new WeakSet<HTMLElement>()
+
+  function init() {
     const demo = document.getElementById('chip-example')
-    if (!demo) return
+    if (!demo || bound.has(demo)) return
+    bound.add(demo)
 
     const output = demo.querySelector('output')
     for (const action of demo.querySelectorAll('[data-action]')) {
@@ -81,7 +84,10 @@ const filters = [
       restore.disabled = true
       restore.setAttribute('data-disabled', '')
     })
-  })
+  }
+
+  init()
+  document.addEventListener('astro:page-load', init)
 </script>
 
 <style>

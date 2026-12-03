@@ -21,9 +21,12 @@ import { Button, TimePicker, TimePickerDialog } from '@southneuhof/loom-m3-astro
 </div>
 
 <script>
-  document.addEventListener('astro:page-load', () => {
+  const bound = new WeakSet<HTMLElement>()
+
+  function init() {
     const demo = document.getElementById('time-picker-example')
-    if (!demo) return
+    if (!demo || bound.has(demo)) return
+    bound.add(demo)
     const picker = demo.querySelector('loom-time-picker-dialog')
     const output = demo.querySelector('output')
     if (!picker || !output) return
@@ -31,5 +34,8 @@ import { Button, TimePicker, TimePickerDialog } from '@southneuhof/loom-m3-astro
     picker.addEventListener('confirm', () => {
       output.textContent = picker.value
     })
-  })
+  }
+
+  init()
+  document.addEventListener('astro:page-load', init)
 </script>

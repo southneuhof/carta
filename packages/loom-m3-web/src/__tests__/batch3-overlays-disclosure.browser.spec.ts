@@ -211,6 +211,18 @@ it('opens a context menu on right click and runs the selected action', async () 
   await expect.element(page.getByRole('menu')).not.toBeInTheDocument()
 })
 
+it.each([
+  ['loom-select', 'ui-select'],
+  ['loom-combobox', 'ui-combobox'],
+] as const)('forwards the form attribute from %s to %s', (hostTag, rootTag) => {
+  document.body.innerHTML = `<form id="my-form"></form><${hostTag} form="my-form"></${hostTag}>`
+  const host = element(hostTag)
+  const root = host.querySelector(rootTag)
+  expect(root?.getAttribute('form')).toBe('my-form')
+  host.removeAttribute('form')
+  expect(root?.getAttribute('form')).toBeNull()
+})
+
 it('updates a select field and its form value and renders both field variants', async () => {
   document.body.innerHTML = `
     <form>

@@ -4,7 +4,11 @@ import { boolAttr, dispatch, ensureRipple, enumAttr, LoomElement, reflectBool, r
 import type { Slots } from './dom.js'
 
 type ActionTag = 'button' | 'a' | 'span' | 'div'
-type ActionOptions = Parameters<typeof resolveActionAttributes<ActionTag, 'button'>>[0]
+type ActionOptions = Parameters<typeof resolveActionAttributes<ActionTag, 'button'>>[0] & {
+  name?: string
+  value?: string
+  form?: string
+}
 type ButtonType = NonNullable<ActionOptions['type']>
 
 export const actionSizes: readonly ActionSize[] = ['xs', 'sm', 'md', 'lg', 'xl']
@@ -30,7 +34,7 @@ export class NativeAction {
     return this.#control
   }
 
-  sync(options: ActionOptions, attributes: Parameters<typeof setAttributes>[1] = {}) {
+  sync({ name, value, form, ...options }: ActionOptions, attributes: Parameters<typeof setAttributes>[1] = {}) {
     const { tag, attributes: action } = resolveActionAttributes(options)
     let control = this.#control
     if (!control || control.localName !== tag) {
@@ -45,6 +49,7 @@ export class NativeAction {
       'data-m3-action': this.action,
       'data-loom-control': '',
       ...action,
+      ...(tag === 'button' ? { name, value, form } : {}),
       ...attributes,
     })
     return control
@@ -72,7 +77,7 @@ export function handleAction(control: HTMLElement, disabled: boolean, signal: Ab
 }
 
 export abstract class LoomActionElement extends LoomElement {
-  static override observedAttributes = ['disabled', 'href', 'type', 'aria-label']
+  static override observedAttributes = ['disabled', 'href', 'type', 'aria-label', 'name', 'value', 'form']
   protected action?: NativeAction
 
   get disabled() { return boolAttr(this, 'disabled') }
@@ -81,6 +86,12 @@ export abstract class LoomActionElement extends LoomElement {
   set href(value: string | undefined) { reflectStr(this, 'href', value) }
   get type() { return buttonType(this) }
   set type(value: ButtonType) { reflectStr(this, 'type', value) }
+  get name() { return strAttr(this, 'name') }
+  set name(value: string | undefined) { reflectStr(this, 'name', value) }
+  get value() { return strAttr(this, 'value') }
+  set value(value: string | undefined) { reflectStr(this, 'value', value) }
+  get form() { return strAttr(this, 'form') }
+  set form(value: string | undefined) { reflectStr(this, 'form', value) }
 
   override focus(options?: FocusOptions) {
     this.action?.control?.focus(options)
@@ -96,7 +107,7 @@ export abstract class LoomActionElement extends LoomElement {
   }
 
   protected get actionOptions(): ActionOptions {
-    return { disabled: this.disabled, href: this.href, type: this.type }
+    return { disabled: this.disabled, href: this.href, type: this.type, name: this.name, value: this.value, form: this.form }
   }
 }
 

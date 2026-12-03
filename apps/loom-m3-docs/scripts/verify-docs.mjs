@@ -222,8 +222,13 @@ async function routing(page) {
 
   await open(page, '/theming/')
   await choose(page, 'web', 'react', '/theming/')
+  const accordion = page.locator('[data-docs-page]').getByRole('link', { name: 'Accordion', exact: true })
+  await expect(accordion).toHaveAttribute('href', '/react/components/accordion/')
+  await accordion.click()
+  await page.waitForURL(origin + '/react/components/accordion/')
+  await expectFramework(sidebar(page), 'react')
   assertClean()
-  console.log('Passed Web defaults, framework switching, sidebar links, and Button API references.')
+  console.log('Passed Web defaults, framework switching, sidebar and Theming links, and Button API references.')
 }
 
 async function interactions(page, framework) {
@@ -291,6 +296,26 @@ async function search(page) {
   console.log('Passed framework-scoped Pagefind search for React and Web.')
 }
 
+async function astroSnackbar() {
+  const page = await newPage()
+  try {
+    await page.addInitScript(() => {
+      window.addEventListener('astro:page-load', event => event.stopImmediatePropagation(), { capture: true })
+    })
+    await open(page, '/astro/components/snackbar/')
+    const live = example(page)
+    const notice = live.getByRole('status')
+    await live.getByRole('button', { name: 'Archive draft' }).click()
+    await expect(notice).toContainText('Draft archived')
+    await notice.getByRole('button', { name: 'Undo' }).click()
+    await expect(notice).toContainText('Draft restored')
+    assertClean()
+  } finally {
+    await page.context().close()
+  }
+  console.log('Passed Astro Snackbar archive and undo without astro:page-load.')
+}
+
 async function smoke() {
   for (const prefix of ['web', 'vue', 'react', 'astro', '']) {
     const framework = prefix || 'web'
@@ -339,6 +364,7 @@ try {
   assert.ok(address && typeof address === 'object', 'Astro preview did not bind to a TCP port')
   origin = `http://127.0.0.1:${address.port}`
   browser = await chromium.launch()
+  await astroSnackbar()
   await home()
   const page = await newPage()
   try {
