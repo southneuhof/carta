@@ -1,8 +1,0 @@
----
-import { SUBMENU_SIDE_OFFSET } from '@southneuhof/loom-m3-core/contracts'
-import type { ComponentProps } from 'astro/types'
-import MenuContent from './MenuContent.astro'
-
-type Props = Omit<ComponentProps<typeof MenuContent>, 'sub' | 'data-slot'>
----
-<MenuContent side="right" align="start" sideOffset={SUBMENU_SIDE_OFFSET} {...Astro.props} data-slot="context-menu-content"><slot /></MenuContent>

@@ -7,6 +7,8 @@ A Carta project comes with a Hono API, a Vue web application, authentication, us
 * [Sprindle](https://github.com/southneuhof/sprindle) for the backend
 * [Loom](https://github.com/southneuhof/loom) for the frontend
 
+Carta uses published [Loom M3](https://github.com/southneuhof/loom-m3) packages for Material 3 controls and styles. The component packages, workbenches, docs, and shadcn registries live in the Loom M3 repository.
+
 Carta does not replace Hono, Drizzle, or Vue. It puts a smaller application framework around them so common information-system work follows the same contracts and project structure. Application code can still use the underlying libraries directly when a module needs something outside the standard Carta path.
 
 The repo also ships agent skills for designing, planning, implementing, and verifying application modules.

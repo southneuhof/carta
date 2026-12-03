@@ -1,9 +1,10 @@
 # Web capability selection guide
 
-Read the generated [Loom and web framework catalog](../../../../packages/loom/CATALOG.md)
-for components, props, and slots in `@southneuhof/loom` and
-`@southneuhof/loom-m3-vue`. It also lists form renderers, display renderers,
-parser formatters, and `@/framework/hono` helpers.
+Read the [Loom and web framework catalog](../../../../packages/loom/CATALOG.md)
+for `@southneuhof/loom` components, props, and slots, plus form renderers, display
+renderers, parser formatters, and `@/framework/hono` helpers. Read the
+[Loom M3 Vue catalog](https://github.com/southneuhof/loom-m3/blob/main/packages/loom-m3-vue/CATALOG.md)
+for `@southneuhof/loom-m3-vue` components, props, and slots.
 [DESIGN.md](../../../../DESIGN.md) defines visual framing, layout craft, icons,
 and emphasis.
 

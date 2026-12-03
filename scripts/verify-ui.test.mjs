@@ -111,7 +111,6 @@ test('reuses the healthy API and releases the owned web port after an unhandled 
   const webPort = await listen(probe)
   await new Promise((done) => probe.close(done))
   mkdirSync(join(cwd, 'scripts'))
-  mkdirSync(join(cwd, 'packages/loom-m3-core/dist'), { recursive: true })
   for (const script of ['verify-ui.mjs', 'verify-ui-servers.mjs']) {
     copyFileSync(new URL(script, import.meta.url), join(cwd, 'scripts', script))
   }

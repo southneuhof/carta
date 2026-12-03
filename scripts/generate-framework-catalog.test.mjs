@@ -14,18 +14,6 @@ test('framework catalogs stay synchronized with Loom and Sprindle source exports
 
   assert.match(loomEntry.content, /`DetailView` \| `[^`]+`/)
   assert.match(loomEntry.content, /`DateInput` \| [^|\n]*`withTimePicker`/)
-  const m3 = loomEntry.content.split('## Material 3 UI controls\n')[1]?.split('\n## ')[0]
-  assert.ok(m3)
-  assert.match(m3, /Import these controls from `@southneuhof\/loom-m3-vue`\./)
-  assert.match(m3, /^\| Component \| Models and props \| Slots \| Events \|$/m)
-  assert.match(m3, /^\| `IconButton` \| [^|\n]*`v-model:selected`[^|\n]*`width`[^|\n]*\| `selected`, `default` \|/m)
-  assert.match(m3, /^\| `Dialog`, `DialogTrigger`, `DialogContent`[^|\n]*\| `Dialog` \(`v-model:open`[^)]*\)[^|\n]*`DialogContent` \([^)]*`variant`[^)]*`showClose`/m)
-  assert.match(m3, /^\| `Sheet`, `SheetTrigger`, `SheetContent`[^|\n]*\| `Sheet` \(`v-model:open`[^)]*\)[^|\n]*`SheetContent` \([^)]*`side`, `showDragHandle`, `showClose`\)/m)
-  assert.match(m3, /^\| `Menu`, [^|\n]*`MenuItem`[^|\n]*\|[^|\n]*\|[^|\n]*\| `MenuItem`[^|\n]*\(`@select`\)/m)
-  assert.ok(m3.includes('- `ButtonVariant = "elevated" | "filled" | "tonal" | "outlined" | "text"`'))
-  assert.ok(m3.includes('- `CardVariant = "elevated" | "filled" | "outlined"`'))
-  assert.ok(m3.includes('- `SheetSide = "right" | "bottom" | "left"`'))
-  assert.match(m3, /^\| `Tabs`, `TabsList`, `TabsTrigger`, `TabsContent` \|/m)
   assert.match(loomEntry.content, /Import `ViewTabs` from `@southneuhof\/loom`/)
   assert.match(loomEntry.content, /^\| `ViewTabs` \| [^\n]+\| `panel` \|/m)
   assert.match(loomEntry.content, /Import `Icon` from `@southneuhof\/loom`\.[^\n]*Set `name` to a RemixIcon tag[^\n]*\(src\/components\/base\/remixicon-tags\.ts\)/)

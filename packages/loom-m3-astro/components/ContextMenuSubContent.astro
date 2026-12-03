@@ -1,7 +1,0 @@
----
-import type { ComponentProps } from 'astro/types'
-import MenuSubContent from './MenuSubContent.astro'
-
-type Props = Omit<ComponentProps<typeof MenuSubContent>, 'data-slot'>
----
-<MenuSubContent {...Astro.props} data-slot="context-menu-sub-content"><slot /></MenuSubContent>

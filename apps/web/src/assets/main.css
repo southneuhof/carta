@@ -2,7 +2,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 @source "../../src";
 @source "../../../../packages/loom/src";
-@source "../../../../packages/loom-m3-vue/src";
+@source "../../node_modules/@southneuhof/loom-m3-vue/src";
 @import "@southneuhof/loom-m3-core/styles/tailwind.css";
 @import "@southneuhof/loom-m3-core/styles/semantic-extension.css";
 @import "./themes/light.css";

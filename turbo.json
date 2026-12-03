@@ -23,14 +23,6 @@
       "dependsOn": ["^type-check"],
       "outputs": ["dist-tooling/**", "dist-types/**", ".sprindle/**"]
     },
-    "@southneuhof/loom-m3-core#type-check": {
-      "dependsOn": ["build"],
-      "outputs": []
-    },
-    "@southneuhof/loom-m3-web#type-check": {
-      "dependsOn": ["build", "^type-check"],
-      "outputs": []
-    },
     "@southneuhof/framework-web#type-check": {
       "cache": false,
       "dependsOn": ["^type-check"]

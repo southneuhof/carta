@@ -6,8 +6,6 @@ on:
       - 'apps/web/**'
       - 'apps/api/**'
       - 'packages/loom/**'
-      - 'packages/loom-m3-*/**'
-      - 'apps/loom-m3-*/**'
       - 'packages/utilities/**'
       - 'packages/sdk/**'
       - '**/package.json'
@@ -32,8 +30,6 @@ on:
       - 'apps/web/**'
       - 'apps/api/**'
       - 'packages/loom/**'
-      - 'packages/loom-m3-*/**'
-      - 'apps/loom-m3-*/**'
       - 'packages/utilities/**'
       - 'packages/sdk/**'
       - '**/package.json'
@@ -86,9 +82,6 @@ jobs:
       - name: Install workspace dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build Loom M3 Core and Web
-        run: pnpm --filter @southneuhof/loom-m3-core run build && pnpm --filter @southneuhof/loom-m3-web run build
-
       - name: Check generated API route source contract freshness
         run: node --test apps/web/scripts/ensure-routes-contract.test.mjs
 
@@ -121,45 +114,6 @@ jobs:
 
       - name: Check Loom browser parity
         run: pnpm --filter @southneuhof/loom test:browser
-
-      - name: Check Loom M3 Core
-        run: |
-          pnpm --filter @southneuhof/loom-m3-core run type-check
-          pnpm --filter @southneuhof/loom-m3-core run test
-          pnpm --filter @southneuhof/loom-m3-core run test:browser
-
-      - name: Check Loom M3 Web
-        run: |
-          pnpm --filter @southneuhof/loom-m3-web run type-check
-          pnpm --filter @southneuhof/loom-m3-web run test
-          pnpm --filter @southneuhof/loom-m3-web run test:browser
-
-      - name: Check Loom M3 Vue
-        run: |
-          pnpm --filter @southneuhof/loom-m3-vue run type-check
-          pnpm --filter @southneuhof/loom-m3-vue run catalog:check
-          pnpm --filter @southneuhof/loom-m3-vue run test
-
-      - name: Check Loom M3 Astro
-        run: |
-          pnpm --filter @southneuhof/loom-m3-astro run type-check
-          pnpm --filter @southneuhof/loom-m3-astro run test
-          pnpm --filter @southneuhof/loom-m3-astro run test:browser
-
-      - name: Type-check Loom M3 React
-        run: pnpm --filter @southneuhof/loom-m3-react run type-check
-
-      - name: Check Loom M3 package archives
-        run: pnpm check:loom-m3-pack
-
-      - name: Check Loom M3 variant and export parity
-        run: pnpm check:loom-m3-parity
-
-      - name: Check Loom M3 React server parity
-        run: pnpm check:loom-m3-react-parity
-
-      - name: Check Loom M3 Vue and React browser parity
-        run: pnpm check:loom-m3-cross-parity --target=both --strict-react-sdk
 
       - name: Build web app
         run: pnpm --filter @southneuhof/framework-web build-only

@@ -1,8 +1,0 @@
----
-import type { HTMLAttributes } from 'astro/types'
-
-interface Props extends HTMLAttributes<'h2'> {}
----
-<ui-dialog-title as-child>
-  <h2 {...Astro.props} data-slot="sheet-title" data-loom-slot="sheet-title"><slot /></h2>
-</ui-dialog-title>

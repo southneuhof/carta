@@ -550,76 +550,6 @@ function extractTsSignature(filePath, symbolName) {
   return symbolName
 }
 
-function m3ComponentContract(file) {
-  const { models, props, slotNames, events } = extractVueComponent(file)
-  const modelProps = new Set(models.map((model) => model.split(':')[1] ?? 'modelValue'))
-  const customEvents = []
-  for (const event of events) {
-    const prop = event.startsWith('update:') ? event.slice('update:'.length) : undefined
-    if (props.includes(prop)) modelProps.add(prop)
-    else if (event !== 'click' && event !== 'blur') customEvents.push(`@${event}`)
-  }
-  return {
-    props: [...Array.from(modelProps, (prop) => prop === 'modelValue' ? 'v-model' : `v-model:${prop}`),
-      ...props.filter((prop) => prop !== 'as' && prop !== 'asChild' && !modelProps.has(prop))],
-    slots: slotNames,
-    events: customEvents,
-  }
-}
-
-function formatM3Contracts(parts, key) {
-  const contracts = new Map()
-  for (const part of parts) {
-    if (!part[key].length) continue
-    const contract = formatList(part[key]).replaceAll('|', '\\|')
-    if (!contracts.has(contract)) contracts.set(contract, [])
-    contracts.get(contract).push(part.name)
-  }
-  return [...contracts].map(([contract, names]) =>
-    names.length === parts.length ? contract : `${formatList(names)} (${contract})`,
-  ).join('<br>') || '-'
-}
-
-function m3TypeLines(file, typeNames) {
-  const program = ts.createProgram([file], { types: [], target: ts.ScriptTarget.ESNext })
-  const checker = program.getTypeChecker()
-  return program.getSourceFile(file).statements.flatMap((statement) => {
-    if (!ts.isTypeAliasDeclaration(statement) || !typeNames.has(statement.name.text)) return []
-    const type = checker.getTypeAtLocation(statement.type)
-    const members = type.isUnion() ? type.types : [type]
-    if (!members.every((member) => member.isLiteral())) return []
-    const values = members.map((member) => checker.typeToString(member)).join(' | ')
-    return [`- ${formatList([`${statement.name.text} = ${values}`])}`]
-  })
-}
-
-function buildM3Catalog(root) {
-  const index = parseTs(resolve(root, 'packages/loom-m3-vue/src/index.ts'))
-  const rows = ['| Component | Models and props | Slots | Events |', '|---|---|---|---|']
-  const typeNames = new Set()
-  for (const statement of index.statements) {
-    if (!ts.isExportDeclaration(statement) || !statement.moduleSpecifier || !ts.isStringLiteral(statement.moduleSpecifier)) continue
-    const specifier = statement.moduleSpecifier.text
-    if (specifier === '@southneuhof/loom-m3-core' && statement.exportClause && ts.isNamedExports(statement.exportClause)) {
-      for (const entry of statement.exportClause.elements) typeNames.add((entry.propertyName ?? entry.name).text)
-    }
-    if (statement.isTypeOnly || !specifier.startsWith('./components/')) continue
-    const barrel = resolveTsFile(index.fileName, specifier)
-    const parts = collectBarrelVueExports(barrel).map(({ name, file }) => ({ name, ...m3ComponentContract(file) }))
-    if (!parts.length) continue
-    rows.push(`| ${formatList(parts.map(({ name }) => name))} | ${formatM3Contracts(parts, 'props')} | ${formatM3Contracts(parts, 'slots')} | ${formatM3Contracts(parts, 'events')} |`)
-  }
-  return [
-    'Import these controls from `@southneuhof/loom-m3-vue`. Common props such as `as`, `asChild`, and `class` are omitted along with routine DOM attributes.',
-    '',
-    ...rows,
-    '',
-    '### M3 variant and enum types',
-    '',
-    ...m3TypeLines(resolve(root, 'packages/loom-m3-core/src/types.ts'), typeNames),
-  ]
-}
-
 function buildLoomCatalog(root) {
   const views = collectBarrelVueExports(resolve(root, 'packages/loom/src/components/views/index.ts'))
   const core = [
@@ -726,7 +656,7 @@ function buildLoomCatalog(root) {
     '',
     '## Material 3 UI controls',
     '',
-    ...buildM3Catalog(root),
+    'Import Material 3 controls from `@southneuhof/loom-m3-vue`. See the [Loom M3 Vue catalog](https://github.com/southneuhof/loom-m3/blob/main/packages/loom-m3-vue/CATALOG.md) for component APIs.',
     '',
     '## Base and composite components',
     '',

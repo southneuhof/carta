@@ -1,9 +1,0 @@
-.search-trails {
-  padding: 12px 16px;
-  font-size: var(--md-sys-typescale-body-large-size);
-}
-
-.search-trails li {
-  padding-block: 12px;
-  border-block-end: 1px solid var(--md-sys-color-outline-variant);
-}

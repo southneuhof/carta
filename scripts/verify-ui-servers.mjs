@@ -1,6 +1,6 @@
 import { execFileSync, spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { closeSync, existsSync, openSync, readdirSync, statSync, utimesSync } from 'node:fs'
+import { closeSync, openSync, readdirSync, statSync, utimesSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 
@@ -80,7 +80,6 @@ async function startServers({ apiUrl, webUrl, start, preview, routes }, { root, 
       })
     }),
     service(webUrl, webUrl, async () => {
-      if (!preview && !existsSync(resolve(root, 'packages/loom-m3-core/dist'))) await prepare('loom-build', '--filter', '@southneuhof/loom-m3-core', 'build')
       return run('web', process.execPath, ['node_modules/vite/bin/vite.js', ...(preview ? ['preview'] : []), '--host', host(webUrl), '--port', String(port(webUrl)), '--strictPort'], web, {
         WEB_PORT: String(port(webUrl)), VITE_API_URL: apiUrl.origin,
       })
