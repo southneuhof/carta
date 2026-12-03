@@ -52,7 +52,7 @@ async function createFixture(root, port) {
     copyFile(join(apiSource, 'package.json'), join(apiRoot, 'package.json')),
     copyFile(join(apiSource, 'tsconfig.json'), join(apiRoot, 'tsconfig.json')),
     copyFile(join(repositoryRoot, 'tsconfig.base.json'), join(root, 'tsconfig.base.json')),
-    ...['package.json', 'pnpm-workspace.yaml', 'pnpm-lock.yaml', '.npmrc'].map((name) => copyFile(join(repositoryRoot, name), join(root, name))),
+    ...['package.json', 'pnpm-workspace.yaml', 'pnpm-lock.yaml'].map((name) => copyFile(join(repositoryRoot, name), join(root, name))),
     ...['dev-launcher.mjs', 'dev.ts', 'ensure-tooling.mjs', 'watch-runtime.ts'].map((name) => copyFile(join(apiSource, 'scripts', name), join(scripts, name))),
   ])
   for (const [name, source] of [
