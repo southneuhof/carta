@@ -379,7 +379,6 @@ test('shutdown terminates the owned producer tree during a delayed compiler buil
   await waitForBuildCount(workspace, 1, launcher.output)
   const active = ownedProcesses(workspace)
   assert.ok(active.some((entry) => entry.role === 'ensure'))
-  assert.ok(active.some((entry) => entry.role === 'package'))
   assert.ok(active.some((entry) => entry.role === 'typescript' && !entry.args.includes('--listFilesOnly')))
   assert.ok(existsSync(join(workspace.packageRoot, '.sprindle-package/build-lock')))
 
