@@ -2,6 +2,7 @@
 import { watch, type PropType } from 'vue'
 import type { OptionLoad } from '../../contracts/load'
 import type { QueryNamespace } from '../../contracts/query'
+import LoadingState from '../base/LoadingState.vue'
 import { commonProps } from './commonprops'
 import BaseInput from './BaseInput.vue'
 import Checkbox from './CheckboxInput.vue'
@@ -110,16 +111,16 @@ function handleItemClick(item: Option): void {
 </script>
 
 <template>
-  <BaseInput v-bind="props" v-slot="{ controlBindings }">
-    <p v-if="loading" class="text-muted">Loading options...</p>
+  <BaseInput v-bind="props" group-label single-message v-slot="{ controlBindings }">
+    <LoadingState v-if="loading" size="sm" label="Loading options…" />
     <p v-else-if="error" class="text-error">{{ error.message }} <button type="button" @click="refresh">Try again</button></p>
-    <div v-else role="group" class="grid gap-4 grid-dynamic-[250px]" :aria-required="controlBindings['aria-required']" :aria-invalid="controlBindings['aria-invalid']">
+    <div v-else role="group" :aria-labelledby="typeof $attrs['aria-labelledby'] === 'string' ? $attrs['aria-labelledby'] : label ? `${controlBindings.id}-label` : undefined" :aria-describedby="controlBindings['aria-describedby']" class="grid gap-4 grid-dynamic-[250px]" :aria-required="controlBindings['aria-required']" :aria-invalid="controlBindings['aria-invalid']">
       <template v-for="(item, index) in data">
         <Checkbox
           v-bind="{ ...controlBindings, id: index === 0 ? controlBindings.id : undefined, required: false }"
           :label="String(item[view] ?? '')"
           :onToggle="() => handleItemClick(item)"
-          :checked="!!modelValue.find((mvItem) => Object.is(identity(mvItem), item[pick]))"
+          :model-value="modelValue.some((value) => Object.is(identity(value), item[pick]))"
         />
       </template>
     </div>

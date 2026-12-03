@@ -32,7 +32,7 @@ import { app } from '../../../app'
 import { closeDb, getDb } from '../../../db'
 import { permissions } from '../permissions/permissions.table'
 import { rolePermissions, roles, roleAssignments } from '../roles/roles.table'
-import { accounts, sessions } from '../../auth/auth.entity'
+import { accounts, sessions } from '../../auth/auth.table'
 import { getAuth } from '../../auth/auth'
 import { users } from './users.table'
 

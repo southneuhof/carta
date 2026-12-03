@@ -1,7 +1,7 @@
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { closeDb } from "../db";
 import { app as rawApp } from "../app";
-import { cleanupSessions, createSystemSession } from "../testing/session";
+import { createSystemSession } from "../testing/session";
 import {
   createPresignedDownload,
   createPresignedUpload,
@@ -47,7 +47,11 @@ function request(body: unknown, cookie = sessionCookie) {
 }
 
 describe("file upload presign route", () => {
-  beforeEach(async () => {
+  beforeAll(async () => {
+    sessionCookie = (await createSystemSession([], "files")).cookie;
+  });
+
+  beforeEach(() => {
     signer.mockReset();
     signer.mockResolvedValue({
       url: "https://storage.test/upload",
@@ -66,10 +70,8 @@ describe("file upload presign route", () => {
       CommonPrefixes: [],
       Contents: [],
     });
-    sessionCookie = (await createSystemSession([], "files")).cookie;
   });
 
-  afterEach(() => cleanupSessions());
   afterAll(() => closeDb());
 
   it("requires an authenticated session", async () => {

@@ -19,9 +19,7 @@ and reviews with findings rather than implementation.
 
 ## Implement
 
-Select checks through [$verify-carta-module](../verify-carta-module/SKILL.md).
-During edits, run `pnpm verify:module --fast --api-test <spec>` and correct the
-reported failures together. Run the full `pnpm verify:module` once at the end.
+Select and run checks through [$verify-carta-module](../verify-carta-module/SKILL.md).
 Use the optional [plan format](references/planning.md) when execution or resume
 needs a file.
 

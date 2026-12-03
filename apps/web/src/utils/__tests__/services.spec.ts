@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.hoisted(() => {
   vi.stubEnv('VITE_API_URL', 'http://api.test/')
@@ -39,6 +39,8 @@ import services from '../services'
 
 const originalFetch = globalThis.fetch
 const fetchMock = vi.fn()
+
+afterAll(() => vi.unstubAllEnvs())
 
 function jsonResponse(payload: unknown, status = 200) {
   return {

@@ -3,7 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { activeNavigationModule, matchesNavigationPath, visibleNavigation, type VisibleNavigationModule, type VisibleNavigationRoute } from '@/manifest'
 import { allowsPermission } from '@/framework/adapters/bundle'
-import Icon from '@southneuhof/loom/components/base/Icon.vue'
+import { Icon } from '@southneuhof/loom'
 import ProfileSegment from '../../layouts/ProfileSegment.vue'
 
 const route = useRoute()
@@ -106,7 +106,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', updateScrollFades))
 <template>
   <aside
     class="relative hidden min-h-0 h-full w-full text-on-surface lg:block"
-    style="--sidebar-scroll-fade-height: 72px; --sidebar-scroll-fade-blur: 6px; --sidebar-scroll-fade-color: rgb(var(--md-sys-color-surface-container-low))"
+    style="--sidebar-scroll-fade-height: 72px; --sidebar-scroll-fade-blur: 6px; --sidebar-scroll-fade-color: var(--md-sys-color-surface-container-low)"
   >
     <div class="relative h-full">
       <div v-if="showTopFade" class="sidebar-scroll-fade sidebar-scroll-fade--top" aria-hidden="true" />
@@ -115,12 +115,8 @@ onBeforeUnmount(() => window.removeEventListener('resize', updateScrollFades))
           <RouterLink
             v-if="module.directRoute"
             :to="module.directRoute.to"
-            class="overlay flex min-h-10 w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-on-surface-variant outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            :class="
-              isActiveRoute(module.name, module.directRoute.name, module.directRoute.to)
-                ? 'bg-primary-container text-on-primary-container shadow-sm after:bg-on-primary-container-hover focus-visible:after:bg-on-primary-container-active active:after:bg-on-primary-container-active'
-                : 'after:bg-on-surface-variant-hover focus-visible:after:bg-on-surface-variant-active active:after:bg-on-surface-variant-active'
-            "
+            class="m3-state-layer flex min-h-10 w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-on-surface-variant outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+            :class="isActiveRoute(module.name, module.directRoute.name, module.directRoute.to) ? 'bg-primary-container text-on-primary-container shadow-sm' : undefined"
           >
             <Icon :name="module.directRoute.icon" size="lg" class="shrink-0" />
             <span class="min-w-0 truncate">{{ module.directRoute.title }}</span>
@@ -129,7 +125,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', updateScrollFades))
           <template v-else>
             <button
               type="button"
-              class="overlay flex min-h-10 w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-medium text-on-surface-variant outline-none after:bg-on-surface-variant-hover focus-visible:ring-2 focus-visible:ring-primary focus-visible:after:bg-on-surface-variant-active active:after:bg-on-surface-variant-active"
+              class="m3-state-layer flex min-h-10 w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-medium text-on-surface-variant outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
               :aria-expanded="isGroupOpen(module.name)"
               :aria-controls="`sidebar-group-${module.name}`"
               @click="toggleGroup(module.name)"
@@ -147,12 +143,8 @@ onBeforeUnmount(() => window.removeEventListener('resize', updateScrollFades))
                   <RouterLink
                     v-else
                     :to="entry.to"
-                    class="overlay ml-3 flex min-h-10 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-on-surface-variant outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                    :class="
-                      isActiveRoute(module.name, entry.name, entry.to)
-                        ? 'bg-primary-container text-on-primary-container shadow-sm after:bg-on-primary-container-hover focus-visible:after:bg-on-primary-container-active active:after:bg-on-primary-container-active'
-                        : 'after:bg-on-surface-variant-hover focus-visible:after:bg-on-surface-variant-active active:after:bg-on-surface-variant-active'
-                    "
+                    class="m3-state-layer ml-3 flex min-h-10 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-on-surface-variant outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+                    :class="isActiveRoute(module.name, entry.name, entry.to) ? 'bg-primary-container text-on-primary-container shadow-sm' : undefined"
                   >
                     <Icon :name="entry.icon" size="lg" class="shrink-0" />
                     <span class="min-w-0 truncate">{{ entry.title }}</span>

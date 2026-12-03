@@ -162,7 +162,7 @@ Use `DialogForm` for a short contextual form. Its trigger opens the form and it
 owns ordinary visibility and completion:
 
 ```vue
-<DialogForm :key="record.id" v-bind="items.update({ id: record.id })" title="Edit item">
+<DialogForm :key="record.id" v-bind="items.update({ id: record.id }).form" title="Edit item">
   <template #trigger>
     <Button>Edit</Button>
   </template>

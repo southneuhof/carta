@@ -238,13 +238,13 @@ export const users = defineResource({
       submit: output => usersActions.update(id, output),
     }),
   },
-  delete: { permission: 'delete-users', run: usersActions.delete },
+  delete: { permission: 'delete-users', run: (record) => usersActions.delete(record.id) },
 })
 ```
 
 Every declared standard operation has a permission string or explicit `null`.
-The list and create bags are static: `users.list` and `users.create`. Detail
-and update bind an identity: `users.detail({ id })` and `users.update({ id })`.
+Call `users.list()` and `users.create()` to bind their page bags. Pass the
+record identity to `users.detail({ id })` and `users.update({ id })`.
 Detail and update factories are pure; they do not load data. Their returned
 bags own their loaders. An update loader selects draft keys explicitly. Do not
 add a flat page loader or fabricate a detail operation for an update-only
@@ -280,11 +280,11 @@ access and cache behavior without adding page navigation.
 
 ## Route pages
 
-Routes pass the static or identity-bound bags directly to views:
+Routes pass the bound page bags directly to views.
 
 ```vue
-<ListView v-bind="users.list" title="Users" />
-<FormView v-bind="users.create" title="Create user" />
+<ListView v-bind="users.list()" title="Users" />
+<FormView v-bind="users.create()" title="Create user" />
 <DetailView v-bind="users.detail({ id })" />
 <FormView v-bind="users.update({ id })" title="Edit user" />
 ```

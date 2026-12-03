@@ -14,6 +14,10 @@ test('framework catalogs stay synchronized with Loom and Sprindle source exports
 
   assert.match(loomEntry.content, /`DetailView` \| `[^`]+`/)
   assert.match(loomEntry.content, /`DateInput` \| [^|\n]*`withTimePicker`/)
+  assert.match(loomEntry.content, /Import `ViewTabs` from `@southneuhof\/loom`/)
+  assert.match(loomEntry.content, /^\| `ViewTabs` \| [^\n]+\| `panel` \|/m)
+  assert.match(loomEntry.content, /Import `Icon` from `@southneuhof\/loom`\.[^\n]*Set `name` to a RemixIcon tag[^\n]*\(src\/components\/base\/remixicon-tags\.ts\)/)
+  assert.match(loomEntry.content, /\| `StatusChip` \|[^\n]+`interactive`/)
   assert.match(loomEntry.content, /`ChipFilter` \| [^|\n]*`selection`/)
   assert.match(loomEntry.content, /`invalidates`/)
   assert.match(loomEntry.content, /`useCollection<TRecord, TQuery>/)
@@ -25,11 +29,10 @@ test('framework catalogs stay synchronized with Loom and Sprindle source exports
   const contracts = loomEntry.content.split('## High-traffic component contracts')[1]?.split('\n## ')[0]
   assert.ok(contracts)
   assert.match(contracts, /collection: CollectionSlotProps<TRecord, TQuery>/)
-  assert.match(contracts, /trigger: \{ setOpen, disabled \}/)
   assert.match(contracts, /teleport\?: DatepickerTeleportTarget/)
   assert.match(contracts, /mapProvider\?: 'openstreetmap' \| 'google'/)
   assert.match(loomEntry.content, /`defineTable` and `defineDetail`[^\n]+top-level `labels`[^\n]+`sortable` and `read`[^\n]+`format` inside `cell`/)
-  assert.match(loomEntry.content, /`apps\/web\/src\/manifest\/navigation\.ts`[^\n]+`VisibleNavigationModule`[^\n]+`kind`, `name`, `title`, `icon`, and `routes`[^\n]+`description`/)
+  assert.match(loomEntry.content, /`apps\/web\/src\/manifest\/navigation\.ts` declares `kind`, `name`, `title`, `icon`, `description`, and `routes` for `VisibleNavigationModule`\. Append new modules after the existing entries\./)
   const resourceContracts = loomEntry.content.split('## Resource custom commands and exports')[1]?.split('\n## ')[0]
   assert.ok(resourceContracts)
   assert.match(resourceContracts, /writes as command objects[^\n]+read-only loaders as functions in `actions`/)

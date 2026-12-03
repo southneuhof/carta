@@ -21,7 +21,7 @@ import Logo from '@/assets/corporate/common/Logo.vue'
     <div class="col-start-1 row-start-1 min-h-0 min-w-0 max-h-full overflow-x-hidden overflow-y-auto bg-surface-container-lowest lg:contents">
       <main
         tabindex="-1"
-        class="isolate min-h-0 min-w-0 bg-surface-container-lowest px-4 pt-4 sm:px-6 sm:pt-6 lg:absolute lg:bottom-4 lg:col-end-3 lg:col-start-1 lg:left-[17rem] lg:right-4 lg:row-end-3 lg:row-start-1 lg:top-[var(--app-toolbar-height)] lg:flex lg:flex-col lg:gap-2 lg:overflow-x-hidden lg:overflow-y-auto lg:rounded-2xl lg:border lg:border-outline-variant lg:p-8 lg:shadow-[0_18px_50px_-24px_rgb(var(--md-sys-color-shadow)/0.42)]"
+        class="isolate min-h-0 min-w-0 bg-surface-container-lowest px-4 pt-4 sm:px-6 sm:pt-6 lg:absolute lg:bottom-4 lg:col-end-3 lg:col-start-1 lg:left-[17rem] lg:right-4 lg:row-end-3 lg:row-start-1 lg:top-[var(--app-toolbar-height)] lg:flex lg:flex-col lg:gap-2 lg:overflow-x-hidden lg:overflow-y-auto lg:rounded-2xl lg:border lg:border-outline-variant lg:p-8 lg:shadow-[0_18px_50px_-24px_color-mix(in_srgb,var(--md-sys-color-shadow)_42%,transparent)]"
       >
         <AppRouterView>
           <template #after>

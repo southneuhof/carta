@@ -1,15 +1,20 @@
 import { defineConfig } from 'vitest/config'
 import { playwright } from '@vitest/browser-playwright'
+import tailwindcss from '@tailwindcss/vite'
 import vue from '@vitejs/plugin-vue'
-import { fileURLToPath, URL } from 'node:url'
 
 const pointerStarts = new Map<string, { x: number; y: number; scaleX: number }>()
 
 export default defineConfig({
-  plugins: [vue()],
-  resolve: { alias: { '@southneuhof/loom': fileURLToPath(new URL('./src', import.meta.url)) } },
+  plugins: [vue(), tailwindcss()],
+  optimizeDeps: {
+    entries: ['src/**/*.browser.spec.ts'],
+    include: ['vue', 'tailwind-merge'],
+  },
   test: {
     include: ['src/**/*.browser.spec.ts'],
+    isolate: false,
+    fileParallelism: false,
     browser: {
       enabled: true,
       headless: true,

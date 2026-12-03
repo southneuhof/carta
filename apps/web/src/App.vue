@@ -6,13 +6,10 @@ import { computed, onMounted, onBeforeUnmount, onErrorCaptured, ref, watch } fro
 import { useColorPreference } from './stores/colorpreference'
 import { Toaster } from 'vue-sonner'
 import config from './config'
-import Button from '@southneuhof/loom/components/base/Button.vue'
-import Icon from '@southneuhof/loom/components/base/Icon.vue'
-import Spinner from '@southneuhof/loom/components/base/Spinner.vue'
-import { reloadPage } from './reload'
+import { Button } from '@southneuhof/loom-m3-vue'
 import { errorMessage as getErrorMessage } from './framework/adapters/data/normalize'
 import { identityError, identityStatus } from './framework/identity'
-import { setPageReadinessError } from '@southneuhof/loom'
+import { Icon, LoadingState, setPageReadinessError } from '@southneuhof/loom'
 
 const error = ref<Error | null>(null)
 const identityFailed = computed(() => identityStatus.value === 'failed')
@@ -33,6 +30,10 @@ function goBack() {
     if (!failure) error.value = null
   })
   router.back()
+}
+
+function reloadPage() {
+  window.location.reload()
 }
 
 onErrorCaptured((err, instance, info) => {
@@ -66,13 +67,13 @@ onBeforeUnmount(() => {
           <div class="flex flex-row items-center gap-2">
             <Button type="button" @click="goBack" variant="text">
               Go Back
-              <template #icon>
+              <template #leading>
                 <Icon name="arrow-left" class="ml-2" />
               </template>
             </Button>
             <Button type="button" @click="reloadPage">
               Reload
-              <template #icon>
+              <template #leading>
                 <Icon name="refresh" class="ml-2" />
               </template>
             </Button>
@@ -82,9 +83,7 @@ onBeforeUnmount(() => {
       <Suspense v-else :timeout="0">
         <RouterView />
         <template #fallback>
-          <div class="flex min-h-[var(--app-content-height)] items-center justify-center">
-            <Spinner />
-          </div>
+          <LoadingState class="min-h-[var(--app-content-height)]" />
         </template>
       </Suspense>
     </div>

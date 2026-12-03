@@ -3,7 +3,7 @@ import { betterAuth } from 'better-auth'
 import { eq } from 'drizzle-orm'
 import { getDb } from '../../db'
 import { users } from '../(authenticated)/users/users.table'
-import { accounts, sessions, verifications } from './auth.entity'
+import { accounts, sessions, verifications } from './auth.table'
 
 const schema = { users, sessions, accounts, verifications }
 

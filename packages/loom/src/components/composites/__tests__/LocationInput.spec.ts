@@ -41,11 +41,6 @@ vi.mock('../../inputs/SearchBox.vue', async () => {
   }
 })
 
-vi.mock('../../base/Tooltip.vue', async () => {
-  const { defineComponent } = await import('vue')
-  return { default: defineComponent({ setup(_, { slots }) { return () => slots.trigger?.({}) } }) }
-})
-
 vi.mock('../../base/Icon.vue', async () => {
   const { defineComponent, h } = await import('vue')
   return { default: defineComponent({ render: () => h('span') }) }
@@ -125,7 +120,7 @@ describe('LocationInput model form', () => {
     await flush()
     enter(searchInput(view.host), 'missing')
     await flush()
-    expect(view.host.textContent).toContain('Searching...')
+    expect(view.host.querySelector('[role="progressbar"]')?.getAttribute('aria-label')).toBe('Searching…')
     expect(view.host.textContent).not.toContain('No results')
     pending.resolve([])
     await flush()

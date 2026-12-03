@@ -12,6 +12,14 @@ show table-derived and operation schemas. `userCreateSchema` accepts table inser
 `createUserSchema` accepts custom user-create input. Web imports follow the
 [API schema boundary](../../../../docs/architecture/web-application-architecture.md#api-schema-boundary).
 
+In `schemas.select`, use the related entity's `schemas.select` for a declared
+Drizzle relation and put nested objects outside table columns and relations in
+a separate response DTO.
+
+Limit `createEntity({ schemas: { create, update } })` to table columns and
+declared Drizzle relations, and put nested child arrays or custom fields in a
+separate operation schema with a custom `create` or `update` `run` callback.
+
 Reuse `optionalText` for nullable text. Preserve each table's audit nullability
 and foreign keys when adapting examples.
 
@@ -40,6 +48,9 @@ Other writes supply audit values. A `defineRoute` handler must parse input and
 convert public output; OpenAPI metadata does not parse requests.
 
 ## Migrations
+
+Define and export each table or enum once in its owning `*.table.ts` file under
+`src/routes`, where Drizzle Kit scans for migration schema exports.
 
 Review SQL against the data change and existing rows. Check the target before
 writes. Preserve applied migrations; stop affected writes on schema/history

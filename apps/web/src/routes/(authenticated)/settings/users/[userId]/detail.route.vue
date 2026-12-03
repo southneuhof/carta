@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
-import { DetailView, Tabs, type RoutedTabItem } from '@southneuhof/loom'
+import { DetailView, ViewTabs, type RoutedTabItem } from '@southneuhof/loom'
 import AppRouterView from '@/components/routing/AppRouterView.vue'
 import { users } from '../users.resource'
 
@@ -15,7 +15,7 @@ const tabs = [
 <template>
   <div class="flex flex-col gap-2">
     <DetailView v-bind="users.detail({ id: userId })" />
-    <Tabs label="Pengguna" :items="tabs" />
+    <ViewTabs label="Pengguna" :items="tabs" />
     <AppRouterView />
   </div>
 </template>

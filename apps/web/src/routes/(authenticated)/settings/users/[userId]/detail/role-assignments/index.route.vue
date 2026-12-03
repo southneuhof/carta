@@ -4,7 +4,7 @@ import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { ListView } from '@southneuhof/loom'
-import Switch from '@southneuhof/loom/components/inputs/Switch.vue'
+import { Switch } from '@southneuhof/loom-m3-vue'
 import { errorMessage } from '@/framework/adapters/data/normalize'
 import { roleAssignments } from './role-assignments.resource'
 import type { RoleAssignment } from './role-assignments.schema'
@@ -47,7 +47,7 @@ async function toggle(row: RoleAssignment) {
       <template #row-actions="{ record }">
         <Switch
           :model-value="record.assigned"
-          v-bind="{ role: 'switch', 'data-role': record.id, 'aria-checked': record.assigned, 'aria-label': `Role ${record.name}` }"
+          v-bind="{ 'data-role': record.id, 'aria-label': `Role ${record.name}` }"
           :disabled="isPending(record.id) || !canToggle(record)"
           @update:model-value="toggle(record)"
         />

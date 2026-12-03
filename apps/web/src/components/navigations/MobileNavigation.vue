@@ -1,13 +1,12 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { breakpointsTailwind, useBreakpoints } from '@vueuse/core'
 import { AnimatePresence, MotionConfig, motion, useReducedMotion, type $Transition } from 'motion-v'
-import { DialogClose, DialogContent, DialogDescription, DialogPortal, DialogRoot, DialogTitle, DialogTrigger } from 'reka-ui'
 import { activeNavigationEntry, visibleNavigation } from '@/manifest'
 import { allowsPermission } from '@/framework/adapters/bundle'
-import Button from '@southneuhof/loom/components/base/Button.vue'
-import Icon from '@southneuhof/loom/components/base/Icon.vue'
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger, IconButton } from '@southneuhof/loom-m3-vue'
+import { Icon } from '@southneuhof/loom'
 import ProfileSegment from './layouts/ProfileSegment.vue'
 import Logo from '@/assets/corporate/common/Logo.vue'
 import { routeBreadcrumbs } from './breadcrumbs'
@@ -26,22 +25,25 @@ const currentLabel = computed(() => current.value?.entry.title ?? breadcrumbs.va
 const currentIcon = computed(() => current.value?.entry.icon ?? 'menu')
 const transition = computed<$Transition>(() => (reducedMotion.value ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 38, mass: 0.85 }))
 
-async function restoreFocus(event: Event) {
-  event.preventDefault()
-  await nextTick()
-  const target = wide.value ? document.querySelector('main') : document.querySelector<HTMLButtonElement>('#mobile-navigation-controls button')
-  target?.focus({ preventScroll: true })
-}
-
 watch([() => route.fullPath, wide], () => {
   open.value = false
 })
+
+watch(
+  open,
+  (value) => {
+    if (value) return
+    const target = wide.value ? document.querySelector('main') : document.querySelector<HTMLButtonElement>('#mobile-navigation-controls button')
+    target?.focus({ preventScroll: true })
+  },
+  { flush: 'post' }
+)
 </script>
 
 <template>
   <MotionConfig reduced-motion="user">
-    <DialogRoot v-model:open="open">
-      <DialogPortal force-mount>
+    <Dialog v-model:open="open">
+      <Teleport to="body">
         <AnimatePresence>
           <MotionDiv
             v-if="open"
@@ -63,50 +65,44 @@ watch([() => route.fullPath, wide], () => {
             <MotionDiv class="navigation-label moving-navigation-label" aria-hidden="true" layout="position" :layout-dependency="open" :transition="transition">
               <Icon :name="currentIcon" class="shrink-0 text-on-surface-variant" /><span>{{ currentLabel }}</span>
             </MotionDiv>
-            <Transition name="mobile-menu-content" :duration="reducedMotion ? 0 : { enter: 250, leave: 120 }">
-              <DialogContent v-if="open" key="navigation" as-child @close-auto-focus="restoreFocus">
-                <div class="navigation-content">
-                  <div class="window-body">
-                    <DialogTitle class="sr-only">Menu</DialogTitle>
-                    <DialogDescription class="sr-only">Menu links</DialogDescription>
-                    <div class="flex flex-row items-center justify-between gap-3 border-b border-outline-variant px-6 pb-4 pt-6">
-                      <Logo class="size-6 shrink-0" />
-                      <span class="min-w-0 truncate text-sm font-semibold tracking-[-0.01em]">Information System</span>
-                    </div>
-                    <nav aria-label="Mobile navigation" class="menu-list space-y-5 px-3 py-4">
-                      <section v-for="module in navigation" :key="module.name">
-                        <h3 class="mb-2 flex items-center gap-2 px-3 text-xs font-medium text-on-surface-variant">
-                          <span aria-hidden="true" class="inline-flex"><Icon :name="module.icon" size="sm" /></span>{{ module.title }}
-                        </h3>
-                        <template v-for="entry in module.routes" :key="entry.name">
-                          <p v-if="'separator' in entry" class="px-3 pb-1 pt-3 text-xs text-on-surface-variant">{{ entry.name }}</p>
-                          <RouterLink
-                            v-else
-                            :to="entry.to"
-                            class="overlay flex min-h-12 items-center gap-3 rounded-xl px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                            :class="
-                              current?.entry.name === entry.name
-                                ? 'bg-primary-container font-medium text-on-primary-container after:bg-on-primary-container-hover focus-visible:after:bg-on-primary-container-active active:after:bg-on-primary-container-active'
-                                : 'text-on-surface after:bg-on-surface-hover focus-visible:after:bg-on-surface-active active:after:bg-on-surface-active'
-                            "
-                            :aria-current="current?.entry.name === entry.name ? (route.name === entry.name ? 'page' : 'location') : undefined"
-                            @click="open = false"
-                          >
-                            <span aria-hidden="true" class="inline-flex shrink-0"><Icon :name="entry.icon" /></span><span class="min-w-0 flex-1 truncate">{{ entry.title }}</span>
-                            <span v-if="current?.entry.name === entry.name" aria-hidden="true" class="inline-flex"><Icon name="check" size="sm" /></span>
-                          </RouterLink>
-                        </template>
-                      </section>
-                    </nav>
-                    <div class="mx-3 mb-4 mt-auto border-t border-outline-variant pt-3"><ProfileSegment /></div>
+            <DialogContent variant="fullscreen" :teleport="false" :restore-focus-on-close="false" data-slot="mobile-navigation-content" as-child>
+              <div class="navigation-content">
+                <div class="window-body">
+                  <DialogTitle class="sr-only">Menu</DialogTitle>
+                  <DialogDescription class="sr-only">Menu links</DialogDescription>
+                  <div class="flex flex-row items-center justify-between gap-3 border-b border-outline-variant px-6 pb-4 pt-6">
+                    <Logo class="size-6 shrink-0" />
+                    <span class="min-w-0 truncate text-sm font-semibold tracking-[-0.01em]">Information System</span>
                   </div>
-                  <div class="window-footer border-t border-outline-variant">
-                    <span class="sr-only">Current menu: {{ currentLabel }}</span>
-                    <DialogClose as-child><Button kind="icon" variant="tonal" type="button" ariaLabel="Close navigation" class="h-12 w-12 min-w-12" /></DialogClose>
-                  </div>
+                  <nav aria-label="Mobile navigation" class="menu-list space-y-5 px-3 py-4">
+                    <section v-for="module in navigation" :key="module.name">
+                      <h3 class="mb-2 flex items-center gap-2 px-3 text-xs font-medium text-on-surface-variant">
+                        <span aria-hidden="true" class="inline-flex"><Icon :name="module.icon" size="sm" /></span>{{ module.title }}
+                      </h3>
+                      <template v-for="entry in module.routes" :key="entry.name">
+                        <p v-if="'separator' in entry" class="px-3 pb-1 pt-3 text-xs text-on-surface-variant">{{ entry.name }}</p>
+                        <RouterLink
+                          v-else
+                          :to="entry.to"
+                          class="m3-state-layer flex min-h-12 items-center gap-3 rounded-xl px-3 py-2 text-sm outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+                          :class="current?.entry.name === entry.name ? 'bg-primary-container font-medium text-on-primary-container' : 'text-on-surface'"
+                          :aria-current="current?.entry.name === entry.name ? (route.name === entry.name ? 'page' : 'location') : undefined"
+                          @click="open = false"
+                        >
+                          <span aria-hidden="true" class="inline-flex shrink-0"><Icon :name="entry.icon" /></span><span class="min-w-0 flex-1 truncate">{{ entry.title }}</span>
+                          <span v-if="current?.entry.name === entry.name" aria-hidden="true" class="inline-flex"><Icon name="check" size="sm" /></span>
+                        </RouterLink>
+                      </template>
+                    </section>
+                  </nav>
+                  <div class="mx-3 mb-4 mt-auto border-t border-outline-variant pt-3"><ProfileSegment /></div>
                 </div>
-              </DialogContent>
-            </Transition>
+                <div class="window-footer border-t border-outline-variant">
+                  <span class="sr-only">Current menu: {{ currentLabel }}</span>
+                  <DialogClose as-child><IconButton variant="tonal" type="button" ariaLabel="Close navigation" class="h-12 w-12 min-w-12" /></DialogClose>
+                </div>
+              </div>
+            </DialogContent>
           </MotionDiv>
           <div id="mobile-navigation-controls" class="pill-controls" :aria-hidden="open" :inert="open">
             <span class="sr-only">Current menu: {{ currentLabel }}</span>
@@ -114,7 +110,7 @@ watch([() => route.fullPath, wide], () => {
               ><Icon :name="currentIcon" class="shrink-0" /><span>{{ currentLabel }}</span></span
             >
             <DialogTrigger as-child>
-              <Button kind="icon" variant="tonal" type="button" ariaLabel="Open navigation" class="h-12 w-12 min-w-12" />
+              <IconButton variant="tonal" type="button" ariaLabel="Open navigation" class="h-12 w-12 min-w-12" />
             </DialogTrigger>
           </div>
           <span class="navigation-icon text-on-secondary-container" aria-hidden="true">
@@ -125,16 +121,18 @@ watch([() => route.fullPath, wide], () => {
             </svg>
           </span>
         </MotionDiv>
-      </DialogPortal>
-    </DialogRoot>
+      </Teleport>
+    </Dialog>
   </MotionConfig>
 </template>
 
 <style scoped>
+@reference "../../assets/main.css";
+
 :global(:root) {
   --mobile-navigation-pill-height: 56px;
   --mobile-navigation-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
-  --mobile-navigation-clearance: calc(var(--mobile-navigation-pill-height) + var(--mobile-navigation-bottom) + theme('spacing.2'));
+  --mobile-navigation-clearance: calc(var(--mobile-navigation-pill-height) + var(--mobile-navigation-bottom) + --spacing(2));
 }
 .mobile-navigation {
   --mobile-navigation-width: min(22.5rem, calc(100vw - 2rem));
@@ -240,24 +238,31 @@ watch([() => route.fullPath, wide], () => {
   width: 24px;
   height: 24px;
 }
-.mobile-menu-content-enter-active {
-  transition: opacity 140ms ease 110ms;
+.navigation-surface :deep([data-slot='dialog-overlay']) {
+  display: none;
 }
-.mobile-menu-content-leave-active {
-  transition: opacity 120ms ease;
+.navigation-content[data-open] {
+  animation: mobile-menu-content-in 140ms ease 110ms both;
 }
-.mobile-menu-content-enter-from,
-.mobile-menu-content-leave-to {
-  opacity: 0;
+.navigation-content[data-closed] {
+  animation: mobile-menu-content-out 120ms ease both;
+}
+@keyframes mobile-menu-content-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes mobile-menu-content-out {
+  to {
+    opacity: 0;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .navigation-surface {
     transition-duration: 0ms;
   }
-  .mobile-menu-content-enter-active,
-  .mobile-menu-content-leave-active {
-    transition-duration: 0ms;
-    transition-delay: 0ms;
+  .navigation-content {
+    animation: none;
   }
 }
 </style>

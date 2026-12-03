@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { flushPromises, mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 
 const mocks = vi.hoisted(() => ({
   detail: vi.fn(),
@@ -8,7 +8,6 @@ const mocks = vi.hoisted(() => ({
   input: { name: 'Updated user', statusCode: 'non_active' as const },
 }))
 
-vi.stubGlobal('confirm', mocks.confirm)
 vi.mock('vue-router', () => ({ useRoute: () => ({ params: { userId: 'u1' } }) }))
 vi.mock('../users.resource', () => ({
   users: {
@@ -37,7 +36,12 @@ vi.mock('@southneuhof/loom', async () => {
 
 const Route = (await import('./edit.route.vue')).default
 
+enableAutoUnmount(afterEach)
+afterEach(() => vi.unstubAllGlobals())
+
 beforeEach(() => {
+  vi.stubGlobal('confirm', mocks.confirm)
+  mocks.update.mockReset()
   mocks.detail.mockResolvedValue({ id: 'u1', statusCode: 'active' })
   mocks.update.mockResolvedValue({ id: 'u1', ...mocks.input })
   mocks.confirm.mockReset()

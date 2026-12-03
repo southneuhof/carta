@@ -6,11 +6,10 @@ hierarchy, or contrast.
 
 ## 1. Static and lint gate
 
-- Run `pnpm verify:module` (covers web lint, type check, and
-  `test:surface-architecture`).
-- Resolve every new native-control `vue/no-restricted-syntax` warning
-  (`button`, `input`, `select`, `textarea`, `table`, `form`) rather than
-  ignoring warnings because ESLint exits `0`. Keep a warning only for a
+- Run `pnpm verify:module --scope web --fast` during edits. This checks web
+  lint, types, and surface architecture.
+- Resolve each new native-control lint warning
+  (`button`, `input`, `select`, `textarea`, `table`, `form`). Keep a warning only for a
   justified `#row-actions` or `#actions` slot override where no Loom component
   fits.
 - Confirm any custom component still has an unsupported requirement verified
@@ -27,13 +26,23 @@ hierarchy, or contrast.
 
 ## 3. Rendered visual inspection
 
-Run `pnpm verify:ui --config <path.json>` from the repository root (see
-[Runtime proof](../../verify-carta-module/references/runtime.md#browser-proof-only-when-selected))
-across desktop (`1440px`) light mode, narrow (`375px`) mobile width, and dark
-mode on representative changed routes. Read `report.json` and inspect the saved
-PNGs directly against [DESIGN.md](../../../../DESIGN.md) for layout framing,
-spacing (`gap-2`), hierarchy, zero horizontal overflow (`375px`), bottom
-navigation pill clearance, and dark-mode contrast.
+1. Select representative changed routes for desktop light captures at 1440 px.
+   Skip Loom `FormView` and `DetailView` routes that use only built-in renderers
+   and sections. Include changed forms with a custom input component,
+   `#input:<key>`, inline `TableInput`, or custom `#body` or `#controls` layout.
+   Include changed custom workspaces, such as those with `ViewTabs`, `TreeTable`,
+   `ChipFilter`, or `Sheet`.
+2. Capture dark mode only when you edit theme CSS, Chart.js or canvas colors,
+   or explicit `dark:` overrides. Use route `click` entries to capture open
+   `Sheet`, `Popover`, and `Dialog` states or a switch to the Cards view.
+   Run `pnpm verify:ui --config <path.json>` from the repository root.
+   See [Runtime proof](../../verify-carta-module/references/runtime.md#browser-proof-only-when-selected).
+3. Read `report.json`. Open the generated `contact-sheet.png` with one
+   `view_image` call. Open an individual PNG if its panel looks wrong or the
+   run has only one capture. Check layout, spacing, hierarchy, overflow, and
+   contrast against [DESIGN.md](../../../../DESIGN.md).
+4. Apply visual fixes in one batch. Use `--routes` to capture only the changed
+   routes again. Run one full `pnpm verify:module` at the end.
 
 Select automated proof through [$verify-carta-module](../../verify-carta-module/SKILL.md).
 For documentation-only changes, check source facts, links, and scope.

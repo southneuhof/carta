@@ -15,13 +15,22 @@ import { onBeforeRouteLeave, useRouter, type RouteLocationRaw } from 'vue-router
 import { toast } from 'vue-sonner'
 import type { AfterSubmitContext, FormExposed, FormViewProps, FormViewSlots, RecordLoadContext, RouteTarget, SubmitError } from '../../contracts'
 import Form from '../core/Form.vue'
+import LoadingState from '../base/LoadingState.vue'
 import type { FormProps } from '../../forms/props'
 import { useFrameworkAdapters } from '../../adapters/projectAdapters'
 import { useLoader, stableValue } from '../../query'
 import { recordCacheKey, instanceIdentity } from '../core/useCoreData'
-import Button from '../base/Button.vue'
-import Card from '../base/Card.vue'
-import Dialog from '../base/Dialog.vue'
+import {
+  Button,
+  Card,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@southneuhof/loom-m3-vue'
 import PageHeader from './PageHeader.vue'
 import { useFrameworkUiDefaults } from './uiDefaults'
 import { withCurrentQuery } from './routeQuery'
@@ -244,7 +253,7 @@ onBeforeUnmount(() => {
       <template v-if="$slots.controls" #controls><slot name="controls" /></template>
     </PageHeader>
 
-    <Card variant="outlined" color="surfaceContainer" class="p-0">
+    <Card variant="outlined" class="bg-surface-container gap-4 p-0">
       <div class="p-5 sm:p-6">
         <slot v-if="saved" name="saved" :result="saved.result" :values="saved.values" :retry-navigation="retryNavigation">
           <div class="flex flex-col gap-3" role="status">
@@ -253,7 +262,7 @@ onBeforeUnmount(() => {
           </div>
         </slot>
         <template v-else-if="!form">
-          <slot v-if="reader.loading.value" name="loading"><p role="status">{{ uiDefaults.loadingLabel }}</p></slot>
+          <slot v-if="reader.loading.value" name="loading"><LoadingState /></slot>
           <slot v-else-if="loadError" name="load-error" :error="loadError" :refresh="refresh">
             <p role="alert">{{ loadError.message }}</p>
             <Button type="button" variant="text" @click="refresh()">{{ uiDefaults.retryLabel }}</Button>
@@ -280,14 +289,18 @@ onBeforeUnmount(() => {
       </div>
     </Card>
 
-    <Dialog v-model="discardDialogOpen" @close="settlePendingLeave(false)">
-      <template #trigger><button type="button" class="sr-only" aria-hidden="true" tabindex="-1">Open discard changes dialog</button></template>
-      <template #title>Discard unsaved changes?</template>
-      <template #description>You have unsaved changes. If you leave now, they will be lost.</template>
-      <template #footer>
-        <Button type="button" variant="text" @click="settlePendingLeave(false)">Stay</Button>
-        <Button type="button" color="error" @click="settlePendingLeave(true)">Discard changes</Button>
-      </template>
+    <Dialog v-model:open="discardDialogOpen" @update:open="(value) => { if (!value) settlePendingLeave(false) }">
+      <DialogTrigger as-child><button type="button" class="sr-only" aria-hidden="true" tabindex="-1">Open discard changes dialog</button></DialogTrigger>
+      <DialogContent show-close class="min-w-0 max-h-[95vh]">
+        <DialogHeader>
+          <DialogTitle>Discard unsaved changes?</DialogTitle>
+          <DialogDescription>You have unsaved changes. If you leave now, they will be lost.</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button type="button" variant="text" @click="settlePendingLeave(false)">Stay</Button>
+          <Button type="button" tone="error" @click="settlePendingLeave(true)">Discard changes</Button>
+        </DialogFooter>
+      </DialogContent>
     </Dialog>
 
     <footer>

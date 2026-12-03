@@ -4,7 +4,8 @@ import { app } from '../../../app'
 import { closeDb, getDb } from '../../../db'
 import { cleanupSessions, createSystemSession, testId } from '../../../testing/session'
 import { permissions } from '../permissions/permissions.table'
-import { rolePermissions, roles } from './roles.table'
+import { roleAssignments, rolePermissions, roles } from './roles.table'
+import { users } from '../users/users.table'
 
 afterAll(() => closeDb())
 
@@ -62,3 +63,49 @@ it('paginates active permissions and protects mapping writes', async () => {
     await cleanupSessions()
   }
 }, 60_000)
+
+it('changes role assignments only for the user in the route', async () => {
+  const db = getDb()
+  const editor = await createSystemSession(['list-role-assignments', 'create-role-assignments', 'delete-role-assignments'])
+  const reader = await createSystemSession(['list-role-assignments'])
+  const target = testId('target-user')
+  const other = testId('other-user')
+  const userIds = [target, other]
+  const roleId = testId('assigned-role')
+  const request = (userId: string, method = 'GET', cookie = editor.cookie) => {
+    const base = `/users/${userId}/role-assignments`
+    return app.request(method === 'GET' ? base : `${base}/${roleId}`, { method, headers: { Cookie: cookie } })
+  }
+  const stored = () => db.select({ userId: roleAssignments.userId, active: roleAssignments.active })
+    .from(roleAssignments).where(eq(roleAssignments.roleId, roleId)).orderBy(roleAssignments.userId)
+
+  try {
+    await db.insert(users).values(userIds.map((id) => ({ id, name: id, email: `${id}@example.invalid` })))
+    await db.insert(roles).values({ id: roleId, roleCode: roleId, name: 'Assigned role' })
+    await db.insert(roleAssignments).values({ userId: other, roleId })
+
+    const targetList = await request(target, 'GET', reader.cookie)
+    expect(targetList.status).toBe(200)
+    expect((await targetList.json()).data).toContainEqual(expect.objectContaining({ id: roleId, assigned: false }))
+    expect((await request(target, 'PUT', reader.cookie)).status).toBe(403)
+    expect(await stored()).toEqual([{ userId: other, active: true }])
+
+    const grant = await request(target, 'PUT')
+    expect(grant.status).toBe(200)
+    expect((await grant.json()).data).toContainEqual(expect.objectContaining({ id: roleId, assigned: true }))
+    expect(await stored()).toEqual([{ userId: other, active: true }, { userId: target, active: true }])
+
+    expect((await request(target, 'DELETE', reader.cookie)).status).toBe(403)
+    expect(await stored()).toEqual([{ userId: other, active: true }, { userId: target, active: true }])
+
+    const revoke = await request(target, 'DELETE')
+    expect(revoke.status).toBe(200)
+    expect((await revoke.json()).data).toContainEqual(expect.objectContaining({ id: roleId, assigned: false }))
+    expect(await stored()).toEqual([{ userId: other, active: true }, { userId: target, active: false }])
+  } finally {
+    await db.delete(roleAssignments).where(eq(roleAssignments.roleId, roleId))
+    await db.delete(roles).where(eq(roles.id, roleId))
+    await db.delete(users).where(inArray(users.id, userIds))
+    await cleanupSessions()
+  }
+})

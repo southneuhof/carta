@@ -8,8 +8,6 @@ const defaultRoot = resolve(scriptDir, '..')
 const requireFromLoom = createRequire(resolve(defaultRoot, 'packages/loom/package.json'))
 const ts = requireFromLoom('typescript')
 const vueSfc = requireFromLoom('vue/compiler-sfc')
-const requireFromVueCompiler = createRequire(requireFromLoom.resolve('vue/compiler-sfc'))
-const vueDom = requireFromVueCompiler('@vue/compiler-dom')
 
 function posixPath(root, filePath) {
   return relative(root, filePath).replaceAll('\\', '/')
@@ -17,7 +15,12 @@ function posixPath(root, filePath) {
 
 function parseTs(filePath) {
   const source = readFileSync(filePath, 'utf8')
-  return ts.createSourceFile(filePath, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
+  const script = filePath.endsWith('.vue') ? vueScript(vueSfc.parse(source, { filename: filePath }).descriptor) : source
+  return ts.createSourceFile(filePath, script, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
+}
+
+function vueScript(descriptor) {
+  return [descriptor.script?.content, descriptor.scriptSetup?.content].join('\n')
 }
 
 function propertyNameText(name) {
@@ -92,7 +95,7 @@ function resolveMembers(sf, name, visited = new Set()) {
   if (visited.has(key)) return []
   const next = new Set(visited).add(key)
   const imported = namedImports(sf).get(name)
-  if (imported && !imported.file.endsWith('.vue')) return resolveMembers(parseTs(imported.file), imported.exported, next)
+  if (imported) return resolveMembers(parseTs(imported.file), imported.exported, next)
 
   for (const stmt of sf.statements) {
     if (ts.isInterfaceDeclaration(stmt) && stmt.name.text === name) {
@@ -141,21 +144,36 @@ function camelCase(name) {
   return name.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase())
 }
 
-function extractSlots(templateContent, bindings) {
-  if (!templateContent) return []
+function parseExpression(value) {
+  return ts.createSourceFile('binding.ts', `(${value})`, ts.ScriptTarget.Latest, true).statements[0]?.expression?.expression
+}
+
+function literalSlotNames(expression) {
+  if (!expression) return []
+  if (ts.isStringLiteral(expression)) return [expression.text]
+  if (!ts.isConditionalExpression(expression)) return []
+  const whenTrue = literalSlotNames(expression.whenTrue)
+  const whenFalse = literalSlotNames(expression.whenFalse)
+  return whenTrue.length && whenFalse.length ? [...whenTrue, ...whenFalse] : []
+}
+
+function extractSlots(template, bindings) {
+  if (!template) return []
   const slots = []
   const visit = (node) => {
     if (node.type === 1 && node.tag === 'slot') {
       const nameAttr = node.props.find((prop) => prop.type === 6 && prop.name === 'name')
       const dynamicName = node.props.find((prop) => prop.type === 7 && prop.name === 'bind' && prop.arg?.content === 'name')
       const name = nameAttr?.value?.content ?? (dynamicName ? '[dynamic]' : 'default')
+      const dynamicExpression = dynamicName?.exp?.content
+      const literalNames = dynamicExpression ? literalSlotNames(parseExpression(dynamicExpression)) : []
       const shape = node.props.flatMap((prop) => {
         if (prop.type !== 7 || prop.name !== 'bind') return []
         if (prop.arg) return prop.arg.content === 'name' ? [] : [camelCase(prop.arg.content)]
         const value = prop.exp?.content
         if (!value) return []
         if (bindings.has(value)) return bindings.get(value)
-        const expression = ts.createSourceFile('binding.ts', `(${value})`, ts.ScriptTarget.Latest, true).statements[0]?.expression?.expression
+        const expression = parseExpression(value)
         if (!expression || !ts.isObjectLiteralExpression(expression)) return [`...${value}`]
         return expression.properties.flatMap((property) => {
           if (ts.isSpreadAssignment(property)) return [`...${typeText(property.expression)}`]
@@ -163,12 +181,14 @@ function extractSlots(templateContent, bindings) {
           return key ? [key] : []
         })
       })
-      const label = dynamicName?.exp?.content.match(/^`([^$]+)\$\{/)?.[1]
-      slots.push({ name, label: label ? `${label}${'{key}'}` : name, shape: [...new Set(shape)].join(', ') })
+      const label = dynamicExpression?.match(/^`([^$]+)\$\{/)?.[1]
+      for (const slotName of literalNames.length ? literalNames : [name]) {
+        slots.push({ name: slotName, label: label ? `${label}${'{key}'}` : slotName, shape: [...new Set(shape)].join(', ') })
+      }
     }
     for (const child of node.children ?? []) visit(child)
   }
-  visit(vueDom.baseParse(templateContent))
+  visit(template)
   return slots
 }
 
@@ -237,7 +257,7 @@ function runtimeProps(object) {
     }
     const name = propertyNameText(prop.name)
     if (!name || !ts.isPropertyAssignment(prop)) return []
-    let type = prop.initializer
+    let type = runtimeValue(prop.initializer)
     let required = false
     if (ts.isObjectLiteralExpression(type)) {
       const options = type.properties.flatMap((entry) => {
@@ -268,11 +288,11 @@ function slotContract(member) {
 function extractVueComponent(filePath) {
   const source = readFileSync(filePath, 'utf8')
   const { descriptor } = vueSfc.parse(source, { filename: filePath })
-  const scriptContent = descriptor.scriptSetup?.content ?? descriptor.script?.content ?? ''
-  const sf = ts.createSourceFile(filePath, scriptContent, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
+  const sf = ts.createSourceFile(filePath, vueScript(descriptor), ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
 
   const props = []
   const models = []
+  const events = new Set()
   const typedProps = []
   const typedSlots = new Map()
   const slotBindings = new Map()
@@ -293,6 +313,9 @@ function extractVueComponent(filePath) {
         const model = first && ts.isStringLiteral(first) ? `v-model:${first.text}` : 'v-model'
         models.push(model)
         if (type) typedProps.push(`${model}: ${typeText(type)}`)
+      }
+      if (callee === 'defineEmits' && type) {
+        for (const name of propNames(membersOfType(type, sf))) events.add(name)
       }
       if (callee === 'defineSlots' && type) {
         for (const member of membersOfType(type, sf)) {
@@ -331,7 +354,7 @@ function extractVueComponent(filePath) {
   }
   visit(sf)
 
-  const slots = extractSlots(descriptor.template?.content, slotBindings)
+  const slots = extractSlots(descriptor.template?.ast, slotBindings)
   const uniqueProps = [...new Set(props)].filter((name) => !isDomNoiseProp(name))
   if (commonProps) uniqueProps.push('...commonProps')
   const slotContracts = new Map(typedSlots)
@@ -341,6 +364,7 @@ function extractVueComponent(filePath) {
   }
   return {
     models: [...new Set(models)], props: uniqueProps, slots: [...new Set(slots.map((slot) => slot.name))],
+    events: [...events], slotNames: [...slotContracts.keys()],
     propDeclaration, typedProps: [...new Set(typedProps)],
     typedSlots: [...slotContracts].map(([name, shape]) => shape ? `${name}: ${shape}` : name),
   }
@@ -538,7 +562,7 @@ function buildLoomCatalog(root) {
   const composites = collectBarrelVueExports(resolve(root, 'packages/loom/src/components/composites/index.ts'))
   const direct = collectBarrelVueExports(resolve(root, 'packages/loom/src/index.ts'))
   const components = new Map([...views, ...core, ...base, ...composites, ...direct].map((item) => [item.name, item]))
-  const highTraffic = ['ListView', 'DetailView', 'Form', 'TableInput', 'DateInput', 'DateRangeInput', 'SelectInput', 'DrawingCanvas', 'Drawer', 'MapView']
+  const highTraffic = ['ListView', 'DetailView', 'Form', 'TableInput', 'DateInput', 'DateRangeInput', 'SelectInput', 'DrawingCanvas', 'MapView']
   const contractLines = highTraffic.flatMap((name) => {
     const { file } = components.get(name)
     const { propDeclaration, typedProps, typedSlots } = extractVueComponent(file)
@@ -630,7 +654,15 @@ function buildLoomCatalog(root) {
     '',
     renderTable([...views, ...core]),
     '',
+    '## Material 3 UI controls',
+    '',
+    'Import Material 3 controls from `@southneuhof/loom-m3-vue`. See the [Loom M3 Vue catalog](https://github.com/southneuhof/loom-m3/blob/main/packages/loom-m3-vue/CATALOG.md) for component APIs.',
+    '',
     '## Base and composite components',
+    '',
+    'Import `Icon` from `@southneuhof/loom`. Set `name` to a RemixIcon tag such as `filter`, `information`, `more-2`, `edit`, `delete-bin`, `eye`, `add`, `download`, or `arrow-right-up`. See [RemixIcon tags](src/components/base/remixicon-tags.ts).',
+    '',
+    'Import `ViewTabs` from `@southneuhof/loom` for local view switches or routed navigation. Use Loom `StatusChip` for semantic display statuses.',
     '',
     renderTable([...base, ...composites]),
     '',
@@ -655,7 +687,7 @@ function buildLoomCatalog(root) {
     factoryLines.join('\n'),
     '',
     '- In `defineTable` and `defineDetail`, put display titles in top-level `labels`. Use entry `label` for an override. Table columns accept `sortable` and `read`. When a column sets `cell`, put `read` and `format` inside `cell`.',
-    '- Use `apps/web/src/manifest/navigation.ts` as the reference for `VisibleNavigationModule`. Use `kind`, `name`, `title`, `icon`, and `routes`. The navigation declaration also accepts `description`.',
+    '- Each module in `apps/web/src/manifest/navigation.ts` declares `kind`, `name`, `title`, `icon`, `description`, and `routes` for `VisibleNavigationModule`. Append new modules after the existing entries.',
     '',
     '## Resource custom commands and exports',
     '',
@@ -667,6 +699,7 @@ function buildLoomCatalog(root) {
     `  - \`defineResource\` keys: ${formatList(resourceDeclProps)}`,
     `  - \`create\` / \`update\` / \`delete\` write options include: ${formatList(createDeclProps.filter((k) => ['permission', 'route', 'visible', 'invalidates', 'successMessage', 'backTo', 'defaultTo'].includes(k)))}`,
     `- \`@/framework/hono\`: ${formatList(honoHelpers)}`,
+    '- `defineResource.delete.run` receives a record. `createHonoResourceActions(...).delete` takes an ID. Use `run: (record) => api.delete(record.id)`.',
     `- \`@/framework/schema\`: ${formatList(schemaHelpers)}`,
     '',
   ].join('\n')

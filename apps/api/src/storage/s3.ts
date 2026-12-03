@@ -1,5 +1,4 @@
 import {
-  CopyObjectCommand,
   DeleteObjectCommand,
   GetObjectCommand,
   ListObjectsV2Command,
@@ -94,13 +93,4 @@ export async function listObjects(prefix: string) {
 export async function deleteObject(key: string) {
   const { bucket, client } = getStorage()
   await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }))
-}
-
-export async function copyObject(sourceKey: string, destinationKey: string) {
-  const { bucket, client } = getStorage()
-  await client.send(new CopyObjectCommand({
-    Bucket: bucket,
-    CopySource: `${bucket}/${sourceKey}`,
-    Key: destinationKey,
-  }))
 }

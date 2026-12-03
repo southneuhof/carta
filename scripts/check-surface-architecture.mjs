@@ -72,7 +72,11 @@ const removedNames = new Set([
   'toCatalog',
 ])
 const removedModulePattern = /(?:^|\/)(?:fields|validation)(?:\/|$)|(?:^|\/)actionResource(?:\.[^/]*)?$/
-const componentPropRules = new Map([
+const m3ComponentPropRules = new Map([
+  ['Card', new Set(['color'])],
+  ['Button', new Set(['color', 'kind'])],
+])
+const loomComponentPropRules = new Map([
   ['Form', new Set(['form', 'formProps', 'run'])],
   ['DialogForm', new Set(['form', 'formProps', 'run'])],
   ['FormView', new Set(['schema', 'fields', 'submit', 'run', 'formProps', 'modelValue', 'load'])],
@@ -181,6 +185,7 @@ function analyzeTypeScript(source, file, lineOffset = 0) {
   const diagnostics = []
   const kind = file.endsWith('.tsx') || file.endsWith('.jsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS
   const sourceFile = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, kind)
+  const isWebSource = file.replaceAll('\\', '/').startsWith('apps/web/src/')
   const defineResourceAliases = new Set(['defineResource'])
   const defineFormAliases = new Set(['defineForm'])
   const namespaceAliases = new Set()
@@ -387,11 +392,10 @@ function analyzeTypeScript(source, file, lineOffset = 0) {
       if (ts.isCallExpression(node) && ts.isIdentifier(unwrapExpression(node.expression)) && vnodeFactories.has(unwrapExpression(node.expression).text)) {
         const component = unwrapExpression(node.arguments[0])
         const props = node.arguments[1]
-        const name = ts.isIdentifier(component) ? tsComponents.get(component.text) : undefined
-        const forbidden = name && componentPropRules.get(name)
-        if (forbidden && props) {
+        const rule = ts.isIdentifier(component) ? tsComponents.get(component.text) : undefined
+        if (rule && props) {
           for (const [prop, value] of objectMembers(props)) {
-            if (forbidden.has(prop)) diagnostics.push(diagnostic(file, lineAt(sourceFile, value.member.getStart(sourceFile), lineOffset), `<${name}> cannot receive removed prop "${prop}"`))
+            if (rule.forbidden.has(prop)) diagnostics.push(diagnostic(file, lineAt(sourceFile, value.member.getStart(sourceFile), lineOffset), `<${rule.name}> cannot receive removed prop "${prop}"`))
           }
         }
       }
@@ -431,6 +435,15 @@ function analyzeTypeScript(source, file, lineOffset = 0) {
   }
 
   function visit(node) {
+    if (isWebSource) {
+      let specifier
+      if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) specifier = node.moduleSpecifier
+      if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) specifier = node.arguments[0]
+      if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument)) specifier = node.argument.literal
+      if (specifier && moduleName(specifier)?.startsWith('@southneuhof/loom/components/')) {
+        diagnostics.push(diagnostic(file, lineAt(sourceFile, node.getStart(sourceFile), lineOffset), 'import Loom components from "@southneuhof/loom"'))
+      }
+    }
     if (ts.isIdentifier(node) && removedNames.has(node.text) && isRemovedApiReference(node) && !isExpectedNegativeImport(sourceFile, node, file)) {
       diagnostics.push(diagnostic(file, lineAt(sourceFile, node.getStart(sourceFile), lineOffset), `uses removed API "${node.text}"`))
     }
@@ -455,7 +468,7 @@ function analyzeTypeScript(source, file, lineOffset = 0) {
 }
 
 function isLoomComponentImport(importedPath, file) {
-  if (importedPath === '@southneuhof/loom' || importedPath.startsWith('@southneuhof/loom/')) return true
+  if (importedPath === '@southneuhof/loom') return true
   if (!importedPath.startsWith('.')) return false
   const sourcePath = resolve(workspaceRoot, file)
   const importedFile = resolve(dirname(sourcePath), importedPath)
@@ -469,17 +482,21 @@ function componentAliases(source, file) {
   for (const statement of sourceFile.statements) {
     if (!ts.isImportDeclaration(statement)) continue
     const importedPath = moduleName(statement.moduleSpecifier) ?? ''
-    if (!isLoomComponentImport(importedPath, file)) continue
+    const isM3 = importedPath === '@southneuhof/loom-m3-vue' || importedPath.startsWith('@southneuhof/loom-m3-vue/components/')
+    const rules = isM3 ? m3ComponentPropRules : isLoomComponentImport(importedPath, file) ? loomComponentPropRules : undefined
+    if (!rules) continue
     const bindings = statement.importClause?.namedBindings
     if (bindings && ts.isNamedImports(bindings)) {
       for (const specifier of bindings.elements) {
-        const imported = specifier.propertyName?.text ?? specifier.name.text
-        if (componentPropRules.has(imported)) aliases.set(specifier.name.text, imported)
+        const name = specifier.propertyName?.text ?? specifier.name.text
+        const forbidden = rules.get(name)
+        if (forbidden) aliases.set(specifier.name.text, { name, forbidden })
       }
     }
     if (statement.importClause?.name) {
       const name = basename(importedPath).replace(/\.(vue|[cm]?[jt]sx?)$/, '')
-      if (componentPropRules.has(name)) aliases.set(statement.importClause.name.text, name)
+      const forbidden = rules.get(name)
+      if (forbidden) aliases.set(statement.importClause.name.text, { name, forbidden })
     }
   }
   return aliases
@@ -588,9 +605,8 @@ function analyzeTemplate(ast, file, aliases, resourceNames, scriptSource, lineOf
         if (node.children) for (const child of node.children) visit(child)
         return
       }
-      const component = aliases.get(tag)
-      const forbidden = componentPropRules.get(component)
-      if (forbidden) {
+      const rule = aliases.get(tag)
+      if (rule) {
         const props = []
         for (const prop of node.props) {
           if (prop.type === vueDom.NodeTypes.ATTRIBUTE) props.push({ name: normalizePropName(prop.name), line: prop.loc.start.line })
@@ -600,7 +616,7 @@ function analyzeTemplate(ast, file, aliases, resourceNames, scriptSource, lineOf
           }
         }
         for (const prop of props) {
-          if (forbidden.has(prop.name) && !expectedPropError) diagnostics.push(diagnostic(file, prop.line + lineOffset, `<${component}> cannot receive removed prop "${prop.name}"`))
+          if (rule.forbidden.has(prop.name) && !expectedPropError) diagnostics.push(diagnostic(file, prop.line + lineOffset, `<${rule.name}> cannot receive removed prop "${prop.name}"`))
         }
       }
     }
@@ -630,7 +646,7 @@ function analyzeVue(source, file, lineOffset = 0) {
   const aliases = componentAliases(scriptSource, file)
   const resourceNames = resourceImportAliases(scriptSource)
   for (const block of scriptBlocks) {
-    diagnostics.push(...analyzeTypeScript(block.content, `${file}.ts`, lineOffset + block.loc.start.line - 1))
+    diagnostics.push(...analyzeTypeScript(block.content, file, lineOffset + block.loc.start.line - 1))
   }
   if (descriptor.template?.ast) diagnostics.push(...analyzeTemplate(descriptor.template.ast, file, aliases, resourceNames, scriptSource, lineOffset))
   return diagnostics

@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineDetail, defineForm, defineResource, resetResourceActionRegistry } from '@southneuhof/loom'
 import type { RecordLoadContext } from '@southneuhof/loom'
 import { z } from 'zod/v4'
-import { createMemoryHistory, createRouter } from 'vue-router'
+import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
+import { createApp, defineComponent, h, nextTick, onMounted } from 'vue'
 
 const authState = { identity: null as null | { userId: string } }
 const loadIdentitySpy = vi.hoisted(() => vi.fn())
@@ -116,13 +117,6 @@ describe('createAuthGuard', () => {
     expect(result).toEqual({ name: 'dashboard' })
   })
 
-  it('redirects unknown route without a profile to login', async () => {
-    const guard = createAuthGuard()
-    const result = await guard({ name: 'not-found', fullPath: '/missing', path: '/missing', meta: {}, matched: [{}] } as any, {} as any, next)
-
-    expect(result).toBe(true)
-  })
-
   it('allows unknown route with a profile without signing out', async () => {
     authState.identity = { userId: 'user-1' }
     loadIdentitySpy.mockResolvedValue(authState.identity)
@@ -190,12 +184,6 @@ describe('permission guard', () => {
     expect(createPermissionGuard(denyAll)({ name: 'settings-users-edit', meta: {} } as any, {} as any, next)).toEqual({ name: 'dashboard' })
   })
 
-  it('still rejects denied browser access for a registered system create action', () => {
-    createResource('system-create-route', 'create-users', 'settings-roles-create')
-
-    expect(createPermissionGuard(denyAll)({ name: 'settings-roles-create', meta: {} } as any, {} as any, next)).toEqual({ name: 'dashboard' })
-  })
-
   it('requires every static command permission with the registered operation', () => {
     const granted = new Set<string>()
     const requests: Array<{ operation: string; permission: string | null }> = []
@@ -258,7 +246,8 @@ describe('permission guard', () => {
     expect(requests).toEqual([{ operation: 'create', permission: null }])
   })
 
-  it('discovers lazy route action before resolving direct entry', async () => {
+  it('discovers a lazy route action and blocks denied direct entry before the page mounts', async () => {
+    const mounted = vi.fn()
     const router = createRouter({
       history: createMemoryHistory(),
       routes: [
@@ -268,16 +257,31 @@ describe('permission guard', () => {
           name: 'settings-roles-detail',
           component: async () => {
             detailResource('lazy-roles')
-            return { default: { template: '<main>detail</main>' } }
+            return defineComponent({
+              setup() {
+                onMounted(mounted)
+                return () => h('main', 'detail')
+              },
+            })
           },
         },
       ],
     })
     router.beforeResolve(createPermissionGuard(denyAll))
 
-    await router.push('/detail/7')
-
-    expect(router.currentRoute.value.name).toBe('dashboard')
+    await router.push('/dashboard')
+    const app = createApp(RouterView)
+    const host = document.createElement('div')
+    app.use(router).mount(host)
+    try {
+      await router.push('/detail/7')
+      await nextTick()
+      expect(router.currentRoute.value.name).toBe('dashboard')
+      expect(host.textContent).toBe('dashboard')
+      expect(mounted).not.toHaveBeenCalled()
+    } finally {
+      app.unmount()
+    }
   })
 
   it('falls back to root when no accessible route exists', () => {

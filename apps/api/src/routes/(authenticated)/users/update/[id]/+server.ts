@@ -2,7 +2,7 @@ import { update } from '@southneuhof/sprindle'
 import { eq } from 'drizzle-orm'
 import { getDb } from '../../../../../db'
 import { requirePermission } from '../../../../../identity'
-import { sessions } from '../../../../auth/auth.entity'
+import { sessions } from '../../../../auth/auth.table'
 import { userSelectSchema, userUpdateSchema } from '../../schema'
 import { users } from '../../users.table'
 

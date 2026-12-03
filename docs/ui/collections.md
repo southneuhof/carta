@@ -1,7 +1,7 @@
 # Collections and selection controls
 
 Read this file for tables, card collections, collection states, `ChipFilter`,
-and `Tabs`.
+and `ViewTabs`.
 
 ## Collection states
 
@@ -13,9 +13,9 @@ record presentation and does not replace loading, error, or empty content.
 
 ## Table and card views
 
-Read [DESIGN.md](../../DESIGN.md#page-structure) before adding a presentation
-switch, and use its [labels and spacing](../../DESIGN.md#text-and-spacing).
-Framework `Tabs` uses stable string values and parent-owned state.
+Use the [page structure guidance](../../DESIGN.md#page-structure) for the labels
+and spacing of a presentation switch.
+`ViewTabs` uses stable string values and parent-owned state for local switches.
 
 The presentation switch does not start another loader or own route query
 state.
@@ -112,11 +112,11 @@ The parent supplies the initial value for a required selection. `ChipFilter`
 does not select an arbitrary first option and does not add an `All` option.
 The route owns query state and resets paging when the filter changes.
 
-## Tabs
+## ViewTabs
 
-Use framework `Tabs` for a local surface or presentation with exactly one
-selected item. Use Loom `Tabs` with `RoutedTabItem` targets for route navigation. Tabs
-are not clearable and do not own router query state.
+Import `ViewTabs` from `@southneuhof/loom`. For a local view switch, bind one
+selected item with `v-model`. For route navigation, use `RoutedTabItem` targets.
+The switch keeps one selection. The route owns the query state.
 
 A required query filter remains a `ChipFilter`; its required selection does
 not turn it into a tab surface.
@@ -143,11 +143,6 @@ Resource extraction keeps a complete primitive bag intact. Pass
 and the full `users.update(...)` page bag to FormView. `useCollection` reads
 the same managed collection for a custom page. The page views add layout and
 navigation; they do not start a second load or form session.
-
-The [display parity fixture](../../packages/loom/src/components/core/__tests__/DisplayParity.browser.spec.ts)
-uses one joined-relation accessor in Table, TreeTable, Detail, and extracted
-resource bags. The [export fixture](../../packages/loom/src/services/__tests__/export.spec.ts)
-checks the same accessor and format in workbook output.
 
 Use the Loom and web type checks to verify surface keys and component props.
 Run web lint and focused behavior tests for changed app owners. Review route
