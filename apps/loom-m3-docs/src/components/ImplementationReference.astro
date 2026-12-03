@@ -13,7 +13,12 @@ const [installation, reference] = referenceHeadings(id)
 
 <section id={installation.slug} class="docs-implementation-section">
   <h2>{installation.text}</h2>
-  <p>Follow the <a href={install.setup}>setup instructions</a>, then run this command.</p>
+  <p>Follow the <a href={install.setup}>setup instructions</a>.</p>
+  {install.registryCommand && <>
+    <p>Copy the source into your project with shadcn.</p>
+    <Code code={install.registryCommand} lang="bash" />
+    <p>Use this command for a package install.</p>
+  </>}
   <Code code={install.command} lang="bash" />
   {install.usage && <Code code={install.usage.code} lang={install.usage.language} />}
 </section>

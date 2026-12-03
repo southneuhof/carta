@@ -9,9 +9,17 @@ interface Props {
 }
 
 const { framework } = Astro.props
-const { label, description, packageName } = frameworkMetadata(framework)
+const { label, description, packageName, registry } = frameworkMetadata(framework)
 const buttonPath = frameworkPath(framework, '/components/button/', { unprefixedWeb: !hasFrameworkPrefix(Astro.url.pathname) })
 const coreStyles = '@layer ui-sdk, theme, base, components, utilities;\n@import "@southneuhof/loom-m3-core/styles/core.css";'
+const sourcePath = `components/loom-m3-${framework}`
+const sourceFile = framework === 'astro' ? 'src/pages/index.astro' : framework === 'react' ? 'src/App.tsx' : 'src/main.ts'
+const sourceSample = {
+  vue: '',
+  web: `import './${sourcePath}/styles.css'\nimport './${sourcePath}/button'`,
+  react: `import './${sourcePath}/styles.css'\nimport { Button } from './${sourcePath}/button'\n\nexport function SaveButton() {\n  return <Button>Save</Button>\n}`,
+  astro: `---\nimport '../${sourcePath}/styles.css'\nimport { Button } from '../${sourcePath}/button'\n---\n\n<Button href="/settings/">Settings</Button>`,
+}
 ---
 
 <DocsArticle title={`Installation for ${label}`} description={description}>
@@ -20,7 +28,7 @@ const coreStyles = '@layer ui-sdk, theme, base, components, utilities;\n@import 
       <p>Use Vue 3 and <a href="https://tailwindcss.com/docs/installation/using-vite">Tailwind CSS v4</a>. If your project has no <code>components.json</code> file, run this command to set up shadcn-vue.</p>
       <Code code="npx shadcn-vue@latest init" lang="bash" />
       <p>Add this entry to the <code>registries</code> object in <code>components.json</code>.</p>
-      <RegistryConfig />
+      <RegistryConfig framework={framework} />
       <p>Configure your package registry to resolve <code>@southneuhof/loom-m3-core</code>. Install the theme and the button component.</p>
       <Code code="npx shadcn-vue@latest add @loom-m3/theme @loom-m3/button" lang="bash" />
       <p>In <code>src/main.css</code>, add the theme import after the Tailwind import.</p>
@@ -31,6 +39,19 @@ const coreStyles = '@layer ui-sdk, theme, base, components, utilities;\n@import 
     <>
       {framework === 'react' && <p>Use React 19.1 or a later React 19 release.</p>}
       {framework === 'astro' && <p>Use Astro 5 or 6.</p>}
+      <h2>Install with shadcn</h2>
+      <p>Use a TypeScript project with a <code>src</code> folder. If you have <code>components.json</code>, add the registry entry. Otherwise, create the file with this configuration.</p>
+      <RegistryConfig framework={framework} />
+      <p>For a new configuration, set <code>tailwind.css</code> to your app stylesheet. Add <code>"@/*": ["./src/*"]</code> to <code>compilerOptions.paths</code> in <code>tsconfig.json</code>.</p>
+      <p>Configure your package manager to resolve Loom M3 dependencies. Add the button source and theme.</p>
+      <Code code={`npx ${registry.cli}@latest add ${registry.namespace}/button`} lang="bash" />
+      <p>shadcn writes the files to <code>src/{sourcePath}</code>. For example, import the stylesheet and the button in <code>{sourceFile}</code>.</p>
+      <Code code={sourceSample[framework]} lang={framework === 'react' ? 'tsx' : framework === 'astro' ? 'astro' : 'ts'} />
+      {framework === 'web' && <>
+        <p>Load the imports in a browser module. Use a bundler that compiles TypeScript.</p>
+        <Code code={'<loom-button variant="filled">Save</loom-button>'} lang="html" />
+      </>}
+      <h2>Install with a package manager</h2>
       <p>Use a package registry that provides Loom M3. Install the framework package and Loom M3 Core.</p>
       <Code code={`npm install ${packageName} @southneuhof/loom-m3-core`} lang="bash" />
       <p>Add these imports to your app stylesheet. Load the stylesheet once from your app entry or layout.</p>
@@ -57,5 +78,8 @@ const coreStyles = '@layer ui-sdk, theme, base, components, utilities;\n@import 
       </>}
     </>
   )}
+  <h2>Install the full catalog</h2>
+  <p>Add the registry to <code>components.json</code>, then run this command to copy all components and the theme.</p>
+  <Code code={`npx ${registry.cli}@latest add ${registry.namespace}/all`} lang="bash" />
   <p>See the <a href={buttonPath}>Button examples and API</a>.</p>
 </DocsArticle>

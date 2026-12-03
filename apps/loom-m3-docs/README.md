@@ -15,7 +15,20 @@ pnpm --filter '@southneuhof/loom-m3-docs...' build
 pnpm --filter @southneuhof/loom-m3-docs preview
 ```
 
-Set `LOOM_M3_DOCS_URL` to the public origin when you build for deployment. Publish the contents of `apps/loom-m3-docs/dist` at the root of a static site. The same build includes `/r/registry.json` and `/r/{name}.json` for shadcn-vue.
+## Deploy the docs and registries
+
+Set `LOOM_M3_DOCS_URL` to the public origin before you build. Publish `apps/loom-m3-docs/dist` at the root of the static site. The docs build includes each registry index and its item JSON files.
+
+| Implementation | Installation guide | Registry item path | Example command |
+| --- | --- | --- | --- |
+| Vue | `/vue/installation/` | `/r/{name}.json` | `npx shadcn-vue@latest add @loom-m3/theme @loom-m3/button` |
+| React | `/react/installation/` | `/r/react/{name}.json` | `npx shadcn@latest add @loom-m3-react/button` |
+| Astro | `/astro/installation/` | `/r/astro/{name}.json` | `npx shadcn@latest add @loom-m3-astro/button` |
+| Web | `/web/installation/` | `/r/web/{name}.json` | `npx shadcn@latest add @loom-m3-web/button` |
+
+Each guide shows the `components.json` configuration and how to import the copied files. For React, Astro, and Web, a component install also copies the theme. The CLI installs package dependencies through the consumer's package manager. Make Loom M3 Core and the Web package that Astro uses available before you announce the registry URLs.
+
+For React, Astro, and Web, use `all` in place of `button` to install the full catalog. For Vue, run `npx shadcn-vue@latest add @loom-m3/all`. Each `all` item includes the theme.
 
 ## Author homepage motion
 
@@ -33,9 +46,9 @@ Open `/?motion=merge` on the dev server to inspect two shapes joining and separa
 
 ## Update component documentation
 
-Update the installation and theming guides in `src/content/docs/`. Edit component summaries and example titles in `src/lib/component-detail-copy.ts`.
+Update the installation guides in `src/components/InstallationGuide.astro` and `src/components/RegistryConfig.astro`. Update the theming guide in `src/content/docs/theming.md`. Edit component summaries and example titles in `src/lib/component-detail-copy.ts`.
 
-The live examples and API tables use the Vue implementation. Edit examples in the Vue workbench and keep each demo filename equal to its registry item name. Import components from the component index files so the docs can show the equivalent paths for a registry install.
+The docs show live examples and API tables for Web, Vue, React, and Astro. Keep each demo filename equal to its component family name. Edit Vue examples in the Vue workbench. Import Vue components from the component index files so the docs can show the equivalent paths for a registry install.
 
 Run `pnpm --filter @southneuhof/loom-m3-vue catalog:generate` after changing Vue component props or slots. The docs build regenerates its API data from the same source.
 

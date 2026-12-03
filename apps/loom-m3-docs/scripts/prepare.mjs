@@ -9,6 +9,7 @@ import { cleanType, packageRoot, visit } from './catalog-source.mjs'
 import { extractAstroCatalog } from './extract-astro-catalog.mjs'
 import { extractReactCatalog } from './extract-react-catalog.mjs'
 import { supplementVueCatalog } from './extract-vue-source.mjs'
+import { sourceRegistries } from './source-registries.mjs'
 
 const run = promisify(execFile)
 const generated = new URL('../.generated/', import.meta.url)
@@ -80,10 +81,11 @@ for (const [framework, catalog] of Object.entries(catalogs)) {
 }
 
 await mkdir(generated, { recursive: true })
-await Promise.all(Object.entries(catalogs).map(async ([framework, catalog]) => {
-  const name = `catalog-${framework}.json`
+const outputs = Object.entries(catalogs).map(([framework, catalog]) => [`catalog-${framework}.json`, catalog])
+outputs.push(['source-registries.json', await sourceRegistries(catalogs)])
+await Promise.all(outputs.map(async ([name, content]) => {
   const temporary = new URL(`${name}.${process.pid}`, generated)
-  await writeFile(temporary, JSON.stringify(catalog, null, 2) + '\n')
+  await writeFile(temporary, JSON.stringify(content, null, 2) + '\n')
   await rename(temporary, new URL(name, generated))
 }))
 console.log(`Prepared ${families.length} component families for Web, Vue, React, and Astro.`)

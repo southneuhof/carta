@@ -29,7 +29,7 @@ type ApiComponent = VueComponent | ReactComponent | AstroComponent | WebComponen
 
 export type ComponentImplementation = {
   id: FrameworkId
-  install: { command: string; setup: string; usage?: { code: string; language: string } }
+  install: { command: string; setup: string; registryCommand?: string; usage?: { code: string; language: string } }
   source: { code: string; language: string }
   api: ApiComponent[]
   Preview: AstroComponentFactory
@@ -104,7 +104,7 @@ export function componentImplementation(id: FrameworkId, name: string): Componen
   const api: ApiComponent[] | undefined = catalog.find(entry => entry.item === name)?.components
   if (!api?.length) throw new Error(`Missing ${id} API reference for ${name}`)
 
-  const { packageName, installationPath: setup } = frameworkMetadata(id)
+  const { packageName, installationPath: setup, registry } = frameworkMetadata(id)
   if (id === 'vue') {
     const demo = vueDemos[`../../../loom-m3-workbench/src/demos/${name}.vue`]
     if (!demo) throw new Error(`Missing Vue workbench demo for ${name}`)
@@ -118,6 +118,7 @@ export function componentImplementation(id: FrameworkId, name: string): Componen
   }
 
   const command = `npm install ${packageName} @southneuhof/loom-m3-core`
+  const registryCommand = `npx ${registry.cli}@latest add ${registry.namespace}/${name}`
   if (id === 'web') {
     const demo = webDemos[`../demos/web/${name}.astro`]
     if (!demo) throw new Error(`Missing Web Components demo for ${name}`)
@@ -129,7 +130,7 @@ export function componentImplementation(id: FrameworkId, name: string): Componen
       .replace(/src="(\/media\/trails\/[^"]+)"/gu, (source, path: string) => site ? `src="${new URL(path, site)}"` : source)
     const usage = { code: `import '${packageName}/define'`, language: 'js' }
     return {
-      id, Preview, api, install: { command, setup, usage },
+      id, Preview, api, install: { command, setup, usage, registryCommand },
       source: { code, language },
     }
   }
@@ -138,5 +139,5 @@ export function componentImplementation(id: FrameworkId, name: string): Componen
   if (!code) throw new Error(`Missing ${id} demo for ${name}`)
   const importStatement = `import { ${api.map(component => component.name).join(', ')} } from '${packageName}'`
   const usage = { code: id === 'astro' ? `---\n${importStatement}\n---` : importStatement, language }
-  return { id, Preview, api, install: { command, setup, usage }, source: { code, language } }
+  return { id, Preview, api, install: { command, setup, usage, registryCommand }, source: { code, language } }
 }

@@ -11,7 +11,6 @@ const registry = new URL('../public/r/', import.meta.url)
 const workspace = await realpath(fileURLToPath(new URL('../../../', import.meta.url)))
 const core = fileURLToPath(new URL('../../loom-m3-core/', import.meta.url))
 const manifest = JSON.parse(await readFile(new URL('../registry.json', import.meta.url), 'utf8'))
-const components = manifest.items.filter(item => item.type === 'registry:ui').map(item => item.name)
 const coreManifest = JSON.parse(await readFile(join(core, 'package.json'), 'utf8'))
 const archive = `southneuhof-loom-m3-core-${coreManifest.version}.tgz`
 const pnpm = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm'
@@ -266,7 +265,7 @@ try {
   await run(pnpm, ['install', '--prefer-offline'], directory)
   await run(pnpm, [
     'dlx', 'shadcn-vue@latest', 'add', '--yes', '--overwrite',
-    ...['theme', ...components].map((name) => `@loom-m3/${name}`),
+    '@loom-m3/all',
   ], directory)
 
   const installed = [

@@ -1,7 +1,35 @@
 ---
 import { Code } from 'astro-expressive-code/components'
+import { frameworkMetadata, type FrameworkId } from '../lib/frameworks'
 
-const code = JSON.stringify({ registries: { '@loom-m3': 'https://loom-m3.example/r/{name}.json' } }, null, 2)
+interface Props {
+  framework: FrameworkId
+}
+
+const { framework } = Astro.props
+const { registry } = frameworkMetadata(framework)
+const registries = { [registry.namespace]: 'https://loom-m3.example' + registry.path }
+const config = framework === 'vue' ? { registries } : {
+  $schema: 'https://ui.shadcn.com/schema.json',
+  style: 'new-york',
+  rsc: false,
+  tsx: true,
+  tailwind: {
+    config: '',
+    css: 'src/main.css',
+    baseColor: 'neutral',
+    cssVariables: true,
+  },
+  aliases: {
+    components: '@/components',
+    utils: '@/lib/utils',
+    ui: '@/components/ui',
+    lib: '@/lib',
+    hooks: '@/hooks',
+  },
+  registries,
+}
+const code = JSON.stringify(config, null, 2)
 ---
 
 <div id="loom-registry-config"><Code code={code} lang="json" /></div>

@@ -29,9 +29,13 @@ export function frameworkPath(framework: FrameworkId, suffix: string, { unprefix
 }
 
 export function frameworkMetadata(id: FrameworkId) {
+  const registry = id === 'vue'
+    ? { namespace: '@loom-m3', path: '/r/{name}.json', cli: 'shadcn-vue' }
+    : { namespace: '@loom-m3-' + id, path: `/r/${id}/{name}.json`, cli: 'shadcn' }
   return {
     id,
     ...frameworkDetails[id],
+    registry,
     packageName: '@southneuhof/loom-m3-' + id,
     componentPath: (name: string) => frameworkPath(id, '/components/' + name),
     installationPath: frameworkPath(id, '/installation/'),
