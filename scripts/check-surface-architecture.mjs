@@ -82,6 +82,8 @@ const removedNames = new Set([
   'TableRow',
   'TableCell',
   'CollectionProps',
+  'FileInputPublicProps',
+  'FileManagerProvider',
 ])
 const removedModulePattern = /(?:^|\/)(?:fields|validation)(?:\/|$)|(?:^|\/)actionResource(?:\.[^/]*)?$/
 const m3ComponentPropRules = new Map([
@@ -97,7 +99,11 @@ const loomComponentPropRules = new Map([
   ['Table', new Set(['fields'])],
   ['TreeTable', new Set(['fields'])],
   ['TableInput', new Set(['fields'])],
-  ['LookupInput', new Set(['fields'])],
+  ['LookupInput', new Set(['fields', 'transform', 'formDataSetter', 'formData', 'onSelectData', 'static'])],
+  ['BaseInput', new Set(['field'])],
+  ['ConfirmationDialog', new Set(['data'])],
+  ['RichTextInput', new Set(['contentType'])],
+  ['Toast', new Set(['defaultIcon'])],
   ['FileInput', new Set(['uploadPath', 'toModel', 'imageURLResolver'])],
   ['ImageInput', new Set(['uploadPath', 'toModel', 'imageURLResolver'])],
 ])
@@ -491,7 +497,7 @@ function analyzeTypeScript(source, file, lineOffset = 0) {
 }
 
 function isLoomComponentImport(importedPath, file) {
-  if (importedPath === '@southneuhof/loom') return true
+  if (importedPath === '@southneuhof/loom' || importedPath.startsWith('@southneuhof/loom/inputs/')) return true
   if (!importedPath.startsWith('.')) return false
   const sourcePath = resolve(workspaceRoot, file)
   const importedFile = resolve(dirname(sourcePath), importedPath)

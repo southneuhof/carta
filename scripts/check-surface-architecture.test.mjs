@@ -333,6 +333,28 @@ import { Form as Editor, DialogForm as Modal, Table as Grid } from '@southneuhof
   assert.match(diagnostics.join('\n'), /<Table>.*"fields"/)
 })
 
+test('rejects removed input and dialog props while keeping TableInput field paths', () => {
+  const source = `<script setup lang="ts">
+import BaseInput from './BaseInput.vue'
+import { ConfirmationDialog, TableInput, Toast } from '@southneuhof/loom'
+import { RichTextInput } from '@southneuhof/loom/inputs/rich-text'
+</script>
+<template>
+  <BaseInput field="name" />
+  <ConfirmationDialog :data="record" />
+  <TableInput field="rows" />
+  <Toast :default-icon="false" />
+  <RichTextInput content-type="delta" />
+</template>`
+  const diagnostics = analyzeSource(source, 'packages/loom/src/components/inputs/sample.vue')
+
+  assert.equal(diagnostics.length, 4)
+  assert.match(diagnostics.join('\n'), /<BaseInput>.*"field"/)
+  assert.match(diagnostics.join('\n'), /<ConfirmationDialog>.*"data"/)
+  assert.match(diagnostics.join('\n'), /<Toast>.*"defaultIcon"/)
+  assert.match(diagnostics.join('\n'), /<RichTextInput>.*"contentType"/)
+})
+
 test('uses import provenance when checking component props', () => {
   const localForm = `<script setup lang="ts">
 import { Form } from './local-form'

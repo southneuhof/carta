@@ -604,6 +604,8 @@ function buildLoomCatalog(root) {
   const composites = collectBarrelVueExports(resolve(root, 'packages/loom/src/components/composites/index.ts'))
   const direct = collectBarrelVueExports(resolve(root, 'packages/loom/src/index.ts'))
   const optInInputs = extractOptInInputs(root)
+  const fileManager = collectBarrelVueExports(resolve(root, 'packages/loom/src/file-manager/index.ts'))
+  const fileManagerOptions = collectTypeMembers(resolve(root, 'packages/loom/src/file-manager/contracts.ts'), 'FileManagerPluginOptions')
   const components = new Map([...views, ...core, ...base, ...composites, ...direct, ...optInInputs.flatMap((entry) => entry.components)]
     .map((item) => [item.name, item]))
   const highTraffic = ['ListView', 'DetailView', 'FormView', 'Form', 'DialogForm', 'TableInput', 'DateInput', 'DateRangeInput', 'SelectInput', 'DrawingCanvas']
@@ -747,6 +749,12 @@ function buildLoomCatalog(root) {
       renderTable(components),
       '',
     ]),
+    '## File manager (`@southneuhof/loom/file-manager`)',
+    '',
+    `Install \`FileManagerPlugin\` after \`FrameworkPlugin\` with ${formatList(fileManagerOptions)}. The picker lists folders through \`operations.list\` and converts a file to its canonical asset value through \`values.toModel\` when an input selects it.`,
+    '',
+    renderTable(fileManager),
+    '',
     '## App display renderers and formatters',
     '',
     displayLines.join('\n'),
