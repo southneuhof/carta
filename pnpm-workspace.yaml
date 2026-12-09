@@ -8,5 +8,5 @@ allowBuilds:
   unrs-resolver: true
   vue-demi: true
 minimumReleaseAgeExclude:
-  - '@southneuhof/loom-m3-core@0.1.0'
-  - '@southneuhof/loom-m3-vue@0.1.0'
+  - '@southneuhof/loom-m3-core@0.1.1'
+  - '@southneuhof/loom-m3-vue@0.1.1'
