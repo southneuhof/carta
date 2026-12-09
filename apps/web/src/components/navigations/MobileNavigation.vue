@@ -5,7 +5,7 @@ import { breakpointsTailwind, useBreakpoints } from '@vueuse/core'
 import { AnimatePresence, MotionConfig, motion, useReducedMotion, type $Transition } from 'motion-v'
 import { activeNavigationEntry, visibleNavigation } from '@/manifest'
 import { allowsPermission } from '@/framework/adapters/bundle'
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger, IconButton } from '@southneuhof/loom-m3-vue'
+import { Button, Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger, IconButton } from '@southneuhof/loom-m3-vue'
 import { Icon } from '@southneuhof/loom'
 import ProfileSegment from './layouts/ProfileSegment.vue'
 import Logo from '@/assets/corporate/common/Logo.vue'
@@ -81,16 +81,24 @@ watch(
                       </h3>
                       <template v-for="entry in module.routes" :key="entry.name">
                         <p v-if="'separator' in entry" class="px-3 pb-1 pt-3 text-xs text-on-surface-variant">{{ entry.name }}</p>
-                        <RouterLink
-                          v-else
-                          :to="entry.to"
-                          class="m3-state-layer flex min-h-12 items-center gap-3 rounded-xl px-3 py-2 text-sm outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
-                          :class="current?.entry.name === entry.name ? 'bg-primary-container font-medium text-on-primary-container' : 'text-on-surface'"
-                          :aria-current="current?.entry.name === entry.name ? (route.name === entry.name ? 'page' : 'location') : undefined"
-                          @click="open = false"
-                        >
-                          <span aria-hidden="true" class="inline-flex shrink-0"><Icon :name="entry.icon" /></span><span class="min-w-0 flex-1 truncate">{{ entry.title }}</span>
-                          <span v-if="current?.entry.name === entry.name" aria-hidden="true" class="inline-flex"><Icon name="check" size="sm" /></span>
+                        <RouterLink v-else v-slot="{ href, navigate }" :to="entry.to" custom>
+                          <Button
+                            :href="href"
+                            :variant="current?.entry.name === entry.name ? 'tonal' : 'text'"
+                            v-bind="{ 'aria-current': current?.entry.name === entry.name ? (route.name === entry.name ? 'page' : 'location') : undefined }"
+                            size="md"
+                            class="w-full justify-start"
+                            @click="
+                              (event) => {
+                                void navigate(event)
+                                open = false
+                              }
+                            "
+                          >
+                            <template #leading><Icon :name="entry.icon" /></template>
+                            <span class="min-w-0 flex-1 truncate text-left">{{ entry.title }}</span>
+                            <template v-if="current?.entry.name === entry.name" #trailing><Icon name="check" /></template>
+                          </Button>
                         </RouterLink>
                       </template>
                     </section>
