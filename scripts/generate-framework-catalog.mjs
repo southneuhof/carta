@@ -562,7 +562,7 @@ function buildLoomCatalog(root) {
   const composites = collectBarrelVueExports(resolve(root, 'packages/loom/src/components/composites/index.ts'))
   const direct = collectBarrelVueExports(resolve(root, 'packages/loom/src/index.ts'))
   const components = new Map([...views, ...core, ...base, ...composites, ...direct].map((item) => [item.name, item]))
-  const highTraffic = ['ListView', 'DetailView', 'Form', 'TableInput', 'DateInput', 'DateRangeInput', 'SelectInput', 'DrawingCanvas', 'MapView']
+  const highTraffic = ['ListView', 'DetailView', 'Form', 'TableInput', 'DateInput', 'DateRangeInput', 'SelectInput', 'DrawingCanvas']
   const contractLines = highTraffic.flatMap((name) => {
     const { file } = components.get(name)
     const { propDeclaration, typedProps, typedSlots } = extractVueComponent(file)
@@ -635,8 +635,6 @@ function buildLoomCatalog(root) {
     ['useRecord', 'packages/loom/src/components/core/useRecord.ts'],
     ['useLoader', 'packages/loom/src/query/loader.ts'],
     ['useNamespacedQuery', 'packages/loom/src/query/namespace.ts'],
-    ['downloadBlob', 'packages/loom/src/services/download.ts'],
-    ['parseFilenameFromContentDisposition', 'packages/loom/src/services/download.ts'],
   ]
   const factoryLines = ['| Export | Signature | Source |', '|---|---|---|']
   for (const [name, rel] of coreFactories) {
@@ -660,7 +658,7 @@ function buildLoomCatalog(root) {
     '',
     '## Base and composite components',
     '',
-    'Import `Icon` from `@southneuhof/loom`. Set `name` to a RemixIcon tag such as `filter`, `information`, `more-2`, `edit`, `delete-bin`, `eye`, `add`, `download`, or `arrow-right-up`. See [RemixIcon tags](src/components/base/remixicon-tags.ts).',
+    'Import `Icon` from `@southneuhof/loom`. Set `name` to a bare RemixIcon name such as `filter`, `information`, `more-2`, `edit`, `delete-bin`, `eye`, `add`, `download`, or `arrow-right-up`. `Icon` adds the `ri-` prefix and the `-line` or `-fill` suffix.',
     '',
     'Import `ViewTabs` from `@southneuhof/loom` for local view switches or routed navigation. Use Loom `StatusChip` for semantic display statuses.',
     '',
