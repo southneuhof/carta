@@ -596,6 +596,7 @@ function buildLoomCatalog(root) {
   const core = [
     { name: 'Table', file: resolve(root, 'packages/loom/src/components/core/Table.vue') },
     { name: 'TreeTable', file: resolve(root, 'packages/loom/src/components/core/TreeTable.vue') },
+    { name: 'TreeTableContent', file: resolve(root, 'packages/loom/src/components/core/TreeTableContent.vue') },
     { name: 'Detail', file: resolve(root, 'packages/loom/src/components/core/Detail.vue') },
     { name: 'Form', file: resolve(root, 'packages/loom/src/components/core/Form.vue') },
   ]
@@ -643,7 +644,8 @@ function buildLoomCatalog(root) {
     for (const item of items) {
       const info = extractVueComponent(item.file)
       const propsAndModels = [...info.models, ...info.props]
-      lines.push(`| \`${item.name}\` | ${formatList(propsAndModels)} | ${formatList(info.slots)} | \`${posixPath(root, item.file)}\` |`)
+      const slots = ['Table', 'TreeTable', 'TreeTableContent'].includes(item.name) ? info.slotNames : info.slots
+      lines.push(`| \`${item.name}\` | ${formatList(propsAndModels)} | ${formatList(slots)} | \`${posixPath(root, item.file)}\` |`)
     }
     return lines.join('\n')
   }
@@ -707,6 +709,10 @@ function buildLoomCatalog(root) {
     '## Views and core components',
     '',
     renderTable([...views, ...core]),
+    '',
+    'Set `footerRows` on Table, TreeTable, or TreeTableContent and `table.footerRows` on ListView. Each `TableFooterRow` has a key and a `cells` map keyed by data column, or one `fullWidth` cell. The table aligns cells with visible data columns and accounts for prefix and actions columns.',
+    '',
+    'For tree subtotals, set `subtreeFooterRows({ record, index, tree })` to return rows that follow the last visible descendant.',
     '',
     '## Material 3 UI controls',
     '',

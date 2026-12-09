@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { defineForm, defineResource, defineTable, Form, Table, useResourceRuntime } from '@southneuhof/loom'
 import { z } from 'zod/v4'
 
@@ -52,6 +52,7 @@ const alphaArchivedList = {
 const betaList = beta.list()
 const offlineList = offline.list()
 const localQuery = ref<Record<string, unknown>>({ page: 1, limit: 10 })
+const localFooter = computed(() => [{ key: 'page', cells: { name: { text: 'Halaman' }, owner: { text: Number(localQuery.value.page) } } }])
 const localLoad = () => ({ data: rows, meta: { total: 40, pageSize: 10, totalPage: 4 } })
 
 const draftSchema = z.object({ kind: z.string().optional(), reason: z.string().optional() })
@@ -83,7 +84,7 @@ const submitted = ref<z.output<typeof draftSchema>>()
     </section>
 
     <section id="fixture-local-query">
-      <Table v-bind="table" :load="localLoad" :query="localQuery" @update:query="localQuery = $event" />
+      <Table v-bind="table" :load="localLoad" :query="localQuery" :footer-rows="localFooter" @update:query="localQuery = $event" />
     </section>
 
     <section id="fixture-draft">

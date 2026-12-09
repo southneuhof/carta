@@ -79,6 +79,9 @@ const removedNames = new Set([
   'readFields',
   'resolveFields',
   'toCatalog',
+  'TableRow',
+  'TableCell',
+  'CollectionProps',
 ])
 const removedModulePattern = /(?:^|\/)(?:fields|validation)(?:\/|$)|(?:^|\/)actionResource(?:\.[^/]*)?$/
 const m3ComponentPropRules = new Map([
@@ -106,6 +109,13 @@ const forbiddenPaths = [
   'packages/loom/src/resources/actionResource.ts',
   'packages/loom/src/resources/runtime.ts',
   'packages/loom/src/resources/routeAccess.ts',
+  'packages/loom/src/components/core/Collection.vue',
+  'packages/loom/src/components/core/TableRow.vue',
+  'packages/loom/src/components/core/TableCell.vue',
+  'packages/loom/src/components/core/TreeSubtreeFooter.vue',
+  'packages/loom/src/components/core/tableComposition.ts',
+  'packages/loom/src/exports/inheritConfiguration.ts',
+  'packages/loom/src/exports/resolveExportFields.ts',
   'apps/web/src/framework/fields',
   'apps/web/src/configs/defaults.ts',
 ]

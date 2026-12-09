@@ -74,7 +74,7 @@ A present modelValue prop is different from an absent modelValue prop, even when
 | Read-only access and formatting | DisplayField definitions and Loom's display runtime |
 | Identity, access, and cache invalidation | The resource operation |
 | Page navigation and dialog lifecycle | The route and page wrapper |
-| Collection query state | The controlled parent, or Collection when uncontrolled |
+| Collection query state | The controlled parent, or the mounted `useCollection` reader when uncontrolled |
 | HTTP query encoding and response normalization | The app transport adapter |
 
 Form passes schema requiredness to the selected component. It does not choose a renderer, create choice data, rename component props, or convert a component model without an explicit field binding. Display accessors are synchronous and pure. Resources do not inspect fields or asset values.

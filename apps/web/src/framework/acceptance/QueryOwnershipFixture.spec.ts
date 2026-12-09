@@ -117,6 +117,8 @@ describe('query ownership acceptance fixture', () => {
     expect(Object.keys(view.query()).some((key) => key.startsWith('undefined'))).toBe(false)
     expect(view.query()['local.page']).toBeUndefined()
     expect(view.section('local-query').textContent).toContain('2 / 4')
+    const footer = view.section('local-query').querySelectorAll('tfoot td')
+    expect([...footer].map((cell) => cell.textContent)).toEqual(['Halaman', '2'])
     view.unmount()
   })
 
