@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Carta is a full-stack TypeScript framework and project template for building information systems with Hono, Vue, and PostgreSQL.">
+  <meta name="theme-color" content="#f5f8f6">
+  <link rel="canonical" href="https://carta.southneuhof.tech/">
+  <title>Carta · Build information systems in TypeScript</title>
+  <link rel="icon" href="./assets/carta-mark.png" type="image/png">
+  <link rel="stylesheet" href="./site.css">
+  <script type="module" src="./site.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="frame header-inner">
+      <a class="brand" href="./" aria-label="Carta home">
+        <img src="./assets/carta-mark.png" alt="" width="25" height="25">
+        Carta
+      </a>
+      <nav aria-label="Main">
+        <a href="#suite">The suite</a>
+        <a href="#start">Get started</a>
+        <a class="nav-source" href="https://github.com/southneuhof/carta">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="content">
+    <section class="frame intro" aria-labelledby="hero-title">
+      <div class="intro-copy">
+        <h1 id="hero-title">Build information systems in TypeScript.</h1>
+        <p class="lead">Carta is a full-stack framework and project template. Start with a Hono API, a Vue app, and the tools to manage users, roles, and records.</p>
+        <a class="button" href="#start">Create a project</a>
+      </div>
+      <figure class="system">
+        <div class="system-header">
+          <span class="system-title">Users</span>
+          <span class="system-note">Example module</span>
+        </div>
+        <div class="system-table">
+          <table>
+            <caption class="visually-hidden">Example data for the Users module</caption>
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Role</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="initials" aria-hidden="true">MT</span>Mina Tan</td>
+                <td>Administrator</td>
+              </tr>
+              <tr>
+                <td><span class="initials" aria-hidden="true">SR</span>Sam Rivera</td>
+                <td>Operator</td>
+              </tr>
+              <tr>
+                <td><span class="initials" aria-hidden="true">NP</span>Noor Patel</td>
+                <td>Viewer</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <dl class="system-stack">
+          <div><dt>API routes</dt><dd>Sprindle</dd></div>
+          <div><dt>Web views</dt><dd>Loom</dd></div>
+          <div><dt>UI components</dt><dd>Loom M3</dd></div>
+        </dl>
+        <figcaption>The starter includes a Users module with role assignments and permissions.</figcaption>
+      </figure>
+    </section>
+
+    <section class="suite" id="suite" aria-labelledby="suite-title">
+      <div class="frame suite-inner">
+        <div class="section-intro">
+          <h2 id="suite-title">The Carta suite</h2>
+          <p>Carta brings the API, frontend, and UI components into one project.</p>
+        </div>
+        <div class="suite-list">
+          <article class="suite-item">
+            <div><h3>Sprindle</h3><p class="suite-label">Backend framework</p></div>
+            <p>Define file-based Hono routes, data access, validation, and permissions.</p>
+            <a href="https://github.com/southneuhof/sprindle">Sprindle source</a>
+          </article>
+          <article class="suite-item">
+            <div><h3>Loom</h3><p class="suite-label">Frontend framework</p></div>
+            <p>Build Vue views for records, tables, and forms with shared resource contracts.</p>
+            <a href="https://github.com/southneuhof/loom">Loom source</a>
+          </article>
+          <article class="suite-item">
+            <div><h3>Loom M3</h3><p class="suite-label">Component library</p></div>
+            <p>Use Material 3 components for Vue, React, Astro, and the web.</p>
+            <a href="https://loom-m3.southneuhof.tech/">Loom M3 docs</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame getting-started" aria-labelledby="start" id="getting-started">
+      <div class="section-intro">
+        <h2 id="start">Create a Carta project</h2>
+        <p>Use Node.js 24 or later, pnpm, Git, and PostgreSQL.</p>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>Run the starter</h3>
+          <div class="command">
+            <pre><code id="create-command">npx --yes create-carta-app@latest my-app</code></pre>
+            <button type="button" hidden data-copy="create-command" aria-label="Copy starter command">Copy</button>
+          </div>
+          <span class="visually-hidden" role="status" id="copy-status"></span>
+          <p>The command clones the template and installs its dependencies.</p>
+        </li>
+        <li>
+          <h3>Set up the environment</h3>
+          <p>Enter <code>my-app</code> and run <code>pnpm setup:local</code>. Configure the environment files before you apply migrations or start development.</p>
+          <a href="https://github.com/southneuhof/carta#configure-the-environment">Continue in the setup guide</a>
+        </li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="frame footer-inner">
+      <a class="brand" href="./" aria-label="Carta home">
+        <img src="./assets/carta-mark.png" alt="" width="23" height="23" loading="lazy">
+        Carta
+      </a>
+      <a href="https://github.com/southneuhof/carta">Project repository</a>
+    </div>
+  </footer>
+</body>
+</html>
