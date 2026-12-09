@@ -188,6 +188,26 @@ makeResource({}, {})`
   assert.match(diagnostics.join('\n'), /one complete definition object/)
 })
 
+test('checks removed Loom names and paths without reserving them in other modules', () => {
+  const source = `import { defineSchema, defineResource, defineForm } from 'another-framework'
+import { validate } from './validation/local'
+import { parse } from 'another-framework/validation'
+defineSchema({})
+defineResource({}, {})
+defineForm({ fields: { name: { source: 'local' } } })
+import * as loom from '@southneuhof/loom'
+loom.defineSchema({})
+export { defineSchema as legacy } from '@southneuhof/loom'
+import { removed } from '@southneuhof/loom/validation/local'`
+  const file = 'apps/web/src/framework/example.ts'
+
+  assert.deepEqual(analyzeSource(source, file), [
+    'apps/web/src/framework/example.ts:10: import uses removed module path "@southneuhof/loom/validation/local"',
+    'apps/web/src/framework/example.ts:8: uses removed API "defineSchema"',
+    'apps/web/src/framework/example.ts:9: uses removed API "defineSchema"',
+  ])
+})
+
 test('requires resource page bindings to be called while allowing unrelated list methods', () => {
   const source = `import { defineResource as bind } from '@southneuhof/loom'
 const records = bind({}).bind(runtime)
@@ -353,6 +373,17 @@ import { RichTextInput } from '@southneuhof/loom/inputs/rich-text'
   assert.match(diagnostics.join('\n'), /<ConfirmationDialog>.*"data"/)
   assert.match(diagnostics.join('\n'), /<Toast>.*"defaultIcon"/)
   assert.match(diagnostics.join('\n'), /<RichTextInput>.*"contentType"/)
+})
+
+test('allows fields on inline TableInput', () => {
+  const source = `<script setup lang="ts">
+import { TableInput } from '@southneuhof/loom'
+</script>
+<template>
+  <TableInput mode="inline" :fields="fields" />
+</template>`
+
+  assert.deepEqual(analyzeSource(source, 'apps/web/src/InlineEditor.vue'), [])
 })
 
 test('uses import provenance when checking component props', () => {

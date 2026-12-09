@@ -9,6 +9,8 @@ const vueSfc = requireFromLoom('vue/compiler-sfc')
 const requireFromVueCompiler = createRequire(requireFromLoom.resolve('vue/compiler-sfc'))
 const vueDom = requireFromVueCompiler('@vue/compiler-dom')
 const workspaceRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const loomPackage = '@southneuhof/loom'
+const loomSource = join(workspaceRoot, 'packages/loom/src')
 
 const extensions = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.mts', '.cts'])
 const moduleSuffixConfigs = [
@@ -79,13 +81,10 @@ const removedNames = new Set([
   'readFields',
   'resolveFields',
   'toCatalog',
-  'TableRow',
-  'TableCell',
   'CollectionProps',
   'FileInputPublicProps',
   'FileManagerProvider',
 ])
-const removedModulePattern = /(?:^|\/)(?:fields|validation)(?:\/|$)|(?:^|\/)actionResource(?:\.[^/]*)?$/
 const m3ComponentPropRules = new Map([
   ['Card', new Set(['color'])],
   ['Button', new Set(['color', 'kind'])],
@@ -98,7 +97,6 @@ const loomComponentPropRules = new Map([
   ['DetailView', new Set(['fields', 'schema', 'data', 'formProps'])],
   ['Table', new Set(['fields'])],
   ['TreeTable', new Set(['fields'])],
-  ['TableInput', new Set(['fields'])],
   ['LookupInput', new Set(['fields', 'transform', 'formDataSetter', 'formData', 'onSelectData', 'static'])],
   ['BaseInput', new Set(['field'])],
   ['ConfirmationDialog', new Set(['data'])],
@@ -116,8 +114,6 @@ const forbiddenPaths = [
   'packages/loom/src/resources/runtime.ts',
   'packages/loom/src/resources/routeAccess.ts',
   'packages/loom/src/components/core/Collection.vue',
-  'packages/loom/src/components/core/TableRow.vue',
-  'packages/loom/src/components/core/TableCell.vue',
   'packages/loom/src/components/core/TreeSubtreeFooter.vue',
   'packages/loom/src/components/core/tableComposition.ts',
   'packages/loom/src/exports/inheritConfiguration.ts',
@@ -134,8 +130,30 @@ function lineAt(sourceFile, position, lineOffset) {
   return sourceFile.getLineAndCharacterOfPosition(position).line + lineOffset + 1
 }
 
-function modulePathIsRemoved(modulePath) {
-  return removedModulePattern.test(modulePath.replaceAll('\\', '/'))
+function workspaceModulePath(modulePath, file) {
+  const path = modulePath.replaceAll('\\', '/')
+  if (path === loomPackage) return loomSource
+  if (path.startsWith(`${loomPackage}/`)) return resolve(loomSource, path.slice(loomPackage.length + 1).replace(/^src\//, ''))
+  if (/^\.{1,2}(?:\/|$)/.test(path)) return resolve(workspaceRoot, dirname(file), path)
+  if (path.startsWith('@/') && file.startsWith('apps/web/')) return resolve(workspaceRoot, 'apps/web/src', path.slice(2))
+  return undefined
+}
+
+function isWithin(path, root) {
+  return path === root || path?.startsWith(`${root}${sep}`) === true
+}
+
+function isLoomModule(modulePath, file) {
+  return isWithin(workspaceModulePath(modulePath, file), loomSource)
+}
+
+function modulePathIsRemoved(modulePath, file) {
+  const path = workspaceModulePath(modulePath, file)
+  if (!path) return false
+  const withoutExtension = (value) => extensions.has(extname(value)) || value.endsWith('.vue')
+    ? value.slice(0, -extname(value).length)
+    : value
+  return forbiddenPaths.some((removed) => isWithin(withoutExtension(path), withoutExtension(join(workspaceRoot, removed))))
 }
 
 function isResourceModule(modulePath) {
@@ -163,18 +181,25 @@ function isExpectedNegativeImport(sourceFile, node, file) {
   return lines.slice(Math.max(0, startLine - 2), startLine).some((line) => /@ts-expect-error/.test(line))
 }
 
-function isRemovedApiReference(node) {
+function isRemovedApiReference(node, file, namespaceAliases) {
   const parent = node.parent
-  if (ts.isImportSpecifier(parent)) {
-    return parent.name === node || parent.propertyName === node
+  const isLoomSource = isWithin(resolve(workspaceRoot, file), loomSource)
+  if (ts.isImportSpecifier(parent) || ts.isExportSpecifier(parent)) {
+    if (ts.isExportSpecifier(parent) && parent.name === node && isLoomSource) return true
+    if ((parent.propertyName ?? parent.name) !== node) return false
+    const declaration = ts.isImportSpecifier(parent) ? parent.parent.parent.parent : parent.parent.parent
+    return declaration.moduleSpecifier && isLoomModule(moduleName(declaration.moduleSpecifier) ?? '', file)
   }
-  if (ts.isExportSpecifier(parent)) {
-    return parent.name === node || parent.propertyName === node
+  if (ts.isImportClause(parent) && parent.name === node) {
+    return isLoomModule(moduleName(parent.parent.moduleSpecifier) ?? '', file)
   }
-  if (ts.isImportClause(parent) && parent.name === node) return true
-  if (ts.isTypeReferenceNode(parent) && parent.typeName === node) return true
-  if (ts.isCallExpression(parent) && unwrapExpression(parent.expression) === node) return true
-  if (ts.isPropertyAccessExpression(parent) && parent.name === node) return true
+  if (ts.isPropertyAccessExpression(parent) && parent.name === node) {
+    return ts.isIdentifier(parent.expression) && namespaceAliases.has(parent.expression.text)
+  }
+  if (ts.isQualifiedName(parent) && parent.right === node) {
+    return ts.isIdentifier(parent.left) && namespaceAliases.has(parent.left.text)
+  }
+  if (!isLoomSource) return false
   if (ts.isFunctionDeclaration(parent) && parent.name === node) return true
   if (ts.isClassDeclaration(parent) && parent.name === node) return true
   if (ts.isInterfaceDeclaration(parent) && parent.name === node) return true
@@ -213,14 +238,15 @@ function analyzeTypeScript(source, file, lineOffset = 0) {
   const kind = file.endsWith('.tsx') || file.endsWith('.jsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS
   const sourceFile = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, kind)
   const isWebSource = file.replaceAll('\\', '/').startsWith('apps/web/src/')
-  const defineResourceAliases = new Set(['defineResource'])
-  const defineFormAliases = new Set(['defineForm'])
+  const defineResourceAliases = new Set()
+  const defineFormAliases = new Set()
   const namespaceAliases = new Set()
 
   for (const statement of sourceFile.statements) {
     if (ts.isImportDeclaration(statement)) {
       const path = moduleName(statement.moduleSpecifier)
-      if (path && modulePathIsRemoved(path)) diagnostics.push(diagnostic(file, lineAt(sourceFile, statement.getStart(sourceFile), lineOffset), `import uses removed module path "${path}"`))
+      if (path && modulePathIsRemoved(path, file)) diagnostics.push(diagnostic(file, lineAt(sourceFile, statement.getStart(sourceFile), lineOffset), `import uses removed module path "${path}"`))
+      if (!path || !isLoomModule(path, file)) continue
       const bindings = statement.importClause?.namedBindings
       if (bindings && ts.isNamedImports(bindings)) {
         for (const specifier of bindings.elements) {
@@ -233,7 +259,7 @@ function analyzeTypeScript(source, file, lineOffset = 0) {
     }
     if (ts.isExportDeclaration(statement)) {
       const path = statement.moduleSpecifier && moduleName(statement.moduleSpecifier)
-      if (path && modulePathIsRemoved(path)) diagnostics.push(diagnostic(file, lineAt(sourceFile, statement.getStart(sourceFile), lineOffset), `export uses removed module path "${path}"`))
+      if (path && modulePathIsRemoved(path, file)) diagnostics.push(diagnostic(file, lineAt(sourceFile, statement.getStart(sourceFile), lineOffset), `export uses removed module path "${path}"`))
     }
   }
 
@@ -473,7 +499,7 @@ function analyzeTypeScript(source, file, lineOffset = 0) {
         diagnostics.push(diagnostic(file, lineAt(sourceFile, node.getStart(sourceFile), lineOffset), 'import Loom components from "@southneuhof/loom"'))
       }
     }
-    if (ts.isIdentifier(node) && removedNames.has(node.text) && isRemovedApiReference(node) && !isExpectedNegativeImport(sourceFile, node, file)) {
+    if (ts.isIdentifier(node) && removedNames.has(node.text) && isRemovedApiReference(node, file, namespaceAliases) && !isExpectedNegativeImport(sourceFile, node, file)) {
       diagnostics.push(diagnostic(file, lineAt(sourceFile, node.getStart(sourceFile), lineOffset), `uses removed API "${node.text}"`))
     }
     if (ts.isCallExpression(node)) {
