@@ -5,7 +5,7 @@ and [slot bindings](../../../../docs/resource_system_overhaul/ARCHITECTURE.md#53
 Form owns labels, required state, errors, help, and grid span.
 
 For one form, use `input:<field-key>`. For reusable renderers, augment
-`FormRendererComponents` from `@southneuhof/loom/renderers/formContracts` with the
+`FormRendererComponents` from `@southneuhof/loom/renderers` with the
 component type and register the same key. Preserve its Vue model and forward
 field/accessibility bindings to the editable control.
 

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { LocationInput, PageHeader, type Coordinate } from '@southneuhof/loom'
+import { PageHeader, type Coordinate } from '@southneuhof/loom'
+import { LocationInput } from '@southneuhof/loom/inputs/location'
 import { locationOperations } from '@/framework/adapters/location'
 
 const location = ref<Coordinate | null | undefined>(null)

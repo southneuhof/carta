@@ -3,13 +3,13 @@ import { createPinia } from 'pinia'
 import { configureParser, parse } from '@southneuhof/utilities/parse'
 import { beginPageReadiness, FrameworkPlugin, markPageNavigationSettled, setPageReadinessError } from '@southneuhof/loom'
 import { FileManagerPlugin } from '@southneuhof/loom/file-manager'
+import { calendarPeriodRenderers } from '@southneuhof/loom/inputs/calendar-period'
 import { createFrameworkAdapters } from './framework/adapters/bundle'
 import { fileManagerOptions } from './framework/adapters/fileManager'
 import { appDisplayRenderers } from './framework/display/renderers'
 import { dictionary } from '@/configs/dictionary'
 import App from './App.vue'
 import router from './router'
-import '@vuepic/vue-datepicker/dist/main.css'
 import './assets/main.css'
 import 'vue-sonner/style.css'
 import 'remixicon/fonts/remixicon.css'
@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   app.use(createPinia())
   app.use(FrameworkPlugin, {
     adapters: createFrameworkAdapters(router),
-    renderers: { display: appDisplayRenderers },
+    renderers: { form: calendarPeriodRenderers, display: appDisplayRenderers },
     uiDefaults: { locale: 'en-US' },
   })
   app.use(FileManagerPlugin, fileManagerOptions)

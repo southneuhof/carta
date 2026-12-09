@@ -370,41 +370,73 @@ function extractVueComponent(filePath) {
   }
 }
 
+function asyncVueComponentFile(file, initializer) {
+  if (!initializer || !ts.isCallExpression(initializer) || !ts.isIdentifier(initializer.expression)
+    || initializer.expression.text !== 'defineAsyncComponent') return undefined
+  const loader = initializer.arguments[0]
+  if (!loader || !ts.isArrowFunction(loader) || !ts.isCallExpression(loader.body)
+    || loader.body.expression.kind !== ts.SyntaxKind.ImportKeyword) return undefined
+  const target = loader.body.arguments[0]
+  return target && ts.isStringLiteralLike(target) ? resolveTsFile(file, target.text) : undefined
+}
+
+function exportedVariables(sourceFile) {
+  return sourceFile.statements.flatMap((statement) =>
+    ts.isVariableStatement(statement) && statement.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword)
+      ? [...statement.declarationList.declarations]
+      : [],
+  )
+}
+
+function formRendererEntries(file, initializer, components) {
+  const map = initializer && ts.isSatisfiesExpression(initializer) ? initializer.expression : initializer
+  if (!map || !ts.isObjectLiteralExpression(map)) return []
+  return map.properties.flatMap((property) => {
+    if (!ts.isPropertyAssignment(property) && !ts.isShorthandPropertyAssignment(property)) return []
+    const key = propertyNameText(property.name)
+    const value = ts.isShorthandPropertyAssignment(property) ? property.name : property.initializer
+    const component = ts.isAsExpression(value) ? value.expression : value
+    const target = ts.isIdentifier(component) ? components.get(component.text) : asyncVueComponentFile(file, component)
+    return key && target ? [{ key, file: target }] : []
+  })
+}
+
 function extractBuiltInFormRenderers(root) {
-  const formPath = resolve(root, 'packages/loom/src/renderers/form.ts')
-  const sf = parseTs(formPath)
-  const staticImports = new Map()
-  for (const stmt of sf.statements) {
-    if (!ts.isImportDeclaration(stmt) || !ts.isStringLiteral(stmt.moduleSpecifier) || !stmt.importClause?.name) continue
-    const target = resolveTsFile(formPath, stmt.moduleSpecifier.text)
-    if (target) staticImports.set(stmt.importClause.name.text, target)
+  const file = resolve(root, 'packages/loom/src/renderers/form.ts')
+  const sourceFile = parseTs(file)
+  const components = new Map()
+  for (const statement of sourceFile.statements) {
+    if (!ts.isImportDeclaration(statement) || !ts.isStringLiteralLike(statement.moduleSpecifier) || !statement.importClause?.name) continue
+    const target = resolveTsFile(file, statement.moduleSpecifier.text)
+    if (target) components.set(statement.importClause.name.text, target)
   }
-  const rows = []
-  const visit = (node) => {
-    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.name.text === 'builtInFormRenderers' && node.initializer) {
-      const obj = ts.isSatisfiesExpression(node.initializer) ? node.initializer.expression : node.initializer
-      if (ts.isObjectLiteralExpression(obj)) {
-        for (const prop of obj.properties) {
-          if (!ts.isPropertyAssignment(prop)) continue
-          const key = propertyNameText(prop.name)
-          if (!key) continue
-          let target
-          const init = ts.isAsExpression(prop.initializer) ? prop.initializer.expression : prop.initializer
-          if (ts.isIdentifier(init)) target = staticImports.get(init.text)
-          else if (ts.isCallExpression(init) && init.arguments[0] && ts.isArrowFunction(init.arguments[0])) {
-            const body = init.arguments[0].body
-            if (ts.isCallExpression(body) && body.arguments[0] && ts.isStringLiteral(body.arguments[0])) {
-              target = resolveTsFile(formPath, body.arguments[0].text)
-            }
-          }
-          if (target) rows.push({ key, file: target })
-        }
-      }
+  const map = exportedVariables(sourceFile).find((variable) => propertyNameText(variable.name) === 'builtInFormRenderers')
+  return formRendererEntries(file, map?.initializer, components)
+}
+
+function extractOptInInputs(root) {
+  const directory = resolve(root, 'packages/loom')
+  const { name, exports } = JSON.parse(readFileSync(resolve(directory, 'package.json'), 'utf8'))
+  return Object.entries(exports).filter(([key]) => key.startsWith('./inputs/')).map(([key, entry]) => {
+    const file = resolve(directory, entry)
+    const variables = exportedVariables(parseTs(file))
+    const components = new Map()
+    for (const variable of variables) {
+      const name = propertyNameText(variable.name)
+      const target = asyncVueComponentFile(file, variable.initializer)
+      if (name && target?.endsWith('.vue')) components.set(name, target)
     }
-    ts.forEachChild(node, visit)
-  }
-  visit(sf)
-  return rows
+    const maps = variables.flatMap((variable) => {
+      const name = propertyNameText(variable.name)
+      const renderers = formRendererEntries(file, variable.initializer, components)
+      return name && renderers.length ? [{ name, keys: renderers.map(({ key }) => key) }] : []
+    })
+    return {
+      subpath: name + key.slice(1),
+      components: [...components].map(([name, file]) => ({ name, file })),
+      maps,
+    }
+  })
 }
 
 function extractAppDisplayRenderers(root) {
@@ -561,7 +593,9 @@ function buildLoomCatalog(root) {
   const base = collectBarrelVueExports(resolve(root, 'packages/loom/src/components/base/index.ts'))
   const composites = collectBarrelVueExports(resolve(root, 'packages/loom/src/components/composites/index.ts'))
   const direct = collectBarrelVueExports(resolve(root, 'packages/loom/src/index.ts'))
-  const components = new Map([...views, ...core, ...base, ...composites, ...direct].map((item) => [item.name, item]))
+  const optInInputs = extractOptInInputs(root)
+  const components = new Map([...views, ...core, ...base, ...composites, ...direct, ...optInInputs.flatMap((entry) => entry.components)]
+    .map((item) => [item.name, item]))
   const highTraffic = ['ListView', 'DetailView', 'Form', 'TableInput', 'DateInput', 'DateRangeInput', 'SelectInput', 'DrawingCanvas']
   const contractLines = highTraffic.flatMap((name) => {
     const { file } = components.get(name)
@@ -669,10 +703,22 @@ function buildLoomCatalog(root) {
     'See each declaration for constraints on combinations of props.',
     '',
     ...contractLines,
-    '## Form renderers (`defineForm`)',
+    '## Built-in form renderers (`defineForm`)',
     '',
     rendererLines.join('\n'),
     '',
+    '## Opt-in inputs',
+    '',
+    'Import components from their subpath. To use their renderer keys in `defineForm`, add the renderer map to `FrameworkPlugin` under `renderers.form`.',
+    '',
+    ...optInInputs.flatMap(({ subpath, components, maps }) => [
+      `### \`${subpath}\``,
+      '',
+      ...maps.map(({ name, keys }) => `Register \`${name}\` for ${formatList(keys)}.`),
+      '',
+      renderTable(components),
+      '',
+    ]),
     '## App display renderers and formatters',
     '',
     displayLines.join('\n'),

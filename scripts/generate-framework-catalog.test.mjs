@@ -27,6 +27,13 @@ test('framework catalogs stay synchronized with Loom and Sprindle source exports
   assert.ok(contracts)
   assert.match(contracts, /collection: CollectionSlotProps<TRecord, TQuery>/)
   assert.match(contracts, /teleport\?: DatepickerTeleportTarget/)
+  const builtInRenderers = loomEntry.content.split('## Built-in form renderers')[1]?.split('\n## ')[0]
+  assert.ok(builtInRenderers)
+  assert.doesNotMatch(builtInRenderers, /\| `canvas` \|/)
+  const mediaInputs = loomEntry.content.split('### `@southneuhof/loom/inputs/media`')[1]?.split('\n## ')[0]
+  assert.ok(mediaInputs)
+  assert.match(mediaInputs, /Register `mediaRenderers` for [^\n]*`canvas`/)
+  assert.match(mediaInputs, /^\| `DrawingCanvas` \|/m)
   assert.match(loomEntry.content, /`defineTable` and `defineDetail`[^\n]+top-level `labels`[^\n]+`sortable` and `read`[^\n]+`format` inside `cell`/)
   assert.match(loomEntry.content, /`apps\/web\/src\/manifest\/navigation\.ts` declares `kind`, `name`, `title`, `icon`, `description`, and `routes` for `VisibleNavigationModule`\. Append new modules after the existing entries\./)
   const resourceContracts = loomEntry.content.split('## Resource custom commands and exports')[1]?.split('\n## ')[0]

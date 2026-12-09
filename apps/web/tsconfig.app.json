@@ -36,12 +36,6 @@
       "@southneuhof/sprindle/*": [
         "./../../packages/sprindle/src/*"
       ],
-      "@southneuhof/loom": [
-        "./../../packages/loom/src/index.ts"
-      ],
-      "@southneuhof/loom/renderers/*": [
-        "./../../packages/loom/src/renderers/*"
-      ],
       "@southneuhof/utilities": [
         "./../../packages/utilities/src/index.ts"
       ],

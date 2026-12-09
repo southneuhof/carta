@@ -72,7 +72,7 @@ const arrayRenderer = defineComponent({
   },
 })
 
-declare module '@southneuhof/loom/renderers/displayContracts' {
+declare module '@southneuhof/loom/renderers' {
   interface DisplayRendererComponents {
     chip: typeof chipRenderer
     image: typeof imageRenderer
