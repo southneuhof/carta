@@ -139,7 +139,7 @@ function mountPage(resource: ReturnType<typeof createApi>, options: { operation?
               ref: (value: unknown) => {
                 formView = isFormViewHandle(value) ? value : undefined
               },
-              onSubmitted: (result, refreshError) => submissions.push({ result, refreshError }),
+              onSubmitted: ({ result, refreshError }) => submissions.push({ result, refreshError }),
               onError: (error) => errors.push(error),
             },
             options.slotSubmit

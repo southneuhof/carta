@@ -86,8 +86,8 @@ const m3ComponentPropRules = new Map([
   ['Button', new Set(['color', 'kind'])],
 ])
 const loomComponentPropRules = new Map([
-  ['Form', new Set(['form', 'formProps', 'run'])],
-  ['DialogForm', new Set(['form', 'formProps', 'run'])],
+  ['Form', new Set(['form', 'formProps', 'run', 'completeOnSubmit'])],
+  ['DialogForm', new Set(['form', 'formProps', 'run', 'completeOnSubmit'])],
   ['FormView', new Set(['schema', 'fields', 'submit', 'run', 'formProps', 'modelValue', 'load'])],
   ['ListView', new Set(['fields', 'columns', 'schema', 'load', 'data', 'query', 'formProps'])],
   ['DetailView', new Set(['fields', 'schema', 'data', 'formProps'])],

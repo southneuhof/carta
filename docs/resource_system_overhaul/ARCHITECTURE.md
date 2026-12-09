@@ -47,10 +47,10 @@ Definitions are plain, read-only configuration. Mounted components own state. Re
 
 ### 1.1 Required consumption
 
-Use flat props for Form and DialogForm; the compiled [Form and DialogForm fixture](../../packages/loom/src/components/composites/__type-tests__/flat-form-components.type-test.vue) checks that contract. Use nested primitive bags for views. A later Vue prop overrides a value from v-bind. Submit is a function prop, not an event listener. Only the effective function runs; the submitted event reports its result. A submit override replaces the bound submit operation, including its access and invalidation behavior; the replacement is a new operation owned by the caller.
+Use flat props for Form and DialogForm; the compiled [Form and DialogForm fixture](../../packages/loom/src/components/composites/__type-tests__/flat-form-components.type-test.vue) checks that contract. Use nested primitive bags for views. A later Vue prop overrides a value from v-bind. Submit is a function prop, not an event listener. Only the effective function runs; the submitted event reports the result, accepted values, and any refresh error. A submit override replaces the bound submit operation, including its access and invalidation behavior; the replacement is a new operation owned by the caller.
 
 ~~~vue
-<Form v-bind="draftForm" :initial-data="{ kind: 'biasa' }" @submitted="submitted = $event" />
+<Form v-bind="draftForm" :initial-data="{ kind: 'biasa' }" @submitted="submitted = $event.result" />
 <FormView v-bind="users.create()" title="Create User" />
 <ListView v-bind="users.list()" title="Users" />
 ~~~
@@ -391,9 +391,9 @@ without committing. `reset` restores and applies the baseline even before the
 popover opens. Query replacement hydrates the same session. Nested ordinary
 Forms keep independent sessions.
 
-ListView filters use a submit-free form whose parsed output represents part of the table query. Form validates the draft; ListView owns query updates. Every filter declares `queryKeys`, the table-query keys it may set or clear, and `toDraft`, a synchronous mapping from raw query values to form draft values. The mapper receives `Readonly<QueryValues>` because query values can contain URL strings, arrays, missing keys, and malformed values. Check and normalize only the values that the filter uses. Do not parse the full query again or treat raw URL state as `TQuery`.
+ListView filters use a submit-free form whose parsed output represents part of the table query. The shared form draft runtime validates the draft. ListView owns query updates. Every filter declares `queryKeys`, the table-query keys it may set or clear, and `toDraft`, a synchronous mapping from raw query values to form draft values. The mapper receives `Readonly<QueryValues>` because query values can contain URL strings, arrays, missing keys, and malformed values. Check and normalize only the values that the filter uses. Do not parse the full query again or treat raw URL state as `TQuery`.
 
-ListView merges filter defaults before the mapped draft, so an explicit `undefined` from `toDraft` clears a default. On a valid parse, it checks that every output key is in `queryKeys`, removes all owned keys from the authoritative query, merges defined parsed values, and sets `page` to `1`. An empty output clears owned keys on the first edit. Do not include `page` in `queryKeys`; ListView resets it. Search, sort, and limit keys can be owned only when they are declared. Unowned query values stay in place. A parent query replacement cancels pending validation and hydrates from the replacement without emitting a query update. Form keeps its reset behavior, and the reset draft uses the same validation and commit path.
+ListView merges filter defaults before the mapped draft, so an explicit `undefined` from `toDraft` clears a default. On a valid parse, it checks that every output key is in `queryKeys`, removes all owned keys from the authoritative query, merges defined parsed values, and sets `page` to `1`. An empty output clears owned keys on the first edit. Do not include `page` in `queryKeys`; ListView resets it. Search, sort, and limit keys can be owned only when they are declared. Unowned query values stay in place. A parent query replacement cancels pending validation and hydrates from the replacement without emitting a query update. The reset draft uses the same validation and commit path.
 
 Use an explicit reverse mapping when the draft and query use different names:
 

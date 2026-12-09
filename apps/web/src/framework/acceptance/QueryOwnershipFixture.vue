@@ -87,7 +87,7 @@ const submitted = ref<z.output<typeof draftSchema>>()
     </section>
 
     <section id="fixture-draft">
-      <Form v-bind="draftForm" :initial-data="{ kind: 'biasa' }" @submitted="submitted = $event" />
+      <Form v-bind="draftForm" :initial-data="{ kind: 'biasa' }" @submitted="submitted = $event.result" />
     </section>
   </div>
 </template>

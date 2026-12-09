@@ -294,6 +294,7 @@ function extractVueComponent(filePath) {
   const models = []
   const events = new Set()
   const typedProps = []
+  const typedEvents = []
   const typedSlots = new Map()
   const slotBindings = new Map()
   let propDeclaration
@@ -315,6 +316,14 @@ function extractVueComponent(filePath) {
         if (type) typedProps.push(`${model}: ${typeText(type)}`)
       }
       if (callee === 'defineEmits' && type) {
+        for (const member of membersOfType(type, sf)) {
+          if (!ts.isCallSignatureDeclaration(member)) continue
+          const [event, ...payload] = member.parameters
+          if (!event?.type || !ts.isLiteralTypeNode(event.type) || !ts.isStringLiteral(event.type.literal)) continue
+          const name = event.type.literal.text
+          events.add(name)
+          typedEvents.push(`${name}(${payload.map((parameter) => parameter.getText(sf)).join(', ')})`)
+        }
         for (const name of propNames(membersOfType(type, sf))) events.add(name)
       }
       if (callee === 'defineSlots' && type) {
@@ -364,7 +373,7 @@ function extractVueComponent(filePath) {
   }
   return {
     models: [...new Set(models)], props: uniqueProps, slots: [...new Set(slots.map((slot) => slot.name))],
-    events: [...events], slotNames: [...slotContracts.keys()],
+    events: [...events], typedEvents, slotNames: [...slotContracts.keys()],
     propDeclaration, typedProps: [...new Set(typedProps)],
     typedSlots: [...slotContracts].map(([name, shape]) => shape ? `${name}: ${shape}` : name),
   }
@@ -596,10 +605,10 @@ function buildLoomCatalog(root) {
   const optInInputs = extractOptInInputs(root)
   const components = new Map([...views, ...core, ...base, ...composites, ...direct, ...optInInputs.flatMap((entry) => entry.components)]
     .map((item) => [item.name, item]))
-  const highTraffic = ['ListView', 'DetailView', 'FormView', 'Form', 'TableInput', 'DateInput', 'DateRangeInput', 'SelectInput', 'DrawingCanvas']
+  const highTraffic = ['ListView', 'DetailView', 'FormView', 'Form', 'DialogForm', 'TableInput', 'DateInput', 'DateRangeInput', 'SelectInput', 'DrawingCanvas']
   const contractLines = highTraffic.flatMap((name) => {
     const { file } = components.get(name)
-    const { propDeclaration, typedProps, typedSlots } = extractVueComponent(file)
+    const { propDeclaration, typedProps, typedSlots, typedEvents } = extractVueComponent(file)
     const source = posixPath(root, file).replace(/^packages\/loom\//, '')
     const declaration = propDeclaration && !propDeclaration.startsWith('{') ? ` (${formatList([propDeclaration])})` : ''
     return [
@@ -607,6 +616,7 @@ function buildLoomCatalog(root) {
       '',
       `- Props${declaration} ${formatList(typedProps)}`,
       `- Slots ${formatList(typedSlots, 'None')}`,
+      ...(typedEvents.length ? [`- Events ${formatList(typedEvents)}`] : []),
       '',
     ]
   })
