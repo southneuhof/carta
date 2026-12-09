@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
-import { DetailView, ViewTabs, type RoutedTabItem } from '@southneuhof/loom'
+import { DetailView, ViewTabs, type RoutedTabItem, useResourceRuntime } from '@southneuhof/loom'
 import AppRouterView from '@/components/routing/AppRouterView.vue'
-import { users } from '../users.resource'
+import { users as resource } from '../users.resource'
+
+const users = resource.bind(useResourceRuntime())
 
 const route = useRoute('settings-users-detail')
 const userId = route.params.userId

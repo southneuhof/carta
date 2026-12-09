@@ -596,7 +596,7 @@ function buildLoomCatalog(root) {
   const optInInputs = extractOptInInputs(root)
   const components = new Map([...views, ...core, ...base, ...composites, ...direct, ...optInInputs.flatMap((entry) => entry.components)]
     .map((item) => [item.name, item]))
-  const highTraffic = ['ListView', 'DetailView', 'Form', 'TableInput', 'DateInput', 'DateRangeInput', 'SelectInput', 'DrawingCanvas']
+  const highTraffic = ['ListView', 'DetailView', 'FormView', 'Form', 'TableInput', 'DateInput', 'DateRangeInput', 'SelectInput', 'DrawingCanvas']
   const contractLines = highTraffic.flatMap((name) => {
     const { file } = components.get(name)
     const { propDeclaration, typedProps, typedSlots } = extractVueComponent(file)
@@ -613,7 +613,15 @@ function buildLoomCatalog(root) {
   const formRenderers = extractBuiltInFormRenderers(root)
   const displayRenderers = extractAppDisplayRenderers(root)
   const formatters = extractDefaultFormatters(root)
-  const resourceApi = extractTsFunctionExports(resolve(root, 'packages/loom/src/resources/defineResource.ts'))
+  const publicResourceNames = new Set(parseTs(resolve(root, 'packages/loom/src/resources/index.ts')).statements
+    .filter((statement) => ts.isExportDeclaration(statement) && !statement.isTypeOnly && statement.exportClause && ts.isNamedExports(statement.exportClause))
+    .flatMap((statement) => statement.exportClause.elements.map((specifier) => specifier.name.text)))
+  const resourceApi = [
+    'resources/defineResource.ts',
+    'resources/access.ts',
+    'adapters/resourceRuntime.ts',
+  ].flatMap((source) => extractTsFunctionExports(resolve(root, 'packages/loom/src', source)))
+    .filter((signature) => publicResourceNames.has(signature.split('(')[0]))
   const honoHelpers = [
     ...extractTsFunctionExports(resolve(root, 'apps/web/src/framework/hono/actions.ts')),
     ...extractTsFunctionExports(resolve(root, 'apps/web/src/framework/hono/response.ts')),
@@ -644,6 +652,7 @@ function buildLoomCatalog(root) {
   }
 
   const resourceDeclProps = collectTypeMembers(resolve(root, 'packages/loom/src/resources/operations.ts'), 'ResourceDefinitionInput')
+  const updateDeclProps = collectTypeMembers(resolve(root, 'packages/loom/src/resources/operations.ts'), 'ResourceUpdateDeclaration')
   const createDeclProps = collectTypeMembers(resolve(root, 'packages/loom/src/resources/operations.ts'), 'ResourceCreateDeclaration')
   const customCmdProps = collectTypeMembers(resolve(root, 'packages/loom/src/resources/operations.ts'), 'ResourceCustomCommand')
 
@@ -654,6 +663,8 @@ function buildLoomCatalog(root) {
   const download = resolveMembers(exports, 'ExportDownloadOption').map((member) => typeText(member))
   const downloadList = resolveMembers(exports, 'ListExportConfiguration').find((member) => propertyNameText(member.name) === 'downloads')
   const resourceContracts = [
+    '- Create one runtime with `createResourceRuntime({ adapters, queryClient })` and pass it to `FrameworkPlugin`. In setup, call `definition.bind(useResourceRuntime())` and keep that binding for the page callbacks.',
+    '- Pass the route definitions to `createResourceRouteAccess(resources)` before navigation. Each definition supplies its own `routeAccess` metadata.',
     '- In `defineResource`, declare writes as command objects (`{ permission, run }`) and read-only loaders as functions in `actions`.',
     `- Command options ${formatList(customCmdProps)}. Use the bound command at \`resource.actions.name\`.`,
     `- Bound command members ${formatList(handles)}. Call \`withContext({ ${context.join(', ')} })\` for record access checks. Pass the same operation arguments to \`can(...args)\` and \`run(...args)\`. \`run\` checks access and invalidates queries after success.`,
@@ -674,7 +685,8 @@ function buildLoomCatalog(root) {
   for (const [name, rel] of coreFactories) {
     const abs = resolve(root, rel)
     if (!existsSync(abs)) continue
-    factoryLines.push(`| \`${name}\` | \`${extractTsSignature(abs, name)}\` | \`${rel}\` |`)
+    const signature = name === 'defineResource' ? resourceApi.find((entry) => entry.startsWith('defineResource(')) : extractTsSignature(abs, name)
+    factoryLines.push(`| \`${name}\` | \`${signature}\` | \`${rel}\` |`)
   }
 
   return [
@@ -742,6 +754,7 @@ function buildLoomCatalog(root) {
     `- \`@southneuhof/loom\` resource API: ${formatList(resourceApi)}`,
     `  - \`defineResource\` keys: ${formatList(resourceDeclProps)}`,
     `  - \`create\` / \`update\` / \`delete\` write options include: ${formatList(createDeclProps.filter((k) => ['permission', 'route', 'visible', 'invalidates', 'successMessage', 'backTo', 'defaultTo'].includes(k)))}`,
+    `  - \`update\` options: ${formatList(updateDeclProps)}. Load a record by ID, then use \`toDraft\` when the form input shape differs.`,
     `- \`@/framework/hono\`: ${formatList(honoHelpers)}`,
     '- `defineResource.delete.run` receives a record. `createHonoResourceActions(...).delete` takes an ID. Use `run: (record) => api.delete(record.id)`.',
     `- \`@/framework/schema\`: ${formatList(schemaHelpers)}`,

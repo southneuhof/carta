@@ -9,17 +9,18 @@ import config from './config'
 import { Button } from '@southneuhof/loom-m3-vue'
 import { errorMessage as getErrorMessage } from './framework/adapters/data/normalize'
 import { identityError, identityStatus } from './framework/identity'
-import { Icon, LoadingState, setPageReadinessError } from '@southneuhof/loom'
+import { Icon, LoadingState, usePageReadiness } from '@southneuhof/loom'
 
 const error = ref<Error | null>(null)
 const identityFailed = computed(() => identityStatus.value === 'failed')
 const displayedError = computed(() => getErrorMessage(error.value ?? identityError.value, 'Please reload the page and try again.'))
 const router = useRouter()
+const readiness = usePageReadiness()
 
 watch(
   identityFailed,
   (failed) => {
-    if (failed) setPageReadinessError()
+    if (failed) readiness?.fail()
   },
   { immediate: true }
 )
@@ -39,7 +40,7 @@ function reloadPage() {
 onErrorCaptured((err, instance, info) => {
   console.error('App error:', err, instance, info)
   error.value = err
-  setPageReadinessError(err)
+  readiness?.fail(err)
   return false
 })
 

@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { ListView } from '@southneuhof/loom'
-import { roles } from './roles.resource'
+import { ListView, useResourceRuntime } from '@southneuhof/loom'
+import { roles as resource } from './roles.resource'
+
+const roles = resource.bind(useResourceRuntime())
 </script>
 
 <template>

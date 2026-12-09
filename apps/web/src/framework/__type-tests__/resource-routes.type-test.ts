@@ -1,3 +1,4 @@
+import { createResourceRuntime } from '@southneuhof/loom'
 import { defineDetail, defineForm, defineResource, defineTable } from '@southneuhof/loom'
 import type { RecordLoadContext } from '@southneuhof/loom'
 import { z } from 'zod/v4'
@@ -34,18 +35,18 @@ const resource = defineResource({
   update: {
     permission: 'update-users',
     route: { name: 'settings-users-edit', params: (id) => ({ userId: id }) },
+    load: async ({ id }) => ({ id: String(id), name: 'One' }),
     form: ({ id }) => ({
       ...updateForm,
-      load: async () => ({ name: 'One' }),
       submit: async (input: (typeof updateSchema)['_output']) => ({ id, name: input.name ?? 'One' }),
     }),
   },
-})
+}).bind(createResourceRuntime())
 
 resource.list().table.load({ query: {}, searchParameters: {} })
 resource.create().form.submit({ name: 'One' })
 resource.detail({ id: '1' }).detail.load({ searchParameters: {} })
-resource.update({ id: '1' }).form.submit({ name: 'Updated' })
+resource.update({ id: '1' }).form.resolve({ id: '1', name: 'One' }).submit({ name: 'Updated' })
 
 const invalidRoute = {
   permission: 'view-users',

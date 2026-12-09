@@ -1,4 +1,4 @@
-import { defaultDataAdapter, type CollectionResult, type DataAdapter, type RecordResult, type SchemaIssue, type SubmitError } from '@southneuhof/loom'
+import { defaultDataAdapter, WriteRefreshError, type CollectionResult, type DataAdapter, type RecordResult, type SchemaIssue, type SubmitError } from '@southneuhof/loom'
 import { z } from 'zod/v4'
 
 /**
@@ -63,6 +63,7 @@ const routeIssues = z.array(z.object({ field: z.string().optional(), message: z.
 
 export function normalizeError(error: unknown): SubmitError {
   const normalized = defaultDataAdapter.normalizeError(error)
+  if (normalized instanceof WriteRefreshError) return normalized
   const routeErrors = isRecord(error) ? routeIssues.safeParse(error.issues).data : undefined
   const issues = normalized.issues ?? routeErrors?.map(({ field, message }) => ({ path: field?.split('.') ?? [], message })) ?? (isRecord(error) ? collectIssues(error.errors) : undefined)
   const message = isRecord(error) && typeof error.message !== 'string' ? (routeErrors?.[0]?.message ?? normalized.message) : normalized.message

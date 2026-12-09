@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { defineForm, defineResource, defineTable, Form, Table } from '@southneuhof/loom'
+import { defineForm, defineResource, defineTable, Form, Table, useResourceRuntime } from '@southneuhof/loom'
 import { z } from 'zod/v4'
 
 type Row = {
@@ -25,23 +25,24 @@ const table = defineTable({
   },
 })
 
+const runtime = useResourceRuntime()
 const alpha = defineResource({
   key: 'alpha',
   identity: (record: Row) => record.id,
   list: { permission: null, table: { ...table, load: async () => ({ data: rows, meta: { total: 40, pageSize: 10, totalPage: 4 } }) } },
-})
+}).bind(runtime)
 
 const beta = defineResource({
   key: 'beta',
   identity: (record: Row) => record.id,
   list: { permission: null, table: { ...table, load: async () => ({ data: rows, meta: { total: 40, pageSize: 10, totalPage: 4 } }) } },
-})
+}).bind(runtime)
 
 const offline = defineResource({
   key: 'offline',
   identity: (record: Row) => record.id,
   list: { permission: null, table: { ...table, load: () => ({ data: rows, meta: { total: 40, pageSize: 10, totalPage: 4 } }) } },
-})
+}).bind(runtime)
 
 const alphaList = alpha.list()
 const alphaArchivedList = {

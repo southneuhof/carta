@@ -1,12 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { DetailView } from '@southneuhof/loom'
+import { DetailView, useResourceRuntime } from '@southneuhof/loom'
 import AppRouterView from '@/components/routing/AppRouterView.vue'
 import PermissionList from './detail/permissions/index.route.vue'
 import { resourceCan } from '@/framework/access'
-import { rolePermissions } from './detail/permissions/role-permissions.resource'
-import { roles } from '../roles.resource'
+import { rolePermissions as permissionsDefinition } from './detail/permissions/role-permissions.resource'
+import { roles as rolesDefinition } from '../roles.resource'
+
+const runtime = useResourceRuntime()
+const roles = rolesDefinition.bind(runtime)
+const rolePermissions = permissionsDefinition.bind(runtime)
 
 const route = useRoute('settings-roles-detail')
 const roleId = route.params.roleId

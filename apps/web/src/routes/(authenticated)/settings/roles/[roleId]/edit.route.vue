@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { FormView } from '@southneuhof/loom'
-import { roles } from '../roles.resource'
+import { FormView, useResourceRuntime } from '@southneuhof/loom'
+import { roles as resource } from '../roles.resource'
+
+const roles = resource.bind(useResourceRuntime())
 
 // Not listed in the parent tab array, so it is reachable from the update
 // control and by URL, but is never a tab.

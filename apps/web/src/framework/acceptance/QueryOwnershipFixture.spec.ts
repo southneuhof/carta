@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createApp, defineComponent, h, nextTick } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { FrameworkPlugin, createFrameworkQueryClient, resetResourceRuntimeForTests } from '@southneuhof/loom'
+import { FrameworkPlugin, createFrameworkQueryClient } from '@southneuhof/loom'
 import Fixture from './QueryOwnershipFixture.vue'
 import { createRouteQueryAdapter } from '../adapters/query/routeQuery'
 
@@ -50,7 +50,6 @@ async function mountFixture() {
     unmount: () => {
       app.unmount()
       host.remove()
-      resetResourceRuntimeForTests()
     },
   }
 }

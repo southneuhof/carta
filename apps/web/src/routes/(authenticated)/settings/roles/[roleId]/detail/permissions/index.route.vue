@@ -3,11 +3,13 @@
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { toast } from 'vue-sonner'
-import { ListView } from '@southneuhof/loom'
+import { ListView, useResourceRuntime } from '@southneuhof/loom'
 import { Switch } from '@southneuhof/loom-m3-vue'
 import { errorMessage } from '@/framework/adapters/data/normalize'
 import type { RolePermission } from './role-permissions.schema'
-import { rolePermissions } from './role-permissions.resource'
+import { rolePermissions as resource } from './role-permissions.resource'
+
+const rolePermissions = resource.bind(useResourceRuntime())
 
 const route = useRoute('settings-roles-detail-permissions')
 const roleId = computed(() => String(route.params.roleId))

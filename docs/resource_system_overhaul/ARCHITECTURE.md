@@ -35,7 +35,7 @@ These bindings use the callable `list()` and `create()` operations and the ident
 | 1. Select behavior | Use the approved design and plan. State which operations, routes, and page behavior the module needs. | The route owns dialogs, navigation, notices, and workflow state. For nonstandard composition, see the compiled [direct Form and Table fixture](../../apps/web/src/framework/acceptance/QueryOwnershipFixture.vue). |
 | 2. Define schemas and transport | Use the API module's schema values for backend create, update, and record values. Put Collection query values and web form conversion in the web module. Put app calls in its action file. | Keep input, parsed output, returned record, and query values distinct. A typed list operation needs a query schema. A route without list calls the Hono factory without options. |
 | 3. Define surfaces | Use defineForm for an editor, defineTable for a collection, and defineDetail for a record display. Use only the surfaces the page needs. | Every form entry names a renderer. Tables and details use record keys; forms use input keys or explicit field bindings. The users module is the compiled example. |
-| 4. Bind operations | Use one defineResource object for supported standard operations. Call `list()` and `create()` to bind their page bags. Bind detail, update, and delete to a resource identity. | An update form maps the loaded record to its input draft. An update-only resource does not need a visible detail operation. |
+| 4. Bind operations | Use one defineResource object for supported standard operations. Bind the definition to the app runtime. Call `list()` and `create()` to bind their page bags. Bind detail, update, and delete to a resource identity. | An update form maps the loaded record to its input draft. An update-only resource does not need a visible detail operation. |
 | 5. Compose the route | Pass the resource bag to ListView, DetailView, or FormView. Let the route own page-specific workflow. | The [users list](../../apps/web/src/routes/%28authenticated%29/settings/users/index.route.vue), [create](../../apps/web/src/routes/%28authenticated%29/settings/users/create.route.vue), [detail](../../apps/web/src/routes/%28authenticated%29/settings/users/%5BuserId%5D/detail.route.vue), and [edit](../../apps/web/src/routes/%28authenticated%29/settings/users/%5BuserId%5D/edit.route.vue) routes show the current page bindings. |
 | 6. Check the module | Run ordinary app lint and type checks plus focused behavior tests for changed owners. Review field and relation wiring in source. | Use [web verification](../../.agents/skills/web-ui-surfaces/references/verification.md) and the [Loom examples](../../packages/loom/README.md#executable-examples). |
 
@@ -260,11 +260,11 @@ Forward the current Form props, events, slots, and exposed methods. Class and st
 
 ### 6.1 Declaration and result
 
-Use one declaration object. Put schemas and surfaces on the operation that owns them. Call `list()` and `create()` to bind those page bags with optional runtime inputs. Detail and update factories bind an identity. Delete returns a bound command handle. Custom commands live under actions.
+Use one declaration object. Put schemas and surfaces on the operation that owns them. In Vue setup, call `definition.bind(useResourceRuntime())`. The returned resource captures the app's adapters and query client. Call `list()` and `create()` to bind those page bags with optional runtime inputs. Detail and update factories bind an identity. Delete returns a bound command handle. Custom commands live under actions.
 
 Context configures presentation. Put values that change returned data in `searchParameters`, `query`, or the bound `id`. Static definitions do not need an empty context object. A context-dependent definition requires the matching typed context at binding.
 
-A standard operation declares a permission string or null. Null removes the permission-code requirement; it does not remove resource access or row-policy checks. A custom command can use a string, a list of permission strings, null, or a permission callback. At route entry, Loom stores the resource key, the actual operation name, and a copied set of static permission codes. It checks every code with that operation. An empty set calls the access adapter with null.
+A standard operation declares a permission string or null. Null removes the permission-code requirement; it does not remove resource access or row-policy checks. A custom command can use a string, a list of permission strings, null, or a permission callback. Each definition exposes its own `routeAccess` requirements. The app supplies its definitions to `createResourceRouteAccess(resources)`. The policy checks each permission with its operation name and passes null for uncoded permissions.
 
 A routed custom command with a static permission uses that permission for route entry. If its execution permission is a callback, declare a static `routePermission` string, nonempty list, or null. This value controls route entry only. Loom does not call the execution callback or invent its arguments at entry. `routePermission` is not valid for a static or unrouted command. At execution, `can` and `run` still use their current arguments and row policy. The API remains the final authorization boundary.
 
@@ -276,13 +276,13 @@ Resource `exports.list` and `exports.detail` configure browser document output. 
 
 The binder owns operation compatibility, access checks, bound identity, cache namespaces, write invalidation, and sibling navigation targets. It does not inspect schema fields, labels, renderers, or asset values.
 
-Each bound loader carries private framework identity in a weak association. Readers and option sources use the bound resource and request parameters without a public registry or repeated owner props. The loader keeps its access check and effective request scope when extracted from its page bag. An explicit conflicting resource owner fails. Explicit `namespace` remains a view or query-instance override.
+Each bound loader carries its source metadata on a symbol property. Readers and option sources use the bound resource and request parameters without a public registry or repeated owner props. The loader keeps its access check and effective request scope when extracted from its page bag. An explicit conflicting resource owner fails. Explicit `namespace` remains a view or query-instance override.
 
 The resource `actions` map also accepts callable collection reads. The resource key supplies their owner, and each action key supplies its operation name. Their function types supply query and record types. They use the existing `CollectionResult` contract for both complete and paginated reads. No action-kind field or repeated schema is required. A callable read does not inherit a management page's permission. The API remains responsible for authorization. Command objects keep their declared permission and guarded write behavior.
 
 The Roles resource declares `actions: { list: rolesActions.list }`. The Users role selector passes `roles.actions.list` directly to its input. It does not extract the Roles page table to load options. Both reads remain under the Roles resource owner for invalidation.
 
-A resource with only callable collection reads can omit identity and page declarations. It exposes its key, callable actions, and the existing resource invalidation operation. Record operations and guarded commands retain their identity requirements. Do not register the same function under conflicting resource or operation names.
+A resource with only callable collection reads can omit identity and page declarations. It exposes its key and callable actions. Bind it to a runtime to invalidate its queries. Record operations and guarded commands retain their identity requirements. A loader with existing source metadata has one resource and operation owner.
 
 Copy identity and record context before a factory or closure captures them. Check that the record identity matches the bound identity. Use that snapshot for loads, mutations, permission checks, and cache keys. A new row context needs a new binding; mutating an old record does not retarget it.
 
@@ -426,7 +426,7 @@ Option inputs own their data or loader. Declare `load`, `searchParameters`, `pic
 
 A custom input that owns a custom data set uses `useLoader`. LookupInput also uses this runtime for its collection reads. The installed query client owns shared reads, lifecycle cancellation, retries, and one terminal failure notification for the active read. `enabled` controls whether the loader runs; interaction `disabled` remains separate. LookupInput keeps selected-record hydration separate. This read feedback does not cover location or file-manager loaders.
 
-Resource-owned option and lookup keys include the operation, explicit namespace, and effective request parameters. Query values override matching search parameters. Different pages and page sizes have separate cache entries. An explicit namespace separates otherwise matching reads. Resource invalidation refreshes these reads through the existing options cache hierarchy.
+Resource-owned option and lookup keys include the operation, explicit namespace, query values, and search parameters. The cache key stores query values and search parameters separately. Query values override matching search parameters at dispatch. Different pages and page sizes have separate cache entries. An explicit namespace separates otherwise matching reads. Resource invalidation refreshes these reads through the existing options cache hierarchy.
 
 Cache identity omits top-level null, undefined, and empty string filters, as the app transport does. It preserves false, zero, arrays, and nested values. Clearing a filter therefore uses the same cache entry as an absent filter. This does not change option pagination contracts.
 
@@ -452,7 +452,7 @@ The same Hono adapter exposes named direct GET collection endpoints from the typ
 | Resource binding | [resource binder](../../packages/loom/src/resources/bindResource.ts), [resource types](../../packages/loom/src/resources/operations.ts) | [users module](../../apps/web/src/routes/%28authenticated%29/settings/users/users.resource.ts) |
 | ListView delete outcomes | [ListView](../../packages/loom/src/components/views/ListView.vue) and [view contracts](../../packages/loom/src/contracts/views.ts) | [mounted delete outcome tests](../../packages/loom/src/components/views/__tests__/views.spec.ts) |
 | Query and transport | [Hono actions](../../apps/web/src/framework/hono/actions.ts) and the app query schema | [users actions](../../apps/web/src/routes/%28authenticated%29/settings/users/users.actions.ts) |
-| Resource route entry | [Loom route registry](../../packages/loom/src/resources/routeAccess.ts) and [the app route guard](../../apps/web/src/router/guards.ts) | [route requirement tests](../../packages/loom/src/resources/__tests__/boundResource.spec.ts) and [guard tests](../../apps/web/src/router/__tests__/guards.spec.ts) |
+| Resource route entry | [Loom route access](../../packages/loom/src/resources/access.ts) and [the app route guard](../../apps/web/src/router/guards.ts) | [route requirement tests](../../packages/loom/src/resources/__tests__/boundResource.spec.ts) and [guard tests](../../apps/web/src/router/__tests__/guards.spec.ts) |
 
 Extend the existing input or display registry for a new component. Keep form and display contracts separate. Put domain value transforms in a schema or explicit loader. Add shared mechanics only when more than one real owner uses them.
 
@@ -511,10 +511,11 @@ These sources explain language and framework behavior. The contracts above defin
 
 ## Approved editor extensions
 
-An update may declare an operation-level load and a form factory. Loom loads,
-checks identity and access, and calls the factory with the copied original record
-and context. FormView pins that original per editor and exposes record separately
-from draft. Primitive Form has no separate original-record prop.
+An update declares an operation-level load and a form factory. Loom loads the
+record, checks identity and access, and calls the factory with the copied record
+and context. Use `toDraft` to project the record into different form fields.
+FormView retains the original record for one editor and exposes it separately
+from the draft.
 
 Form renderer values may be registered keys or typed Vue components. Concrete
 field types remain through Form, DialogForm, FormView, and resource binding.

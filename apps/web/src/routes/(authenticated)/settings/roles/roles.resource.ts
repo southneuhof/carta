@@ -75,12 +75,10 @@ export const roles = defineResource({
   update: {
     permission: 'update-roles',
     route: { name: 'settings-roles-edit', params: (id) => ({ roleId: String(id) }) },
+    load: rolesActions.detail,
+    toDraft: (record) => ({ roleCode: record.roleCode, name: record.name, description: record.description, active: record.active }),
     form: ({ id }) => ({
       ...roleUpdateForm,
-      load: async (context) => {
-        const record = await rolesActions.detail(context)
-        return record ? { roleCode: record.roleCode, name: record.name, description: record.description, active: record.active } : undefined
-      },
       submit: (output: (typeof rolesUpdateSchema)['_output']) => rolesActions.update(id, output),
     }),
   },

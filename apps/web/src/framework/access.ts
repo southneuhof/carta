@@ -1,6 +1,6 @@
 import { permissions } from '@/stores/permissions'
 
-type ResourceOperation = 'list' | 'detail' | 'create' | 'update' | 'delete'
+import type { ResourceOperation } from '@southneuhof/loom'
 type DeclaredPermissions = Partial<Record<ResourceOperation, string | null>>
 
 /**

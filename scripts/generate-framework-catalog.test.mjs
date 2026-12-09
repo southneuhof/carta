@@ -39,6 +39,9 @@ test('framework catalogs stay synchronized with Loom and Sprindle source exports
   const resourceContracts = loomEntry.content.split('## Resource custom commands and exports')[1]?.split('\n## ')[0]
   assert.ok(resourceContracts)
   assert.match(resourceContracts, /writes as command objects[^\n]+read-only loaders as functions in `actions`/)
+  assert.match(resourceContracts, /definition\.bind\(useResourceRuntime\(\)\)/)
+  assert.match(resourceContracts, /createResourceRouteAccess\(resources\)/)
+  assert.match(loomEntry.content, /`update` options:[^\n]+`load`[^\n]+`toDraft`/)
   assert.match(resourceContracts, /withContext\(\{ record \}\)/)
   assert.match(resourceContracts, /exports\.list\.downloads/)
   assert.match(resourceContracts, /run\(context: \{ query: TQuery; signal: AbortSignal \}\)/)

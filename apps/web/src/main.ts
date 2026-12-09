@@ -1,7 +1,7 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import { configureParser, parse } from '@southneuhof/utilities/parse'
-import { beginPageReadiness, FrameworkPlugin, markPageNavigationSettled, setPageReadinessError } from '@southneuhof/loom'
+import { createPageReadiness, createResourceRuntime, FrameworkPlugin } from '@southneuhof/loom'
 import { FileManagerPlugin } from '@southneuhof/loom/file-manager'
 import { calendarPeriodRenderers } from '@southneuhof/loom/inputs/calendar-period'
 import { createFrameworkAdapters } from './framework/adapters/bundle'
@@ -10,15 +10,22 @@ import { appDisplayRenderers } from './framework/display/renderers'
 import { dictionary } from '@/configs/dictionary'
 import App from './App.vue'
 import router from './router'
+import { createResourceAccessGuard } from './router/guards'
+import { permissionResource } from './routes/(authenticated)/settings/permissions/permissions.resource'
+import { roles } from './routes/(authenticated)/settings/roles/roles.resource'
+import { rolePermissions } from './routes/(authenticated)/settings/roles/[roleId]/detail/permissions/role-permissions.resource'
+import { users } from './routes/(authenticated)/settings/users/users.resource'
+import { roleAssignments } from './routes/(authenticated)/settings/users/[userId]/detail/role-assignments/role-assignments.resource'
 import './assets/main.css'
 import 'vue-sonner/style.css'
 import 'remixicon/fonts/remixicon.css'
 
 const app = createApp(App)
-beginPageReadiness()
-router.beforeEach(() => beginPageReadiness())
-router.afterEach(() => markPageNavigationSettled())
-router.onError((error) => setPageReadinessError(error))
+const readiness = createPageReadiness(document.documentElement)
+readiness.begin()
+router.beforeEach(readiness.begin)
+router.afterEach(readiness.settle)
+router.onError(readiness.fail)
 configureParser({ locale: 'en-US', currency: 'USD', dictionary })
 declare module 'vue' {
   export interface ComponentCustomProperties {
@@ -28,8 +35,11 @@ declare module 'vue' {
 
 document.addEventListener('DOMContentLoaded', async () => {
   app.use(createPinia())
+  const runtime = createResourceRuntime({ adapters: createFrameworkAdapters(router) })
+  router.beforeResolve(createResourceAccessGuard(runtime, [permissionResource, roles, rolePermissions, users, roleAssignments]))
   app.use(FrameworkPlugin, {
-    adapters: createFrameworkAdapters(router),
+    runtime,
+    readiness,
     renderers: { form: calendarPeriodRenderers, display: appDisplayRenderers },
     uiDefaults: { locale: 'en-US' },
   })

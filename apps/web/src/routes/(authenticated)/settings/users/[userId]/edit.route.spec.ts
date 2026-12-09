@@ -11,21 +11,24 @@ const mocks = vi.hoisted(() => ({
 vi.mock('vue-router', () => ({ useRoute: () => ({ params: { userId: 'u1' } }) }))
 vi.mock('../users.resource', () => ({
   users: {
-    detail: vi.fn(() => ({ detail: { load: mocks.detail } })),
-    update: vi.fn(() => ({ form: { submit: mocks.update } })),
+    bind: () => ({
+      detail: vi.fn(() => ({ detail: { load: mocks.detail } })),
+      update: vi.fn(() => ({ form: { resolve: () => ({ submit: mocks.update }) } })),
+    }),
   },
 }))
 vi.mock('@southneuhof/loom', async () => {
   const { h } = await import('vue')
   return {
+    useResourceRuntime: () => ({}),
     FormView: {
       props: { form: { type: Object, required: true } },
-      setup(props: { form: { submit: (input: unknown) => unknown } }) {
+      setup(props: { form: { resolve: (record: object) => { submit: (input: unknown) => unknown } } }) {
         return () =>
           h(
             'button',
             {
-              onClick: () => void Promise.resolve(props.form.submit(mocks.input)).catch(() => undefined),
+              onClick: () => void Promise.resolve(props.form.resolve({ id: 'u1' }).submit(mocks.input)).catch(() => undefined),
             },
             'submit'
           )

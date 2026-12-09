@@ -1,3 +1,4 @@
+import { createResourceRuntime } from '@southneuhof/loom'
 import { defineDetail, defineForm, defineResource, defineTable } from '@southneuhof/loom'
 import type { FormDefinition, RawSchema, ResourceCustomCommand } from '@southneuhof/loom'
 import { z } from 'zod/v4'
@@ -27,7 +28,7 @@ const resource = defineResource({
   key: 'type-contract',
   identity: (record: { id: string }) => record.id,
   create: { permission: null, form },
-})
+}).bind(createResourceRuntime())
 const createPage = resource.create()
 const boundResult: Promise<{ id: string }> = createPage.form.submit({ label: 'one' })
 const boundAfterSubmit: NonNullable<typeof createPage.afterSubmit> = async ({ result }) => {
@@ -44,7 +45,7 @@ const routedResource = defineResource({
       run: async (id: string) => ({ id, inspected: true as const }),
     },
   },
-})
+}).bind(createResourceRuntime())
 const actionRoute: { name: 'settings-users' } | undefined = routedResource.actions.inspect.route
 const customResult: Promise<{ id: string; inspected: true }> = routedResource.actions.inspect.run('one')
 type FormSelectionIsCompact = Assert<Equal<keyof typeof form.fields, 'label'>>

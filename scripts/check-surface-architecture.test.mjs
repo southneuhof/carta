@@ -190,7 +190,7 @@ makeResource({}, {})`
 
 test('requires resource page bindings to be called while allowing unrelated list methods', () => {
   const source = `import { defineResource as bind } from '@southneuhof/loom'
-const records = bind({})
+const records = bind({}).bind(runtime)
 records.list
 records['create']
 function readProvider(records) { return records.list() }

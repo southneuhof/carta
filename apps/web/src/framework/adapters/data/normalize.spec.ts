@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest'
+import { WriteRefreshError } from '@southneuhof/loom'
+import { describe, expect, it, vi } from 'vitest'
 import { normalizeCollection, normalizeError, normalizeRecord } from './normalize'
 
 describe('web data adapter', () => {
@@ -70,32 +71,16 @@ describe('web data adapter', () => {
     })
   })
 
-  it('preserves a confirmed undefined result and its read recovery callback', () => {
-    const refresh = async () => {}
-    const issues = [{ path: ['name'], message: 'Required.' }]
-    const error = Object.assign(new Error('The write was saved, but the read failed.'), {
-      code: 'RESOURCE_POST_WRITE_INVALIDATION_FAILED',
-      operation: 'delete',
-      retryable: false,
-      postWrite: true,
-      writeOutcome: 'confirmed',
-      result: undefined,
-      refresh,
-      issues,
-    })
+  it('preserves read recovery for a confirmed deletion with no return value', async () => {
+    const refresh = vi.fn(async () => {})
+    const cause = new Error('Refresh failed.')
+    const error = new WriteRefreshError('delete', 'users', undefined, refresh, cause)
     const normalized = normalizeError(error)
 
-    expect(normalized).toEqual({
-      message: 'The write was saved, but the read failed.',
-      code: 'RESOURCE_POST_WRITE_INVALIDATION_FAILED',
-      operation: 'delete',
-      retryable: false,
-      postWrite: true,
-      writeOutcome: 'confirmed',
-      result: undefined,
-      refresh,
-      issues,
-    })
-    expect(Object.hasOwn(normalized, 'result')).toBe(true)
+    if (!(normalized instanceof WriteRefreshError)) throw new Error('The data adapter discarded the write outcome.')
+    expect(normalized.result).toBeUndefined()
+    expect(normalized.cause).toBe(cause)
+    await normalized.refresh()
+    expect(refresh).toHaveBeenCalledOnce()
   })
 })

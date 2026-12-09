@@ -24,6 +24,15 @@ const sourceRoots = ['packages/loom/src', 'apps/web/src', 'scripts', '.agents/sk
 const markdownRoots = ['README.md', 'AGENTS.md', 'DESIGN.md', 'apps/web/README.md', 'packages/loom/README.md', 'docs/resource_system_overhaul/ARCHITECTURE.md', 'docs/ui', 'docs/architecture', '.agents/skills']
 const skippedDirectories = new Set(['.git', 'node_modules', 'dist', 'coverage'])
 const removedNames = new Set([
+  'AccessPolicy',
+  'DetailViewDeleteState',
+  'FormValidatorEntry',
+  'evaluateResourceRouteAccess',
+  'invalidateResourceOptions',
+  'namespaceFromResourceKey',
+  'registerResourceRuntime',
+  'resetResourceActionRegistry',
+  'resetResourceRuntimeForTests',
   'ActionResource',
   'ActionableControl',
   'AppResourceContract',
@@ -95,6 +104,8 @@ const forbiddenPaths = [
   'packages/loom/src/contracts/fields.ts',
   'packages/loom/src/contracts/validation.ts',
   'packages/loom/src/resources/actionResource.ts',
+  'packages/loom/src/resources/runtime.ts',
+  'packages/loom/src/resources/routeAccess.ts',
   'apps/web/src/framework/fields',
   'apps/web/src/configs/defaults.ts',
 ]
@@ -414,8 +425,10 @@ function analyzeTypeScript(source, file, lineOffset = 0) {
         binding.status = null
         const initializer = binding.initializer && unwrapExpression(binding.initializer)
         const directResource = initializer && ts.isCallExpression(initializer) && isDefineResourceCall(initializer)
-        const alias = initializer && ts.isIdentifier(initializer) && resourceBinding(initializer.text, binding.scope)
-        binding.status = Boolean(directResource || alias)
+        const owner = boundResourceOwner(initializer) ?? initializer
+        const alias = owner && ts.isIdentifier(owner) && resourceBinding(owner.text, binding.scope)
+        const boundResource = owner && ts.isCallExpression(owner) && isDefineResourceCall(owner)
+        binding.status = Boolean(directResource || alias || boundResource)
         return binding.status
       }
       current = scopeParents.get(current)
@@ -566,6 +579,13 @@ function resourceSurfaceReferences(expression, resourceNames) {
   return references
 }
 
+function boundResourceOwner(initializer) {
+  if (!initializer || !ts.isCallExpression(initializer)) return undefined
+  const target = unwrapExpression(initializer.expression)
+  if (!ts.isPropertyAccessExpression(target) || target.name.text !== 'bind') return undefined
+  return unwrapExpression(target.expression)
+}
+
 function resourceImportAliases(source) {
   const aliases = new Set()
   const sourceFile = ts.createSourceFile('resource-imports.ts', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
@@ -575,6 +595,13 @@ function resourceImportAliases(source) {
     const bindings = statement.importClause?.namedBindings
     if (bindings && ts.isNamedImports(bindings)) {
       for (const specifier of bindings.elements) aliases.add(specifier.name.text)
+    }
+  }
+  for (const statement of sourceFile.statements) {
+    if (!ts.isVariableStatement(statement)) continue
+    for (const binding of statement.declarationList.declarations) {
+      const owner = boundResourceOwner(binding.initializer && unwrapExpression(binding.initializer))
+      if (owner && ts.isIdentifier(owner) && aliases.has(owner.text) && ts.isIdentifier(binding.name)) aliases.add(binding.name.text)
     }
   }
   return aliases

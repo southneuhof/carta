@@ -6,7 +6,7 @@ import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView, type RouteRecordRaw } from 'vue-router'
 import { createRoutesContext, resolveOptions, type EditableTreeNode } from 'vue-router/unplugin'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { defineResource, defineDetail, defineTable, PageHeader, resetResourceActionRegistry, resetResourceRuntimeForTests } from '@southneuhof/loom'
+import { defineResource, defineDetail, defineTable, PageHeader, createResourceRuntime } from '@southneuhof/loom'
 import type { CollectionResult, RecordLoadContext } from '@southneuhof/loom'
 import AppRouterView from '@/components/routing/AppRouterView.vue'
 import { z } from 'zod/v4'
@@ -16,8 +16,6 @@ import { staticRouteName } from '../file-routing/names'
 const cleanup: (() => void | Promise<void>)[] = []
 afterEach(async () => {
   await Promise.all(cleanup.splice(0).map((run) => run())).finally(() => vi.useRealTimers())
-  resetResourceActionRegistry()
-  resetResourceRuntimeForTests()
 })
 
 type Row = { id: string }
@@ -41,7 +39,7 @@ function makeRoles(key: string, userId: string) {
       route: { name: 'settings-users-detail', params: () => ({ userId }) },
       detail: () => ({ ...rolesDetail, load: loadRoleDetail }),
     },
-  })
+  }).bind(createResourceRuntime())
 }
 
 async function fixture(path: string) {

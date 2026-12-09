@@ -6,7 +6,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod/v4'
-import { defineResource, defineTable, FrameworkPlugin, createFrameworkQueryClient, ListView, FormView, resetResourceRuntimeForTests } from '@southneuhof/loom'
+import { defineResource, defineTable, FrameworkPlugin, createFrameworkQueryClient, createResourceRuntime, ListView, FormView } from '@southneuhof/loom'
 import { collectionQueryFields } from './collectionQuery'
 import { createHonoResourceActions } from './actions'
 import { dataAdapter } from '../adapters/data/normalize'
@@ -74,10 +74,10 @@ function createApi() {
     },
     update: {
       permission: null,
+      load: actions.detail,
       form: ({ id }) => ({
         schema: createSchema,
         fields: { name: { renderer: 'text' } },
-        load: actions.detail,
         submit: (input: z.output<typeof createSchema>) => actions.update(id, input),
       }),
       afterSubmit: async ({ result, navigate }) => {
@@ -98,9 +98,7 @@ function createApi() {
     setFetchHandler: (handler: typeof intercept) => {
       intercept = handler
     },
-    list: resource.list(),
-    create: resource.create(),
-    update: resource.update({ id: '1' }),
+    resource,
   }
 }
 
@@ -113,9 +111,11 @@ function isFormViewHandle(value: unknown): value is FormViewHandle {
 function mountPage(resource: ReturnType<typeof createApi>, options: { operation?: 'create' | 'update'; slotSubmit?: boolean } = {}) {
   const host = document.createElement('div')
   document.body.appendChild(host)
-  const pages: Record<'create' | 'update', object> = resource
-  const route = pages[options.operation ?? 'create']
-  const list = resource.list
+  const queryClient = createFrameworkQueryClient({ retry: 0, staleTime: 0 })
+  const runtime = createResourceRuntime({ adapters: { data: dataAdapter }, queryClient })
+  const bound = resource.resource.bind(runtime)
+  const route = options.operation === 'update' ? bound.update({ id: '1' }) : bound.create()
+  const list = bound.list()
   const submissions: { result: unknown; refreshError: unknown }[] = []
   const errors: unknown[] = []
   let formView: FormViewHandle | undefined
@@ -176,11 +176,7 @@ function mountPage(resource: ReturnType<typeof createApi>, options: { operation?
     )
   )
   app.use(router)
-  const queryClient = createFrameworkQueryClient({ retry: 0, staleTime: 0 })
-  app.use(FrameworkPlugin, {
-    adapters: { data: dataAdapter },
-    queryClient,
-  })
+  app.use(FrameworkPlugin, { runtime })
   app.mount(host)
   let active = true
   const unmount = () => {
@@ -189,7 +185,6 @@ function mountPage(resource: ReturnType<typeof createApi>, options: { operation?
     app.unmount()
     host.remove()
     queryClient.clear()
-    resetResourceRuntimeForTests()
   }
   mountedPages.add(unmount)
   return {
@@ -209,7 +204,6 @@ afterEach(() => {
   for (const unmount of mountedPages) unmount()
   mountedPages.clear()
   vi.restoreAllMocks()
-  resetResourceRuntimeForTests()
 })
 
 describe('resource completion through Hono HTTP', () => {

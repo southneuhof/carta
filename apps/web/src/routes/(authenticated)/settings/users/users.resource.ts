@@ -79,12 +79,10 @@ export const users = defineResource({
   update: {
     permission: 'update-users',
     route: { name: 'settings-users-edit', params: (id) => ({ userId: String(id) }) },
+    load: usersActions.detail,
+    toDraft: (record) => ({ name: record.name, statusCode: record.statusCode }),
     form: ({ id }) => ({
       ...userUpdateForm,
-      load: async (context) => {
-        const record = await usersActions.detail(context)
-        return record ? { name: record.name, statusCode: record.statusCode } : undefined
-      },
       submit: (output: (typeof userUpdateFormSchema)['_output']) => usersActions.update(id, output),
     }),
   },

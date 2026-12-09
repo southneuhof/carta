@@ -3,10 +3,12 @@
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { toast } from 'vue-sonner'
-import { ListView } from '@southneuhof/loom'
+import { ListView, useResourceRuntime } from '@southneuhof/loom'
 import { Switch } from '@southneuhof/loom-m3-vue'
 import { errorMessage } from '@/framework/adapters/data/normalize'
-import { roleAssignments } from './role-assignments.resource'
+import { roleAssignments as resource } from './role-assignments.resource'
+
+const roleAssignments = resource.bind(useResourceRuntime())
 import type { RoleAssignment } from './role-assignments.schema'
 
 const route = useRoute('settings-users-detail-role-assignments')
