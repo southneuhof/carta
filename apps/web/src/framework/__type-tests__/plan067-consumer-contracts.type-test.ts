@@ -60,7 +60,7 @@ const customCommand: ResourceCustomCommand<(id: string) => Promise<{ id: string 
   permission: 'records.read',
 }
 
-// @ts-expect-error Construction guards and intermediate bags stay outside the public type surface.
-import type { ResourceDefinitionGuard, ResourceDefinitionInput, ResourceFormBag, ResourceListPage, BoundSubmit, FormSubmitResult } from '@southneuhof/loom'
+// @ts-expect-error Resource declaration internals stay outside the public type surface.
+import type { ResourceDefinitionInput, ResourceForm, ResourceBoundOperations } from '@southneuhof/loom'
 
 void [compactFormSchema, formDefinition, compactTableSchema, compactDetailSchema, tableAccessor, detailAccessor, boundResult, boundAfterSubmit, actionRoute, customResult, customCommand]

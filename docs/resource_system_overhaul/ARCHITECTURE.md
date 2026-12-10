@@ -302,7 +302,7 @@ The Roles resource declares `actions: { list: rolesActions.list }`. The Users ro
 
 A resource with only callable collection reads can omit identity and page declarations. It exposes its key and callable actions. Bind it to a runtime to invalidate its queries. Record operations and guarded commands retain their identity requirements. A loader with existing source metadata has one resource and operation owner.
 
-Copy identity and record context before a factory or closure captures them. Check that the record identity matches the bound identity. Use that snapshot for loads, mutations, permission checks, and cache keys. A new row context needs a new binding; mutating an old record does not retarget it.
+Loom passes the supplied identity and record directly to the bound operation. It checks that the record identity matches the bound identity. Create a new binding when the selected record changes.
 
 Recheck access when an operation runs. Preserve the distinction between absent row policy and malformed explicit row policy; malformed restrictions cannot grant access. Keep client permission checks separate from backend authorization. The server remains the final authorization boundary.
 
@@ -314,7 +314,7 @@ A bound submit uses the resource's access and invalidation behavior. Replacing i
 
 ### 6.3 Commands and delete handles
 
-Delete binds an identity and its selected record, then returns can, run, and route capabilities. The declared delete callback receives the copied selected record, including any concurrency version. A custom command's run and permission checks receive the same declared business arguments. Bind row context separately with withContext. It does not append the row to run arguments. A row-dependent policy denies when no row is bound.
+Delete binds an identity and its selected record, then returns can, run, and route capabilities. The declared delete callback receives the selected record, including any concurrency version. A custom command's run and permission checks receive the same declared business arguments. Bind row context separately with withContext. It does not append the row to run arguments. A row-dependent policy denies when no row is bound.
 
 A static routed command uses its `permission` for entry:
 
@@ -560,7 +560,7 @@ These sources explain language and framework behavior. The contracts above defin
 ## Approved editor extensions
 
 An update declares an operation-level load and a form factory. Loom loads the
-record, checks identity and access, and calls the factory with the copied record
+record, checks identity and access, and calls the factory with the loaded record
 and context. Use `toDraft` to project the record into different form fields.
 FormView retains the original record for one editor and exposes it separately
 from the draft.

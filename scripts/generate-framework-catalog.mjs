@@ -679,6 +679,7 @@ function buildLoomCatalog(root) {
     '- Pass the route definitions to `createResourceRouteAccess(resources)` before navigation. Each definition supplies its own `routeAccess` metadata.',
     '- In `defineResource`, declare writes as command objects (`{ permission, run }`) and read-only loaders as functions in `actions`.',
     `- Command options ${formatList(customCmdProps)}. Use the bound command at \`resource.actions.name\`.`,
+    '- A routed command with a permission callback must declare `routePermission` for route entry.',
     `- Bound command members ${formatList(handles)}. Call \`withContext({ ${context.join(', ')} })\` for record access checks. Pass the same operation arguments to \`can(...args)\` and \`run(...args)\`. \`run\` checks access and invalidates queries after success.`,
     `- Set \`exports.list.downloads\` for custom downloads in the list export menu. Type ${formatList([typeText(downloadList)])}. Each entry has ${formatList(download)}.`,
   ]
