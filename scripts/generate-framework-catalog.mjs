@@ -592,21 +592,19 @@ function extractTsSignature(filePath, symbolName) {
 }
 
 function buildLoomCatalog(root) {
-  const views = collectBarrelVueExports(resolve(root, 'packages/loom/src/components/views/index.ts'))
-  const core = [
-    { name: 'Table', file: resolve(root, 'packages/loom/src/components/core/Table.vue') },
-    { name: 'TreeTable', file: resolve(root, 'packages/loom/src/components/core/TreeTable.vue') },
-    { name: 'TreeTableContent', file: resolve(root, 'packages/loom/src/components/core/TreeTableContent.vue') },
-    { name: 'Detail', file: resolve(root, 'packages/loom/src/components/core/Detail.vue') },
-    { name: 'Form', file: resolve(root, 'packages/loom/src/components/core/Form.vue') },
-  ]
-  const base = collectBarrelVueExports(resolve(root, 'packages/loom/src/components/base/index.ts'))
-  const composites = collectBarrelVueExports(resolve(root, 'packages/loom/src/components/composites/index.ts'))
-  const direct = collectBarrelVueExports(resolve(root, 'packages/loom/src/index.ts'))
+  const loomSource = resolve(root, 'packages/loom/src')
+  const publicEntry = resolve(loomSource, 'index.ts')
+  const publicComponents = collectBarrelVueExports(publicEntry)
+  const inComponentDirectory = (directory) => publicComponents.filter(({ file }) =>
+    posixPath(loomSource, file).startsWith(`components/${directory}/`))
+  const views = inComponentDirectory('views')
+  const core = inComponentDirectory('core')
+  const base = inComponentDirectory('base')
+  const composites = inComponentDirectory('composites')
   const optInInputs = extractOptInInputs(root)
   const fileManager = collectBarrelVueExports(resolve(root, 'packages/loom/src/file-manager/index.ts'))
   const fileManagerOptions = collectTypeMembers(resolve(root, 'packages/loom/src/file-manager/contracts.ts'), 'FileManagerPluginOptions')
-  const components = new Map([...views, ...core, ...base, ...composites, ...direct, ...optInInputs.flatMap((entry) => entry.components)]
+  const components = new Map([...publicComponents, ...optInInputs.flatMap((entry) => entry.components)]
     .map((item) => [item.name, item]))
   const highTraffic = ['ListView', 'DetailView', 'FormView', 'Form', 'DialogForm', 'TableInput', 'DateInput', 'DateRangeInput', 'SelectInput', 'DrawingCanvas']
   const contractLines = highTraffic.flatMap((name) => {
@@ -626,15 +624,15 @@ function buildLoomCatalog(root) {
   const formRenderers = extractBuiltInFormRenderers(root)
   const displayRenderers = extractAppDisplayRenderers(root)
   const formatters = extractDefaultFormatters(root)
-  const publicResourceNames = new Set(parseTs(resolve(root, 'packages/loom/src/resources/index.ts')).statements
+  const publicRuntimeNames = new Set(parseTs(publicEntry).statements
     .filter((statement) => ts.isExportDeclaration(statement) && !statement.isTypeOnly && statement.exportClause && ts.isNamedExports(statement.exportClause))
-    .flatMap((statement) => statement.exportClause.elements.map((specifier) => specifier.name.text)))
+    .flatMap((statement) => statement.exportClause.elements.filter((specifier) => !specifier.isTypeOnly).map((specifier) => specifier.name.text)))
   const resourceApi = [
     'resources/defineResource.ts',
     'resources/access.ts',
     'adapters/resourceRuntime.ts',
   ].flatMap((source) => extractTsFunctionExports(resolve(root, 'packages/loom/src', source)))
-    .filter((signature) => publicResourceNames.has(signature.split('(')[0]))
+    .filter((signature) => publicRuntimeNames.has(signature.split('(')[0]))
   const honoHelpers = [
     ...extractTsFunctionExports(resolve(root, 'apps/web/src/framework/hono/actions.ts')),
     ...extractTsFunctionExports(resolve(root, 'apps/web/src/framework/hono/response.ts')),
@@ -698,7 +696,7 @@ function buildLoomCatalog(root) {
   const factoryLines = ['| Export | Signature | Source |', '|---|---|---|']
   for (const [name, rel] of coreFactories) {
     const abs = resolve(root, rel)
-    if (!existsSync(abs)) continue
+    if (!publicRuntimeNames.has(name)) continue
     const signature = name === 'defineResource' ? resourceApi.find((entry) => entry.startsWith('defineResource(')) : extractTsSignature(abs, name)
     factoryLines.push(`| \`${name}\` | \`${signature}\` | \`${rel}\` |`)
   }
@@ -707,6 +705,8 @@ function buildLoomCatalog(root) {
     '# Loom and web framework catalog',
     '',
     'Generated from source by `node scripts/generate-framework-catalog.mjs`. Do not edit by hand.',
+    '',
+    'See the [public Loom entry point](src/index.ts) for the complete root export list.',
     '',
     '## Views and core components',
     '',

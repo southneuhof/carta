@@ -12,6 +12,7 @@ test('framework catalogs stay synchronized with Loom and Sprindle source exports
   assert.ok(loomEntry)
   assert.ok(sprindleEntry)
 
+  assert.match(loomEntry.content, /\[public Loom entry point\]\(src\/index\.ts\)/)
   assert.match(loomEntry.content, /`DetailView` \| `[^`]+`/)
   assert.match(loomEntry.content, /`DateInput` \| [^|\n]*`withTimePicker`/)
   assert.match(loomEntry.content, /Import `ViewTabs` from `@southneuhof\/loom`/)
@@ -25,6 +26,8 @@ test('framework catalogs stay synchronized with Loom and Sprindle source exports
 
   const contracts = loomEntry.content.split('## High-traffic component contracts')[1]?.split('\n## ')[0]
   assert.ok(contracts)
+  assert.match(contracts, /table: TableProps<TRecord, TQuery, TContext>/)
+  assert.match(contracts, /filters\?: ListFilters<TQuery, TFilterInput, TContext>/)
   assert.match(contracts, /collection: CollectionSlotProps<TRecord, TQuery>/)
   assert.match(contracts, /teleport\?: DatepickerTeleportTarget/)
   const builtInRenderers = loomEntry.content.split('## Built-in form renderers')[1]?.split('\n## ')[0]

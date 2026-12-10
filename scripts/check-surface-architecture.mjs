@@ -110,6 +110,16 @@ const forbiddenPaths = [
   'packages/loom/src/validation',
   'packages/loom/src/contracts/fields.ts',
   'packages/loom/src/contracts/validation.ts',
+  'packages/loom/src/contracts/components.ts',
+  'packages/loom/src/contracts/details.ts',
+  'packages/loom/src/contracts/display.ts',
+  'packages/loom/src/contracts/formControlBindings.ts',
+  'packages/loom/src/contracts/forms.ts',
+  'packages/loom/src/contracts/query.ts',
+  'packages/loom/src/contracts/schema.ts',
+  'packages/loom/src/contracts/sections.ts',
+  'packages/loom/src/contracts/tables.ts',
+  'packages/loom/src/contracts/views.ts',
   'packages/loom/src/resources/actionResource.ts',
   'packages/loom/src/resources/runtime.ts',
   'packages/loom/src/resources/routeAccess.ts',
@@ -260,6 +270,9 @@ function analyzeTypeScript(source, file, lineOffset = 0) {
     if (ts.isExportDeclaration(statement)) {
       const path = statement.moduleSpecifier && moduleName(statement.moduleSpecifier)
       if (path && modulePathIsRemoved(path, file)) diagnostics.push(diagnostic(file, lineAt(sourceFile, statement.getStart(sourceFile), lineOffset), `export uses removed module path "${path}"`))
+      if (file === 'packages/loom/src/index.ts' && (!statement.exportClause || !ts.isNamedExports(statement.exportClause))) {
+        diagnostics.push(diagnostic(file, lineAt(sourceFile, statement.getStart(sourceFile), lineOffset), 'the Loom entry point must name each export'))
+      }
     }
   }
 
