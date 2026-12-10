@@ -1,5 +1,6 @@
 import { ref, shallowRef } from 'vue'
-import { parseHonoResponse, type HonoResponseOf } from '@/framework/hono'
+import type { HonoResponseOf } from '@/framework/hono'
+import { parseHonoResponse } from '@/framework/hono/response'
 import { permissions } from '@/stores/permissions'
 import { rpc } from '@/framework/rpc'
 

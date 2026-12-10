@@ -76,11 +76,4 @@ export function normalizeError(error: unknown): SubmitError {
   }
 }
 
-export function errorMessage(error: unknown, fallback: string): string {
-  if (error instanceof Error) return error.message
-  if (!isRecord(error)) return fallback
-  const message = typeof error.message === 'string' ? error.message : ''
-  return message || fallback
-}
-
 export const dataAdapter: DataAdapter = { normalizeCollection, normalizeRecord, normalizeError }

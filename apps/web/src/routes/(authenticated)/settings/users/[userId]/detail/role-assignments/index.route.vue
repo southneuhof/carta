@@ -5,7 +5,7 @@ import { useRoute } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { ListView, useResourceRuntime } from '@southneuhof/loom'
 import { Switch } from '@southneuhof/loom-m3-vue'
-import { errorMessage } from '@/framework/adapters/data/normalize'
+import { errorMessage } from '@/utils/error-message'
 import { roleAssignments as resource } from './role-assignments.resource'
 
 const roleAssignments = resource.bind(useResourceRuntime())

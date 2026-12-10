@@ -26,10 +26,13 @@ declare module 'vue' {
 document.addEventListener('DOMContentLoaded', async () => {
   app.use(createPinia())
   let authenticated: Promise<NavigationGuard> | undefined
+  router.beforeEach(async (to) => {
+    if (!to.meta.requiresAuth) return
+    authenticated ??= import('./framework/authenticated').then(({ installAuthenticatedApp }) => installAuthenticatedApp(app, router, readiness))
+    await authenticated
+  })
   router.beforeResolve(async (to, ...args) => {
-    if (!to.meta.requiresAuth) return true
-    const guard = await (authenticated ??= import('./framework/authenticated').then(({ installAuthenticatedApp }) => installAuthenticatedApp(app, router, readiness)))
-    return guard(to, ...args)
+    if (to.meta.requiresAuth && authenticated) return (await authenticated)(to, ...args)
   })
   app.use(router)
   app.config.globalProperties.$parse = parse

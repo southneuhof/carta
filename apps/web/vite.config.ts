@@ -92,16 +92,31 @@ export default defineConfig(({ command, mode }) => {
       rolldownOptions: {
         treeshake: {
           moduleSideEffects: [
+            { test: /\/(?:packages\/loom|node_modules\/@southneuhof\/loom-m3-vue)\/src\/index\.ts$/, sideEffects: false },
             { test: /\/packages\/loom\/src\/(?!components\/inputs\/RichTextInput\.vue$)[^?]+\.vue$/, sideEffects: false },
             { test: /\/packages\/loom\/src\/(?:adapters\/plugin|renderers\/form)\.ts$/, sideEffects: false },
+            { test: /\/packages\/spool\/src\/vue\/(?:index|print|xlsx)\.ts$/, sideEffects: false },
             { test: /\/exceljs\/dist\/exceljs\.bare\.min\.js$/, sideEffects: false },
           ],
         },
         output: {
           codeSplitting: {
             groups: [
-              { name: 'vendor', test: /\/node_modules\/(?:@vue\/|vue\/|vue-router\/|pinia\/|zod\/|tailwind-merge\/)/ },
+              { name: 'vendor', test: /\/node_modules\/(?:@vue\/|vue\/|vue-router\/|pinia\/|tailwind-merge\/)/ },
               { name: 'startup', tags: ['$initial'], includeDependenciesRecursively: false },
+              {
+                name: 'spool-renderers',
+                test: /\/packages\/spool\/src\/(?:workbook|(?:vue\/)?document)\.ts$/,
+                includeDependenciesRecursively: false,
+              },
+              {
+                name: 'authenticated',
+                test: /\/apps\/web\/src\/(?:framework\/authenticated\.ts$|routes\/\(authenticated\)\/authenticated\.layout\.vue(?:\?|$))/,
+              },
+              {
+                name: 'loom-list',
+                test: /\/packages\/loom\/src\/components\/views\/ListView\.vue(?:\?|$)/,
+              },
             ],
           },
         },

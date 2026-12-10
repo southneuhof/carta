@@ -5,7 +5,7 @@ import { useRoute } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { ListView, useResourceRuntime } from '@southneuhof/loom'
 import { Switch } from '@southneuhof/loom-m3-vue'
-import { errorMessage } from '@/framework/adapters/data/normalize'
+import { errorMessage } from '@/utils/error-message'
 import type { RolePermission } from './role-permissions.schema'
 import { rolePermissions as resource } from './role-permissions.resource'
 

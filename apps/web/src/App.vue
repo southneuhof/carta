@@ -7,7 +7,7 @@ import { useColorPreference } from './stores/colorpreference'
 import { Toaster } from 'vue-sonner'
 import config from './config'
 import { Button } from '@southneuhof/loom-m3-vue'
-import { errorMessage as getErrorMessage } from './framework/adapters/data/normalize'
+import { errorMessage as getErrorMessage } from './utils/error-message'
 import { identityError, identityStatus } from './framework/identity'
 import { Icon, LoadingState, type createPageReadiness } from '@southneuhof/loom'
 
