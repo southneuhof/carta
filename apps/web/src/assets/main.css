@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
 @custom-variant dark (&:where(.dark, .dark *));
 @source "../../src";
 @source "../../../../packages/loom/src";
@@ -237,33 +237,9 @@ body:has(.tox-dialog-wrap) :is([data-slot="dialog-overlay"], [data-slot="sheet-o
   @font-face {
     font-family: 'Geist Sans';
     font-style: normal;
-    font-weight: 100;
-    font-display: swap;
-    src: url('/src/assets/fonts/Geist-Thin.otf') format('opentype');
-  }
-
-  @font-face {
-    font-family: 'Geist Sans';
-    font-style: normal;
-    font-weight: 200;
-    font-display: swap;
-    src: url('/src/assets/fonts/Geist-UltraLight.otf') format('opentype');
-  }
-
-  @font-face {
-    font-family: 'Geist Sans';
-    font-style: normal;
-    font-weight: 300;
-    font-display: swap;
-    src: url('/src/assets/fonts/Geist-Light.otf') format('opentype');
-  }
-
-  @font-face {
-    font-family: 'Geist Sans';
-    font-style: normal;
     font-weight: 400;
     font-display: swap;
-    src: url('/src/assets/fonts/Geist-Regular.otf') format('opentype');
+    src: url('/src/assets/fonts/Geist-Regular.woff2') format('woff2');
   }
 
   @font-face {
@@ -271,7 +247,7 @@ body:has(.tox-dialog-wrap) :is([data-slot="dialog-overlay"], [data-slot="sheet-o
     font-style: normal;
     font-weight: 500;
     font-display: swap;
-    src: url('/src/assets/fonts/Geist-Medium.otf') format('opentype');
+    src: url('/src/assets/fonts/Geist-Medium.woff2') format('woff2');
   }
 
   @font-face {
@@ -279,7 +255,7 @@ body:has(.tox-dialog-wrap) :is([data-slot="dialog-overlay"], [data-slot="sheet-o
     font-style: normal;
     font-weight: 600;
     font-display: swap;
-    src: url('/src/assets/fonts/Geist-SemiBold.otf') format('opentype');
+    src: url('/src/assets/fonts/Geist-SemiBold.woff2') format('woff2');
   }
 
   @font-face {
@@ -287,23 +263,7 @@ body:has(.tox-dialog-wrap) :is([data-slot="dialog-overlay"], [data-slot="sheet-o
     font-style: normal;
     font-weight: 700;
     font-display: swap;
-    src: url('/src/assets/fonts/Geist-Bold.otf') format('opentype');
-  }
-
-  @font-face {
-    font-family: 'Geist Sans';
-    font-style: normal;
-    font-weight: 800;
-    font-display: swap;
-    src: url('/src/assets/fonts/Geist-Black.otf') format('opentype');
-  }
-
-  @font-face {
-    font-family: 'Geist Sans';
-    font-style: normal;
-    font-weight: 900;
-    font-display: swap;
-    src: url('/src/assets/fonts/Geist-UltraBlack.otf') format('opentype');
+    src: url('/src/assets/fonts/Geist-Bold.woff2') format('woff2');
   }
 }
 

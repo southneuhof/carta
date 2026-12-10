@@ -280,6 +280,13 @@ export function schemaBoundaryPlugin() {
       const violation = findViolation(edges, (target) => optimizedDependency(target, server).packageName)
       if (violation && !server) this.error(formatViolation(violation))
     },
+    generateBundle(_options, bundle) {
+      for (const chunk of Object.values(bundle)) {
+        if (chunk.type !== 'chunk') continue
+        const drizzle = Object.entries(chunk.modules).find(([id, module]) => module.renderedLength > 0 && packageName(id) === 'drizzle-orm')
+        if (drizzle) this.error(`Browser bundle ${chunk.fileName} contains Drizzle ORM code from ${describeId(drizzle[0])}.`)
+      }
+    },
     handleHotUpdate(context) {
       removeImporter(normalizeId(context.file))
     },

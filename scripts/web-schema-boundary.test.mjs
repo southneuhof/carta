@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { createRequire } from 'node:module'
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import test from 'node:test'
@@ -104,7 +106,7 @@ async function loadDevGraph(server, initialUrl) {
   return loaded
 }
 
-test('dev loads physical table-derived schemas through optimized shared chunks', async (t) => {
+test('dev loads physical API schemas through optimized shared chunks', async (t) => {
   const fixture = createFixture(t)
   writeMain(
     fixture,
@@ -129,6 +131,21 @@ export const invalid = [z.string().safeParse(42), v4.string().safeParse(42)]
     for (const chunk of chunks) assert.ok(await server.transformRequest(`/@fs${chunk.file}`))
   } finally {
     await server.close()
+  }
+})
+
+test('the production web build excludes Drizzle and legacy Remix Icon font formats', (t) => {
+  const outDir = mkdtempSync(join(tmpdir(), 'carta-web-dist-'))
+  t.after(() => rmSync(outDir, { recursive: true, force: true }))
+  const vite = join(dirname(requireFromWeb.resolve('vite/package.json')), 'bin/vite.js')
+  execFileSync(process.execPath, [vite, 'build', '--outDir', outDir, '--logLevel', 'error'], { cwd: webDirectory })
+
+  const files = readdirSync(outDir, { recursive: true })
+  const fonts = files.filter((file) => /^remixicon-.*\.(?:woff2?|eot|ttf|svg)$/i.test(basename(file)))
+  assert.equal(fonts.length, 1, `Expected one Remix Icon font, found ${fonts.join(', ')}`)
+  assert.match(fonts[0], /\.woff2$/)
+  for (const file of files.filter((name) => /\.(?:[cm]?js|map)$/.test(name))) {
+    assert.doesNotMatch(readFileSync(join(outDir, file), 'utf8'), /\bdrizzle-orm\b|drizzle:(?:entityKind|IsDrizzleTable)\b|\bDrizzleError\b/, file)
   }
 })
 

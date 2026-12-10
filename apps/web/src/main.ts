@@ -1,27 +1,17 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
+import type { NavigationGuard } from 'vue-router'
 import { configureParser, parse } from '@southneuhof/utilities/parse'
-import { createPageReadiness, createResourceRuntime, FrameworkPlugin } from '@southneuhof/loom'
-import { FileManagerPlugin } from '@southneuhof/loom/file-manager'
-import { calendarPeriodRenderers } from '@southneuhof/loom/inputs/calendar-period'
-import { createFrameworkAdapters } from './framework/adapters/bundle'
-import { fileManagerOptions } from './framework/adapters/fileManager'
-import { appDisplayRenderers } from './framework/display/renderers'
+import { createPageReadiness } from '@southneuhof/loom'
 import { dictionary } from '@/configs/dictionary'
 import App from './App.vue'
 import router from './router'
-import { createResourceAccessGuard } from './router/guards'
-import { permissionResource } from './routes/(authenticated)/settings/permissions/permissions.resource'
-import { roles } from './routes/(authenticated)/settings/roles/roles.resource'
-import { rolePermissions } from './routes/(authenticated)/settings/roles/[roleId]/detail/permissions/role-permissions.resource'
-import { users } from './routes/(authenticated)/settings/users/users.resource'
-import { roleAssignments } from './routes/(authenticated)/settings/users/[userId]/detail/role-assignments/role-assignments.resource'
 import './assets/main.css'
 import 'vue-sonner/style.css'
 import 'remixicon/fonts/remixicon.css'
 
-const app = createApp(App)
 const readiness = createPageReadiness(document.documentElement)
+const app = createApp(App, { readiness })
 readiness.begin()
 router.beforeEach(readiness.begin)
 router.afterEach(readiness.settle)
@@ -35,15 +25,12 @@ declare module 'vue' {
 
 document.addEventListener('DOMContentLoaded', async () => {
   app.use(createPinia())
-  const runtime = createResourceRuntime({ adapters: createFrameworkAdapters(router) })
-  router.beforeResolve(createResourceAccessGuard(runtime, [permissionResource, roles, rolePermissions, users, roleAssignments]))
-  app.use(FrameworkPlugin, {
-    runtime,
-    readiness,
-    renderers: { form: calendarPeriodRenderers, display: appDisplayRenderers },
-    uiDefaults: { locale: 'en-US' },
+  let authenticated: Promise<NavigationGuard> | undefined
+  router.beforeResolve(async (to, ...args) => {
+    if (!to.meta.requiresAuth) return true
+    const guard = await (authenticated ??= import('./framework/authenticated').then(({ installAuthenticatedApp }) => installAuthenticatedApp(app, router, readiness)))
+    return guard(to, ...args)
   })
-  app.use(FileManagerPlugin, fileManagerOptions)
   app.use(router)
   app.config.globalProperties.$parse = parse
 

@@ -25,6 +25,17 @@ const legacyLoomColors: Plugin = {
   },
 }
 
+const remixIconWoff2: Plugin = {
+  name: 'carta:remix-icon-woff2',
+  enforce: 'pre',
+  transform: {
+    filter: { id: /\/remixicon\/fonts\/remixicon\.css$/ },
+    handler(source) {
+      return source.replace(/(@font-face\s*\{[^}]*?)\bsrc:[\s\S]*?\bfont-display:/, '$1src: url("remixicon.woff2") format("woff2");\n  font-display:')
+    },
+  },
+}
+
 const domSpecs = [
   'components/**/*.spec.ts',
   'framework/acceptance/*.spec.ts',
@@ -63,6 +74,7 @@ export default defineConfig(({ command, mode }) => {
     },
     plugins: [
       schemaBoundary,
+      remixIconWoff2,
       !isTest && tailwindcss(),
       legacyLoomColors,
       !isTest && VueRouter(fileRouteOptions(navigation)),
@@ -72,6 +84,29 @@ export default defineConfig(({ command, mode }) => {
         },
       }),
     ],
+    build: {
+      modulePreload: {
+        polyfill: false,
+        resolveDependencies: (_filename, dependencies, { hostType }) => (hostType === 'html' ? dependencies.filter((file) => file.startsWith('assets/vendor-')) : dependencies),
+      },
+      rolldownOptions: {
+        treeshake: {
+          moduleSideEffects: [
+            { test: /\/packages\/loom\/src\/(?!components\/inputs\/RichTextInput\.vue$)[^?]+\.vue$/, sideEffects: false },
+            { test: /\/packages\/loom\/src\/(?:adapters\/plugin|renderers\/form)\.ts$/, sideEffects: false },
+            { test: /\/exceljs\/dist\/exceljs\.bare\.min\.js$/, sideEffects: false },
+          ],
+        },
+        output: {
+          codeSplitting: {
+            groups: [
+              { name: 'vendor', test: /\/node_modules\/(?:@vue\/|vue\/|vue-router\/|pinia\/|zod\/|tailwind-merge\/)/ },
+              { name: 'startup', tags: ['$initial'], includeDependenciesRecursively: false },
+            ],
+          },
+        },
+      },
+    },
     optimizeDeps: {
       include: ['vue', 'vue-router', 'pinia', 'zod', 'zod/v4', 'date-fns', 'hono/client', 'vue-sonner', 'tailwind-merge', 'dompurify', 'vuedraggable', '@vueuse/core'],
       rolldownOptions: {
@@ -84,6 +119,7 @@ export default defineConfig(({ command, mode }) => {
     resolve: {
       dedupe: ['vue', 'vue-router'],
       alias: [
+        { find: /^exceljs$/, replacement: 'exceljs/dist/exceljs.bare.min.js' },
         {
           find: '@',
           replacement: fileURLToPath(new URL('./src', import.meta.url)),
