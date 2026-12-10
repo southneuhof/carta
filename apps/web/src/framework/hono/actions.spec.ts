@@ -3,6 +3,7 @@ import { hc } from 'hono/client'
 import { validator } from 'hono/validator'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod/v4'
+import { createFrameworkQueryClient } from '@southneuhof/loom'
 import { createHonoResourceActions, runHonoMutation } from './actions'
 import { collectionQueryFields } from './collectionQuery'
 
@@ -68,6 +69,30 @@ function requestQuery(index = 0) {
 afterEach(() => fetchMock.mockClear())
 
 describe('createHonoResourceActions', () => {
+  it.each([
+    { status: 401, requests: 1 },
+    { status: 403, requests: 1 },
+    { status: 404, requests: 1 },
+    { status: 500, requests: 2 },
+    { status: undefined, requests: 2 },
+  ])('makes $requests attempt(s) for a read failure with HTTP status $status', async ({ status, requests }) => {
+    const fetch = vi.fn(async () => {
+      if (status === undefined) throw new TypeError('Network unavailable')
+      return status === 404 ? new Response('Not found', { status }) : Response.json({ message: 'Read failed' }, { status })
+    })
+    const rpc = hc<typeof app>('https://api.test', { fetch })
+    const actions = createHonoResourceActions(rpc.rows, { querySchema })
+    const queryClient = createFrameworkQueryClient()
+    await expect(
+      queryClient.fetchQuery({
+        queryKey: ['failed-read'],
+        queryFn: ({ signal }) => actions.detail({ id: '1', searchParameters: {}, signal }),
+        retryDelay: 0,
+      })
+    ).rejects.toBeDefined()
+    expect(fetch).toHaveBeenCalledTimes(requests)
+  })
+
   it('infers named collection actions and forwards scoped queries through the typed Hono client', async () => {
     const records = [
       { id: 'one', project_id: 'north', name: 'Alpha' },
@@ -96,7 +121,7 @@ describe('createHonoResourceActions', () => {
       meta: { total: 1 },
     })
     expect(collectionFetch.mock.calls[0]?.[1]?.signal).toBe(controller.signal)
-    await expect(actions.dataset({ query: { project_id: 'denied' }, searchParameters: {} })).rejects.toEqual({ message: 'Access denied' })
+    await expect(actions.dataset({ query: { project_id: 'denied' }, searchParameters: {} })).rejects.toEqual({ message: 'Access denied', status: 403 })
   })
 
   it('adapts a list-only route without a detail or mutation endpoint', async () => {
@@ -363,7 +388,7 @@ describe('createHonoResourceActions', () => {
       (caught: unknown) => caught
     )
 
-    expect(error).toEqual({ message: 'Read unavailable.' })
+    expect(error).toEqual({ message: 'Read unavailable.', status: 503 })
     expect(error).not.toHaveProperty('postWrite')
     expect(error).not.toHaveProperty('writeOutcome')
     expect(error).not.toHaveProperty('result')

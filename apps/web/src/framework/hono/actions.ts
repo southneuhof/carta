@@ -3,6 +3,7 @@ import { dataAdapter } from '@/framework/adapters/data/normalize'
 import type { CollectionLoadContext, CollectionResult, RecordIdentity, SubmitError } from '@southneuhof/loom'
 import type { HonoQuerySchemaGuard, HonoResourceActions } from './contracts'
 import { encodeCollectionQuery } from './collectionQuery'
+import { parseHonoResponse } from './response'
 
 type RuntimeEndpoint = (input?: unknown, options?: ClientRequestOptions) => Promise<Response>
 type CollectionQuerySchema = {
@@ -24,10 +25,6 @@ function wireIdentity(id: RecordIdentity): string {
   return typeof id === 'object' ? Object.values(id).map(String).join('/') : String(id)
 }
 
-async function payload(response: Response): Promise<unknown> {
-  return response.json()
-}
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
@@ -43,24 +40,6 @@ function uncertainWriteError(operation: string, error: unknown): SubmitError {
     postWrite: true,
     writeOutcome: 'uncertain',
   }
-}
-
-async function readPayload(response: Response): Promise<unknown> {
-  const value = await payload(response)
-  if (!response.ok) throw withoutWriteCompletion(value)
-  return value
-}
-
-function withoutWriteCompletion(value: unknown): unknown {
-  if (!isRecord(value)) return value
-  const completionMembers = new Set(['postWrite', 'writeOutcome', 'result', 'refresh'])
-  if (![...completionMembers].some((member) => Object.hasOwn(value, member))) return value
-  const result: Record<string, unknown> = {}
-  for (const member of Object.keys(value)) {
-    if (completionMembers.has(member)) continue
-    result[member] = Reflect.get(value, member)
-  }
-  return result
 }
 
 function uncertainResponse(response: Response): boolean {
@@ -79,7 +58,7 @@ function definiteWriteRejection(error: unknown): SubmitError {
 async function writePayload(response: Response, operation: string): Promise<unknown> {
   let value: unknown
   try {
-    value = await payload(response)
+    value = await response.json()
   } catch (error) {
     if (uncertainResponse(response)) {
       throw uncertainWriteError(operation, error)
@@ -145,13 +124,13 @@ export function createHonoResourceActions(route: unknown, options?: { querySchem
       const parsedQuery = await querySchema.parseAsync(query)
       const values = encodeCollectionQuery({ ...searchParameters, ...parsedQuery })
       return dataAdapter.normalizeCollection(
-        await readPayload(await requestFor('list', () => routeEndpoint(route, ['list', '$get'])({ query: wireQuery(values) }, { init: { signal } })))
+        await parseHonoResponse(await requestFor('list', () => routeEndpoint(route, ['list', '$get'])({ query: wireQuery(values) }, { init: { signal } })))
       ) as CollectionResult<Record<string, unknown>>
     },
     detail: async ({ id, searchParameters, signal }: { id?: RecordIdentity; searchParameters: Record<string, unknown>; signal?: AbortSignal }) => {
       if (id === undefined) return undefined
       return dataAdapter.normalizeRecord(
-        await readPayload(
+        await parseHonoResponse(
           await requestFor('detail', () => routeEndpoint(route, ['detail', ':id', '$get'])({ param: { id: wireIdentity(id) }, query: wireQuery(searchParameters) }, { init: { signal } }))
         )
       )
@@ -171,7 +150,7 @@ export function createHonoResourceActions(route: unknown, options?: { querySchem
       const endpoint = routeEndpoint(route, [property, '$get'])
       const load = async ({ query, searchParameters, signal }: CollectionLoadContext<Record<string, unknown>>) => {
         const values = encodeCollectionQuery({ ...searchParameters, ...query })
-        return dataAdapter.normalizeCollection(await readPayload(await requestFor(property, () => endpoint({ query: wireQuery(values) }, { init: { signal } }))))
+        return dataAdapter.normalizeCollection(await parseHonoResponse(await requestFor(property, () => endpoint({ query: wireQuery(values) }, { init: { signal } }))))
       }
       Object.defineProperty(target, property, { value: load, enumerable: true })
       return load

@@ -43,7 +43,6 @@ export function createFrameworkAdapters(router: Router): FrameworkAdaptersInput 
     data: dataAdapter,
     access: accessAdapter,
     query: createRouteQueryAdapter(router),
-    queryDefaults: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: false },
     ui: uiAdapter,
     assets: assetAdapter,
   }

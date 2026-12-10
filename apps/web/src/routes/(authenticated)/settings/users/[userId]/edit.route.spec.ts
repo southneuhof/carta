@@ -1,80 +1,82 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { h } from 'vue'
+import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
+import { createFrameworkQueryClient, DetailView, FrameworkPlugin, useResourceRuntime } from '@southneuhof/loom'
+import { appDisplayRenderers } from '@/framework/display/renderers'
+import { users } from '../users.resource'
+import EditRoute from './edit.route.vue'
 
-const mocks = vi.hoisted(() => ({
-  detail: vi.fn(),
-  update: vi.fn(),
-  confirm: vi.fn(),
-  input: { name: 'Updated user', statusCode: 'non_active' as const },
-}))
+const fetch = vi.hoisted(() => vi.fn<typeof globalThis.fetch>())
 
-vi.mock('vue-router', () => ({ useRoute: () => ({ params: { userId: 'u1' } }) }))
-vi.mock('../users.resource', () => ({
-  users: {
-    bind: () => ({
-      detail: vi.fn(() => ({ detail: { load: mocks.detail } })),
-      update: vi.fn(() => ({ form: { resolve: () => ({ submit: mocks.update }) } })),
-    }),
-  },
-}))
-vi.mock('@southneuhof/loom', async () => {
-  const { h } = await import('vue')
-  return {
-    useResourceRuntime: () => ({}),
-    FormView: {
-      props: { form: { type: Object, required: true } },
-      setup(props: { form: { resolve: (record: object) => { submit: (input: unknown) => unknown } } }) {
-        return () =>
-          h(
-            'button',
-            {
-              onClick: () => void Promise.resolve(props.form.resolve({ id: 'u1' }).submit(mocks.input)).catch(() => undefined),
-            },
-            'submit'
-          )
-      },
-    },
-  }
+vi.mock('@/framework/rpc', async () => {
+  const { createRpcClient } = await import('@southneuhof/sdk')
+  return { rpc: createRpcClient('https://api.test', { fetch }) }
 })
-
-const Route = (await import('./edit.route.vue')).default
 
 enableAutoUnmount(afterEach)
 afterEach(() => vi.unstubAllGlobals())
 
-beforeEach(() => {
-  vi.stubGlobal('confirm', mocks.confirm)
-  mocks.update.mockReset()
-  mocks.detail.mockResolvedValue({ id: 'u1', statusCode: 'active' })
-  mocks.update.mockResolvedValue({ id: 'u1', ...mocks.input })
-  mocks.confirm.mockReset()
-  Object.assign(mocks.input, { statusCode: 'non_active' })
-})
+async function openEditor(allowDisable: boolean) {
+  const requests: string[] = []
+  const user = { id: 'u1', name: 'Original user', email: 'user@example.com', statusCode: 'active' }
+  const confirm = vi.fn(() => allowDisable)
+  vi.stubGlobal('confirm', confirm)
+  fetch.mockImplementation(async (input, init) => {
+    const request = new Request(input, init)
+    const { pathname } = new URL(request.url)
+    requests.push(`${request.method} ${pathname}`)
+    if (request.method === 'PATCH' && pathname === '/users/update/u1') Object.assign(user, await request.json())
+    if (pathname === '/users/detail/u1' || pathname === '/users/update/u1') return Response.json({ data: user })
+    return new Response(null, { status: 404 })
+  })
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: '/users', name: 'settings-users', component: { render: () => null } },
+      { path: '/users/:userId/edit', name: 'settings-users-edit', component: EditRoute },
+      {
+        path: '/users/:userId',
+        name: 'settings-users-detail',
+        component: {
+          setup() {
+            const detail = users.bind(useResourceRuntime()).detail({ id: 'u1' })
+            return () => h(DetailView, detail)
+          },
+        },
+      },
+    ],
+  })
+  await router.push('/users/u1/edit')
+  const queryClient = createFrameworkQueryClient({ retry: 0 })
+  const wrapper = mount(RouterView, { global: { plugins: [router, [FrameworkPlugin, { queryClient, renderers: { display: appDisplayRenderers } }]] } })
+  await vi.waitFor(() => expect(wrapper.get<HTMLInputElement>('input[type="text"]').element.value).toBe('Original user'))
+  return { wrapper, router, user, requests, confirm }
+}
 
 describe('user edit status confirmation', () => {
-  it('does not send a request when disabling is cancelled', async () => {
-    mocks.confirm.mockReturnValue(false)
-    const wrapper = mount(Route)
-    await wrapper.find('button').trigger('click')
-    await flushPromises()
-    expect(mocks.confirm).toHaveBeenCalledWith('Disabling this user will end all active sessions. Continue?')
-    expect(mocks.update).not.toHaveBeenCalled()
+  it('keeps the user active when disabling is cancelled', async () => {
+    const { wrapper, user, requests, confirm } = await openEditor(false)
+    await wrapper.findAll('[role="radio"]')[1]!.trigger('click')
+    await wrapper.get('form').trigger('submit')
+
+    await vi.waitFor(() => expect(confirm).toHaveBeenCalledOnce())
+    expect(user.statusCode).toBe('active')
+    expect(requests).toEqual(['GET /users/detail/u1'])
   })
 
-  it('sends the canonical update after confirmation', async () => {
-    mocks.confirm.mockReturnValue(true)
-    const wrapper = mount(Route)
-    await wrapper.find('button').trigger('click')
-    await flushPromises()
-    expect(mocks.update).toHaveBeenCalledWith(mocks.input)
-  })
+  it.each([true, false])('saves and opens detail with one GET on each page (disabling=%s)', async (disable) => {
+    const { wrapper, router, user, requests, confirm } = await openEditor(true)
+    await wrapper.get('input[type="text"]').setValue('Updated user')
+    if (disable) await wrapper.findAll('[role="radio"]')[1]!.trigger('click')
+    await wrapper.get('form').trigger('submit')
 
-  it('does not ask for confirmation for an ordinary update', async () => {
-    Object.assign(mocks.input, { statusCode: 'active' })
-    const wrapper = mount(Route)
-    await wrapper.find('button').trigger('click')
-    await flushPromises()
-    expect(mocks.confirm).not.toHaveBeenCalled()
-    expect(mocks.update).toHaveBeenCalledWith(mocks.input)
+    await vi.waitFor(() => {
+      expect(router.currentRoute.value.name).toBe('settings-users-detail')
+      expect(wrapper.text()).toContain('Updated user')
+    })
+    expect(confirm).toHaveBeenCalledTimes(disable ? 1 : 0)
+    expect(user.statusCode).toBe(disable ? 'non_active' : 'active')
+    expect(requests).toEqual(['GET /users/detail/u1', 'PATCH /users/update/u1', 'GET /users/detail/u1'])
   })
 })
