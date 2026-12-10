@@ -1,9 +1,16 @@
 <script setup lang="ts">
+import { defineAsyncComponent } from 'vue'
+import { breakpointsTailwind, useBreakpoints } from '@vueuse/core'
 import Sidebar from '@/components/navigations/sidebar/rail/Sidebar.vue'
-import MobileNavigation from '@/components/navigations/MobileNavigation.vue'
 import AppRouterView from '@/components/routing/AppRouterView.vue'
 import GlobalToolbar from '@/components/navigations/GlobalToolbar.vue'
 import Logo from '@/assets/corporate/common/Logo.vue'
+
+const MobileNavigation = defineAsyncComponent({
+  loader: () => import('@/components/navigations/MobileNavigation.vue'),
+  suspensible: false,
+})
+const wide = useBreakpoints(breakpointsTailwind).greaterOrEqual('lg')
 </script>
 
 <template>
@@ -17,7 +24,7 @@ import Logo from '@/assets/corporate/common/Logo.vue'
     </div>
     <GlobalToolbar class="lg:col-start-2 lg:row-start-1" />
     <Sidebar class="lg:col-start-1 lg:row-start-1 lg:row-end-3" />
-    <MobileNavigation />
+    <MobileNavigation v-if="!wide" />
     <div class="col-start-1 row-start-1 min-h-0 min-w-0 max-h-full overflow-x-hidden overflow-y-auto bg-surface-container-lowest lg:contents">
       <main
         tabindex="-1"
