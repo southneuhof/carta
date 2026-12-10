@@ -11,4 +11,4 @@ field/accessibility bindings to the editable control.
 
 Bind `controlBindings` only to a native or custom focusable control inside `#input:<key>`.
 When you wrap a Loom `*Input` component inside `#input:<key>`, omit `controlBindings`.
-Pass `:field="field.key"`, `:disabled="disabled"`, `:required="field.required"`, and `:error="error"` directly to the component.
+Pass `:disabled="disabled"`, `:required="field.required"`, and `:error="error"` directly to standard Loom inputs, and add `:field="field.key"` only for inline `TableInput`.

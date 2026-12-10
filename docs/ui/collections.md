@@ -1,6 +1,6 @@
 # Collections and selection controls
 
-Read this file for tables, card collections, collection states, `ChipFilter`,
+Read this file for tables, card collections, collection states, chip filters,
 and `ViewTabs`.
 
 ## Collection states
@@ -100,17 +100,17 @@ const users = defineResource({
 Call `users.list()` to bind the table and its row actions. The result keeps
 filters, export, headings, and explicit route settings beside the table.
 
-## ChipFilter
+## Chip filters
 
-Use `ChipFilter` when a selection changes one collection query. Each use states
-its selection contract explicitly:
+Compose `ChipGroup` and `Chip` (`variant="filter"`) from
+`@southneuhof/loom-m3-vue` when a chip selection changes one collection query:
 
-- `selection="optional"`: selecting the current chip clears the value.
-- `selection="required"`: selecting the current chip keeps the value.
+- Optional single selection: `<ChipGroup v-model="status" selection="single">`.
+- Required single selection: handle `@update:model-value` and ignore empty deselection.
+- Multiple selection: `<ChipGroup v-model="statuses" selection="multiple">`.
 
-The parent supplies the initial value for a required selection. `ChipFilter`
-does not select an arbitrary first option and does not add an `All` option.
-The route owns query state and resets paging when the filter changes.
+The parent supplies the initial value for a required selection. The route owns
+query state and resets paging when the filter changes.
 
 ## ViewTabs
 
@@ -118,8 +118,8 @@ Import `ViewTabs` from `@southneuhof/loom`. For a local view switch, bind one
 selected item with `v-model`. For route navigation, use `RoutedTabItem` targets.
 The switch keeps one selection. The route owns the query state.
 
-A required query filter remains a `ChipFilter`; its required selection does
-not turn it into a tab surface.
+A required query filter remains a chip filter (`ChipGroup` plus `Chip`); its
+required selection does not turn it into a tab surface.
 
 ## Display values
 

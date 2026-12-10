@@ -78,8 +78,9 @@ reading it front-to-back.
 
 In Vue setup, call `definition.bind(useResourceRuntime())`. Call
 `resource.list()` and `resource.create()` for their page props. Pass the
-record identity to `detail` and `update`. Keep `load` inside the
-operation's `form` or `detail` bag. Use
+record identity to `detail` and `update`. Keep `load` inside the `detail`
+operation's `detail` bag; on `update`, put `load` (and optional `toDraft`) on
+the `update` operation itself while `update.form` omits `load`. Use
 `DetailView`'s `#body` and `#controls` slots or `useRecord` for custom record
 pages, and `useCollection` when a custom page owns a collection presentation.
 Bound commands invalidate their own resource; declare `invalidates` on resource

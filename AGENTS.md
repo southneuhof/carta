@@ -3,7 +3,10 @@
 - Use ASD-STE100 Simplified Technical English.
 - DO NOT WRITE ANY COMMENTS in your code implementation.
 - Make sure each code that you write justifies itself.
-- Make sure each test that you write justifies itself. Tautological tests ARE BANNED.
+- Validate data only at external boundaries (HTTP or RPC payloads, user input through Zod, browser storage, and dynamic runtime permissions). Trust TypeScript for developer-authored config objects and component props.
+- Use standard TypeScript interfaces and generics instead of custom conditional-type error-brand wrappers.
+- Keep code flat and smaller when simplifying. Delete dead logic, collapse branches, or use built-in features of existing dependencies rather than splitting files into forwarding wrappers that grow net code size.
+- Make sure each test that you write justifies itself. Tautological tests ARE BANNED. Test observable behavior and never cast a typed API with `as any` or `as never` solely to assert a runtime throw on input TypeScript already rejects.
 - Keep changes within the user request and preserve unrelated work.
 - Prefer existing code and the smallest change that meets the requirement.
 - Use `$verify-carta-module` to select proof for application modules and `$test-audit` before writing, changing, or reviewing tests.

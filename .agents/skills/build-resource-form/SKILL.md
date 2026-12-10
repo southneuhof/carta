@@ -18,7 +18,10 @@ existing controls cannot express.
 
 For [opt-in inputs](../../../packages/loom/CATALOG.md#opt-in-inputs), import
 from the listed `@southneuhof/loom/inputs/*` subpath. Add its renderer map to
-`FrameworkPlugin` under `renderers.form` when you use its keys in a form.
+`FrameworkPlugin` under `renderers.form` when you use its keys in a form, and
+declare its optional peer dependency (`tinymce`, `@tinymce/tinymce-vue`,
+`@vuepic/vue-datepicker`, `leaflet`, or `vue3-google-map`) in
+`apps/web/package.json`.
 
 Use a plain field object for static input. Use a field function when the full
 configuration depends on typed Form context or the read-only draft. Return the

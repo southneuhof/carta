@@ -138,7 +138,7 @@ and SDK contracts, and a production build that runs without route source files.
 ### Inclusivity — 3.4.6
 
 - **CAR-IC-INC-01 — Accessible framework primitives [GATE, Loom, FRAMEWORK]**  
-  Loom-owned components and wrappers SHALL satisfy the applicable WCAG 2.2 Level A/AA requirements selected in the Loom accessibility profile, including preservation of accessibility behavior supplied by Reka UI or other primitives.
+  Loom-owned components and wrappers SHALL satisfy the applicable WCAG 2.2 Level A/AA requirements selected in the Loom accessibility profile, including preservation of accessibility behavior supplied by `@southneuhof/loom-m3-vue` and `@ui-sdk/vue`.
 
 - **CAR-IC-INC-02 — Replaceable framework copy [GATE, Loom, FRAMEWORK]**  
   Framework-owned user-visible strings and accessible labels SHALL be centralized or overrideable so a consuming application can localize them without patching Loom source.
@@ -151,7 +151,7 @@ and SDK contracts, and a production build that runs without route source files.
 ### Self-descriptiveness — 3.4.8
 
 - **CAR-IC-SELF-01 — Self-describing UI and developer failures [GATE, Both, FRAMEWORK]**  
-  Framework states, validation errors, boot-time configuration failures, and development warnings SHALL identify the failed contract and provide enough context to locate or correct the misuse without exposing sensitive internals to end users.
+  Framework states, validation errors, boot-time configuration failures, and development warnings SHALL identify the failed contract and provide enough context to locate or correct the misuse without exposing sensitive internals to end users. Enforce runtime validation at external and dynamic boundaries; rely on TypeScript for static developer-authored declarations.
 
 ---
 

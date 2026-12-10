@@ -46,8 +46,10 @@ No test count, coverage target, or test file is required per module.
 Reject self-comparisons, copied field/export inventories, expected values
 computed by the tested helper, assertion-free probes, implementation call
 shapes, mocks supplying the asserted result, fixture-supplied final outcomes,
-and duplicate framework or owner coverage. A behavior-preserving internal
-refactor should not require changing a behavior test.
+`as any` or `as never` casts of typed APIs solely to assert runtime throws on
+TypeScript-rejected inputs, and duplicate framework or owner coverage. A
+behavior-preserving internal refactor should not require changing a behavior
+test.
 
 Retain source or byte inspection only for an independent contract that survives
 identifier-only refactoring, such as an external protocol key or published
