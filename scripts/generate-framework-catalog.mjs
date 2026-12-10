@@ -218,7 +218,7 @@ const domNoiseProps = new Set([
 ])
 
 function isDomNoiseProp(name) {
-  return domNoiseProps.has(name) || name.startsWith('aria-')
+  return domNoiseProps.has(name) || name.startsWith('aria-') || name.startsWith('onUpdate:')
 }
 
 const runtimeTypes = new Map([
@@ -324,7 +324,14 @@ function extractVueComponent(filePath) {
           events.add(name)
           typedEvents.push(`${name}(${payload.map((parameter) => parameter.getText(sf)).join(', ')})`)
         }
-        for (const name of propNames(membersOfType(type, sf))) events.add(name)
+        for (const member of membersOfType(type, sf).filter(ts.isPropertySignature)) {
+          const name = propertyNameText(member.name)
+          if (!name) continue
+          events.add(name)
+          if (member.type && ts.isTupleTypeNode(member.type)) {
+            typedEvents.push(`${name}(${member.type.elements.map((element) => element.getText(sf)).join(', ')})`)
+          }
+        }
       }
       if (callee === 'defineSlots' && type) {
         for (const member of membersOfType(type, sf)) {
@@ -343,6 +350,8 @@ function extractVueComponent(filePath) {
               typedProps.push(`${name}${member.questionToken ? '?' : ''}: ${typeText(member.type)}`)
             }
           }
+        } else if (node.arguments[0] && ts.isIdentifier(node.arguments[0]) && node.arguments[0].text === 'commonProps') {
+          commonProps = true
         } else if (node.arguments[0] && ts.isObjectLiteralExpression(node.arguments[0])) {
           typedProps.push(...runtimeProps(node.arguments[0]))
           for (const prop of node.arguments[0].properties) {
