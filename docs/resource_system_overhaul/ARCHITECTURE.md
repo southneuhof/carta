@@ -33,7 +33,7 @@ These bindings use the callable `list()` and `create()` operations and the ident
 | Step | Write | Conditions and check |
 |---|---|---|
 | 1. Select behavior | Use the approved design and plan. State which operations, routes, and page behavior the module needs. | The route owns dialogs, navigation, notices, and workflow state. For nonstandard composition, see the compiled [direct Form and Table fixture](../../apps/web/src/framework/acceptance/QueryOwnershipFixture.vue). |
-| 2. Define schemas and transport | Use the API module's schema values for backend create, update, and record values. Put Collection query values and web form conversion in the web module. Put app calls in its action file. | Keep input, parsed output, returned record, and query values distinct. A typed list operation needs a query schema. A route without list calls the Hono factory without options. |
+| 2. Define schemas and transport | Use the API module's schema values for backend create, update, and record values. Put collection query values and web form conversion in the web module. Put app calls in its action file. | Keep input, parsed output, returned record, and query values distinct. A typed list operation needs a query schema. A route without list calls the Hono factory without options. |
 | 3. Define surfaces | Use defineForm for an editor, defineTable for a collection, and defineDetail for a record display. Use only the surfaces the page needs. | Every form entry names a renderer. Tables and details use record keys; forms use input keys or explicit field bindings. The users module is the compiled example. |
 | 4. Bind operations | Use one defineResource object for supported standard operations. Bind the definition to the app runtime. Call `list()` and `create()` to bind their page bags. Bind detail, update, and delete to a resource identity. | An update form maps the loaded record to its input draft. An update-only resource does not need a visible detail operation. |
 | 5. Compose the route | Pass the resource bag to ListView, DetailView, or FormView. Let the route own page-specific workflow. | The [users list](../../apps/web/src/routes/%28authenticated%29/settings/users/index.route.vue), [create](../../apps/web/src/routes/%28authenticated%29/settings/users/create.route.vue), [detail](../../apps/web/src/routes/%28authenticated%29/settings/users/%5BuserId%5D/detail.route.vue), and [edit](../../apps/web/src/routes/%28authenticated%29/settings/users/%5BuserId%5D/edit.route.vue) routes show the current page bindings. |
@@ -133,7 +133,21 @@ Display props cannot replace values, record or field identity, setters, or valid
 
 ### 3.3 Renderer registration and execution
 
-Form and display renderers have separate registries. Register actual Vue components. A component registered for both roles has independent input and display contracts. Custom renderer types use the existing augmentation points.
+Form and display renderers have separate registries. Register Vue components
+with `FrameworkPlugin` under `renderers.form` or `renderers.display`.
+Augment `FormRendererComponents` or `DisplayRendererComponents` from
+`@southneuhof/loom/renderers` for custom keys.
+
+Import opt-in components from their `@southneuhof/loom/inputs/*` subpath.
+Declare the applicable peer libraries in the consuming app. For form renderer
+keys, add the subpath's renderer map to `renderers.form`.
+
+| Subpath | Renderer map | Peer libraries |
+|---|---|---|
+| `./inputs/rich-text` | `richTextRenderer` | `@tinymce/tinymce-vue`, `tinymce` |
+| `./inputs/location` | `locationRenderers` | `leaflet`, `vue3-google-map` |
+| `./inputs/calendar-period` | `calendarPeriodRenderers` | `@vuepic/vue-datepicker` |
+| `./inputs/media` | `mediaRenderers` | None |
 
 Form passes the component's model and validity events directly. It applies managed required, disabled, error, and identity props through the component contract. Authored props cannot replace managed state. Components that retain invalid local text report a validity error without inventing a model value.
 
@@ -260,11 +274,15 @@ Forward the current Form props, events, slots, and exposed methods. Class and st
 
 ### 6.1 Declaration and result
 
+At app setup, call `createResourceRuntime({ adapters, queryClient })` and pass
+the runtime to `FrameworkPlugin`. Omit `queryClient` to use Loom's default
+client. The router can use the same runtime's access adapter.
+
 Use one declaration object. Put schemas and surfaces on the operation that owns them. In Vue setup, call `definition.bind(useResourceRuntime())`. The returned resource captures the app's adapters and query client. Call `list()` and `create()` to bind those page bags with optional runtime inputs. Detail and update factories bind an identity. Delete returns a bound command handle. Custom commands live under actions.
 
 Context configures presentation. Put values that change returned data in `searchParameters`, `query`, or the bound `id`. Static definitions do not need an empty context object. A context-dependent definition requires the matching typed context at binding.
 
-A standard operation declares a permission string or null. Null removes the permission-code requirement; it does not remove resource access or row-policy checks. A custom command can use a string, a list of permission strings, null, or a permission callback. Each definition exposes its own `routeAccess` requirements. The app supplies its definitions to `createResourceRouteAccess(resources)`. The policy checks each permission with its operation name and passes null for uncoded permissions.
+A standard operation declares a permission string or null. Null removes the permission-code requirement; it does not remove resource access or row-policy checks. A custom command can use a string, a list of permission strings, null, or a permission callback. Each definition exposes its own `routeAccess` requirements. Create the route policy with `createResourceRouteAccess(resources)` before navigation. The guard calls it with the route name and access adapter. The policy checks each permission with its operation name and passes null for uncoded permissions. It returns `undefined` for routes outside its definitions.
 
 A routed custom command with a static permission uses that permission for route entry. If its execution permission is a callback, declare a static `routePermission` string, nonempty list, or null. This value controls route entry only. Loom does not call the execution callback or invent its arguments at entry. `routePermission` is not valid for a static or unrouted command. At execution, `can` and `run` still use their current arguments and row policy. The API remains the final authorization boundary.
 
@@ -341,11 +359,23 @@ Use the app's Hono adapter or a typed app service for transport. Keep HTTP encod
 
 ### 7.1 Table, TreeTable, Detail, and page views
 
-Table owns one collection and query lifecycle. TreeTable keeps hierarchy and row metadata. Detail loads one record. `useCollection(sourceGetter)` exposes the same collection runtime to custom pages. It returns records, metadata, result context, query state, loading, error, empty, refresh, and query updates. It validates `querySchema` before calling the bound loader. `useRecord(sourceGetter)` exposes the same record runtime used by Detail and DetailView.
+Table and TreeTable each call `useCollection` for their collection and query lifecycle. TreeTable also keeps hierarchy and row metadata. Detail loads one record. Use `useCollection(sourceGetter)` in a custom page that owns collection loading. It returns records, metadata, result context, query state, loading, error, empty, refresh, and query updates. It validates `querySchema` before calling the bound loader. `useRecord(sourceGetter)` exposes the same record runtime used by Detail and DetailView.
 
-Collection, Table, TreeTable, and Detail types require exactly one of data or load. The mounted components check own-property presence and data shape for JavaScript callers at setup and on prop updates. An empty collection is valid controlled data; Detail controlled data is a non-null record object. With the current TypeScript optional-property settings, an explicit undefined can pass an optional-never property, and the runtime own-property check rejects it.
+Table, TreeTable, and Detail require exactly one of `data` or `load`. The mounted components check own-property presence and data shape at setup and on prop updates. An empty array is valid controlled collection data. Detail controlled data is a non-null record object. The runtime check rejects an explicit `undefined` source.
 
 A table schema describes returned records, not query or mutation values. The bound table loader belongs to the resource operation. Extracting a table keeps its columns, query settings, loader, and operation cache behavior. Page headings, filters, exports, and action menus stay with ListView. A resource list binding uses `resource.list()`; a create binding uses `resource.create()`. These operations do not have object-shaped aliases.
+
+TableContent uses TanStack Table for row and cell models, header groups,
+column visibility, and resizing. Loom owns the table markup, display mapping,
+column preferences, and collection queries. Use Loom column definitions and
+`cell:<key>` slots for display changes.
+
+Set `footerRows` on Table, TreeTable, or TreeTableContent. On ListView, set
+`table.footerRows`. Give each row a key and supply either `cells` by data
+column key or one `fullWidth` cell. Loom aligns cells with visible columns and
+accounts for prefix and action columns. For tree subtotals, use
+`subtreeFooterRows({ record, index, tree })` to return rows after the last
+visible descendant.
 
 ListView merges the current route query into its standard create, detail, and update targets, including targets in action slots. Destination query values replace carried values. The standard export button appears when `export` is not `false` and the table has data or a loader. Set `export: false` to hide it. The unscoped `toolbar` slot adds controls beside the standard list controls.
 
@@ -359,7 +389,7 @@ When a delete callback returns an uncertain or legacy error with `postWrite: tru
 
 Query changes, refresh, pagination, namespace changes, and replacement row objects do not clear an outcome for the same owner and identity. If a recovery is canceled after the current view changes, ListView clears the block only when the current collection read is ready. Recovery cannot repeat a delete, and concurrent recovery requests for the same mounted outcome are ignored. The state belongs to the mounted ListView and clears on unmount. A new mount starts without a local block; it does not provide server idempotency.
 
-With a controlled query prop, the parent owns query values. Forward replacements and emit one update. Without a controlled query, Collection owns query state and URL synchronization. Do not mutate the parent query. Browser back and parent replacements update the controls without an echo loop.
+With a controlled query prop, the parent owns query values. Forward replacements and emit one update. For an uncontrolled query, `useCollection` owns query state and URL synchronization. Do not mutate the parent query. Browser back and parent replacements update the controls without an echo loop.
 
 DetailView owns one `useRecord` read. It renders standard Edit and Delete header actions when `updateRoute` or `deleteRecord` is wired (for example from `resource.detail({ id })`), with `#edit-action` and `#delete-action` slots for per-action overrides and `#controls` for extra workflow actions. Its `controls` slot receives record, read state, and action state. Its ready `body` slot receives `{ record, detail }`; `detail` contains the resolved record as data and has no loader. The body replaces the standard detail card. Without a body slot, DetailView renders that card from the same available record. Both `defineDetail` and `defineForm` accept optional `sections` (`{ title, description?, fields }[]`) orthogonal to `schema` and `fields`. A cache hit follows the same path as a fresh load. Background refresh errors stay visible with the record and have a separate `read-error` slot.
 
@@ -416,9 +446,16 @@ const roleFilters: ListFilters<RoleQuery, { selection: string }> = {
 
 ### 7.3 TableInput
 
-Editable TableInput has a table definition, a separate submit-free form definition, and an explicit record-to-draft function. Its form schema output is the stored row type. It owns row data and insert/replace behavior. The table cannot add another data source, and the row form cannot add its own submit or loader.
+In the default dialog mode, give editable TableInput a table definition,
+a submit-free row form, and a `toDraft` function. The row form schema output
+is the stored row type. TableInput supplies the rows to the table and a local
+commit to DialogForm for add and edit. Supply a stable `rowKey` to reorder rows.
+For a read-only table, pass the table definition and the model.
 
-Read-only TableInput needs a table and a model only. Add and edit use DialogForm with the mapped draft and a local row commit function. Keep row identity stable and preserve reorder behavior.
+For `mode: 'inline'`, pass `fields` and a `createRow` factory. Fields can be a
+map or a function of row and index. Use `kind: 'display'` for read-only cells.
+TableInput owns row changes and nested issue paths. The parent Form schema
+validates the array.
 
 ### 7.4 Lookup, option, and location inputs
 
@@ -436,20 +473,31 @@ Search and page changes do not change selection validity. LookupInput uses loadD
 
 Keep remote hydration separate from staged edits. Observe a changed model and changed source context together so the parent model wins. A late response cannot replace a newer selection. A loader error preserves the current value for retry.
 
-LocationInput emits `{ lat, lng }` or `null`. It does not edit names or emit provider labels. Its form uses an explicit raw schema and renderer. Keep cancellation and stale-callback checks at the input.
+Import LocationInput from `@southneuhof/loom/inputs/location` and pass
+`operations` for the provider. LocationInput emits `{ lat, lng }` or `null`.
+Its form uses an explicit raw schema and renderer. Keep cancellation and
+stale-callback checks at the input.
 
 ### 7.5 Frontend transport query boundary
 
-Define one raw query schema for the frontend Collection values, including endpoint-specific filters and allowed sort keys. Pass it to the Hono adapter when the typed route has a list operation. A route without list calls the factory without options. The returned actions include only operations present in the typed Hono route. The adapter parses list queries asynchronously before dispatch, merges searchParameters with parsed query values taking precedence, maps sort_by to the wire sort key and sort to wire order, then uses the existing HTTP serializer. It keeps false and zero, preserves arrays, objects, and signal identity, and applies the existing empty-value omission. Invalid values prevent dispatch. Do not mutate inputs or feed wire names back into Collection. The resource table binds the adapter loader directly; do not parse the same query again on the table. A different endpoint protocol needs an explicit adapter.
+Define one raw query schema for collection query values, including endpoint-specific filters and allowed sort keys. Pass it to the Hono adapter when the typed route has a list operation. A route without list calls the factory without options. The returned actions include only operations present in the typed Hono route. The adapter parses list queries asynchronously before dispatch, merges searchParameters with parsed query values taking precedence, maps sort_by to the wire sort key and sort to wire order, then uses the existing HTTP serializer. It keeps false and zero, preserves arrays, objects, and signal identity, and applies the existing empty-value omission. Invalid values prevent dispatch. Keep wire names in the transport adapter. The resource table binds the adapter loader directly; do not parse the same query again on the table. A different endpoint protocol needs an explicit adapter.
 
 The same Hono adapter exposes named direct GET collection endpoints from the typed RPC contract. Their query and record types come from the endpoint. They need no additional query or response schema. Endpoints that require path parameters are not exposed as these collection actions. Select public reads in the resource's plain action map. The adapter creates a named loader when that property is read and keeps its function identity stable. Hono route proxies cannot enumerate the endpoint names present only in TypeScript types.
 
 ## 8. Implementation ownership
 
+Loom keeps form, table, detail, display, component, and view contracts with
+their owners. The shared `src/contracts/` directory contains cross-domain
+types and has no imports from feature directories. UI defaults live in
+[`src/defaults/uiDefaults.ts`](../../packages/loom/src/defaults/uiDefaults.ts).
+
 | Behavior | Source owner | Example or check |
 |---|---|---|
 | Form types and session | [forms contracts](../../packages/loom/src/forms/contracts.ts), [form session](../../packages/loom/src/forms/useFormSession.ts) | [Form runtime test](../../packages/loom/src/components/core/__tests__/form.spec.ts) |
+| Table and detail definitions | [table contracts](../../packages/loom/src/tables/contracts.ts), [detail contracts](../../packages/loom/src/details/contracts.ts), and [display contracts](../../packages/loom/src/display/contracts.ts) | [users resource](../../apps/web/src/routes/%28authenticated%29/settings/users/users.resource.ts) |
+| Table component props and rendering | [core contracts](../../packages/loom/src/components/core/contracts.ts) and [TableContent](../../packages/loom/src/components/core/TableContent.vue) | [Loom catalog](../../packages/loom/CATALOG.md#views-and-core-components) |
 | Resource binding | [resource binder](../../packages/loom/src/resources/bindResource.ts), [resource types](../../packages/loom/src/resources/operations.ts) | [users module](../../apps/web/src/routes/%28authenticated%29/settings/users/users.resource.ts) |
+| App runtime | [resource runtime](../../packages/loom/src/adapters/resourceRuntime.ts) and [FrameworkPlugin](../../packages/loom/src/adapters/plugin.ts) | [web app setup](../../apps/web/src/main.ts) |
 | ListView delete outcomes | [ListView](../../packages/loom/src/components/views/ListView.vue) and [view contracts](../../packages/loom/src/components/views/contracts.ts) | [mounted delete outcome tests](../../packages/loom/src/components/views/__tests__/views.spec.ts) |
 | Query and transport | [Hono actions](../../apps/web/src/framework/hono/actions.ts) and the app query schema | [users actions](../../apps/web/src/routes/%28authenticated%29/settings/users/users.actions.ts) |
 | Resource route entry | [Loom route access](../../packages/loom/src/resources/access.ts) and [the app route guard](../../apps/web/src/router/guards.ts) | [route requirement tests](../../packages/loom/src/resources/__tests__/boundResource.spec.ts) and [guard tests](../../apps/web/src/router/__tests__/guards.spec.ts) |
@@ -526,7 +574,6 @@ suppression, and parent-update queues are outside this contract.
 Submit attempt values apply before field visibility and validation without
 changing the visible draft. Transient outputs stay separate from draft and writes.
 Reset starts a fresh transient session and rejects old publication callbacks.
-Inline TableInput owns row mechanics and nested issue paths under parent validation.
 
 Successful default completion preserves the saved result while navigation is
 retried. It does not repeat writes. Explicit defaultTo wins over inferred routes.

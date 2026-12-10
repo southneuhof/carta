@@ -6,7 +6,7 @@ description: Build or review Carta forms, value conversion, relation sources, an
 # Build resource forms
 
 Read [DESIGN.md](../../../DESIGN.md) for layout and search the
-[form renderers table](../../../packages/loom/CATALOG.md#form-renderers-defineform)
+[built-in form renderers](../../../packages/loom/CATALOG.md#built-in-form-renderers-defineform)
 on demand for available inputs and props. Use the [form guide](../../../docs/ui/forms.md)
 when you need detailed control composition, and consult
 [ARCHITECTURE.md](../../../docs/resource_system_overhaul/ARCHITECTURE.md#4-schemas-and-value-ownership)
@@ -15,6 +15,10 @@ business meaning and schema subsets by matching input/output contracts.
 
 Use [custom fields](references/custom-field-contract.md) for interactions
 existing controls cannot express.
+
+For [opt-in inputs](../../../packages/loom/CATALOG.md#opt-in-inputs), import
+from the listed `@southneuhof/loom/inputs/*` subpath. Add its renderer map to
+`FrameworkPlugin` under `renderers.form` when you use its keys in a form.
 
 Use a plain field object for static input. Use a field function when the full
 configuration depends on typed Form context or the read-only draft. Return the
@@ -28,8 +32,9 @@ Only `behavior.derived` remains for values computed from the draft. Inside
 `TableInput` inline rows, use `kind: 'display'` (`read`, `format`, `align`) for
 read-only or computed columns and format derived totals consistently.
 
-For file selection, imports, or preprocessing, use the existing FileInput,
-ImageInput, CameraInput, or DrawingCanvas. Omitted mode keeps stored
+For file selection, imports, or preprocessing, use `FileInput` or
+`ImageInput` from Loom. Import `CameraInput` and `DrawingCanvas` from
+`@southneuhof/loom/inputs/media`. Omitted mode keeps stored
 `AssetValue` behavior. Set `mode: 'file'` for local bytes and build the
 endpoint payload in the application action. Read the
 [local file guide](../../../docs/ui/forms.md#local-files) for draft and wire values.

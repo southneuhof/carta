@@ -37,7 +37,7 @@ reading it front-to-back.
    - Forms (including sheet and public forms): `<Form v-bind="form" />` with `defineForm({ schema, fields, submit })`.
 2. **Use the canonical UI controls.** Import pure M3 controls from
    `@southneuhof/loom-m3-vue`. Import framework views, surfaces, inputs, `Icon`,
-   `StatusChip`, `Loader`, `ChipFilter`, `DialogForm`, `ConfirmationDialog`, and
+   `StatusChip`, `Loader`, `DialogForm`, `ConfirmationDialog`, and
    `ViewTabs` from `@southneuhof/loom`.
    Use `IconButton` for icon-only actions, `Button tone="error"` for
    destructive actions, and `Sheet` with `SheetContent` for an edge panel.
@@ -76,14 +76,19 @@ reading it front-to-back.
 
 ## Resource and data binding
 
-Call `resource.list()` and `resource.create()` to bind their page props. Bind
-`detail` and `update` with the record identity. Keep `load` inside the
-operation's `form` or `detail` bag consistently across modules. Use
+In Vue setup, call `definition.bind(useResourceRuntime())`. Call
+`resource.list()` and `resource.create()` for their page props. Pass the
+record identity to `detail` and `update`. Keep `load` inside the
+operation's `form` or `detail` bag. Use
 `DetailView`'s `#body` and `#controls` slots or `useRecord` for custom record
 pages, and `useCollection` when a custom page owns a collection presentation.
 Bound commands invalidate their own resource; declare `invalidates` on resource
 writes and commands for cross-resource refreshes. Use `runHonoMutation` from
 `@/framework/hono` for custom write endpoints.
+
+For app setup or route guard changes, follow
+[resource composition](../../../docs/resource_system_overhaul/ARCHITECTURE.md#61-declaration-and-result)
+for `createResourceRuntime` and `createResourceRouteAccess`.
 
 `defineResource.delete.run` receives a record. `createHonoResourceActions(...).delete`
 takes an ID. Bind it with `run: (record) => api.delete(record.id)`.

@@ -31,7 +31,7 @@ hierarchy, or contrast.
    and sections. Include changed forms with a custom input component,
    `#input:<key>`, inline `TableInput`, or custom `#body` or `#controls` layout.
    Include changed custom workspaces, such as those with `ViewTabs`, `TreeTable`,
-   `ChipFilter`, or `Sheet`.
+   M3 `ChipGroup`, or `Sheet`.
 2. Capture dark mode only when you edit theme CSS, Chart.js or canvas colors,
    or explicit `dark:` overrides. Use route `click` entries to capture open
    `Sheet`, `Popover`, and `Dialog` states or a switch to the Cards view.
