@@ -644,7 +644,7 @@ function buildLoomCatalog(root) {
     for (const item of items) {
       const info = extractVueComponent(item.file)
       const propsAndModels = [...info.models, ...info.props]
-      const slots = ['Table', 'TreeTable', 'TreeTableContent'].includes(item.name) ? info.slotNames : info.slots
+      const slots = ['ListView', 'Table', 'TreeTable', 'TreeTableContent'].includes(item.name) ? info.slotNames : info.slots
       lines.push(`| \`${item.name}\` | ${formatList(propsAndModels)} | ${formatList(slots)} | \`${posixPath(root, item.file)}\` |`)
     }
     return lines.join('\n')
