@@ -4,7 +4,7 @@ import { consoleLogger, installSprindle, requestContext, sprindleNotFound, type 
 import { getDb } from './db'
 import { onError } from './unique-violation'
 import { auditStamp } from './audit'
-import { assetRequestContext, storedAssetResponse } from './storage/assets'
+import { assetRequestContext } from './storage/assets'
 
 export function createApp(routeManifest: FileRouteManifest) {
   return installSprindle(
@@ -19,13 +19,9 @@ export function createApp(routeManifest: FileRouteManifest) {
         allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
         exposeHeaders: ['Set-Cookie', 'Content-Disposition'],
         credentials: true,
+        maxAge: 86400,
       }))
-      .use('*', async (_c, next) => { getDb(); await next() })
-      .use('*', async (c, next) => {
-        await next()
-        if (c.req.path === '/openapi.json') return
-        c.res = (await storedAssetResponse({ response: c.res } as Parameters<typeof storedAssetResponse>[0])) ?? c.res
-      }),
+      .use('*', async (_c, next) => { getDb(); await next() }),
     routeManifest,
     { logger: consoleLogger, dataWrite: auditStamp() },
   )

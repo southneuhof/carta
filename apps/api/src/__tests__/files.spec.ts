@@ -195,6 +195,7 @@ describe("file upload presign route", () => {
     );
 
     expect(response.status).toBe(302);
+    expect(response.headers.get("Cache-Control")).toBe("private, max-age=600");
     expect(response.headers.get("Location")).toBe(
       "https://storage.test/download",
     );

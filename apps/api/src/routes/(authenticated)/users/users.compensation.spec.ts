@@ -6,8 +6,8 @@ vi.mock('../../auth/auth', async () => {
   const actual = await vi.importActual<typeof import('../../auth/auth')>('../../auth/auth')
   return {
     ...actual,
-    createAuth: vi.fn((options?: Parameters<typeof actual.createAuth>[0]) => {
-      const auth = actual.createAuth(options)
+    getSignUpAuth: () => {
+      const auth = actual.getSignUpAuth()
       return {
         ...auth,
         api: {
@@ -22,7 +22,7 @@ vi.mock('../../auth/auth', async () => {
           },
         },
       }
-    }),
+    },
   }
 })
 

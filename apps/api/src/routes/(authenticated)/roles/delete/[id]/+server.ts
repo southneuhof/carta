@@ -1,5 +1,6 @@
 import { deleteRoute, HttpError, isHttpError, notFound } from '@southneuhof/sprindle'
 import { and, eq } from 'drizzle-orm'
+import { invalidateIdentityCache } from '../../../../../authorization/identity-cache'
 import { getDb } from '../../../../../db'
 import { requirePermission } from '../../../../../identity'
 import { roleAssignments, roles } from '../../roles.table'
@@ -17,6 +18,7 @@ export const DELETE = deleteRoute({
       const deleted = await tx.delete(roles).where(eq(roles.id, state.id)).returning({ id: roles.id })
       if (!deleted[0]) throw notFound()
     })
+    invalidateIdentityCache()
   },
   error: async ({ c, error }) => {
     if (!isHttpError(error) || error.code !== 'role_in_use') return

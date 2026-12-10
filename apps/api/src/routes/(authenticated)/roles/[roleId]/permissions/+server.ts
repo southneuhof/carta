@@ -8,7 +8,7 @@ import { rolePermissions, roles } from '../../roles.table'
 
 const querySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).default(10),
+  limit: z.coerce.number().int().min(1).max(200).default(10),
   search: z.string().trim().optional(),
   sort_by: z.enum(['permissionCode', 'name', 'description', 'assigned']).default('permissionCode'),
   sort: z.enum(['asc', 'desc']).default('asc'),
@@ -27,6 +27,7 @@ export const GET = defineRoute({ authorize: requirePermission('list-role-permiss
   const sortColumn = query.sort_by === 'assigned'
     ? sql`coalesce(${rolePermissions.active}, false)`
     : permissions[query.sort_by]
+  const offset = (query.page - 1) * query.limit
   const rows = await getDb()
     .select({
       id: permissions.id,
@@ -43,8 +44,10 @@ export const GET = defineRoute({ authorize: requirePermission('list-role-permiss
     .where(where)
     .orderBy(query.sort === 'desc' ? desc(sortColumn) : asc(sortColumn), asc(permissions.id))
     .limit(query.limit)
-    .offset((query.page - 1) * query.limit)
-  const [total] = await getDb().select({ value: count() }).from(permissions).where(where)
+    .offset(offset)
+  const total = rows.length < query.limit && (offset === 0 || rows.length > 0)
+    ? offset + rows.length
+    : (await getDb().select({ value: count() }).from(permissions).where(where))[0]!.value
   const data = rows.map((row) => ({ ...row, assigned: row.assigned === true }))
-  return { data, total: total!.value }
+  return { data, total }
 } })

@@ -2,7 +2,7 @@ import { created, defineRoute, HttpError, isHttpError, unauthorized } from '@sou
 import { eq, inArray } from 'drizzle-orm'
 import { getDb } from '../../../../db'
 import { orgIdentity, requirePermission } from '../../../../identity'
-import { createAuth } from '../../../auth/auth'
+import { getSignUpAuth } from '../../../auth/auth'
 import { readJsonBody } from '../../../../request-body'
 import { publicRecord } from '../../../../storage/assets'
 import { roleAssignments, roles } from '../../roles/roles.table'
@@ -50,7 +50,7 @@ export const POST = defineRoute({
     let userId: string | undefined
     try {
       await validateInitialRoles(input.roleIds)
-      const result = await createAuth({ allowSignUp: true }).api.signUpEmail({
+      const result = await getSignUpAuth().api.signUpEmail({
         body: { name: input.name, email: input.email, password: input.password },
       })
       userId = result.user?.id

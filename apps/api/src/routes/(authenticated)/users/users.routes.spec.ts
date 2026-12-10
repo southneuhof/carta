@@ -99,7 +99,14 @@ describe('user credential creation route', () => {
 
   it('deletes sessions when an active user is disabled', async () => {
     const sessionState = await session(true, ['create-users', 'update-users'])
-    await getAuth().api.signInEmail({ body: { email: sessionState.email, password: 'test-password' } })
+    const second = await getAuth().api.signInEmail({
+      body: { email: sessionState.email, password: 'test-password' },
+      returnHeaders: true,
+    })
+    const secondCookie = second.headers.get('set-cookie')?.split(';')[0] ?? ''
+    expect((await app.request('/me', { headers: { Cookie: sessionState.cookie } })).status).toBe(200)
+    const fileRequest = () => app.request('/files/object', { headers: { Cookie: secondCookie } })
+    expect((await fileRequest()).status).toBe(400)
     const before = await getDb().select({ id: sessions.id }).from(sessions).where(eq(sessions.userId, sessionState.userId))
     expect(before).toHaveLength(2)
     const response = await app.request(`/users/update/${sessionState.userId}`, {
@@ -110,5 +117,6 @@ describe('user credential creation route', () => {
     expect(response.status).toBe(200)
     expect(await getDb().select({ id: sessions.id }).from(sessions).where(eq(sessions.userId, sessionState.userId))).toHaveLength(0)
     expect((await app.request('/me', { headers: { Cookie: sessionState.cookie } })).status).toBe(401)
+    expect((await fileRequest()).status).toBe(401)
   })
 })

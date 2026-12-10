@@ -1,5 +1,6 @@
 import { update } from '@southneuhof/sprindle'
 import { eq } from 'drizzle-orm'
+import { invalidateIdentityCache } from '../../../../../authorization/identity-cache'
 import { getDb } from '../../../../../db'
 import { requirePermission } from '../../../../../identity'
 import { sessions } from '../../../../auth/auth.table'
@@ -20,6 +21,7 @@ export const PATCH = update({
       }
       return saved[0]
     })
+    invalidateIdentityCache(id)
     return updated ? userSelectSchema.parse(updated) : undefined
   },
 })

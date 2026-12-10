@@ -10,6 +10,7 @@ export const GET = defineRoute({
   action: async ({ c }) => {
     const key = uploadKey.parse(c.req.query('key'))
     const signed = await createPresignedDownload(key)
+    c.header('Cache-Control', 'private, max-age=600')
     return c.redirect(signed.url)
   },
 })

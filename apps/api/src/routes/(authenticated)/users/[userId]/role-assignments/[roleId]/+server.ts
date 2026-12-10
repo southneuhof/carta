@@ -1,5 +1,6 @@
 import { defineRoute, HttpError, notFound } from '@southneuhof/sprindle'
 import { and, eq } from 'drizzle-orm'
+import { invalidateIdentityCache } from '../../../../../../authorization/identity-cache'
 import { getDb } from '../../../../../../db'
 import { requireOrgIdentity, requirePermission } from '../../../../../../identity'
 import { roleAssignments, roles } from '../../../../roles/roles.table'
@@ -38,6 +39,7 @@ async function setRoleAssignment(actorUserId: string, userId: string, roleId: st
       await tx.update(roleAssignments).set({ active: false, updatedAt: now(), updatedByUserId: actorUserId }).where(eq(roleAssignments.id, existing.id))
     }
   })
+  invalidateIdentityCache(userId)
   return listRoleAssignments(userId)
 }
 

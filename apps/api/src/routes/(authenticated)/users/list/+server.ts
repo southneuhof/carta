@@ -1,5 +1,5 @@
 import { list, validationError } from '@southneuhof/sprindle'
-import { and, asc, countDistinct, desc, eq, getTableColumns, ilike, or, type SQL } from 'drizzle-orm'
+import { and, asc, count, desc, eq, getTableColumns, ilike, or, type SQL } from 'drizzle-orm'
 import { getDb } from '../../../../db'
 import { requirePermission } from '../../../../identity'
 import { userSelectSchema } from '../schema'
@@ -51,16 +51,17 @@ export const GET = list({
   run: async (args) => {
     const query = args.state.query
     const where = listWhere(query)
-    const page = Number(query.page)
-    const limit = Number(query.limit)
+    const { page, limit } = query
+    const offset = (page - 1) * limit
     const db = getDb()
-    const [rows, totalRows] = await Promise.all([
-      db.selectDistinct({ user: users }).from(users).where(where).orderBy(...orderClause(query, userColumns, [asc(users.name)])).limit(limit).offset((page - 1) * limit),
-      db.select({ value: countDistinct(users.id) }).from(users).where(where),
-    ])
+    const rows = await db.select().from(users).where(where)
+      .orderBy(...orderClause(query, userColumns, [asc(users.name)]), asc(users.id)).limit(limit).offset(offset)
+    const total = rows.length < limit && (offset === 0 || rows.length > 0)
+      ? offset + rows.length
+      : (await db.select({ value: count() }).from(users).where(where))[0]!.value
     return {
-      data: rows.map(({ user: row }) => userSelectSchema.parse(row)),
-      total: Number(totalRows[0]?.value ?? 0),
+      data: rows.map((row) => userSelectSchema.parse(row)),
+      total,
     }
   },
 })

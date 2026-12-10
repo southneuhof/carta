@@ -2,6 +2,7 @@ import { drizzle } from 'drizzle-orm/node-postgres'
 import { Pool } from 'pg'
 import { bindDomainDatabase, defineDomainSchema } from '@southneuhof/sprindle/model'
 import type { DomainPart } from '@southneuhof/sprindle/model'
+import { invalidateIdentityCache } from './authorization/identity-cache'
 import { domains } from './domains'
 
 let pool: Pool | undefined
@@ -20,8 +21,42 @@ export function getDb() {
 
   if (!db) {
     const schema = defineDomainSchema(domainParts())
-    pool ??= new Pool({ connectionString })
-    db = drizzle({ client: pool, relations: schema.relations as never })
+    const clientPool = new Pool({
+      connectionString,
+      max: 5,
+      connectionTimeoutMillis: 5_000,
+      idleTimeoutMillis: 10_000,
+      query_timeout: 15_000,
+      allowExitOnIdle: true,
+    })
+    clientPool.on('error', (error) => { console.error(error) })
+    const relations = schema.relations as never
+    db = drizzle({ client: clientPool, relations })
+    db.transaction = async (run, config) => {
+      const client = await clientPool.connect()
+      let callbackFailed = false
+      let callbackError: unknown
+      let releaseError: Error | undefined
+      try {
+        return await drizzle({ client, relations }).transaction(async (tx) => {
+          try {
+            return await run(tx)
+          } catch (error) {
+            callbackFailed = true
+            callbackError = error
+            throw error
+          }
+        }, config)
+      } catch (error) {
+        if (!callbackFailed || error !== callbackError) {
+          releaseError = error instanceof Error ? error : new Error('Database transaction failed.', { cause: error })
+        }
+        throw error
+      } finally {
+        client.release(releaseError)
+      }
+    }
+    pool = clientPool
     bindDomainDatabase(schema, db)
     domainSchema = schema
   }
@@ -52,4 +87,5 @@ export async function closeDb() {
   pool = undefined
   db = undefined
   domainSchema = undefined
+  invalidateIdentityCache()
 }

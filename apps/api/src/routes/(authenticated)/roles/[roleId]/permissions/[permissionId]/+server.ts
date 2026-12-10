@@ -1,5 +1,6 @@
 import { defineRoute, HttpError, notFound } from '@southneuhof/sprindle'
 import { and, eq } from 'drizzle-orm'
+import { invalidateIdentityCache } from '../../../../../../authorization/identity-cache'
 import { getDb } from '../../../../../../db'
 import { requireOrgIdentity, requirePermission } from '../../../../../../identity'
 import { permissions } from '../../../../permissions/permissions.table'
@@ -49,6 +50,7 @@ async function setRolePermission(actorUserId: string, roleId: string, permission
       await tx.insert(rolePermissions).values({ roleId, permissionId, active, createdByUserId: actorUserId, updatedByUserId: actorUserId })
     }
   })
+  invalidateIdentityCache()
   return rolePermissionState(roleId, permissionId)
 }
 

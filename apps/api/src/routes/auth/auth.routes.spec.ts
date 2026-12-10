@@ -73,4 +73,19 @@ describe('authentication session admission', () => {
     expect(inactiveResponse.status).toBe(401)
     expect(await getDb().select({ id: sessions.id }).from(sessions).where(eq(sessions.userId, inactive.userId))).toHaveLength(0)
   })
+
+  it('rejects replay of a warm session after sign-out', async () => {
+    const user = await credentialUser('active')
+    const signedIn = await app.request('/api/auth/sign-in/email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: user.email, password: 'test-password' }),
+    })
+    expect(signedIn.status).toBe(200)
+    const cookie = signedIn.headers.getSetCookie().map((value) => value.split(';')[0]).join('; ')
+    const headers = { Cookie: cookie }
+    expect((await app.request('/me', { headers })).status).toBe(200)
+    expect((await app.request('/api/auth/sign-out', { method: 'POST', headers })).status).toBe(200)
+    expect((await app.request('/files/object', { headers })).status).toBe(401)
+  })
 })

@@ -1,8 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 import type { Context, MiddlewareHandler } from 'hono'
-import type { RouteAfter } from '@southneuhof/sprindle/model'
 import { z } from 'zod/v4'
-import { uploadKey, storedAssetSchema, type StoredAsset } from '../schema'
+import { uploadKey, uploadKeyPattern, storedAssetSchema, type StoredAsset } from '../schema'
 
 export type StoredAssetMetadata = {
   size?: number
@@ -63,20 +62,28 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 }
 
 export function projectStoredAssets(value: unknown): unknown {
-  if (storedAssetSchema.safeParse(value).success) return value
-  if (typeof value === 'string' && uploadKey.safeParse(value).success) return storedAsset(value)
+  if (typeof value === 'string') return uploadKeyPattern.test(value.trim()) ? storedAsset(value) : value
   if (Array.isArray(value)) {
-    const projected = value.map(projectStoredAssets)
-    return projected.every((item, index) => item === value[index]) ? value : projected
+    let projected: unknown[] | undefined
+    for (let index = 0; index < value.length; index++) {
+      const next = projectStoredAssets(value[index])
+      if (Object.is(next, value[index])) continue
+      projected ??= value.slice()
+      projected[index] = next
+    }
+    return projected ?? value
   }
   if (isPlainObject(value)) {
-    let changed = false
-    const projected = Object.fromEntries(Object.entries(value).map(([key, item]) => {
-      const next = projectStoredAssets(item)
-      changed ||= next !== item
-      return [key, next]
-    }))
-    return changed ? projected : value
+    if (value.kind === 'file' && typeof value.id === 'string' && typeof value.url === 'string') return value
+    let projected: Record<string, unknown> | undefined
+    for (const key in value) {
+      if (!Object.hasOwn(value, key)) continue
+      const next = projectStoredAssets(value[key])
+      if (Object.is(next, value[key])) continue
+      projected ??= { ...value }
+      projected[key] = next
+    }
+    return projected ?? value
   }
   return value
 }
@@ -94,19 +101,4 @@ export function storedAssetModel<TSchema extends z.ZodType>(schema: TSchema) {
     schema,
     run: (record: unknown) => publicRecord(schema, record),
   }
-}
-
-export const storedAssetResponse: RouteAfter = async ({ response }) => {
-  if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) return
-  let body: unknown
-  try {
-    body = await response.clone().json()
-  } catch {
-    return
-  }
-  const projected = projectStoredAssets(body)
-  if (projected === body) return
-  const headers = new Headers(response.headers)
-  headers.delete('content-length')
-  return new Response(JSON.stringify(projected), { status: response.status, statusText: response.statusText, headers })
 }
