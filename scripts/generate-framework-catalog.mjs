@@ -578,7 +578,7 @@ function extractTsSignature(filePath, symbolName) {
     const isExport = stmt.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)
     if (!isExport) continue
     if (ts.isFunctionDeclaration(stmt) && stmt.name?.text === symbolName) {
-      if (stmt.body || !match) match = stmt
+      match ??= stmt
     }
     if (ts.isClassDeclaration(stmt) && stmt.name?.text === symbolName) {
       const ctor = stmt.members.find((m) => ts.isConstructorDeclaration(m))
@@ -767,6 +767,8 @@ function buildLoomCatalog(root) {
     '',
     factoryLines.join('\n'),
     '',
+    '- Declare form fields, table columns, and detail fields in TypeScript. Loom checks registered renderers and formatters when a surface resolves.',
+    '- Omit `submit` from `defineForm` for a controlled draft or a ListView filter. Form forwards native form attributes.',
     '- In `defineTable` and `defineDetail`, put display titles in top-level `labels`. Use entry `label` for an override. Table columns accept `sortable` and `read`. When a column sets `cell`, put `read` and `format` inside `cell`.',
     '- Each module in `apps/web/src/manifest/navigation.ts` declares `kind`, `name`, `title`, `icon`, `description`, and `routes` for `VisibleNavigationModule`. Append new modules after the existing entries.',
     '',
