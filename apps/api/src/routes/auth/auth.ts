@@ -1,5 +1,5 @@
 import { drizzleAdapter } from '@better-auth/drizzle-adapter'
-import { betterAuth } from 'better-auth'
+import { betterAuth } from 'better-auth/minimal'
 import { eq } from 'drizzle-orm'
 import { getDb } from '../../db'
 import { users } from '../(authenticated)/users/users.table'

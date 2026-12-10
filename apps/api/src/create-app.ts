@@ -23,6 +23,7 @@ export function createApp(routeManifest: FileRouteManifest) {
       .use('*', async (_c, next) => { getDb(); await next() })
       .use('*', async (c, next) => {
         await next()
+        if (c.req.path === '/openapi.json') return
         c.res = (await storedAssetResponse({ response: c.res } as Parameters<typeof storedAssetResponse>[0])) ?? c.res
       }),
     routeManifest,
