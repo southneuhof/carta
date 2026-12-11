@@ -76,7 +76,7 @@ describe('Carta reads', () => {
     })
 
     const load = api.collection('/roles/{roleId}/permissions')
-    const result = await load({ query: { page: 3, limit: 25, sort_by: 'permissionCode', sort: 'desc' }, searchParameters: { roleId: 'role-1' } })
+    const result = await load({ query: { page: 3, pageSize: 25, sort: 'permissionCode', order: 'desc' }, searchParameters: { roleId: 'role-1' } })
     expect(result.data).toMatchObject([{ id: 'permission-1', assigned: true }])
     expect(result.meta).toEqual({ page: 3, pageSize: 25, total: 54, totalPage: 3 })
   })

@@ -113,20 +113,10 @@ function recordSchema(path: string, method: Method = 'GET') {
 
 export const collectionQueryFields = {
   page: z.coerce.number().int().positive().optional(),
-  limit: z.coerce.number().int().positive().optional(),
+  pageSize: z.coerce.number().int().positive().optional(),
   search: z.string().optional(),
-  sort: z.enum(['asc', 'desc']).optional(),
-}
-
-function wireQuery(values: Record<string, unknown>, explicit: object | undefined) {
-  const { limit, sort_by, sort, ...query } = values
-  return {
-    pageSize: limit,
-    sort: sort_by ?? (sort === 'asc' || sort === 'desc' ? undefined : sort),
-    order: sort === 'asc' || sort === 'desc' ? sort : undefined,
-    ...query,
-    ...explicit,
-  }
+  sort: z.string().optional(),
+  order: z.enum(['asc', 'desc']).optional(),
 }
 
 interface LoadOptions<P extends Path<'GET'>> {
@@ -162,7 +152,7 @@ function collection<P extends CollectionPath, TQuery extends object = Record<str
     const rawQuery = context?.query ?? {}
     const parsed = options.querySchema ? await options.querySchema.parseAsync(rawQuery) : rawQuery
     const payload = await responsePayload('GET', path, {
-      params: { path: pathParams, query: wireQuery({ ...query, ...parsed }, options.query) },
+      params: { path: pathParams, query: { ...query, ...parsed, ...options.query } },
       signal: context?.signal ?? options.signal,
     })
     const result = normalizeCollection<CollectionRow<P>>(payload)

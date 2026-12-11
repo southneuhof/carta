@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { computed } from 'vue'
 import { permissions } from '@/stores/permissions'
-import { resourceCan } from './access'
 
 import { clearIdentity, identity, identityStatus, loadIdentity, refreshIdentity } from './identity'
 
@@ -47,15 +46,11 @@ describe('browser identity', () => {
 
   it('refreshes identity and replaces the permission set', async () => {
     meGet.mockResolvedValueOnce(profile('user-1', ['create-users'])).mockResolvedValueOnce(profile('user-2', []))
-    const can = resourceCan({ permissions: { create: 'create-users', update: 'update-users', delete: null } })
-    const canCreate = computed(() => can('create'))
+    const canCreate = computed(() => permissions().can('create-users'))
 
     expect(canCreate.value).toBe(false)
     await refreshIdentity()
     expect(canCreate.value).toBe(true)
-    expect(can('update')).toBe(false)
-    expect(can('delete')).toBe(true)
-    expect(can('list')).toBe(true)
     const refreshed = await refreshIdentity()
 
     expect(refreshed?.userId).toBe('user-2')

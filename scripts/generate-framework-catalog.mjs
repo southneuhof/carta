@@ -390,7 +390,7 @@ function extractVueComponent(filePath) {
 
 function asyncVueComponentFile(file, initializer) {
   if (!initializer || !ts.isCallExpression(initializer) || !ts.isIdentifier(initializer.expression)
-    || initializer.expression.text !== 'defineAsyncComponent') return undefined
+    || !['defineAsyncComponent', 'formRenderer'].includes(initializer.expression.text)) return undefined
   const loader = initializer.arguments[0]
   if (!loader || !ts.isArrowFunction(loader) || !ts.isCallExpression(loader.body)
     || loader.body.expression.kind !== ts.SyntaxKind.ImportKeyword) return undefined
@@ -495,18 +495,14 @@ function extractAppDisplayRenderers(root) {
 }
 
 function extractDefaultFormatters(root) {
-  const filePath = resolve(root, 'packages/utilities/src/parse.ts')
+  const filePath = resolve(root, 'packages/loom/src/display/formatters.ts')
   const sf = parseTs(filePath)
   const keys = []
   const visit = (node) => {
-    if (ts.isFunctionDeclaration(node) && node.name?.text === 'createDefaultFormatters' && node.body) {
-      for (const stmt of node.body.statements) {
-        if (ts.isReturnStatement(stmt) && stmt.expression && ts.isObjectLiteralExpression(stmt.expression)) {
-          for (const prop of stmt.expression.properties) {
-            const key = propertyNameText(prop.name)
-            if (key) keys.push(key)
-          }
-        }
+    if (ts.isVariableDeclaration(node) && node.name.getText() === 'builtIn' && node.initializer && ts.isObjectLiteralExpression(node.initializer)) {
+      for (const prop of node.initializer.properties) {
+        const key = propertyNameText(prop.name)
+        if (key) keys.push(key)
       }
     }
     ts.forEachChild(node, visit)
@@ -639,6 +635,7 @@ function buildLoomCatalog(root) {
   const resourceApi = [
     'resources/defineResource.ts',
     'resources/access.ts',
+    'resources/useResource.ts',
     'adapters/resourceRuntime.ts',
   ].flatMap((source) => extractTsFunctionExports(resolve(root, 'packages/loom/src', source)))
     .filter((signature) => publicRuntimeNames.has(signature.split('(')[0]))
@@ -648,7 +645,7 @@ function buildLoomCatalog(root) {
     for (const item of items) {
       const info = extractVueComponent(item.file)
       const propsAndModels = [...info.models, ...info.props]
-      const slots = ['ListView', 'Table', 'TreeTable', 'TreeTableContent'].includes(item.name) ? info.slotNames : info.slots
+      const slots = ['ListView', 'Table', 'TreeTable', 'TableContent'].includes(item.name) ? info.slotNames : info.slots
       lines.push(`| \`${item.name}\` | ${formatList(propsAndModels)} | ${formatList(slots)} | \`${posixPath(root, item.file)}\` |`)
     }
     return lines.join('\n')
@@ -667,7 +664,7 @@ function buildLoomCatalog(root) {
     displayLines.push(`| \`${entry.key}\` | ${formatList(entry.props)} | \`apps/web/src/framework/display/renderers.ts\` |`)
   }
 
-  const resourceDeclProps = collectTypeMembers(resolve(root, 'packages/loom/src/resources/operations.ts'), 'ResourceDefinitionInput')
+  const resourceDeclProps = collectTypeMembers(resolve(root, 'packages/loom/src/resources/operations.ts'), 'Resource').filter((name) => name !== 'routeAccess')
   const updateDeclProps = collectTypeMembers(resolve(root, 'packages/loom/src/resources/operations.ts'), 'ResourceUpdateDeclaration')
   const createDeclProps = collectTypeMembers(resolve(root, 'packages/loom/src/resources/operations.ts'), 'ResourceCreateDeclaration')
   const customCmdProps = collectTypeMembers(resolve(root, 'packages/loom/src/resources/operations.ts'), 'ResourceCustomCommand')
@@ -679,10 +676,10 @@ function buildLoomCatalog(root) {
   const download = resolveMembers(exports, 'ExportDownloadOption').map((member) => typeText(member))
   const downloadList = resolveMembers(exports, 'ListExportConfiguration').find((member) => propertyNameText(member.name) === 'downloads')
   const resourceContracts = [
-    '- Create one runtime with `createResourceRuntime({ adapters, queryClient })` and pass it to `FrameworkPlugin`. In setup, call `definition.bind(useResourceRuntime())` and keep that binding for the page callbacks.',
+    '- Create one runtime with `createResourceRuntime({ adapters, queryClient })` and pass it to `FrameworkPlugin`. Pass the resource to the View and call `useResource(resource)` for page commands.',
     '- Pass the route definitions to `createResourceRouteAccess(resources)` before navigation. Each definition supplies its own `routeAccess` metadata.',
-    '- In `defineResource`, declare writes as command objects (`{ permission, run }`) and read-only loaders as functions in `actions`.',
-    `- Command options ${formatList(customCmdProps)}. Use the bound command at \`resource.actions.name\`.`,
+    '- In `defineResource`, declare writes as command objects (`{ permission, run }`) and read sources as objects (`{ key, load }`) in `actions`.',
+    `- Command options ${formatList(customCmdProps)}. Use the bound command at \`useResource(resource).commands.name\`.`,
     '- A routed command with a permission callback must declare `routePermission` for route entry.',
     `- Bound command members ${formatList(handles)}. Call \`withContext({ ${context.join(', ')} })\` for record access checks. Pass the same operation arguments to \`can(...args)\` and \`run(...args)\`. \`run\` checks access and invalidates queries after success.`,
     `- Set \`exports.list.downloads\` for custom downloads in the list export menu. Type ${formatList([typeText(downloadList)])}. Each entry has ${formatList(download)}.`,
@@ -717,7 +714,7 @@ function buildLoomCatalog(root) {
     '',
     renderTable([...views, ...core]),
     '',
-    'Set `footerRows` on Table, TreeTable, or TreeTableContent and `table.footerRows` on ListView. Each `TableFooterRow` has a key and a `cells` map keyed by data column, or one `fullWidth` cell. The table aligns cells with visible data columns and accounts for prefix and actions columns.',
+    'Set `footerRows` on Table, TreeTable, or TableContent and `list.footerRows` on a resource ListView. Each `TableFooterRow` has a key and a `cells` map keyed by data column, or one `fullWidth` cell. The table aligns cells with visible data columns and accounts for prefix and actions columns.',
     '',
     'For tree subtotals, set `subtreeFooterRows({ record, index, tree })` to return rows that follow the last visible descendant.',
     '',

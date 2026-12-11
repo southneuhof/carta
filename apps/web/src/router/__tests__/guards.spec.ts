@@ -24,7 +24,7 @@ function createFixtureResource(key: string, permission: string, route: 'settings
   return defineResource({
     key,
     identity: (record: { id: string }) => record.id,
-    create: { permission, route: { name: route }, form: createForm },
+    create: { permission, route: { name: route }, ...createForm },
   })
 }
 
@@ -36,10 +36,8 @@ function updateResource(key: string, permission: string) {
       permission,
       route: { name: 'settings-users-edit', params: (id) => ({ userId: String(id) }) },
       load: async ({ id }) => ({ id: String(id), name: 'One' }),
-      form: ({ id }) => ({
-        ...updateForm,
-        submit: async (input: (typeof updateForm.schema)['_output']) => ({ id, name: input.name ?? 'One' }),
-      }),
+      ...updateForm,
+      submit: async (input: (typeof updateForm.schema)['_output'], { id }) => ({ id, name: input.name ?? 'One' }),
     },
   })
 }
@@ -51,7 +49,8 @@ function detailResource(key: string) {
     detail: {
       permission: 'view-roles',
       route: { name: 'settings-roles-detail', params: (id) => ({ roleId: String(id) }) },
-      detail: () => ({ ...detailSurface, load: loadRoleDetail }),
+      ...detailSurface,
+      load: loadRoleDetail,
     },
   })
 }
@@ -235,7 +234,7 @@ describe('permission guard', () => {
     const resource = defineResource({
       key: 'null-permission-route',
       identity: (record: { id: string }) => record.id,
-      create: { permission: null, route: { name: 'settings-users-create' }, form: createForm },
+      create: { permission: null, route: { name: 'settings-users-create' }, ...createForm },
     })
     const result = createResourceAccessGuard(
       createResourceRuntime({

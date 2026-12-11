@@ -44,4 +44,4 @@ export function normalizeError(error: unknown): CartaSubmitError {
   return isRecord(error) && isRecord(error.details) ? { ...normalized, details: error.details } : normalized
 }
 
-export const dataAdapter: DataAdapter = { normalizeCollection, normalizeRecord, normalizeError }
+export const dataAdapter: DataAdapter = { normalizeError }

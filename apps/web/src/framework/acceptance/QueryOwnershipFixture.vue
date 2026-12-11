@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { defineForm, defineResource, defineTable, Form, Table, useResourceRuntime } from '@southneuhof/loom'
+import { defineForm, defineResource, defineTable, Form, ListView, Table } from '@southneuhof/loom'
 import { z } from 'zod/v4'
 
 type Row = {
@@ -25,33 +25,25 @@ const table = defineTable({
   },
 })
 
-const runtime = useResourceRuntime()
 const alpha = defineResource({
   key: 'alpha',
   identity: (record: Row) => record.id,
-  list: { permission: null, table: { ...table, load: async () => ({ data: rows, meta: { total: 40, pageSize: 10, totalPage: 4 } }) } },
-}).bind(runtime)
+  list: { permission: null, ...table, load: async () => ({ data: rows, meta: { total: 40, pageSize: 10, totalPage: 4 } }) },
+})
 
 const beta = defineResource({
   key: 'beta',
   identity: (record: Row) => record.id,
-  list: { permission: null, table: { ...table, load: async () => ({ data: rows, meta: { total: 40, pageSize: 10, totalPage: 4 } }) } },
-}).bind(runtime)
+  list: { permission: null, ...table, load: async () => ({ data: rows, meta: { total: 40, pageSize: 10, totalPage: 4 } }) },
+})
 
 const offline = defineResource({
   key: 'offline',
   identity: (record: Row) => record.id,
-  list: { permission: null, table: { ...table, load: () => ({ data: rows, meta: { total: 40, pageSize: 10, totalPage: 4 } }) } },
-}).bind(runtime)
+  list: { permission: null, ...table, load: () => ({ data: rows, meta: { total: 40, pageSize: 10, totalPage: 4 } }) },
+})
 
-const alphaList = alpha.list()
-const alphaArchivedList = {
-  ...alpha.list(),
-  table: { ...alpha.list().table, namespace: 'archived' },
-}
-const betaList = beta.list()
-const offlineList = offline.list()
-const localQuery = ref<Record<string, unknown>>({ page: 1, limit: 10 })
+const localQuery = ref<Record<string, unknown>>({ page: 1, pageSize: 10 })
 const localFooter = computed(() => [{ key: 'page', cells: { name: { text: 'Halaman' }, owner: { text: Number(localQuery.value.page) } } }])
 const localLoad = () => ({ data: rows, meta: { total: 40, pageSize: 10, totalPage: 4 } })
 
@@ -70,17 +62,17 @@ const submitted = ref<z.output<typeof draftSchema>>()
 <template>
   <div>
     <section id="fixture-two-resources">
-      <Table v-bind="alphaList.table" />
-      <Table v-bind="betaList.table" />
+      <ListView :resource="alpha" />
+      <ListView :resource="beta" />
     </section>
 
     <section id="fixture-duplicate-resource">
-      <Table v-bind="alphaList.table" />
-      <Table v-bind="alphaArchivedList.table" />
+      <ListView :resource="alpha" />
+      <ListView :resource="alpha" namespace="archived" />
     </section>
 
     <section id="fixture-offline">
-      <Table v-bind="offlineList.table" />
+      <ListView :resource="offline" />
     </section>
 
     <section id="fixture-local-query">

@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
-import { h } from 'vue'
+import { h, type Component } from 'vue'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
-import { createFrameworkQueryClient, DetailView, FrameworkPlugin, useResourceRuntime } from '@southneuhof/loom'
+import { createFrameworkQueryClient, DetailView, FrameworkPlugin } from '@southneuhof/loom'
 import { appDisplayRenderers } from '@/framework/display/renderers'
 import { users } from '../users.resource'
 import EditRoute from './edit.route.vue'
@@ -35,10 +35,7 @@ async function openEditor(allowDisable: boolean) {
         path: '/users/:userId',
         name: 'settings-users-detail',
         component: {
-          setup() {
-            const detail = users.bind(useResourceRuntime()).detail({ id: 'u1' })
-            return () => h(DetailView, detail)
-          },
+          render: () => h(DetailView as Component, { resource: users, id: 'u1' }),
         },
       },
     ],

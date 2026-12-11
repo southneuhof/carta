@@ -1,4 +1,4 @@
-import { createResourceRuntime } from '@southneuhof/loom'
+import { useResource } from '@southneuhof/loom'
 import { defineDetail, defineForm, defineResource, defineTable } from '@southneuhof/loom'
 import type { FormDefinition, RawSchema, ResourceCustomCommand } from '@southneuhof/loom'
 import { z } from 'zod/v4'
@@ -6,7 +6,6 @@ import { z } from 'zod/v4'
 type Assert<TValue extends true> = TValue
 type Equal<TLeft, TRight> =
   (<T>() => T extends TLeft ? 1 : 2) extends <T>() => T extends TRight ? 1 : 2 ? ((<T>() => T extends TRight ? 1 : 2) extends <T>() => T extends TLeft ? 1 : 2 ? true : false) : false
-type RouteNameOf<TValue> = Exclude<TValue, undefined> extends { name: infer TName } ? TName : never
 
 const recordSchema = z.object({ id: z.string(), label: z.string() })
 const inputSchema = z.object({ label: z.string() })
@@ -27,14 +26,8 @@ const detailAccessor: (record: z.output<typeof recordSchema>) => string = detail
 const resource = defineResource({
   key: 'type-contract',
   identity: (record: { id: string }) => record.id,
-  create: { permission: null, form },
-}).bind(createResourceRuntime())
-const createPage = resource.create()
-const boundResult: Promise<{ id: string }> = createPage.form.submit({ label: 'one' })
-const boundAfterSubmit: NonNullable<typeof createPage.afterSubmit> = async ({ result }) => {
-  const id: string = result.id
-  void id
-}
+  create: { permission: null, ...form },
+})
 const routedResource = defineResource({
   key: 'route-contract',
   identity: (record: { id: string }) => record.id,
@@ -45,22 +38,16 @@ const routedResource = defineResource({
       run: async (id: string) => ({ id, inspected: true as const }),
     },
   },
-}).bind(createResourceRuntime())
-const actionRoute: { name: 'settings-users' } | undefined = routedResource.actions.inspect.route
-const customResult: Promise<{ id: string; inspected: true }> = routedResource.actions.inspect.run('one')
-type FormSelectionIsCompact = Assert<Equal<keyof typeof form.fields, 'label'>>
-type TableSelectionIsCompact = Assert<Equal<keyof typeof table.columns, 'label'>>
-type DetailSelectionIsCompact = Assert<Equal<keyof typeof detail.fields, 'label'>>
-type ResourceKeyIsPreserved = Assert<Equal<typeof resource.key, 'type-contract'>>
-type CreatePermissionIsPreserved = Assert<Equal<typeof resource.permissions.create, null>>
-type CustomActionSelectionIsPreserved = Assert<Equal<keyof typeof routedResource.actions, 'inspect'>>
-type CustomActionRouteNameIsPreserved = Assert<Equal<RouteNameOf<typeof routedResource.actions.inspect.route>, 'settings-users'>>
+})
+const { commands } = useResource(routedResource)
+const customResult: Promise<{ id: string; inspected: true }> = commands.inspect.run('one')
+export type FormSelectionIsCompact = Assert<Equal<keyof typeof form.fields, 'label'>>
+export type TableSelectionIsCompact = Assert<Equal<keyof typeof table.columns, 'label'>>
+export type DetailSelectionIsCompact = Assert<Equal<keyof typeof detail.fields, 'label'>>
+export type CustomActionSelectionIsPreserved = Assert<Equal<keyof NonNullable<typeof routedResource.actions>, 'inspect'>>
 const customCommand: ResourceCustomCommand<(id: string) => Promise<{ id: string }>, string, { id: string }> = {
   run: async (id) => ({ id }),
   permission: 'records.read',
 }
 
-// @ts-expect-error Resource declaration internals stay outside the public type surface.
-import type { ResourceDefinitionInput, ResourceForm, ResourceBoundOperations } from '@southneuhof/loom'
-
-void [compactFormSchema, formDefinition, compactTableSchema, compactDetailSchema, tableAccessor, detailAccessor, boundResult, boundAfterSubmit, actionRoute, customResult, customCommand]
+void [compactFormSchema, formDefinition, compactTableSchema, compactDetailSchema, tableAccessor, detailAccessor, resource, customResult, customCommand]

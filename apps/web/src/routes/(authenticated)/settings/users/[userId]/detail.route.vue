@@ -1,23 +1,25 @@
 <script setup lang="ts">
-import { api } from '@/framework/api'
+import { computed } from 'vue'
+import { listRoleAssignments } from '@/framework/routeAccess'
 import { useRoute } from 'vue-router'
-import { DetailView, ViewTabs, type RoutedTabItem, useResourceRuntime } from '@southneuhof/loom'
+import { DetailView, ViewTabs, type RoutedTabItem } from '@southneuhof/loom'
 import AppRouterView from '@/components/routing/AppRouterView.vue'
 import { users as resource } from '../users.resource'
 
-const users = resource.bind(useResourceRuntime())
-
 const route = useRoute('settings-users-detail')
-const userId = route.params.userId
+const userId = computed(() => route.params.userId)
 
-const tabs = [
-  { permission: api.permission('GET', '/users/{userId}/role-assignments'), to: { name: 'settings-users-detail-role-assignments', params: { userId: String(userId) } }, label: 'Role Assignments' },
-] satisfies readonly RoutedTabItem[]
+const tabs = computed(
+  () =>
+    [
+      { permission: listRoleAssignments, to: { name: 'settings-users-detail-role-assignments', params: { userId: String(userId.value) } }, label: 'Role Assignments' },
+    ] satisfies readonly RoutedTabItem[]
+)
 </script>
 
 <template>
   <div class="flex flex-col gap-2">
-    <DetailView v-bind="users.detail({ id: userId })" />
+    <DetailView :resource="resource" :id="userId" />
     <ViewTabs label="Pengguna" :items="tabs" />
     <AppRouterView />
   </div>

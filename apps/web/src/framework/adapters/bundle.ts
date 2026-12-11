@@ -5,6 +5,7 @@ import { dataAdapter } from './data/normalize'
 import { createRouteQueryAdapter } from './query/routeQuery'
 import { useColorPreference } from '@/stores/colorpreference'
 import { permissions } from '@/stores/permissions'
+import { identity } from '@/framework/identity'
 import { assetAdapter } from './assets'
 
 /** True when the server-declared record operations include the operation. */
@@ -42,6 +43,7 @@ export function createFrameworkAdapters(router: Router): FrameworkAdaptersInput 
   return {
     data: dataAdapter,
     access: accessAdapter,
+    principalKey: () => identity.value?.userId,
     query: createRouteQueryAdapter(router),
     ui: uiAdapter,
     assets: assetAdapter,

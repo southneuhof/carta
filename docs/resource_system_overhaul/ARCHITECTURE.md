@@ -1,6 +1,6 @@
 # Carta surface architecture
 
-**Current contract.** This guide describes the current Loom and Carta web source. Plans 106–111 are implemented and reviewed. See their [verification record](../../plans/108-unify-resource-configuration-contracts.md#verification).
+**Historical contract.** This guide records the resource binder from plans 106–111. See the [Loom README](../../packages/loom/README.md#use-page-views) for the current View and Source APIs. See their [verification record](../../plans/108-unify-resource-configuration-contracts.md#verification).
 
 For the HK Shield ADS update, use [the migration guide](HK_SHIELD_MIGRATION.md).
 
@@ -278,7 +278,7 @@ At app setup, call `createResourceRuntime({ adapters, queryClient })` and pass
 the runtime to `FrameworkPlugin`. Omit `queryClient` to use Loom's default
 client. The router can use the same runtime's access adapter.
 
-Use one declaration object. Put schemas and surfaces on the operation that owns them. In Vue setup, call `definition.bind(useResourceRuntime())`. The returned resource captures the app's adapters and query client. Call `list()` and `create()` to bind those page bags with optional runtime inputs. Detail and update factories bind an identity. Delete returns a bound command handle. Custom commands live under actions.
+Use one declaration object. Put schemas and surfaces on the operation that owns them. The retired binder captured the app adapters and query client in Vue setup. Call `list()` and `create()` to bind those page bags with optional runtime inputs. Detail and update factories bind an identity. Delete returns a bound command handle. Custom commands live under actions.
 
 Context configures presentation. Put values that change returned data in `searchParameters`, `query`, or the bound `id`. Static definitions do not need an empty context object. A context-dependent definition requires the matching typed context at binding.
 
@@ -496,11 +496,11 @@ types and has no imports from feature directories. UI defaults live in
 | Form types and session | [forms contracts](../../packages/loom/src/forms/contracts.ts), [form session](../../packages/loom/src/forms/useFormSession.ts) | [Form runtime test](../../packages/loom/src/components/core/__tests__/form.spec.ts) |
 | Table and detail definitions | [table contracts](../../packages/loom/src/tables/contracts.ts), [detail contracts](../../packages/loom/src/details/contracts.ts), and [display contracts](../../packages/loom/src/display/contracts.ts) | [users resource](../../apps/web/src/routes/%28authenticated%29/settings/users/users.resource.ts) |
 | Table component props and rendering | [core contracts](../../packages/loom/src/components/core/contracts.ts) and [TableContent](../../packages/loom/src/components/core/TableContent.vue) | [Loom catalog](../../packages/loom/CATALOG.md#views-and-core-components) |
-| Resource binding | [resource binder](../../packages/loom/src/resources/bindResource.ts), [resource types](../../packages/loom/src/resources/operations.ts) | [users module](../../apps/web/src/routes/%28authenticated%29/settings/users/users.resource.ts) |
+| Resource binding | [resource operations](../../packages/loom/src/resources/useResource.ts), [resource types](../../packages/loom/src/resources/operations.ts) | [users module](../../apps/web/src/routes/%28authenticated%29/settings/users/users.resource.ts) |
 | App runtime | [resource runtime](../../packages/loom/src/adapters/resourceRuntime.ts) and [FrameworkPlugin](../../packages/loom/src/adapters/plugin.ts) | [web app setup](../../apps/web/src/main.ts) |
 | ListView delete outcomes | [ListView](../../packages/loom/src/components/views/ListView.vue) and [view contracts](../../packages/loom/src/components/views/contracts.ts) | [mounted delete outcome tests](../../packages/loom/src/components/views/__tests__/views.spec.ts) |
 | Query and transport | [Hono actions](../../apps/web/src/framework/hono/actions.ts) and the app query schema | [users actions](../../apps/web/src/routes/%28authenticated%29/settings/users/users.actions.ts) |
-| Resource route entry | [Loom route access](../../packages/loom/src/resources/access.ts) and [the app route guard](../../apps/web/src/router/guards.ts) | [route requirement tests](../../packages/loom/src/resources/__tests__/boundResource.spec.ts) and [guard tests](../../apps/web/src/router/__tests__/guards.spec.ts) |
+| Resource route entry | [Loom route access](../../packages/loom/src/resources/access.ts) and [the app route guard](../../apps/web/src/router/guards.ts) | [resource tests](../../packages/loom/src/resources/__tests__/resource.spec.ts) and [guard tests](../../apps/web/src/router/__tests__/guards.spec.ts) |
 
 Extend the existing input or display registry for a new component. Keep form and display contracts separate. Put domain value transforms in a schema or explicit loader. Add shared mechanics only when more than one real owner uses them.
 

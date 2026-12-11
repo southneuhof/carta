@@ -23,7 +23,7 @@ test('framework catalogs describe Loom and Sprindle source exports', () => {
 
   const contracts = loomEntry.content.split('## High-traffic component contracts')[1]?.split('\n## ')[0]
   assert.ok(contracts)
-  assert.match(contracts, /table: TableProps<TRecord, TQuery, TContext>/)
+  assert.match(contracts, /resource\?: Resource<TRecord, TId, TQuery, TContext>/)
   assert.match(contracts, /filters\?: ListFilters<TQuery, TFilterInput, TContext>/)
   assert.match(contracts, /collection: CollectionSlotProps<TRecord, TQuery>/)
   assert.match(contracts, /teleport\?: DatepickerTeleportTarget/)
@@ -38,8 +38,8 @@ test('framework catalogs describe Loom and Sprindle source exports', () => {
   assert.match(loomEntry.content, /`apps\/web\/src\/manifest\/navigation\.ts` declares `kind`, `name`, `title`, `icon`, `description`, and `routes` for `VisibleNavigationModule`\. Append new modules after the existing entries\./)
   const resourceContracts = loomEntry.content.split('## Resource custom commands and exports')[1]?.split('\n## ')[0]
   assert.ok(resourceContracts)
-  assert.match(resourceContracts, /writes as command objects[^\n]+read-only loaders as functions in `actions`/)
-  assert.match(resourceContracts, /definition\.bind\(useResourceRuntime\(\)\)/)
+  assert.match(resourceContracts, /writes as command objects[^\n]+read sources as objects[^\n]+in `actions`/)
+  assert.match(resourceContracts, /useResource\(resource\)/)
   assert.match(resourceContracts, /createResourceRouteAccess\(resources\)/)
   assert.match(loomEntry.content, /`update` options:[^\n]+`load`[^\n]+`toDraft`/)
   assert.match(resourceContracts, /withContext\(\{ record \}\)/)
