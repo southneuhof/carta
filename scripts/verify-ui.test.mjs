@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
 import { once } from 'node:events'
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -31,6 +31,17 @@ test('accepts a theme name or list and a click selector or ordered list', (t) =>
   const { routes } = readConfig(['--config', 'config.json', '--routes', 'single=/,multiple=/'], cwd)
   assert.deepEqual(routes.map(({ themes }) => themes), [['dark'], ['light', 'dark']])
   assert.deepEqual(routes.map(({ click }) => click), [['#open'], ['#open', '#details']])
+})
+
+test('requires a workflow script to skip captures even when the config has routes', (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), 'verify-ui-config-'))
+  t.after(() => rmSync(cwd, { recursive: true, force: true }))
+  const args = ['--config', 'config.json', '--skip-captures']
+  writeFileSync(join(cwd, 'config.json'), JSON.stringify({ routes: [{ name: 'plain', path: '/' }] }))
+  assert.throws(() => readConfig(args, cwd), { message: 'Use --skip-captures only with a workflow script.' })
+  const config = readConfig([...args, '--script', 'workflow.mjs'], cwd)
+  assert.equal(config.skipCaptures, true)
+  assert.equal(config.script, join(cwd, 'workflow.mjs'))
 })
 
 test('filters the browser error for anonymous /me HTTP 401 only', () => {
@@ -82,7 +93,9 @@ test('captures the settled click result and makes a contact sheet from clean pag
   assert.deepEqual(report.errors, [])
   assert.equal(summary.failures, 1)
   assert.deepEqual(report.captures.map(({ theme, ok }) => [theme, ok]), [['light', true], ['light', true], ['light', false]])
-  assert.equal(report.captures[2].error, `Broken images: ${brokenImage}`)
+  assert.deepEqual(summary.failedCaptures, [
+    { route: 'broken', viewport: 'desktop', theme: 'light', error: `Broken images: ${brokenImage}` },
+  ])
   const dimensions = (path) => {
     const png = readFileSync(path)
     assert.equal(png.toString('hex', 0, 8), '89504e470d0a1a0a')
@@ -95,6 +108,44 @@ test('captures the settled click result and makes a contact sheet from clean pag
   const [sheetWidth, sheetHeight] = dimensions(sheet)
   assert.equal(sheetWidth, 1440)
   assert.ok(sheetHeight > 500 && sheetHeight < 900)
+})
+
+test('runs the workflow with reduced motion and skips the configured captures', async (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), 'verify-ui-workflow-'))
+  const requests = []
+  const server = createServer((request, response) => {
+    requests.push(request.url)
+    response.end('Ready')
+  })
+  t.after(() => { server.close(); rmSync(cwd, { recursive: true, force: true }) })
+  const webUrl = `http://127.0.0.1:${await listen(server)}`
+  const configPath = join(cwd, 'config.json')
+  const scriptPath = join(cwd, 'workflow.mjs')
+  writeFileSync(configPath, JSON.stringify({ webUrl, outDir: 'out', routes: [
+    { name: 'capture', path: '/capture', viewports: ['desktop', 'mobile'] },
+  ] }))
+  writeFileSync(scriptPath, `
+    import assert from 'node:assert/strict'
+    export default async ({ newContext }) => {
+      const page = await (await newContext()).newPage()
+      await page.goto('/workflow')
+      assert.equal(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches), true)
+    }
+  `)
+  const { stdout } = await exec(process.execPath, [
+    fileURLToPath(new URL('./verify-ui.mjs', import.meta.url)), '--config', configPath, '--skip-captures', '--script', scriptPath,
+  ], { timeout: 20_000 }).catch((error) => { assert.equal(error.code, 1); if (!error.stdout) throw error; return error })
+  const summary = JSON.parse(stdout)
+  if (summary.errors.some((error) => error.includes("Executable doesn't exist at"))) {
+    t.skip('Playwright Chromium is not installed.')
+    return
+  }
+  assert.deepEqual(summary.errors, [])
+  assert.equal(summary.workflow, true)
+  assert.equal(summary.captures, 0)
+  assert.ok(!Object.hasOwn(summary, 'failedCaptures'))
+  assert.ok(!requests.includes('/capture'))
+  assert.deepEqual(readdirSync(join(cwd, 'out')), ['report.json'])
 })
 
 test('reuses the healthy API and releases the owned web port after an unhandled rejection', async (t) => {

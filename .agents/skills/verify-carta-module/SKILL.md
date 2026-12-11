@@ -59,6 +59,8 @@ Use a 20–30 line `--script <path.mjs>` only for custom client effects that
 types, API tests, and route clicks cannot prove. Export a default async
 function receiving `{ browser, newContext, loginContext, webUrl, apiUrl, outDir, assertPageClean }`.
 Navigate to the web origin before reading storage and call `await assertPageClean(page)`.
+During debugging, use `--skip-captures` to rerun only the `--script` workflow in
+`verify:ui`, which sets `reducedMotion: 'reduce'` by default.
 
 Read `report.json` and inspect `contact-sheet.png` when two or more captures
 pass, or inspect the single image. Re-capture changed routes with `--routes`.

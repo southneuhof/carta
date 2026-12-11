@@ -31,6 +31,7 @@ Use [DESIGN.md](../../../DESIGN.md#actions-and-forms) for placement, the
 ## Files
 
 - Use Loom `FileInput` or `ImageInput`, or media subpath `CameraInput` and `DrawingCanvas`. Omit mode for canonical `AssetValue` (`null` when empty or an array for multi). Register `adapters.assets` once in `FrameworkPlugin`. Preserve asset identity across reads and writes. In `FileComponent`, `ImagePreview`, and `ImagePreviewMulti`, use either URL props or `asset`/`assets`. Asset previews use the adapter.
+- Set `maxSize` in megabytes (MB) for `FileInput` and `ImageInput`.
 - Use `mode: 'file'` for local `File` bytes (`File[]` with `multi: true`). Read bytes and build the HTTP payload in `submit`. This mode needs no storage adapter. File limits and API text limits are separate.
 - `transform(file, { signal })` returns a `File` in either mode. Both selected and transformed files are validated. A custom asset `upload(file, { destination, signal, onProgress })` returns canonical `AssetValue`. The adapter still owns read and preview. Pending transforms and uploads block submit.
 

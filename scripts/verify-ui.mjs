@@ -13,7 +13,7 @@ const sizes = { desktop: { width: 1440, height: 900 }, mobile: { width: 375, hei
 const themes = ['light', 'dark']
 const options = Object.fromEntries([
   ...'config routes script out web-url api-url login timeout concurrency viewports'.split(' ').map((name) => [name, { type: 'string' }]),
-  ...['start-servers', 'preview', 'help'].map((name) => [name, { type: 'boolean' }]),
+  ...['start-servers', 'preview', 'skip-captures', 'help'].map((name) => [name, { type: 'boolean' }]),
 ])
 const message = (error) => error instanceof Error ? error.message : String(error)
 const asList = (value) => typeof value === 'string' ? [value] : value
@@ -62,10 +62,12 @@ export function readConfig(args, cwd = process.cwd()) {
   if (new Set(routes.map(({ name }) => name.toLowerCase())).size !== routes.length) throw new Error('Route names must be unique.')
   const base = path ? dirname(path) : cwd
   const script = values.script ? resolve(cwd, values.script) : file.script && resolve(base, file.script)
+  const skipCaptures = Boolean(values['skip-captures'] ?? file.skipCaptures ?? false)
   const outDir = values.out ? resolve(cwd, values.out) : file.outDir ? resolve(base, file.outDir) : resolve(cwd, '.local/verification/verify-ui')
+  if (skipCaptures && !script) throw new Error('Use --skip-captures only with a workflow script.')
   if (!routes.length && !script) throw new Error('Give at least one route or a workflow script.')
   const start = values['start-servers'] ?? file.startServers ?? !webAddress
-  return { webUrl, apiUrl, routes, script, timeout, concurrency, viewportSizes, login, outDir, start, preview: values.preview ?? file.preview }
+  return { webUrl, apiUrl, routes, script, skipCaptures, timeout, concurrency, viewportSizes, login, outDir, start, preview: values.preview ?? file.preview }
 }
 
 export function isExpectedAnonymousMeConsoleError(text, url, anonymousMe401) {
@@ -90,7 +92,7 @@ function browserHelpers(browser, { apiUrl, webUrl, timeout, login }) {
     })
   }))
   async function newContext(options = {}) {
-    const context = await browser.newContext({ baseURL: webUrl.href, viewport: sizes.desktop, ...options })
+    const context = await browser.newContext({ baseURL: webUrl.href, viewport: sizes.desktop, reducedMotion: 'reduce', ...options })
     context.setDefaultTimeout(timeout)
     return context
   }
@@ -233,9 +235,11 @@ async function verify(config) {
     const active = await browser
     signal.throwIfAborted()
     const helpers = browserHelpers(active, config)
-    await captureRoutes(config, helpers, report.captures, signal)
-    const successful = report.captures.filter(({ ok }) => ok)
-    if (successful.length >= 2 && !signal.aborted) report.contactSheet = await captureContactSheet(active, outDir, successful, config.timeout)
+    if (!config.skipCaptures) {
+      await captureRoutes(config, helpers, report.captures, signal)
+      const successful = report.captures.filter(({ ok }) => ok)
+      if (successful.length >= 2 && !signal.aborted) report.contactSheet = await captureContactSheet(active, outDir, successful, config.timeout)
+    }
     if (!config.script || signal.aborted) return
     report.workflow = { path: config.script, ok: false }
     const deadline = Math.min(Math.max(config.timeout * 4, 120_000), 2_147_483_647)
@@ -256,11 +260,17 @@ async function verify(config) {
     if (!report.errors.includes(reason)) report.errors.push(reason)
     if (report.workflow) report.workflow.ok = false
   }
-  const failures = report.captures.filter((capture) => !capture.ok).length
+  const failedCaptures = report.captures.filter((capture) => !capture.ok)
+    .map(({ route, viewport, theme, error }) => ({ route, viewport, theme, error }))
+  const failures = failedCaptures.length
   report.ok = failures === 0 && report.errors.length === 0
   const reportPath = resolve(outDir, 'report.json')
   writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`)
-  const summary = JSON.stringify({ ok: report.ok, captures: report.captures.length, failures, workflow: report.workflow?.ok, errors: report.errors, report: reportPath, contactSheet: report.contactSheet })
+  const summary = JSON.stringify({
+    ok: report.ok, captures: report.captures.length, failures, workflow: report.workflow?.ok,
+    errors: report.errors, report: reportPath, contactSheet: report.contactSheet,
+    failedCaptures: failures > 0 ? failedCaptures : undefined,
+  })
   await new Promise((done) => process.stdout.write(`${summary}\n`, done))
   process.exit(report.ok ? 0 : 1)
 }
