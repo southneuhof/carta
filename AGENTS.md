@@ -1,20 +1,19 @@
 # Agent rules
 
-- Use ASD-STE100 Simplified Technical English. Write no code comments.
-- Justify and reuse code. Keep changes in scope and minimal. Preserve other work.
-- Validate only HTTP/RPC, user input (Zod), browser storage, and dynamic permissions. Trust typed configs and props.
-- Use standard TypeScript interfaces and generics. No conditional-type error brands.
-- Keep code flat and smaller. Delete dead logic, collapse branches, and use dependency features over forwarding layers.
-- Justify tests with observable behavior. Ban tautologies and `as any` or `as never` casts solely to assert throws on type-invalid input.
-- Use $verify-carta-module for module proof and $test-audit before writing, changing, or reviewing tests.
+- Use ASD-STE100 Simplified Technical English. Write no comments in code implementations.
+- Prefer existing code and keep changes minimal and in scope. Every new file or abstraction must justify itself. Preserve unrelated work.
+- Validate data only at external boundaries (HTTP/RPC payloads, Zod user input, browser storage, and dynamic runtime permissions). Trust TypeScript for typed configs and component props.
+- Use standard TypeScript interfaces and generics. Do not add custom conditional-type error-brand wrappers.
+- Keep code flat and smaller when simplifying. Delete dead logic, collapse branches, and use dependency features instead of forwarding wrappers.
+- Justify every test with observable behavior. Tautological tests are banned. Never cast typed APIs with `as any` or `as never` solely to assert throws on type-invalid input.
+- Use [$verify-carta-module](.agents/skills/verify-carta-module/SKILL.md) to select module proof and [$test-audit](.agents/skills/test-audit/SKILL.md) before writing, changing, or reviewing tests.
 - Follow the [Carta HTTP wire protocol](docs/architecture/carta-wire-protocol.md). Generate web types from OpenAPI 3.1.
-- Use the current contract. Add aliases or wrappers only if requested.
-- Change framework packages only on explicit request. Keep unsupported behavior local.
-- Follow the [upstream update procedure](docs/framework-sync.md#update-carta-packages-in-a-project) for access, recovery, conflicts, and checks.
-- Use $carta-audit for Sprindle and Loom audits.
-- Read $carta-module-development for module work or review, including `plans/*/design.md`.
-- Use $carta-module-design for new designs and material contract changes.
-- Read $api-conventions before changing `apps/api`.
-- Read $web-ui-surfaces and [DESIGN.md](DESIGN.md) for web routes, resources, forms, or pages.
-- Use the [resource guide](docs/resource_system_overhaul/ARCHITECTURE.md) only for Loom resource internals or `scripts/check-surface-architecture.mjs`. For modules use $web-ui-surfaces and `packages/loom/CATALOG.md` as needed.
-- Report failed, blocked, and unverified work.
+- Implement the current contract. Add compatibility aliases or wrappers only when explicitly requested.
+- Change framework packages only when the user request explicitly includes them. Keep unsupported behavior local.
+- Follow the [upstream update procedure](docs/framework-sync.md#update-carta-packages-in-a-project) for package pulls, local work protection, conflict resolution, and required checks.
+- Use [$carta-audit](.agents/skills/carta-audit/SKILL.md) for Sprindle and Loom framework audits.
+- Before implementing or reviewing a module (including from `plans/*/design.md`), read [$carta-module-development](.agents/skills/carta-module-development/SKILL.md). Use [$carta-module-design](.agents/skills/carta-module-design/SKILL.md) for initial designs or material contract revisions.
+- Before changing `apps/api`, read [$api-conventions](.agents/skills/api-conventions/SKILL.md).
+- Before changing `apps/web` routes, resources, forms, or pages, read [$web-ui-surfaces](.agents/skills/web-ui-surfaces/SKILL.md) and [DESIGN.md](DESIGN.md).
+- Read the [resource architecture guide](docs/resource_system_overhaul/ARCHITECTURE.md) only when changing `packages/loom` resource internals or `scripts/check-surface-architecture.mjs`. For application modules, use [$web-ui-surfaces](.agents/skills/web-ui-surfaces/SKILL.md) and [packages/loom/CATALOG.md](packages/loom/CATALOG.md).
+- Report failed checks, blocked work, and unverified results.

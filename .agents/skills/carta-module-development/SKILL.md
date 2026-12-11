@@ -5,28 +5,14 @@ description: Implement, extend, or review Carta modules across API, data, and we
 
 # Carta module delivery
 
-Honor source restrictions and reuse completed discovery. Use
-[$carta-module-design](../carta-module-design/SKILL.md#classify-the-task) for task
-classification and material contract changes. End surveys, plans, and reviews
-with the requested artifact or findings. Keep an execution plan beside the
-design only when needed. Order tasks by dependency and record blockers.
+Respect user-specified source restrictions and reuse completed discovery. Use [$carta-module-design](../carta-module-design/SKILL.md#classify-the-task) to classify the request or revise material contract decisions. End surveys, plans, and reviews with the requested artifact or findings. Keep an execution plan beside the design only when the task needs one.
 
-1. Inspect the diff and any saved work. Mark an existing design `In progress`.
-   Read each applicable skill once:
-   - [$api-conventions](../api-conventions/SKILL.md) for API, data, and access.
-   - [$web-ui-surfaces](../web-ui-surfaces/SKILL.md) and [DESIGN.md](../../../DESIGN.md) for web.
-   - [$build-resource-form](../build-resource-form/SKILL.md) for forms.
-   - [$verify-carta-module](../verify-carta-module/SKILL.md) to select proof.
-2. Implement the API in order: `*.table.ts`, migrations, seed, permissions in
-   `src/authorization/catalog.ts`, and routes. Run the API workspace scripts
-   `db:generate`, `db:migrate`, `db:migrate:test`, `db:seed`, and `db:seed:test`
-   when required on their configured targets. Apply new migrations to development.
-   For contract changes, run `pnpm --filter @southneuhof/api contract:build`,
-   then `pnpm --filter @southneuhof/framework-web api:sync`.
-3. Add the web resource and routes. Register access in `src/framework/routeAccess.ts`
-   and navigation in `src/manifest/navigation.ts`. Record unsupported UI needs
-   and prepare the selected preview.
-4. Verify during edits with `pnpm verify:module --scope api --fast` or
-   `pnpm verify:module --scope web --fast`. Run `pnpm verify:module` once at the end.
-5. Run `pnpm verify:ui` when selected. Mark the existing design `Current` after
-   delivery and proof pass. Report delivered behavior, setup, checks, and gaps.
+1. **Ground and load rules.** Inspect the current diff and any saved work. If an approved `plans/<module>/design.md` exists, mark `Implementation: In progress`. Read each applicable skill once:
+   - [$api-conventions](../api-conventions/SKILL.md) for API routes, data, and access.
+   - [$web-ui-surfaces](../web-ui-surfaces/SKILL.md) and [DESIGN.md](../../../DESIGN.md) for web pages, resources, and layout.
+   - [$build-resource-form](../build-resource-form/SKILL.md) for forms and file inputs.
+   - [$verify-carta-module](../verify-carta-module/SKILL.md) to select verification proof.
+2. **Build the API and contract.** Implement in dependency order: `*.table.ts`, Drizzle migrations, seed scripts, permissions in `src/authorization/catalog.ts`, and Sprindle routes. Run `db:generate`, `db:migrate`, `db:migrate:test`, `db:seed`, and `db:seed:test` in `@southneuhof/api` on their configured targets when schemas or seeds change. For HTTP contract changes, run `pnpm --filter @southneuhof/api contract:build`, then `pnpm --filter @southneuhof/framework-web api:sync`. Done when migrations apply cleanly and generated web types match the API.
+3. **Build the web surface.** Add the web resource, views, and routes. Register route access in `apps/web/src/framework/routeAccess.ts` and navigation entries in `apps/web/src/manifest/navigation.ts`. Keep unsupported framework behavior local and note any gaps. Done when all target routes compile and wire to the generated API client.
+4. **Verify code and contracts.** Use `pnpm verify:module --scope api --fast` or `pnpm verify:module --scope web --fast` during edits. Run `pnpm verify:module` once after all edits finish. Done when every gate in `verify:module` passes.
+5. **Run browser proof and close out.** Run `pnpm verify:ui` for selected visual or client-interaction proof. Mark the module design `Implementation: Current` only after both code and browser proof pass. Report delivered behavior, setup or seed changes, checks run, and any remaining gaps.

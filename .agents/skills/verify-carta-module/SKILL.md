@@ -15,56 +15,37 @@ description: Exclude low-value application tests and verify selected business ou
 | Standard request lifecycle | Retry, cancellation, stale responses, refresh, navigation, invalidation |
 | Standard presentation and aliases | Labels, DOM order, colors, ordinary mobile states, constants |
 
-Classify by purpose even when code is custom. Preserve business security,
-ownership, calculations, workflow rules, and explicit acceptance cases.
+Classify by purpose even when code is custom. Preserve tests for business security, ownership, calculations, workflow rules, and explicit acceptance cases.
 
 ## Select proof
 
 | Changed behavior | Proof |
 |---|---|
-| Standard CRUD and declarations | Lint, types, configuration review |
+| Standard CRUD and declarations | Lint, types, and configuration review |
 | HTTP contract and operation permission | Build OpenAPI, sync web, check changed route or access |
-| Business write, query, scope, or side effect | API test with real database and distinguishing records |
-| Business calculation or decision | Focused unit test when cheapest |
-| Custom visual state or user journey | Render or interact when lower boundaries cannot establish it |
+| Business write, query, scope, or side effect | API test with real database and distinguishing fixtures |
+| Business calculation or decision | Focused unit test at the cheapest reliable boundary |
+| Custom visual state or client journey | Rendered browser proof when lower layers cannot establish it |
 | External integration | Current provider evidence or authorized bounded live proof |
 
-Reuse existing owner tests and shared policy proof. Add cases only for distinct
-risks. Record the selected outcomes and failures in existing delivery notes.
-Apply [$test-audit](../test-audit/SKILL.md) to test changes. Use production entry
-points, mock only external systems at existing boundaries, and check persistence
-with a fresh read. Keep selected assertions when a prerequisite is missing.
+- Reuse existing owner tests and shared policy proof; add cases only for distinct risks.
+- Apply [$test-audit](../test-audit/SKILL.md) to all test changes. Use production entry points, mock only external systems at existing boundaries, and verify persistence with a fresh read.
+- Record selected outcomes, failures, and gaps in the delivery report. Keep selected assertions when a prerequisite is missing rather than weakening them.
 
 ## Execute
 
-- Run `pnpm module:preflight -- --needs api,web,test`. Add `,storage` only for S3 storage checks.
-- Inner loop: `pnpm verify:module --scope api --fast` or `pnpm verify:module --scope web --fast`. Select tests with `--api-test <path>` and `--web-test <path>`. Use `--skip-api-test` or `--skip-web-unit` when a suite is outside the proof.
+- Preflight: `pnpm module:preflight -- --needs api,web,test` (add `,storage` only for S3 storage checks).
+- Inner loop: `pnpm verify:module --scope api --fast` or `pnpm verify:module --scope web --fast`. Narrow tests with `--api-test <path>` or `--web-test <path>`, or skip unrelated suites with `--skip-api-test` / `--skip-web-unit`.
 - Format web files with `pnpm format`.
-- Refresh an out-of-sync disposable test database with `pnpm --filter @southneuhof/api db:refresh:test`. The command guards the target, drops its tables, migrates, and seeds.
-- Final gate: run `pnpm verify:module` once after edits. Inspect summaries and failed step logs under `.local/verification/verify-module/`.
-- Run module and browser commands serially. Keep proof that shares a database or manifest serial. After corrections, repeat affected checks.
+- Recover an out-of-sync disposable test database with `pnpm --filter @southneuhof/api db:refresh:test` (guards target, drops tables, migrates, and seeds).
+- Final gate: run `pnpm verify:module` once after edits finish. Inspect step logs under `.local/verification/verify-module/`.
+- Run database-sharing and browser commands serially. Repeat affected checks after fixes.
 
 ## Browser proof
 
-Run `pnpm verify:ui --config <path.json>`. Use `startServers: true` to start
-and stop owned servers, or supply `webUrl` and `apiUrl`. The owned API uses
-`apps/api/.env`. Use an isolated target for writes, including with `--preview`.
-Keep credential configs under `.local/`. Set `login: { email, password }`
-and `routes: [{ name, path, auth?, waitFor?, selector?, click? }]`. Use
-`auth: false` for anonymous routes or credentials to override login. `click`
-accepts one selector or an array in order. Default capture is desktop light at
-1440px. Use `themes` for dark proof and at least 30000 ms for cold Vite loads.
-
-Use a 20–30 line `--script <path.mjs>` only for custom client effects that
-types, API tests, and route clicks cannot prove. Export a default async
-function receiving `{ browser, newContext, loginContext, webUrl, apiUrl, outDir, assertPageClean }`.
-Navigate to the web origin before reading storage and call `await assertPageClean(page)`.
-During debugging, use `--skip-captures` to rerun only the `--script` workflow in
-`verify:ui`, which sets `reducedMotion: 'reduce'` by default.
-
-Read `report.json` and inspect `contact-sheet.png` when two or more captures
-pass, or inspect the single image. Re-capture changed routes with `--routes`.
-Use maintained E2E specs only against an authorized isolated target, because
-their fixture resets the database and clears its bucket. Report checks,
-evidence, and gaps. Keep evidence under `.local/verification/` without secrets
-and clean up owned processes and fixtures.
+- Run `pnpm verify:ui --config <path.json>` with local configs under `.local/`. Set `startServers: true` to manage owned servers, or pass `webUrl` and `apiUrl`. Owned API servers use `apps/api/.env`; use an isolated target for writes (including with `--preview`).
+- Configure `login: { email, password }` and `routes: [{ name, path, auth?, waitFor?, selector?, click? }]`. Set `auth: false` for public routes or pass per-route credentials. `click` accepts one selector or an ordered array. Default capture is desktop light (`1440px`); set `themes` for dark proof and `timeout >= 30000` for cold Vite loads.
+- Add a 20-30 line `--script <path.mjs>` only for client interactions that types, API tests, and route clicks cannot prove. Export `default async function ({ browser, newContext, loginContext, webUrl, apiUrl, outDir, assertPageClean })`, navigate to the web origin before touching storage, and call `await assertPageClean(page)`.
+- Use `--skip-captures` during workflow debugging to rerun only `--script`. `verify:ui` sets `reducedMotion: 'reduce'` on contexts by default; override with `reducedMotion: 'no-preference'` when verifying motion behavior.
+- Inspect `report.json` and `contact-sheet.png` (or the single PNG for one capture). Re-capture only changed routes with `--routes`.
+- Run maintained E2E specs only against an authorized isolated target because their fixtures reset the database and clear the storage bucket. Keep evidence under `.local/verification/` without secrets and clean up owned processes and fixtures.

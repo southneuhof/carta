@@ -1,73 +1,48 @@
 # App design
 
-Record user exceptions.
+Single source of truth for `apps/web` visual and layout rules. An explicit user requirement can override a rule; record the exception in the module design.
 
 ## Shell and navigation
 
-- Use one authenticated shell and main region. On wide screens use a sidebar
-  and toolbar. At 375px use a bottom-right navigation pill.
-- Omit the narrow shell header. Put logo and name in open navigation.
-  Keep toggle/close fixed. Leave bottom clearance.
-- Use public/sign-in shells. On child entry select permitted manifest entries.
-  Hide empty groups.
+- Use one authenticated shell with one main content region: persistent sidebar and global toolbar on wide screens, and a bottom-right navigation pill at `375px`.
+- On narrow screens, omit the shell header, show the logo and app name at the top of the expanded navigation panel, keep toggle and close controls fixed, and leave bottom clearance for the pill.
+- Public and sign-in pages use their own shell.
+- On direct entry to any child route, derive the active menu item from the permission-filtered navigation manifest and hide empty groups.
 
 ## Page structure
 
-- Use default CRUD views. Align colons in one `defineDetail` card with `sections`.
-- Use bare `<header>` and `<h1>` on non-CRUD pages. Right-align actions or filters.
-  Use `PageHeader` for CRUD or drill-down with `backTo`.
-  Omit banners, repeats, and slogans.
-- Frame peers with `Card variant="outlined" class="bg-surface-container p-4 gap-4"`.
-  Keep the list card around grids. Use borderless inner
-  `Card variant="filled" class="bg-surface-container-high p-4 gap-4"` or `surface-container-highest`.
-- Use flat `ListItem as="button"` rows, `:selected` and `divide-y divide-outline-variant`.
-- Show primary work first and fields once. Keep detail and tabs read-first with
-  `Detail` or `Card`. Use `DialogForm` for edits and `Dialog` for reference data.
-- Frame one child collection below detail. For routed tabs use
-  `ViewTabs`, `RoutedTabItem`, and `AppRouterView`.
-- In split views, widen primary work, preselect a record, and show comparisons.
-- Use `gap-2` between sections, cards, or panels, `gap-6` between labeled fields
-  side by side, and `gap-1` for compact label/value or icon rows.
-- Order name/reference, status, dates, amounts. Use Table/Cards when both help.
+- Use default `ListView`, `DetailView`, and `FormView` layouts for standard CRUD pages. Keep one `DetailView` card with a single `defineDetail` map and `sections` so label colons align.
+- On non-CRUD pages (dashboards, split queues, custom workspaces), use a bare typographic `<header>` with `<h1>` and optional right-aligned filters or actions. Reserve `PageHeader` for CRUD views or drill-down pages that need `backTo` and card toolbar chrome. Omit decorative banners, repeated titles, and slogans.
+- Frame peer sections below `DetailView` in `Card variant="outlined" class="bg-surface-container p-4 gap-4"`. Keep `ListView`'s default outer `Card` around `#collection` card grids.
+- Never nest two same-tone outlined cards. Step inner cards up to borderless `Card variant="filled" class="bg-surface-container-high p-4 gap-4"` or `bg-surface-container-highest`.
+- Inside a list or queue card, use flat `ListItem` rows with `divide-y divide-outline-variant` (`as="button"` and `:selected` for clickable selection rows) instead of nested cards.
+- Show primary work first and display each field once. Keep detail pages and detail tabs read-first using `Detail` or a read-only `Card`; open `DialogForm` for edits and `Dialog` for infrequent reference data.
+- Place a single operational child collection in a framed `Card` below `DetailView`. For multiple sections with separate URLs, use `ViewTabs` with `RoutedTabItem` and `AppRouterView`.
+- In split workspaces, give the primary work pane clear width dominance, preselect a default record so no blank stub appears, and keep comparison context visible.
+- Spacing: use `gap-2` between sections, stacked cards, and panels; `gap-6` horizontally between side-by-side labeled filter or form fields; and `gap-1` for compact label-value pairs or icon rows.
+- Order scan columns and cards as primary name or reference, status, dates, then amounts. Add a `Table` / `Cards` `ViewTabs` switch only when both views serve the task.
 
 ## Actions and forms
 
-- Keep default Create and compact row actions. Use M3 `Button` in bars.
-  Put form actions in footers.
-- Keep automatic Edit (`outlined`) and Delete (`outlined`, `tone="error"`) first.
-  Put `#controls` rightmost in `text`, `outlined`, primary `filled` order.
-- Use named `IconButton variant="standard"` for familiar tools, `tonal` when active.
-  Label unclear, domain-specific, and primary actions.
-- Use `#leading` or `#trailing` icons for labeled bar and reference actions and
-  standalone destructive actions. Use trailing `arrow-right-up` for navigation
-  and `table`/`layout-grid` for Table/Cards.
-- Omit icons on routine footer actions, unselected repeats, recovery links, and text tabs.
-- Keep `SearchBox` visible. In narrow panes or with 2+ secondary filters, use
-  an icon-triggered `Popover`. For one quick filter use
-  `ChipGroup selection="single"` with `Chip variant="filter"`. Use
-  `filter-controls="slot"` for all-inline filters. Use compact, equal-height `field(key)` controls on wide rows.
-- Use `FormView` for pages, `DialogForm` for short edits, `ConfirmationDialog` for
-  yes/no, `Dialog` for utilities/previews, and `Form` inside containers.
-- In `SheetContent`, use `SheetHeader`, a scrollable `flex-1 overflow-y-auto px-6 py-3`
-  body, and `SheetFooter`. Use `SheetTrigger`.
-- In `sections`, put prerequisites first. Use disabled Loom inputs or text for
-  computed values.
+- Keep default `ListView` Create and compact row actions. Use M3 `Button` in action bars and never repeat form footer actions in the page header.
+- On `DetailView`, keep automatic Edit (`variant="outlined"`) and Delete (`variant="outlined" tone="error"`) first. Place `#controls` rightmost, ordered left-to-right from `text`, `outlined`, to the primary `filled` action last.
+- Use `IconButton variant="standard"` with an accessible name for familiar utility tools (filter, columns, export, refresh, view, edit, delete, close), switching to `variant="tonal"` when active. Add text labels for domain-specific, ambiguous, or primary actions.
+- Use `#leading` or `#trailing` icons on labeled bar actions, reference triggers, and standalone destructive actions. Use trailing `arrow-right-up` for navigation links and `table` / `layout-grid` for Table/Cards switches.
+- Omit icons on routine form or dialog footer actions, repeated unselected list or card buttons, inline recovery links, and text-driven domain tabs.
+- Keep `SearchBox` visible. In narrow panes or with two or more secondary filters, place secondary filters in a `Popover` behind a filter icon button. Use `ChipGroup selection="single"` with `Chip variant="filter"` for one quick filter. Set `filter-controls="slot"` on `ListView` when `#filters` owns all filters. Use compact, equal-height `field(key)` controls on wide inline rows.
+- Surface selection: `FormView` for standalone pages, `DialogForm` for short contextual edits, `ConfirmationDialog` for yes/no confirmations, `Dialog` for reference utilities or batch previews, `Form` inside existing containers, and `Sheet` (`SheetTrigger` + `SheetContent`) for edge panels.
+- Inside `SheetContent`, place `SheetHeader`, a scrollable `flex-1 overflow-y-auto px-6 py-3` body, and `SheetFooter`.
+- In multi-section `sections`, put prerequisite fields before dependent fields. Render computed values with disabled Loom inputs or plain typography, never faux-input boxes.
 
 ## Controls and values
 
-- Use M3 controls from `@southneuhof/loom-m3-vue` and framework controls from
-  `@southneuhof/loom`. Use props, slots, and utilities. Align left edges.
-- Use `-` for empty values, one chip style per page, relation names, labeled
-  `StatusChip`, and previews or named attachment links.
-- Use one locale and `tabular-nums` for dates, hours, currency.
-- Use round `filled` primary and `outlined`, `tonal`, or `text` secondary buttons.
-- Use clear type steps, `text-on-surface-variant` metadata, subtle borders,
-  and light/dark contrast.
+- Import M3 controls from `@southneuhof/loom-m3-vue` and framework surfaces from `@southneuhof/loom`. Style with props, slots, and utility classes. Keep left edges optically aligned.
+- Use `-` for empty values, one chip style per page, relation names rather than raw IDs, labeled `StatusChip` for states, previews or named links for attachments, and one application locale with `tabular-nums` for dates, hours, and currency.
+- Use round `Button variant="filled"` for primary actions and `outlined`, `tonal`, or `text` for secondary actions.
+- Keep clear typography steps, `text-on-surface-variant` for metadata, restrained borders, and readable contrast in light and dark themes.
 
 ## Access and feedback
 
-- Use links to navigate and buttons to act. Show focus, order headings, name
-  icon buttons, and respect reduced motion.
-- Keep narrow reading order. Isolate wide table scroll. Avoid nested traps.
-- Distinguish loading, empty, no-match, forbidden, and error. Keep input on failure.
-  Block repeat submits. Confirm destructive effects. Flag stale data on refresh failure.
+- Use links to navigate and buttons to act. Keep focus visible, headings ordered, icon buttons named, and reduced motion respected.
+- Preserve reading order on narrow screens, isolate wide table scroll, and avoid nested scroll traps.
+- Keep loading, empty, no-match, forbidden, and error states distinct. Preserve user input on failure, prevent duplicate submits, confirm destructive writes with consequences, and flag stale data when a post-write refresh fails.
