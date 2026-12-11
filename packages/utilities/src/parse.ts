@@ -36,18 +36,8 @@ export function configureParser(options: ParserConfig) {
   if (options.currency) activeCurrency = options.currency
   if (options.formatters) customFormatters = { ...customFormatters, ...options.formatters }
   parserConfig = {
-    dictionary: { ...parserConfig.dictionary, ...(options.dictionary || {}) },
+    dictionary: { ...parserConfig.dictionary, ...options.dictionary },
     formatters: { ...createDefaultFormatters(activeLocale, activeCurrency), ...customFormatters },
-  }
-}
-
-export function resetParserConfigForTests() {
-  activeLocale = 'id-ID'
-  activeCurrency = 'IDR'
-  customFormatters = {}
-  parserConfig = {
-    dictionary: {},
-    formatters: createDefaultFormatters(activeLocale, activeCurrency),
   }
 }
 
@@ -56,6 +46,7 @@ export function hasFormatter(key: string): boolean {
 }
 
 export function parse(key: string, value: any): any {
-  if (!parserConfig.formatters[key]) return parserConfig.dictionary[key]?.[value] || value
-  return parserConfig.formatters[key](value)
+  if (hasFormatter(key)) return parserConfig.formatters[key](value)
+  const dictionary = Object.hasOwn(parserConfig.dictionary, key) ? parserConfig.dictionary[key] : undefined
+  return dictionary && Object.hasOwn(dictionary, value) ? dictionary[value] ?? value : value
 }
