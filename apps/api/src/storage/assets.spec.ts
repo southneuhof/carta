@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { defineRoute } from '@southneuhof/sprindle'
 import { createApp } from '../create-app'
-import { projectStoredAssets, publicRecord, runWithAssetRequestUrl, storedAsset } from './assets'
-import { storedAssetSchema } from '../schema'
-import { z } from 'zod/v4'
+import { projectImage, runWithAssetRequestUrl, storedAsset } from './assets'
 
 const apiOrigin = 'https://api.test:3000/projects/1'
 
@@ -48,36 +46,9 @@ describe('stored asset contract', () => {
     expect(second.url).toBe('https://api-two.test:4000/files/object?key=uploads%2Ftwo.jpg')
   })
 
-  it('projects only exact upload-key strings recursively', () => {
-    const canonical = runWithAssetRequestUrl(apiOrigin, () => storedAsset('uploads/already.pdf'))
-    const ordinary = 'uploads-not-a-key/report.pdf'
-    const external = 'https://files.test/report.pdf'
-    const projected = runWithAssetRequestUrl(apiOrigin, () => projectStoredAssets({
-      single: 'uploads/single.jpg',
-      nested: { many: ['uploads/many.png', ordinary, external, 42] },
-      canonical,
-    })) as { single: unknown; nested: { many: unknown[] }; canonical: unknown }
-
-    expect(storedAssetSchema.parse(projected.single).url).toContain('https://api.test:3000/')
-    expect(storedAssetSchema.parse(projected.nested.many[0]).id).toBe('uploads/many.png')
-    expect(projected.nested.many.slice(1)).toEqual([ordinary, external, 42])
-    expect(projected.canonical).toBe(canonical)
-  })
-
-  it('parses a public record after recursive projection', async () => {
-    const schema = z.object({ file: storedAssetSchema, files: z.array(storedAssetSchema) }).strict()
-    const result = await runWithAssetRequestUrl(apiOrigin, () => publicRecord(schema, {
-      file: 'uploads/one.pdf',
-      files: ['uploads/two.pdf'],
-    }))
-
-    expect(result.file.id).toBe('uploads/one.pdf')
-    expect(result.files[0]?.url).toBe('https://api.test:3000/files/object?key=uploads%2Ftwo.pdf')
-  })
-
   it('projects assets explicitly and preserves upload-shaped text in JSON responses', async () => {
     const route = defineRoute({
-      action: ({ c }) => c.json({ file: storedAsset('uploads/installed.jpg'), text: 'uploads/plain-text.jpg' }),
+      action: ({ c }) => c.json(projectImage({ image: 'uploads/installed.jpg', text: 'uploads/plain-text.jpg' })),
     })
     const app = createApp([
       { sourcePath: 'probe/+server.ts', httpPath: '/probe', scopes: [], handlers: { GET: route } },
@@ -86,7 +57,7 @@ describe('stored asset contract', () => {
     const response = await app.request('https://api.test:3000/probe')
     expect(response.status).toBe(200)
     await expect(response.json()).resolves.toEqual({
-      file: expect.objectContaining({ id: 'uploads/installed.jpg', url: 'https://api.test:3000/files/object?key=uploads%2Finstalled.jpg' }),
+      image: expect.objectContaining({ id: 'uploads/installed.jpg', url: 'https://api.test:3000/files/object?key=uploads%2Finstalled.jpg' }),
       text: 'uploads/plain-text.jpg',
     })
   })

@@ -1,10 +1,8 @@
 import { rm } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
-import { generateRoutes } from '@southneuhof/sprindle/tooling'
 import { build } from 'esbuild'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
-await generateRoutes({ root, routesDir: 'src/routes' })
 await rm(new URL('../dist', import.meta.url), { recursive: true, force: true })
 
 await build({

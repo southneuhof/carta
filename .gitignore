@@ -19,6 +19,7 @@ dist-ssr
 coverage
 .vscode-test/
 .sprindle*/
+.carta/
 *.tsbuildinfo
 *.local
 .env

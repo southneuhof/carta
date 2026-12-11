@@ -1,15 +1,16 @@
-import { defineRoute } from '@southneuhof/sprindle'
+import { defineRoute, errorEnvelopeSchema } from '@southneuhof/sprindle'
 import type { TypedResponse } from 'hono'
 import { cloneRawRequest } from 'hono/request'
 import { z } from 'zod/v4'
-import { getAuth } from '../../../../auth/auth'
+import { authResponse } from '../../../../auth/auth'
+import { authUserSchema } from '../../../../auth/schema'
 
-type SignInOutput = {
-  redirect: boolean
-  token: string
-  url?: string
-  user: { id: string; name: string; email: string; emailVerified: boolean; image?: string | null; createdAt: string; updatedAt: string }
-}
+const signInOutput = z.object({
+  redirect: z.boolean(),
+  token: z.string(),
+  url: z.string().optional(),
+  user: authUserSchema,
+})
 
 const signInInput = z.object({
   email: z.string(),
@@ -20,10 +21,13 @@ const signInInput = z.object({
 
 export const POST = defineRoute({
   input: signInInput,
+  form: signInInput,
+  response: { schema: signInOutput, headers: { Location: z.string(), 'Set-Cookie': z.string() } },
+  errors: { 429: errorEnvelopeSchema },
   middleware: [async (c, next) => {
     const mediaType = c.req.header('Content-Type')?.split(';')[0].trim().toLowerCase()
-    if (mediaType === 'application/x-www-form-urlencoded') return getAuth().handler(c.req.raw)
+    if (mediaType === 'application/x-www-form-urlencoded') return authResponse(c.req.raw)
     await next()
   }],
-  action: async ({ c }) => await getAuth().handler(await cloneRawRequest(c.req)) as Response & TypedResponse<SignInOutput, 200, 'json'>,
+  action: async ({ c }) => await authResponse(await cloneRawRequest(c.req)) as Response & TypedResponse<z.output<typeof signInOutput>, 200, 'json'>,
 })

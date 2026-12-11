@@ -92,7 +92,7 @@ export async function readMultipart<
   const enforceLimit = bodyLimit({
     maxSize,
     onError: () => {
-      throw new HttpError(413, 'payload_too_large', 'The upload is too large.')
+      throw new HttpError(413, 'payload_too_large', { message: 'The upload is too large.' })
     },
   })
   await enforceLimit(c, async () => {})
@@ -111,7 +111,7 @@ export async function readMultipart<
     if (typeof raw !== 'string') throw new Error()
     rawData = JSON.parse(raw)
   } catch {
-    throw validationError([{ field: dataField, message: 'The form data is missing or invalid.' }])
+    throw validationError([{ path: [dataField], message: 'The form data is missing or invalid.' }])
   }
 
   const data = options.schema.parse(rawData)
@@ -122,21 +122,21 @@ export async function readMultipart<
     const maxCount = rule.maxCount ?? 1
     const maxBytes = rule.maxBytes ?? DEFAULT_MAX_FILE_BYTES
     if (rule.required && entries.length === 0) {
-      throw validationError([{ field, message: rule.message ?? `Attach a file for ${field}.` }])
+      throw validationError([{ path: [field], message: rule.message ?? `Attach a file for ${field}.` }])
     }
     if (entries.length > maxCount) {
-      throw validationError([{ field, message: rule.message ?? `Attach at most ${maxCount} file${maxCount === 1 ? '' : 's'}.` }])
+      throw validationError([{ path: [field], message: rule.message ?? `Attach at most ${maxCount} file${maxCount === 1 ? '' : 's'}.` }])
     }
 
     const uploads: ValidatedUpload[] = []
     for (const entry of entries) {
       if (!isFileEntry(entry) || entry.size <= 0 || entry.size > maxBytes) {
-        throw validationError([{ field, message: rule.message ?? `Each file must be ${Math.round(maxBytes / (1024 * 1024))} MB or smaller.` }])
+        throw validationError([{ path: [field], message: rule.message ?? `Each file must be ${Math.round(maxBytes / (1024 * 1024))} MB or smaller.` }])
       }
       const bytes = Buffer.from(await entry.arrayBuffer())
       const format = detectUploadFormat(bytes)
       if (!format || !rule.allow.includes(format)) {
-        throw validationError([{ field, message: rule.message ?? `Unsupported file type. Allowed: ${rule.allow.join(', ')}.` }])
+        throw validationError([{ path: [field], message: rule.message ?? `Unsupported file type. Allowed: ${rule.allow.join(', ')}.` }])
       }
       uploads.push({
         field,

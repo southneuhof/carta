@@ -38,9 +38,12 @@ export function requirePathParam(args: IdentityArgs, name: string): string {
 }
 
 export function requirePermission(code: PermissionCode) {
-  return async (args: IdentityArgs) => {
-    const identity = await orgIdentity(args)
-    if (!identity) throw unauthorized()
-    if (!identity.permissions.has(code)) throw forbidden(`Missing permission "${code}".`)
+  return {
+    meta: { permission: code },
+    async authorize(args: IdentityArgs) {
+      const identity = await orgIdentity(args)
+      if (!identity) throw unauthorized()
+      if (!identity.permissions.has(code)) throw forbidden(`Missing permission "${code}".`)
+    },
   }
 }

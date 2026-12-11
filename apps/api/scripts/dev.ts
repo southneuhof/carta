@@ -1,12 +1,9 @@
 import { spawn, type ChildProcess } from 'node:child_process'
-import { basename, join, sep } from 'node:path'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { watchRoutes } from '@southneuhof/sprindle/tooling'
 import { watch } from 'chokidar'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
-const routesDir = 'src/routes'
-const routesPrefix = join(root, routesDir) + sep
 const source = watch([join(root, 'src'), join(root, '.env')], { ignoreInitial: true })
 let server: { child: ChildProcess; closed: Promise<void> } | undefined
 let timer: ReturnType<typeof setTimeout> | undefined
@@ -37,41 +34,41 @@ async function stopServer() {
   clearTimeout(timeout)
 }
 
+function buildContract() {
+  return new Promise<boolean>((resolve, reject) => {
+    const child = spawn(process.execPath, ['--import', 'tsx', 'scripts/build-contract.ts'], { cwd: root, stdio: 'inherit' })
+    child.once('error', reject)
+    child.once('close', (code) => resolve(code === 0))
+  })
+}
+
 function scheduleRestart() {
   if (stopping) return
   clearTimeout(timer)
   timer = setTimeout(() => {
     restart = restart.then(async () => {
       if (stopping) return
+      const built = await buildContract()
+      if (stopping || !built) return
       await stopServer()
       if (!stopping) startServer()
-    })
+    }).catch(console.error)
   }, 100)
 }
 
-source.on('all', (event, path) => {
-  if (event === 'addDir' || event === 'unlinkDir') return
-  if (path.startsWith(routesPrefix) && ['+scope.ts', '+server.ts'].includes(basename(path))) return
-  scheduleRestart()
-})
+source.on('all', scheduleRestart)
+source.on('ready', scheduleRestart)
 source.on('error', console.error)
-
-const routes = watchRoutes({ root, routesDir, onBuild: scheduleRestart })
 
 async function stop(code: number) {
   if (stopping) return
   stopping = true
   clearTimeout(timer)
-  await Promise.all([source.close(), routes.then((watcher) => watcher.close(), () => {}), restart])
+  await source.close()
+  await restart
   await stopServer()
   process.exitCode = code
 }
 
 process.on('SIGINT', () => void stop(130))
 process.on('SIGTERM', () => void stop(143))
-try {
-  await routes
-} catch (error) {
-  console.error(error)
-  await stop(1)
-}

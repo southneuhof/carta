@@ -9,6 +9,7 @@ import {
   rolePermissions,
 } from './routes/(authenticated)/roles/roles.table'
 import { users } from './routes/(authenticated)/users/users.table'
+import type { UserStatusCode } from './routes/(authenticated)/users/schema'
 
 export type OrgIdentity = {
   userId: string
@@ -16,7 +17,7 @@ export type OrgIdentity = {
     id: string
     name: string
     email: string
-    statusCode: string
+    statusCode: UserStatusCode
   }
   roleCodes: string[]
   permissions: ReadonlySet<PermissionCode>
@@ -55,13 +56,4 @@ export function resolveIdentity(userId: string): Promise<OrgIdentity | null> {
   })
   identityCache.set(userId, { expiresAt: now + 30_000, value })
   return value
-}
-
-export async function resolveEffectivePermissions(userId: string): Promise<ReadonlySet<PermissionCode>> {
-  const identity = await resolveIdentity(userId)
-  return identity?.permissions ?? new Set<PermissionCode>()
-}
-
-export async function can(userId: string, permissionCode: PermissionCode) {
-  return (await resolveIdentity(userId))?.permissions.has(permissionCode) ?? false
 }

@@ -8,9 +8,10 @@
   },
   "scripts": {
     "routes:build": "sprindle-routes-build . src/routes",
+    "contract:build": "tsx scripts/build-contract.ts",
     "dev": "tsx scripts/dev.ts",
-    "build": "tsx scripts/build-production.ts && tsc -p tsconfig.json --noEmit --singleThreaded",
-    "type-check": "pnpm run routes:build && tsc -p tsconfig.json --noEmit --singleThreaded",
+    "build": "pnpm run contract:build && tsx scripts/build-production.ts && tsc -p tsconfig.json --noEmit --singleThreaded",
+    "type-check": "pnpm run contract:build && tsc -p tsconfig.json --noEmit --singleThreaded",
     "lint": "oxlint src scripts",
     "test:prepare": "pnpm run routes:build && pnpm run db:migrate:test",
     "test": "pnpm run test:prepare && node --env-file-if-exists=.env --env-file=.env.test ./node_modules/vitest/vitest.mjs run",
@@ -32,7 +33,6 @@
     "e2e:migrate": "node --env-file=.env --env-file=.env.e2e ./node_modules/drizzle-kit/bin.cjs migrate",
     "e2e:seed": "node --env-file=.env --env-file=.env.e2e --import tsx scripts/seed-e2e.ts",
     "e2e:clear": "node --env-file=.env --env-file=.env.e2e --import tsx scripts/clear-e2e-storage.ts",
-    "e2e:cleanup-incident-reports": "node --env-file=.env --env-file=.env.e2e --import tsx scripts/cleanup-e2e-incident-reports.ts",
     "e2e:prepare": "pnpm run e2e:reset && pnpm run e2e:migrate && pnpm run e2e:clear && pnpm run e2e:seed"
   },
   "exports": {

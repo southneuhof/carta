@@ -234,8 +234,9 @@ export async function getObjectBytes(key: string): Promise<Uint8Array> {
   return new Uint8Array(await response.arrayBuffer())
 }
 
-export async function listObjects(prefix: string): Promise<ListObjectsResult> {
-  const response = await request('GET', { query: { 'list-type': '2', prefix, delimiter: '/' } })
+export async function listObjects(prefix: string, continuationToken?: string): Promise<ListObjectsResult> {
+  const query = { 'list-type': '2', prefix, delimiter: '/', ...(continuationToken ? { 'continuation-token': continuationToken } : {}) }
+  const response = await request('GET', { query })
   return {
     ...parseListObjects(await response.text()),
     $metadata: {

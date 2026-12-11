@@ -22,8 +22,6 @@ function uniqueMessage(violation: { constraint?: string }): string {
 
 export async function onError(error: Error, c: Context) {
   const violation = findUniqueViolation(error)
-  if (violation) {
-    return c.json({ error: 'validation_error', message: uniqueMessage(violation), issues: undefined }, 400)
-  }
+  if (violation) return sprindleOnError(validationError(uniqueMessage(violation)), c)
   return sprindleOnError(isZodError(error) ? validationError(zodErrorIssues(error)) : error, c)
 }

@@ -1,6 +1,7 @@
 import { drizzleAdapter } from '@better-auth/drizzle-adapter'
 import { betterAuth } from 'better-auth/minimal'
 import { and, eq } from 'drizzle-orm'
+import { z } from 'zod/v4'
 import { getDb, type Db } from '../../db'
 import { users } from '../(authenticated)/users/users.table'
 import { accounts, sessions, verifications } from './auth.table'
@@ -75,4 +76,20 @@ export function getSignUpAuth() {
   const current = signUpAuth.get(db) ?? createAuth(db, true)
   signUpAuth.set(db, current)
   return current
+}
+
+
+const providerErrorSchema = z.object({ code: z.string().optional(), message: z.string().optional() })
+
+export async function authResponse(request: Request) {
+  const response = await getAuth().handler(request)
+  if (response.status < 400) return response
+
+  const headers = new Headers(response.headers)
+  headers.delete('Content-Length')
+  headers.delete('Content-Type')
+  const options = { status: response.status, headers }
+  if (response.status >= 500) return Response.json({ error: 'internal_error' }, options)
+  const { data } = providerErrorSchema.safeParse(await response.json().catch(() => undefined))
+  return Response.json({ error: data?.code ?? 'auth_error', ...(data?.message ? { message: data.message } : {}) }, options)
 }

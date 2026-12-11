@@ -118,15 +118,18 @@ export const routeAuthorization = {
         if (path.endsWith('.spec.ts') || isPublicRouteFile(path) || !isCallTo(node, routeNames)) return
         const options = firstObjectArgument(node)
         const authorize = findProperty(options, 'authorize')
+        const permission = options?.properties.some((property) =>
+          property.type === 'SpreadElement' && isCallTo(property.argument, permissionNames),
+        )
         if (!authorize) {
+          if (permission) return
           if (isCallTo(node, customNames) && path.includes('/routes/(authenticated)/')) return
           context.report({ node, messageId: 'missingAuthorize' })
           return
         }
         if (authorize.value.type !== 'ArrayExpression') return
         const authenticatedCall = authorize.value.elements.find((element) => isCallTo(element, authenticatedNames))
-        const hasPermissionGuard = authorize.value.elements.some((element) => isCallTo(element, permissionNames))
-        if (authenticatedCall && hasPermissionGuard) context.report({ node: authenticatedCall, messageId: 'redundantAuthenticated' })
+        if (authenticatedCall && permission) context.report({ node: authenticatedCall, messageId: 'redundantAuthenticated' })
       },
     }
   },

@@ -155,10 +155,14 @@ describe("file upload presign route", () => {
     }
   });
 
-  it("lists objects and folders under an authenticated prefix", async () => {
+  it("paginates across storage pages and counts files and folders", async () => {
     lister.mockResolvedValueOnce({
       $metadata: {},
       CommonPrefixes: [{ Prefix: "uploads/images/" }],
+      NextContinuationToken: "next",
+    });
+    lister.mockResolvedValueOnce({
+      $metadata: {},
       Contents: [
         {
           Key: "uploads/report.txt",
@@ -168,12 +172,11 @@ describe("file upload presign route", () => {
       ],
     });
 
-    const response = await routeRequest("/files?prefix=uploads/", "GET");
+    const response = await routeRequest("/files?prefix=uploads/&page=2&pageSize=1", "GET");
 
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({
       data: [
-        { id: "uploads/images/", kind: "folder", name: "images" },
         {
           id: "uploads/report.txt",
           kind: "file",
@@ -183,9 +186,9 @@ describe("file upload presign route", () => {
           url: "http://localhost/files/object?key=uploads%2Freport.txt",
         },
       ],
-      meta: { total: 2, totalPage: 1 },
+      meta: { page: 2, pageSize: 1, total: 2 },
     });
-    expect(lister).toHaveBeenCalledWith("uploads/");
+    expect(lister).toHaveBeenLastCalledWith("uploads/", "next");
   });
 
   it("redirects authenticated display requests to a signed GET URL", async () => {

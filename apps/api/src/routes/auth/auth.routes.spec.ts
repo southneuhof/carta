@@ -7,6 +7,7 @@ import { app } from '../../app'
 import { closeDb, getDb } from '../../db'
 import { users } from '../(authenticated)/users/users.table'
 import { accounts, sessions } from './auth.table'
+import { authSessionSchema } from './schema'
 
 function id(prefix: string) {
   return `auth-route-test-${prefix}-${crypto.randomUUID()}`
@@ -71,6 +72,7 @@ describe('authentication session admission', () => {
 
     const inactiveResponse = await signIn(inactive.email)
     expect(inactiveResponse.status).toBe(401)
+    expect(await inactiveResponse.json()).toMatchObject({ error: 'FAILED_TO_CREATE_SESSION' })
     expect(await getDb().select({ id: sessions.id }).from(sessions).where(eq(sessions.userId, inactive.userId))).toHaveLength(0)
   })
 
@@ -85,6 +87,9 @@ describe('authentication session admission', () => {
     expect(signedIn.status).toBe(200)
     const cookie = signedIn.headers.getSetCookie().map((value) => value.split(';')[0]).join('; ')
     const headers = { Cookie: cookie }
+    const session = await app.request('/api/auth/get-session', { headers })
+    expect(session.status).toBe(200)
+    expect(authSessionSchema.parse(await session.json())?.user.id).toBe(user.userId)
     expect((await app.request('/me', { headers })).status).toBe(200)
     const signedOut = await app.request('/api/auth/sign-out', {
       method: 'POST',

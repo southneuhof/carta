@@ -6,9 +6,14 @@ import { uploadKey } from '../../../../schema'
 const deleteObjectSchema = z.object({ key: uploadKey })
 
 export const GET = defineRoute({
-  action: async ({ c }) => {
-    const key = uploadKey.parse(c.req.query('key'))
-    const signed = await createPresignedDownload(key)
+  query: deleteObjectSchema,
+  response: {
+    status: 302,
+    schema: z.void(),
+    headers: { Location: z.string().url(), 'Cache-Control': z.string() },
+  },
+  action: async ({ c, query }) => {
+    const signed = await createPresignedDownload(query.key)
     c.header('Cache-Control', 'private, max-age=600')
     return c.redirect(signed.url)
   },
@@ -16,8 +21,9 @@ export const GET = defineRoute({
 
 export const DELETE = defineRoute({
   input: deleteObjectSchema,
-  action: async ({ c, input }) => {
+  response: z.object({ ok: z.literal(true) }),
+  action: async ({ input }) => {
     await deleteObject(input.key)
-    return c.json({ ok: true })
+    return { ok: true as const }
   },
 })

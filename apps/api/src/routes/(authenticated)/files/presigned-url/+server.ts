@@ -3,6 +3,7 @@ import { defineRoute } from '@southneuhof/sprindle'
 import { z } from 'zod/v4'
 import { createPresignedUpload } from '../../../../storage/s3'
 import { storedAsset } from '../../../../storage/assets'
+import { storedAssetSchema } from '../../../../schema'
 
 const MAX_UPLOAD_SIZE = 25 * 1024 * 1024
 
@@ -19,19 +20,28 @@ function objectKey(filename: string) {
 
 export const POST = defineRoute({
   input: presignedUploadSchema,
-  action: async ({ c, input }) => {
+  response: z.object({
+    data: z.object({
+      uploadUrl: z.string().url(),
+      asset: storedAssetSchema,
+      method: z.literal('PUT'),
+      headers: z.object({ 'Content-Type': z.string() }),
+      expiresIn: z.number().int().positive(),
+    }),
+  }),
+  action: async ({ input }) => {
     const key = objectKey(input.filename)
     const signed = await createPresignedUpload({ key, contentType: input.contentType })
 
     const asset = storedAsset(key, { size: input.size, metadata: { contentType: input.contentType } })
-    return c.json({
+    return {
       data: {
         uploadUrl: signed.url,
         asset,
-        method: 'PUT',
+        method: 'PUT' as const,
         headers: { 'Content-Type': input.contentType },
         expiresIn: signed.expiresIn,
       },
-    })
+    }
   },
 })

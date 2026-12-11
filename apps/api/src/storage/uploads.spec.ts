@@ -68,7 +68,7 @@ describe('storage/uploads', () => {
     expect(spoofed.status).toBe(400)
     await expect(spoofed.json()).resolves.toMatchObject({
       error: 'validation_error',
-      issues: [{ field: 'photos' }],
+      issues: [{ path: ['photos'] }],
     })
 
     const missingSignature = new FormData()
@@ -77,7 +77,7 @@ describe('storage/uploads', () => {
     expect(unsigned.status).toBe(400)
     await expect(unsigned.json()).resolves.toMatchObject({
       error: 'validation_error',
-      issues: [{ field: 'signature', message: 'Draw a signature.' }],
+      issues: [{ path: ['signature'], message: 'Draw a signature.' }],
     })
   })
 
@@ -115,7 +115,7 @@ describe('storage/uploads', () => {
       withUploadedObjects(files, {
         prefix: 'field-ops',
         save: async () => {
-          throw new HttpError(409, 'invalid_transition', 'Stale record.')
+          throw new HttpError(409, 'invalid_transition', { message: 'Stale record.' })
         },
       }),
     ).rejects.toMatchObject({ status: 409, code: 'invalid_transition' })

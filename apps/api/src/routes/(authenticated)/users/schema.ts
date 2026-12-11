@@ -1,4 +1,5 @@
 import { z } from 'zod/v4'
+import { storedAssetSchema } from '../../../schema'
 
 export const userStatusCodeSchema = z.enum(['active', 'non_active', 'expired', 'expiring_soon'])
 export type UserStatusCode = z.infer<typeof userStatusCodeSchema>
@@ -8,7 +9,7 @@ export const userSelectSchema = z.object({
   name: z.string(),
   email: z.string(),
   emailVerified: z.boolean(),
-  image: z.string().nullable(),
+  image: z.union([storedAssetSchema, z.string()]).nullable(),
   statusCode: userStatusCodeSchema,
   createdAt: z.string(),
   updatedAt: z.string(),

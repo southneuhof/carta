@@ -11,6 +11,3 @@ export const permissionSelectSchema = z.object({
   createdAt: z.string(),
   updatedAt: z.string(),
 })
-
-export const permissionCreateSchema = permissionSelectSchema.pick({ permissionCode: true, name: true, description: true, active: true }).partial({ description: true, active: true })
-export const permissionUpdateSchema = permissionCreateSchema.partial()

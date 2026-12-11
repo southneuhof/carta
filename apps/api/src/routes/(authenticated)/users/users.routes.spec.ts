@@ -132,13 +132,16 @@ describe('user credential creation route', () => {
     ] as const
     await getDb().insert(users).values([...rows])
     try {
-      const list = (page: number) => app.request(`/users/list?search=${term}&statusCode=active&limit=1&page=${page}`, { headers: { Cookie: cookie } })
+      const list = (page: number, order = 'asc') => app.request(`/users/list?search=${term}&statusCode=active&pageSize=1&page=${page}&order=${order}`, { headers: { Cookie: cookie } })
       const first = await list(1)
       const second = await list(2)
       expect(first.status).toBe(200)
       expect(second.status).toBe(200)
-      expect(await first.json()).toMatchObject({ data: [{ id: rows[1].id }], total: 2 })
-      expect(await second.json()).toMatchObject({ data: [{ id: rows[0].id }], total: 2 })
+      expect(await first.json()).toMatchObject({ data: [{ id: rows[1].id }], meta: { page: 1, pageSize: 1, total: 2 } })
+      expect(await second.json()).toMatchObject({ data: [{ id: rows[0].id }], meta: { page: 2, pageSize: 1, total: 2 } })
+      const descending = await list(1, 'desc')
+      expect(descending.status).toBe(200)
+      expect(await descending.json()).toMatchObject({ data: [{ id: rows[0].id }], meta: { page: 1, pageSize: 1, total: 2 } })
     } finally {
       await getDb().delete(users).where(inArray(users.id, rows.map((row) => row.id)))
     }

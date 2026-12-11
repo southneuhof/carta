@@ -45,7 +45,7 @@ ruleTester.run('route-authorization', routeAuthorization, {
       code: `
         import { list } from '@southneuhof/sprindle'
         import { requirePermission } from '../../identity'
-        list({ authorize: [requirePermission('list-example')] })
+        list({ ...requirePermission('list-example') })
       `,
       filename: 'src/routes/example/example.ts',
     },
@@ -101,7 +101,7 @@ ruleTester.run('route-authorization', routeAuthorization, {
       code: `
         import { list, authenticated } from '@southneuhof/sprindle'
         import { requirePermission } from '../../identity'
-        list({ authorize: [authenticated(), requirePermission('list-example')] })
+        list({ authorize: [authenticated()], ...requirePermission('list-example') })
       `,
       filename: 'src/routes/example/example.ts',
       errors: [{ messageId: 'redundantAuthenticated', line: 4 }],
@@ -121,7 +121,7 @@ ruleTester.run('route-authorization', routeAuthorization, {
       code: `
         import { list, authenticated } from '@southneuhof/sprindle'
         import { requirePermission } from '../../identity'
-        list({ authorize: [requirePermission('list-example'), authenticated()] })
+        list({ ...requirePermission('list-example'), authorize: [authenticated()] })
       `,
       filename: 'src/routes/example/example.ts',
       errors: [{ messageId: 'redundantAuthenticated', line: 4 }],

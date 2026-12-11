@@ -8,7 +8,7 @@ import { users } from '../../users.table'
 import type { Scope } from './$types'
 
 export const PATCH = update<Scope>({
-  authorize: requirePermission('update-users'),
+  ...requirePermission('update-users'),
   run: async ({ state }) => {
     const { id, input, values } = state
     const where = and(eq(users.id, id), ...state.where as SQL[])
