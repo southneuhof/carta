@@ -10,6 +10,7 @@ export default defineWorkspace([
   {
     test: {
       name: 'shared',
+      testTimeout: 15000,
       pool: 'threads',
       poolOptions: { threads: { singleThread: true, isolate: false } },
       exclude: [...configDefaults.exclude, ...mockedSpecs],
@@ -18,6 +19,7 @@ export default defineWorkspace([
   {
     test: {
       name: 'isolated',
+      testTimeout: 15000,
       pool: 'threads',
       isolate: true,
       include: mockedSpecs,

@@ -1,4 +1,8 @@
+import { defineForm, defineResource, Form, FrameworkPlugin } from '@southneuhof/loom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createSSRApp, h } from 'vue'
+import { renderToString } from 'vue/server-renderer'
+import { z } from 'zod/v4'
 import { normalizeError } from '../adapters/data/normalize'
 import { ApiError } from './client'
 import { api } from './index'
@@ -50,6 +54,18 @@ describe('Carta write outcomes', () => {
   })
 })
 
+it('renders a Loom form with the generated role body schema', async () => {
+  const form = defineForm({
+    schema: api.bodySchema('POST', '/roles/create'),
+    fields: { name: { renderer: 'text', label: 'Role name' } },
+  })
+  const app = createSSRApp({
+    render: () => h(Form, { ...form, modelValue: { roleCode: 'viewer', name: 'Viewer' } }),
+  }).use(FrameworkPlugin)
+
+  await expect(renderToString(app)).resolves.toContain('value="Viewer"')
+})
+
 describe('Carta reads', () => {
   it('downloads a file and reports HTTP failures', async () => {
     const csv = 'name\nAda\n'
@@ -94,9 +110,36 @@ describe('Carta reads', () => {
       })
     })
 
-    const load = api.collection('/roles/{roleId}/permissions')
-    const result = await load({ query: { page: 3, pageSize: 25, sort: 'permissionCode', order: 'desc' }, searchParameters: { roleId: 'role-1' } })
-    expect(result.data).toMatchObject([{ id: 'permission-1', assigned: true }])
-    expect(result.meta).toEqual({ page: 3, pageSize: 25, total: 54, totalPage: 3 })
+    interface PermissionsQuery {
+      page: number
+      pageSize: number
+      sort: 'permissionCode' | 'name'
+      order: 'asc' | 'desc'
+    }
+    const queryFields = {
+      page: z.number(),
+      pageSize: z.number(),
+      order: z.enum(['asc', 'desc']),
+    }
+    const querySchema: z.ZodType<PermissionsQuery, PermissionsQuery> = z.object({ ...queryFields, sort: z.enum(['permissionCode', 'name']) })
+    const path = '/roles/{roleId}/permissions'
+    const scope = { key: 'role-permissions', identity: (record: { id: string }) => record.id }
+    const list = { permission: null, columns: ['permissionCode'], querySchema }
+    const unparsed = defineResource({ ...scope, list: { ...list, load: api.collection(path) } })
+    const parsed = defineResource({
+      ...scope,
+      list: { ...list, load: api.collection(path, { querySchema: z.object({ ...queryFields, sort: z.literal('permissionCode') }) }) },
+    })
+    const context = {
+      query: querySchema.parse({ page: 3, pageSize: 25, sort: 'permissionCode', order: 'desc' }),
+      searchParameters: { roleId: 'role-1' },
+    }
+
+    for (const resource of [unparsed, parsed]) {
+      const result = await resource.list?.load(context)
+      expect(result?.data).toMatchObject([{ id: 'permission-1', assigned: true }])
+      expect(result?.meta).toEqual({ page: 3, pageSize: 25, total: 54, totalPage: 3 })
+    }
+    await expect(parsed.list?.load({ ...context, query: { ...context.query, sort: 'name' } })).rejects.toBeInstanceOf(z.ZodError)
   })
 })

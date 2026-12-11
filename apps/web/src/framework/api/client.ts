@@ -100,7 +100,8 @@ const schemaCache = new Map<string, z.ZodType>()
 function cachedSchema(key: string, schema: unknown) {
   const cached = schemaCache.get(key)
   if (cached) return cached
-  const converted = z.fromJSONSchema(schema as Parameters<typeof z.fromJSONSchema>[0])
+  const runtimeSchema = z.fromJSONSchema(schema as Parameters<typeof z.fromJSONSchema>[0])
+  const converted = key.startsWith('body ') && runtimeSchema instanceof z.ZodObject ? runtimeSchema.strip() : runtimeSchema
   schemaCache.set(key, converted)
   return converted
 }
@@ -131,13 +132,12 @@ interface LoadOptions<P extends Path<'GET'>> {
   signal?: AbortSignal
 }
 
-interface CollectionOptions<P extends CollectionPath, TQuery extends object> extends LoadOptions<P> {
-  querySchema?: z.ZodType<TQuery>
+interface CollectionOptions<P extends CollectionPath> extends LoadOptions<P> {
+  querySchema?: z.ZodType<object>
 }
 
-interface CollectionLoader<TQuery, TRecord extends object> {
-  (): Promise<CollectionResult<TRecord>>
-  (context: CollectionLoadContext<TQuery>): Promise<CollectionResult<TRecord>>
+interface CollectionLoader<TRecord extends object> {
+  (context?: CollectionLoadContext<object>): Promise<CollectionResult<TRecord>>
 }
 
 function splitParameters(path: string, source: Record<string, unknown>) {
@@ -150,8 +150,8 @@ function splitParameters(path: string, source: Record<string, unknown>) {
   return { params, query, missing: Object.values(params).some((value) => value == null || value === '') }
 }
 
-function collection<P extends CollectionPath, TQuery extends object = Record<string, unknown>>(path: P, options: CollectionOptions<P, TQuery> = {}): CollectionLoader<TQuery, CollectionRow<P>> {
-  return async (context?: CollectionLoadContext<TQuery>) => {
+function collection<P extends CollectionPath>(path: P, options: CollectionOptions<P> = {}): CollectionLoader<CollectionRow<P>> {
+  return async (context) => {
     const { params, query, missing } = splitParameters(path, context?.searchParameters ?? {})
     const pathParams = options.params ?? params
     if (options.params === undefined && missing) return { data: [] }

@@ -1,6 +1,5 @@
 import type { Router } from 'vue-router'
 import type { AccessAdapter, FrameworkAdaptersInput, UiAdapter } from '@southneuhof/loom'
-import { isStandardRowOperation } from '@southneuhof/loom'
 import { dataAdapter } from './data/normalize'
 import { createRouteQueryAdapter } from './query/routeQuery'
 import { useColorPreference } from '@/stores/colorpreference'
@@ -18,10 +17,9 @@ function hasOperationDeclaration(record: unknown): record is Record<string, unkn
   return typeof record === 'object' && record !== null && !Array.isArray(record) && Object.hasOwn(record, 'allowedOperations')
 }
 
-/** Uses server operations for row-scoped records and memory permissions elsewhere. */
 export const accessAdapter: AccessAdapter = {
   allows: ({ operation, permission, record }) => {
-    if (isStandardRowOperation(operation) && hasOperationDeclaration(record)) {
+    if ((operation === 'update' || operation === 'delete') && hasOperationDeclaration(record)) {
       return recordAllows(record, operation)
     }
     return allowsPermission(permission)
