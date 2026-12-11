@@ -9,15 +9,20 @@ Preserve unrelated project files and local environment values.
 
 | Updated from package repositories | Owned by the project |
 |---|---|
-| `packages/loom`, `packages/sprindle`, `packages/spool`, `packages/utilities`, `packages/sdk` | `apps/api`, `apps/web` |
+| `packages/loom`, `packages/sprindle`, `packages/spool`, `packages/utilities` | `apps/api`, `apps/web` |
 |  | Root tooling, `.github/workflows`, `plans/`, and project documents |
 | Skills live separately at `southneuhof/skills` (`skills/<name>/`) | `.env`, `.env.test`, `.env.e2e` secrets |
 
 Package sync uses Spool's `carta` branch for the workspace package. Spool's
 `main` branch owns the standalone npm package and its proof fixtures. Other
-framework packages sync on `main`.
+packages use `main` when it exists, then the remote default branch. Spool
+requires `carta`. `pnpm packages:status` reads the package status and remote
+branches without changing local remotes.
 
-Router integration under `apps/web` is project-owned. When an update changes
+Keep the project's OpenAPI source in `apps/web/carta.api.json`. When the backend
+contract changes, sync the web app with the
+[Carta HTTP wire protocol](architecture/carta-wire-protocol.md).
+The project's web router owns page routes. When an update changes
 the routing contract, adapt the project routes and check their behavior.
 
 ## Start a project from Carta

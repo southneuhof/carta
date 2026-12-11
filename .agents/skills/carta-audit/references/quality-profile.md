@@ -60,7 +60,7 @@ Loom **does not own** a consuming application's business workflow, custom page u
 ### 2.2 Supporting repository paths
 
 - `packages/utilities`: inspect only when a Loom guarantee depends on it.
-- `packages/sdk`: integration evidence only unless Carta's scope is formally expanded.
+- Generated web client types and runtime schemas are integration evidence for the OpenAPI 3.1 boundary.
 - `apps/api`, `apps/web`: representative consumer fixtures/integration evidence; domain assertions are not Carta requirements.
 - `.github/workflows`, root toolchain configuration, and framework-sync scripts/docs: audit as **quality-system/supporting implementation evidence** when they directly affect buildability, testability, installability, security, or repeatability of the framework.
 

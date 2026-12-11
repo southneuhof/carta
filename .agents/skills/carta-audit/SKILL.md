@@ -9,6 +9,11 @@ Audit one declared Carta revision. Produce one completed worksheet per audit
 under `audits/<date>-<commit>/CARTA-AW-1.md`. Work the audit inside the current
 repository; do not edit framework behavior to pass it.
 
+Use the [Carta HTTP wire protocol](../../../docs/architecture/carta-wire-protocol.md)
+for interoperability. Use the [Sprindle catalog](../../../packages/sprindle/CATALOG.md)
+and [Loom catalog](../../../packages/loom/CATALOG.md) for public exports.
+Check package direction with `pnpm run check:surface-architecture`.
+
 Read [references/quality-profile.md](references/quality-profile.md) first for the boundary between framework,
 shared, and consumer responsibility. Read
 [references/quality-requirements.md](references/quality-requirements.md) for the GATE set. Read

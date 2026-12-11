@@ -98,11 +98,11 @@ async function deriveSigningKey(secret: string, date: string) {
 }
 
 async function signRequest(
-  method: 'GET' | 'PUT' | 'DELETE',
+  method: 'GET' | 'PUT' | 'DELETE' | 'HEAD',
   options: { key?: string; query?: Record<string, string>; contentType?: string; body?: Uint8Array<ArrayBuffer>; presign?: boolean },
+  config = getStorage(),
 ) {
   const { key, query = {}, contentType, body, presign = false } = options
-  const config = getStorage()
   const { endpoint, bucket, accessKey, secretKey } = config
   const segments = key?.split('/') ?? []
   if (segments.some((segment) => segment === '.' || segment === '..')) throw new Error('S3 object key contains a relative path segment.')
@@ -144,9 +144,14 @@ async function signRequest(
   return { url: search ? `${url}?${search}` : url, headers }
 }
 
-async function request(method: 'GET' | 'PUT' | 'DELETE', options: Parameters<typeof signRequest>[1]) {
-  const { url, headers } = await signRequest(method, options)
-  const response = await fetch(url, { method, headers, body: options.body, redirect: 'error', signal: AbortSignal.timeout(15_000) })
+async function request(
+  method: Parameters<typeof signRequest>[0],
+  options: Parameters<typeof signRequest>[1],
+  config?: Storage,
+  signal = AbortSignal.timeout(15_000),
+) {
+  const { url, headers } = await signRequest(method, options, config)
+  const response = await fetch(url, { method, headers, body: options.body, redirect: 'error', signal })
   if (!response.ok) {
     await response.body?.cancel()
     throw Object.assign(new Error(`S3 ${method} failed with HTTP ${response.status}.`), {
@@ -154,6 +159,10 @@ async function request(method: 'GET' | 'PUT' | 'DELETE', options: Parameters<typ
     })
   }
   return response
+}
+
+export async function headBucket(config: Storage, signal: AbortSignal): Promise<void> {
+  await request('HEAD', {}, config, signal)
 }
 
 const xmlEntities: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }

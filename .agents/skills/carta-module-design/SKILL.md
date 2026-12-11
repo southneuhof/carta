@@ -41,7 +41,9 @@ End survey-only work here, without an execution plan or new tests.
 
 For an initial design, use the [template](assets/design-template.md) in
 `plans/<feature>/design.md`. Revise an existing record in place.
-Reference schemas for standard fields. Record changed business meaning,
+Reference schemas for standard fields. Use the
+[Carta HTTP wire protocol](../../../docs/architecture/carta-wire-protocol.md)
+for API paths, request and response shapes, and operation permissions. Record changed business meaning,
 constraints, ownership, and behavior. Describe workflow branches by trigger,
 result, and next step; reference existing contracts for ordinary CRUD.
 

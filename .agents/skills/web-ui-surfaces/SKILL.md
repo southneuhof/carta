@@ -7,13 +7,12 @@ description: Build or review Carta apps/web pages, Loom Views, resources, filter
 
 Read [DESIGN.md](../../../DESIGN.md) for visual rules and check the
 [capability guide](references/capabilities.md) when choosing between similar
-controls. Search [packages/loom/CATALOG.md](../../../packages/loom/CATALOG.md)
-on demand for exact component props, slots, renderers, and helpers rather than
-reading it front-to-back.
+controls. Search the [Loom catalog](../../../packages/loom/CATALOG.md) for public exports.
+Follow its source links for component props and slots.
 
 | When you need | Open |
 |---|---|
-| Exact props, slots, form/display renderers, or `@/framework/hono` helpers | Search [Loom catalog](../../../packages/loom/CATALOG.md) |
+| Public components and renderers | [Loom catalog](../../../packages/loom/CATALOG.md) |
 | Control disambiguation (filters, dialogs, trees, maps, charts, exports) | [Capability guide](references/capabilities.md) |
 | Visual framing, M3 emphasis, icons, filter layout, alignment, dark mode | [DESIGN.md](../../../DESIGN.md) |
 | Forms, lookups, `TableInput`, and file uploads | [$build-resource-form](../build-resource-form/SKILL.md) |
@@ -31,10 +30,13 @@ reading it front-to-back.
    for a new module, open
    `apps/web/src/routes/(authenticated)/settings/users/users.resource.ts` and
    mirror its structure:
-   - Resource (`*.resource.ts`): `defineResource({ key, identity, list, detail, create, update, delete, actions, exports })` backed by `createHonoResourceActions(...)` or `parseHonoResponse` / `runHonoMutation`.
-   - Directory: `<ListView v-bind="resource.list()" title="...">`.
-   - Detail: `<DetailView v-bind="resource.detail({ id })">` using `#title`, `#description`, `#controls` (rightmost), and `#body`, with one `defineDetail` map (`sections` for groups) and automatic Edit/Delete actions on standard CRUD details.
-   - Forms (including sheet and public forms): `<Form v-bind="form" />` with `defineForm({ schema, fields, submit })`.
+   - Resource: Use a plain `defineResource` with shared `fields`, operation
+     loaders, and submit handlers. Use `@/framework/api` for the OpenAPI client.
+   - Directory: Use `<ListView :resource="resource" />`.
+   - Detail: Use `<DetailView :resource="resource" :id="id" />`.
+   - Create and edit: Use `<FormView :resource="resource" mode="create" />`
+     or `<FormView :resource="resource" mode="edit" :id="id" />`.
+   - Standalone form: Use `<Form v-bind="form" />` with `defineForm`.
 2. **Use the canonical UI controls.** Import pure M3 controls from
    `@southneuhof/loom-m3-vue`. Import framework views, surfaces, inputs, `Icon`,
    `StatusChip`, `Loader`, `DialogForm`, `ConfirmationDialog`, and
@@ -76,22 +78,14 @@ reading it front-to-back.
 
 ## Resource and data binding
 
-In Vue setup, call `definition.bind(useResourceRuntime())`. Call
-`resource.list()` and `resource.create()` for their page props. Pass the
-record identity to `detail` and `update`. Keep `load` inside the `detail`
-operation's `detail` bag; on `update`, put `load` (and optional `toDraft`) on
-the `update` operation itself while `update.form` omits `load`. Use
-`DetailView`'s `#body` and `#controls` slots or `useRecord` for custom record
-pages, and `useCollection` when a custom page owns a collection presentation.
-Bound commands invalidate their own resource; declare `invalidates` on resource
-writes and commands for cross-resource refreshes. Use `runHonoMutation` from
-`@/framework/hono` for custom write endpoints.
+Set `load` on `list`, `detail`, and `update`. Set `toDraft` on `update`
+when the editable shape differs from the record. Declare `invalidates` for
+cross-resource refresh. Use `api.mutate` when a custom write needs the app's
+uncertain-write handling.
 
-For app setup or route guard changes, follow
-[resource composition](../../../docs/resource_system_overhaul/ARCHITECTURE.md#61-declaration-and-result)
-for `createResourceRuntime` and `createResourceRouteAccess`.
+Use view slots or `useRecord` for custom record presentation. Use
+`useCollection` for a custom collection. Use `useResource(resource)` in
+setup for commands. A delete callback receives the record.
 
-`defineResource.delete.run` receives a record. `createHonoResourceActions(...).delete`
-takes an ID. Bind it with `run: (record) => api.delete(record.id)`.
-
-Complete every gate in [UI review](references/verification.md) before finishing.
+Use [$verify-carta-module](../verify-carta-module/SKILL.md) to select proof.
+If it selects visual inspection, follow the [UI review guide](references/verification.md).

@@ -45,14 +45,6 @@ function runGit(args, options = {}) {
   return typeof output === 'string' ? output.trim() : ''
 }
 
-function tryGit(args) {
-  try {
-    return runGit(args)
-  } catch {
-    return ''
-  }
-}
-
 function ensureCleanWorkingTree() {
   const status = runGit(['status', '--short'])
   if (status) {
@@ -61,25 +53,30 @@ function ensureCleanWorkingTree() {
 }
 
 function ensureRemote(pkg) {
-  const current = tryGit(['remote', 'get-url', pkg.remoteName])
-  if (!current) {
+  if (!runGit(['remote']).split('\n').includes(pkg.remoteName)) {
     runGit(['remote', 'add', pkg.remoteName, pkg.remote], { capture: false })
     return
   }
 
-  if (current !== pkg.remote) {
+  if (runGit(['remote', 'get-url', pkg.remoteName]) !== pkg.remote) {
     runGit(['remote', 'set-url', pkg.remoteName, pkg.remote], { capture: false })
   }
 }
 
-function remoteHasBranch(pkg, branch) {
-  return Boolean(tryGit(['ls-remote', '--heads', pkg.remoteName, `refs/heads/${branch}`]))
+function remoteRefs(...args) {
+  try {
+    return runGit(['ls-remote', '--exit-code', ...args])
+  } catch (error) {
+    if (error.status === 2) return ''
+    throw error
+  }
 }
 
-function detectRemoteDefaultBranch(pkg) {
-  const symref = tryGit(['ls-remote', '--symref', pkg.remoteName, 'HEAD'])
-  const match = symref.match(/refs\/heads\/([^\s]+)/)
-  return match?.[1] || 'main'
+function selectSourceBranch(pkg) {
+  const preferred = pkg.branch ?? desiredBranch
+  if (remoteRefs('--heads', pkg.remote, `refs/heads/${preferred}`)) return preferred
+  if (pkg.branch) return
+  return remoteRefs('--symref', pkg.remote, 'HEAD').match(/^ref: refs\/heads\/([^\s]+)\s+HEAD$/m)?.[1]
 }
 
 function packageExists(pkg) {
@@ -97,13 +94,15 @@ function bootstrap() {
       continue
     }
 
-    const sourceBranch = pkg.branch ?? (remoteHasBranch(pkg, desiredBranch)
-      ? desiredBranch
-      : detectRemoteDefaultBranch(pkg))
+    const branch = selectSourceBranch(pkg)
+    if (!branch) {
+      console.log(`skip ${pkg.dir} because no source branch exists`)
+      continue
+    }
 
-    console.log(`add ${pkg.dir} from ${pkg.remoteName}#${sourceBranch}`)
+    console.log(`add ${pkg.dir} from ${pkg.remoteName}#${branch}`)
     runGit(
-      ['subtree', 'add', `--prefix=${pkg.dir}`, pkg.remoteName, sourceBranch, '--squash'],
+      ['subtree', 'add', `--prefix=${pkg.dir}`, pkg.remoteName, branch, '--squash'],
       { capture: false },
     )
   }
@@ -114,9 +113,9 @@ function pull() {
 
   for (const pkg of packages) {
     ensureRemote(pkg)
-    const branch = pkg.branch ?? desiredBranch
-    if (!remoteHasBranch(pkg, branch)) {
-      console.log(`skip ${pkg.dir} because ${branch} does not exist yet`)
+    const branch = selectSourceBranch(pkg)
+    if (!branch) {
+      console.log(`skip ${pkg.dir} because no source branch exists`)
       continue
     }
 
@@ -143,18 +142,16 @@ function pushPackages() {
 
 function status() {
   for (const pkg of packages) {
-    ensureRemote(pkg)
-    const branch = pkg.branch ?? desiredBranch
-    const changed = tryGit(['status', '--short', '--', pkg.dir])
+    const branch = selectSourceBranch(pkg)
+    const changed = runGit(['--no-optional-locks', 'status', '--short', '--', pkg.dir])
       .split('\n')
       .filter(Boolean)
       .length
-    const branchExists = remoteHasBranch(pkg, branch)
-    const lastCommit = tryGit(['log', '-1', '--format=%h %s', '--', pkg.dir]) || 'untracked in history'
+    const lastCommit = runGit(['log', '-1', '--format=%h %s', '--', pkg.dir]) || 'untracked in history'
     console.log(
       [
         pkg.dir,
-        `branch=${branchExists ? branch : 'missing'}`,
+        `branch=${branch ?? 'missing'}`,
         `changes=${changed}`,
         `last=${lastCommit}`,
       ].join(' | '),

@@ -26,7 +26,7 @@ const createUserForm = defineForm({
     email: { renderer: 'text', props: { type: 'email' } },
     active: { renderer: 'switch', initialValue: true },
   },
-  submit: usersActions.create,
+  submit: body => api.call('POST', '/users/create', { body }),
 })
 ```
 
@@ -89,72 +89,23 @@ back.
 
 ## Resource forms
 
-Call `create()` to bind a create form. Pass runtime context or request
-parameters only when the form uses them. Update binds identity and loads its
-draft in the resource form factory. Select update values explicitly in that
-loader:
-
-```ts
-const updateForm = defineForm({
-  schema: updateUserSchema,
-  labels: userLabels,
-  fields: { name: { renderer: 'text' }, active: { renderer: 'switch' } },
-})
-
-export const users = defineResource({
-  key: 'users',
-  identity: (record: Pick<User, 'id'>) => record.id,
-  create: {
-    permission: 'create-users',
-    form: createUserForm,
-  },
-  update: {
-    permission: 'update-users',
-    form: ({ id }) => ({
-      ...updateForm,
-      load: async context => {
-        const record = await usersActions.detail({ ...context, id })
-        return record ? { name: record.name, active: record.active } : undefined
-      },
-      submit: output => usersActions.update(id, output),
-    }),
-  },
-})
-```
-
-The route calls the binding and passes the resulting page bag to `FormView`:
+Declare `schema`, selected `fields`, and `submit` on the resource's
+`create` or `update` operation. Use `api.bodySchema` as the base for the
+web form schema. Set shared input definitions on the resource's `fields`.
+On `update`, declare `load` and use `toDraft` to select the editable values.
+The submit callback receives parsed values and the record ID for an update.
 
 ```vue
-<FormView v-bind="users.create()" />
-<FormView v-bind="users.update({ id: String(route.params.userId) })" />
+<FormView :resource="users" mode="create" />
+<FormView :resource="users" mode="edit" :id="userId" />
 ```
 
-The extracted update value is a page bag. Its `form` member is the complete
-flat prop bag for the primitive. Use that same bag for a direct Form or a
-DialogForm:
+Set page navigation and completion on the operation or the applicable view
+prop. Set `defaultTo` or `backTo` to `false` to disable that destination.
+Use `beforeSubmit` on `FormView` for a page-specific confirmation.
 
-```ts
-const editPage = users.update({ id: String(route.params.userId) })
-```
-
-```vue
-<Form v-bind="editPage.form" />
-<DialogForm v-bind="editPage.form" title="Edit user" />
-<FormView v-bind="editPage" />
-```
-
-`Form` and `DialogForm` accept flat Form props. `FormView` accepts one nested
-`form` bag and keeps page navigation and completion settings beside it. Do not
-pass a nested `form` prop to Form or DialogForm.
-
-Create and update declarations use the complete `FormView` props around the
-nested form. Set `backTo`, `defaultTo`, `afterSubmit`, and `successMessage` on
-the page declaration. The binder forwards them and keeps `form.submit` bound to
-the resource access and invalidation policy. Set `defaultTo: false` or
-`backTo: false` to disable the corresponding derived destination.
-
-The update form owns its technical load and write. Do not add a page loader or
-show a fake detail operation to load the draft.
+For a standalone form, use `defineForm` and pass the flat props to `Form` or
+`DialogForm`. For a standalone `FormView`, pass the definition as `:form`.
 
 ## Dialog forms
 
@@ -162,7 +113,7 @@ Use `DialogForm` for a short contextual form. Its trigger opens the form and it
 owns ordinary visibility and completion:
 
 ```vue
-<DialogForm :key="record.id" v-bind="items.update({ id: record.id }).form" title="Edit item">
+<DialogForm :key="record.id" v-bind="editItemForm" title="Edit item">
   <template #trigger>
     <Button>Edit</Button>
   </template>
@@ -183,7 +134,7 @@ For a custom submit, keep the callback limited to the write. Start later refresh
 work from `submitted`. Report a refresh failure as stale data. Do not run the
 write again.
 
-`FormView` reads `submitLabel` and `submittingLabel` from its nested `form`.
+`FormView` reads `submitLabel` and `submittingLabel` from the operation or its standalone `form`.
 Its `actions` slot receives the Form action scope: `submit`, `reset`,
 `submitting`, `submitPending`, `validating`, `dirty`, and `inputPending`. The
 default actions add page navigation controls. Use the normal `actions` slot for
@@ -241,19 +192,16 @@ input and display renderer registries separate.
 
 ## Relations and dependencies
 
-Keep the submitted relation value separate from its display label. Put a
-component's loader in its field `props`. SelectInput, RadioGroupInput, and
-CheckboxGroupInput use `load` with explicit `pick` and `view` props. A
-resource-bound loader carries its resource and request identity, so do not copy
-`resource` or `namespace` from the resource. Keep request-changing values in
-`searchParameters`. A standalone loader can set an explicit resource owner when
-it needs resource invalidation. Use `data` for static choices. For example:
+Keep the submitted relation ID separate from its display label.
+Set a `source` with a key and loader in the control's `props`. Pass `pick`
+for the stored ID and `view` for the label. Set `scope` for parameters that
+change the requested options. Use `data` for static choices.
 
 ```ts
 const roleInput = {
   renderer: 'select',
   props: {
-    load: roles.list().table.load,
+    source: { key: 'roles', load: api.collection('/roles/list') },
     pick: 'id',
     view: 'name',
   },
@@ -380,8 +328,9 @@ Omitting `mode` keeps the stored asset behavior. A single field stores one
 canonical `AssetValue` or `null`; a multi field stores an array. Keep that
 shape through read, edit, and submit. Do not add client identity conversion or
 an input writer. Shared form readiness blocks submission while transforms or
-uploads remain pending. The boundary example is
-[`assets.form.spec.ts`](../../apps/web/src/framework/adapters/assets.form.spec.ts).
+uploads remain pending. See the
+[FileInput behavior tests](../../packages/loom/src/components/inputs/__tests__/FileInput.spec.ts)
+and the [app asset adapter tests](../../apps/web/src/framework/adapters/assets.spec.ts).
 
 Register `adapters.assets` once through `FrameworkPlugin` for asset mode.
 FileInput, ImageInput, CameraInput, and DrawingCanvas use that service for
@@ -392,10 +341,8 @@ with the `asset` or `assets` source.
 
 ## Verification
 
-Use `$build-resource-form` and [UI verification](../../.agents/skills/web-ui-surfaces/references/verification.md).
-Choose a check that can fail on the changed behavior, such as draft loading,
-dependency reset, a selected relation, or failed-save recovery. Do not add tests
-that repeat input order, labels, renderer names, or standard framework behavior.
+Use [$verify-carta-module](../../.agents/skills/verify-carta-module/SKILL.md)
+to select proof for a changed application form.
 
 ## Executable examples
 

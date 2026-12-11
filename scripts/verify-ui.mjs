@@ -4,7 +4,7 @@ import { dirname, resolve } from 'node:path'
 import { setImmediate as immediate, setTimeout as delay } from 'node:timers/promises'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseArgs, parseEnv } from 'node:util'
-import { local, ownServers } from './verify-ui-servers.mjs'
+import { ownServers } from './verify-ui-servers.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const api = resolve(root, 'apps/api')
@@ -23,11 +23,6 @@ function readEnv(dir) {
   return existsSync(path) ? parseEnv(readFileSync(path, 'utf8')) : {}
 }
 
-function localPort(value) {
-  const url = URL.parse(value)
-  return url && local(url) ? url.port || undefined : undefined
-}
-
 export function readConfig(args, cwd = process.cwd()) {
   const { values } = parseArgs({ args, options })
   if (values.help) return { help: true }
@@ -35,8 +30,8 @@ export function readConfig(args, cwd = process.cwd()) {
   const file = path ? JSON.parse(readFileSync(path, 'utf8')) : {}
   const [apiEnv, webEnv] = [api, web].map(readEnv)
   const webAddress = values['web-url'] ?? file.webUrl
-  const webUrl = new URL(webAddress ?? `http://127.0.0.1:${localPort(apiEnv.WEB_ORIGIN ?? apiEnv.APP_ORIGIN) ?? webEnv.WEB_PORT ?? 5181}`)
-  const apiUrl = new URL(values['api-url'] ?? file.apiUrl ?? `http://127.0.0.1:${apiEnv.API_PORT ?? localPort(webEnv.VITE_API_BASE_URL ?? webEnv.VITE_API_URL) ?? 5180}`)
+  const webUrl = new URL(webAddress ?? `http://127.0.0.1:${process.env.WEB_PORT ?? webEnv.WEB_PORT ?? 5181}`)
+  const apiUrl = new URL(values['api-url'] ?? file.apiUrl ?? process.env.VITE_API_URL ?? webEnv.VITE_API_URL ?? `http://127.0.0.1:${apiEnv.API_PORT ?? 5180}`)
   if ([webUrl, apiUrl].some((url) => !['http:', 'https:'].includes(url.protocol) || url.username || url.password)) throw new Error('Use HTTP URLs without credentials.')
   const timeout = Number(values.timeout ?? file.timeout ?? 30_000)
   const concurrency = Number(values.concurrency ?? file.concurrency ?? 4)

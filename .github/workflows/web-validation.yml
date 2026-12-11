@@ -8,6 +8,7 @@ on:
       - 'packages/loom/**'
       - 'packages/utilities/**'
       - 'packages/sprindle/**'
+      - 'packages/spool/**'
       - '**/package.json'
       - 'pnpm-workspace.yaml'
       - 'pnpm-lock.yaml'
@@ -32,6 +33,7 @@ on:
       - 'packages/loom/**'
       - 'packages/utilities/**'
       - 'packages/sprindle/**'
+      - 'packages/spool/**'
       - '**/package.json'
       - 'pnpm-workspace.yaml'
       - 'pnpm-lock.yaml'
@@ -92,7 +94,7 @@ jobs:
         run: pnpm --filter @southneuhof/api contract:build
 
       - name: Check surface architecture
-        run: pnpm test:surface-architecture
+        run: pnpm run check:surface-architecture
 
       - name: Lint affected packages
         run: pnpm exec turbo run lint --affected --output-logs=errors-only
@@ -111,9 +113,6 @@ jobs:
 
       - name: Test Web
         run: pnpm --filter @southneuhof/framework-web test
-
-      - name: Test module tooling
-        run: pnpm test:module-tooling
 
       - name: Install Chromium
         run: pnpm --filter @southneuhof/loom exec playwright install --with-deps chromium

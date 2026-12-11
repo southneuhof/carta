@@ -18,7 +18,9 @@ before the runner restarts the HTTP server.
 `pnpm --filter @southneuhof/api routes:build` generates
 `.sprindle/routes.ts` and `.sprindle/types/`. The API uses the generated
 manifest at runtime. Route modules import their local scope and parameter
-types from `./$types`. The SDK type check regenerates the same route contract.
+types from `./$types`. Run `pnpm --filter @southneuhof/api contract:build`
+to emit `.carta/openapi.json` for the web app. See the
+[Carta HTTP wire protocol](../../docs/architecture/carta-wire-protocol.md).
 
 Auth is served at `/api/auth/*`. All routes except `/health`, `/openapi.json`, and
 `/api/auth/*` require a valid Better Auth session cookie.

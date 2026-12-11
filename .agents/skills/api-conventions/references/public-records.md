@@ -6,8 +6,8 @@ Follow Sprindle's [conversion contract](../../../../packages/sprindle/docs/refer
 Supply display data without per-row queries. Scope enrichment runs per record;
 batch additional database or remote reads at list level.
 
-`defineRoute` bypasses scope record enrichment; apply its public schema directly.
-Exclude private columns.
+Set the public response schema in `defineRoute({ response, ... })`.
+Select only the fields the caller can read.
 
 ## Selections
 
@@ -20,8 +20,7 @@ client labels do not authorize writes.
 
 Use `storedAssetSchema`, `storedAssetInput`, and `uploadKey` from `src/schema.ts`
 and conversions from `src/storage/assets.ts`. HTTP values use `z.input`;
-persistence uses `z.output`. Reuse `storedAssetModel` and `publicRecord` where
-applicable. Preserve canonical objects through
+persistence uses `z.output`. Preserve canonical objects through
 [stored asset forms](../../../../docs/ui/forms.md#stored-assets).
 
 Use `src/storage/s3.ts` for storage. Signed URLs are not stored identities.

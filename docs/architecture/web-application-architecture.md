@@ -1,316 +1,76 @@
 # Web application architecture
 
-Use [Carta module terms](../../CONTEXT.md) for module ownership language.
-Use the [current Loom authoring path](../resource_system_overhaul/ARCHITECTURE.md#direct-module-authoring)
-when you add a module. This file summarizes the app owners and route rules. Read
-[file routing](file-routing.md) for route placement and parent ownership.
-
-## Owners
-
-Routes own URLs, page composition, navigation, dialogs, confirmations,
-notifications, and workflow state. App adapters own transport and response
-normalization. API module schemas define create, update, select, and operation
-input values. Web modules define Collection query schemas and form adapters.
-Loom constructors define one form, table, or detail surface. A resource binds
-the surface bags to standard operations and access metadata.
-
-```mermaid
-flowchart LR
-  Routes["Filesystem routes"] --> Views["ListView / DetailView / FormView"]
-  Views --> Surfaces["Table / Detail / Form"]
-  Surfaces --> Controls["Display renderers and inputs"]
-  Schemas["Raw operation schemas"] --> Definitions["defineForm / defineTable / defineDetail"]
-  Definitions --> Resource["defineResource"]
-  Actions["App operation adapters"] --> Resource
-  Resource --> Views
-```
-
 ## API schema boundary
 
-The API module owns schemas for backend values. Keep the `schema.ts`,
-`*.table.ts`, entity, route, and scope files that the feature needs within its
-module folder. Import a schema value in web code through the physical API
-package export:
+`apps/web` uses the [Carta HTTP wire protocol](carta-wire-protocol.md).
+[carta.api.json](../../apps/web/carta.api.json) selects the OpenAPI 3.1 source.
+`api:sync` generates TypeScript paths, body and record schemas, and permission
+metadata in `src/api`. Change the contract at its backend source and regenerate
+the web files.
 
-```ts
-import {
-  createUserSchema,
-  userSelectSchema,
-  userUpdateSchema,
-} from '@southneuhof/api/src/routes/(authenticated)/users/schema.ts'
-```
+Use the [app API client](../../apps/web/src/framework/api/index.ts) from
+`@/framework/api`.
 
-The package export maps this path to the same file. Shared API values use
-`@southneuhof/api/src/schema.ts`. Keep `RouteContract` as an `import type` from
-`@southneuhof/api/routes-contract`.
+| Work | API |
+|---|---|
+| Load a collection or record | `api.collection(path)` or `api.record(path)` |
+| Call a typed operation | `api.call(method, path, options)` |
+| Run a custom write that may leave the result uncertain | `api.mutate(method, path)(options)` |
+| Build a form parser from a request body | `api.bodySchema(method, path)` |
+| Get a record parser or infer its type | `api.recordSchema(path)` |
+| Read the permission for an operation | `api.permission(method, path)` |
 
-Carta uses ordinary shared source resolution. Put platform-dependent behavior
-in a named adapter and import it explicitly. The surface architecture check
-rejects nonempty `moduleSuffixes` in the API, web app and test, SDK, Loom, and
-utilities TypeScript configs. It also rejects `.server.*` and `.web.*` entries
-in the web Vite extension list and source variants under `apps/api/src`,
-`apps/web/src`, `packages/sdk/src`, `packages/loom/src`, and
-`packages/utilities/src`. The check does not compare all package export
-conditions or aliases. It does not prove that every independent consumer
-resolves each import in the same way.
-
-The schema names describe different inputs. `userCreateSchema` is generated
-from the users table for an insert. `createUserSchema` accepts the password and
-role IDs for the custom user create operation. The web users module extends
-that operation schema for the role selector; see its
-[current schema adapter](../../apps/web/src/routes/%28authenticated%29/settings/users/users.schema.ts).
-Do not read schema values from a Sprindle entity.
-
-Normal Vite dev/build checks the resolved web runtime graph. Dependency
-optimization and worker bundles use the same boundary. The real
-[schema graph proof](../../scripts/web-schema-boundary.test.mjs) covers these
-imports. It proves dependency portability; it does not prove API authorization
-or rendered behavior.
+Use `ApiBody<Method, Path>` to check the submitted shape when a local form
+schema changes controls or value conversion. Keep app code and generated clients
+in the web workspace. The web app communicates with its backend over HTTP.
 
 ## Route ownership
 
-Implement each page in its `*.route.vue` file. Keep single-page supporting
-components beside that route and sibling-route components beside those routes.
-Extract a component for a distinct shared interaction and keep reusable
-operations with their module owner. A wrapper for each page adds no ownership
-boundary by itself.
+File routes own page URLs, layout, navigation, and workflow state. Use
+[the routing guide](file-routing.md) for route names, parent routes, and Back
+targets. Declare standard operation targets and permissions in
+[routeAccess.ts](../../apps/web/src/framework/routeAccess.ts). Read permission
+codes from OpenAPI. Use the paths and method of the actual protected operation.
+The auth adapter loads `/me` to build the current user's permission set.
 
-Filesystem route names are part of the app contract. Keep a parent route when
-it owns the authenticated shell, persistent navigation, or a record summary
-that remains visible on a child page. A child owns its query state, data load,
-and workflow. Use a nested file route only when the section needs its own
-identity, link, refresh, or return path.
+## Resource declarations
 
-```text
-settings/roles/
-  index.route.vue
-  create.route.vue
-  [roleId]/detail.route.vue
-  [roleId]/edit.route.vue
-  [roleId]/detail/permissions/index.route.vue
-```
+Start with the [users resource](../../apps/web/src/routes/%28authenticated%29/settings/users/users.resource.ts).
+Use one plain `defineResource` declaration. Set `key` and `identity`. Set
+shared labels, display configuration, and input configuration in `fields`.
+Each operation selects the keys and can override their presentation.
 
-The detail page remains visible for a child section. Use named route tabs for
-several child sections. Route files and Back targets must follow
-[the file-routing convention](file-routing.md).
+- `list` declares `load`, `columns`, and optional `querySchema`. Extend
+  `collectionQueryFields` with operation filters and the accepted `sort` keys.
+  Send `page`, `pageSize`, `search`, `sort`, and `order` as declared.
+- `detail` declares `load` and `fields`. Use `sections` to group related
+  fields.
+- `create` and `update` declare `schema`, `fields`, and `submit`. On update,
+  add `load` and use `toDraft` when the editable shape differs from the record.
+- `delete.run` receives the selected record. Use its identity in the request.
+  Use `actions` for custom commands and explicit read sources.
 
-## Schemas and surface definitions
-
-Import backend create, update, and record values from the API module schema.
-Keep web query schemas and form value conversion in the web module. The
-compiled app examples are
-[users.schema.ts](../../apps/web/src/routes/%28authenticated%29/settings/users/users.schema.ts),
-[users.actions.ts](../../apps/web/src/routes/%28authenticated%29/settings/users/users.actions.ts),
-and [users.resource.ts](../../apps/web/src/routes/%28authenticated%29/settings/users/users.resource.ts).
-The web adapter checks returned record and update values against the typed Hono
-route:
-
-```ts
-import {
-  userSelectSchema,
-  userUpdateSchema,
-} from '@southneuhof/api/src/routes/(authenticated)/users/schema.ts'
-import { rpc } from '@/framework/rpc'
-import { checkedHonoRecordSchema, checkedHonoUpdateSchema } from '@/framework/schema'
-
-export const userRecordSchema = checkedHonoRecordSchema(rpc.users, userSelectSchema)
-export const userUpdateFormSchema = checkedHonoUpdateSchema(rpc.users, userUpdateSchema)
-```
-
-The user create form uses `createUserSchema` as its request base and keeps its
-role selector transform and duplicate check in the web adapter. The query
-schema stays in that web module:
-
-```ts
-import { z } from 'zod/v4'
-import { collectionQueryFields } from '@/framework/hono/collectionQuery'
-
-export const usersQuerySchema = z.object({
-  ...collectionQueryFields,
-  sort_by: z.enum(['name', 'email']).optional(),
-  statusCode: z.string().optional(),
-})
-
-export type User = z.output<typeof userRecordSchema>
-```
-
-Define the three UI surfaces separately. A reusable display fragment is a
-plain object and can be spread into a table column or detail field:
-
-```ts
-const statusDisplay = { renderer: 'chip', props: { options: statusLabels } }
-
-const usersTable = defineTable({
-  schema: userRecordSchema,
-  labels: userLabels,
-  columns: {
-    name: { sortable: true },
-    statusCode: { ...statusDisplay },
-  },
-})
-
-const userDetail = defineDetail({
-  schema: userRecordSchema,
-  labels: userLabels,
-  fields: {
-    name: {},
-    statusCode: { ...statusDisplay },
-  },
-})
-
-const createForm = defineForm({
-  schema: createUserFormSchema,
-  labels: userLabels,
-  fields: { name: { renderer: 'text' } },
-  submit: usersActions.create,
-})
-```
-
-Table and detail maps select record keys. Form maps select input keys. Each
-surface checks its own schema. Display fragments do not define form behavior.
-Use a `read` accessor when the displayed value comes from a joined relation.
-The API must return that relation data; do not fetch one label per row.
-
-The module query schema describes the canonical Collection values. Share only
-the page, limit, search, and direction fields; define sortable columns and
-filters in that module's schema. Bind it to the Hono list adapter once:
-
-```ts
-const api = createHonoResourceActions(rpc.users, { querySchema: usersQuerySchema })
-
-export const usersActions = {
-  list: api.list,
-  detail: api.detail,
-  create: api.create,
-  update: api.update,
-}
-```
-
-The adapter validates the query before dispatch and encodes `sort_by` as wire
-`sort` and direction `sort` as wire `order`. A resource table binds the loader
-directly; it does not also receive this query schema. Keep `querySchema` on a
-standalone Table only when that Table owns query validation for its loader.
-Pass `querySchema` only when the typed Hono route includes list. A route that
-only creates, reads one record, updates, or deletes does not need query options.
-
-## One-object resource declarations
-
-`defineResource` receives one object with `key`, `identity`, and only the
-operations that the module supports:
-
-```ts
-export const users = defineResource({
-  key: 'users',
-  identity: (record: Pick<User, 'id'>) => record.id,
-  list: {
-    permission: 'view-users',
-    route: { name: 'settings-users' },
-    table: { ...usersTable, load: usersActions.list },
-  },
-  create: {
-    permission: 'create-users',
-    route: { name: 'settings-users-create' },
-    form: createForm,
-  },
-  detail: {
-    permission: 'view-users',
-    route: {
-      name: 'settings-users-detail',
-      params: id => ({ userId: String(id) }),
-    },
-    detail: ({ id }) => ({
-      ...userDetail,
-      load: context => usersActions.detail({ ...context, id }),
-    }),
-  },
-  update: {
-    permission: 'update-users',
-    route: {
-      name: 'settings-users-edit',
-      params: id => ({ userId: String(id) }),
-    },
-    form: ({ id }) => ({
-      ...updateForm,
-      load: async context => {
-        const record = await usersActions.detail({ ...context, id })
-        return record ? { name: record.name } : undefined
-      },
-      submit: output => usersActions.update(id, output),
-    }),
-  },
-  delete: { permission: 'delete-users', run: (record) => usersActions.delete(record.id) },
-})
-```
-
-Every declared standard operation has a permission string or explicit `null`.
-Call `users.list()` and `users.create()` to bind their page bags. Pass the
-record identity to `users.detail({ id })` and `users.update({ id })`.
-Detail and update factories are pure; they do not load data. Their returned
-bags own their loaders. An update loader selects draft keys explicitly. Do not
-add a flat page loader or fabricate a detail operation for an update-only
-resource.
-
-The `actions` map accepts callable collection reads and custom command objects.
-Callable reads retain their inferred query and record types. The resource key
-and action key supply their cache ownership. For example, the Roles resource
-declares `actions: { list: rolesActions.list }`, and the Users role selector
-loads through `roles.actions.list`. This read does not use a management page
-binding or inherit its permission. The API owns authorization.
-
-Custom commands declare `run` and a permission, and return guarded `can` and
-`run` functions. Standard operation names remain reserved for page operations
-and callable reads. A resource with only callable reads can omit identity and
-page declarations. Both resource forms use the existing invalidation path.
-
-`run` and `can` receive exactly the declared business arguments. For a
-row-dependent policy, bind the row with `command.withContext({ record })` and
-call `can` or `run` with those same arguments. A policy that needs a row denies
-when the command has no bound record.
-
-A routed command with static permission uses that value for route entry. A
-routed command with an argument-dependent permission callback needs a static
-`routePermission` value for entry. Do not call the callback without command
-arguments. `can` and `run` still apply the callback with their actual arguments.
-
-Resource list, detail, create, and update declarations use the matching
-complete View prop contracts. The binder removes operation metadata, forwards
-page options such as filters, export, back targets and completion callbacks,
-and supplies the guarded primitive bags. Extracting a primitive keeps its
-access and cache behavior without adding page navigation.
-
-## Route pages
-
-Routes pass the bound page bags directly to views.
+Pass the resource directly to the standard page views.
 
 ```vue
-<ListView v-bind="users.list()" title="Users" />
-<FormView v-bind="users.create()" title="Create user" />
-<DetailView v-bind="users.detail({ id })" />
-<FormView v-bind="users.update({ id })" title="Edit user" />
+<ListView :resource="users" title="Users" />
+<DetailView :resource="users" :id="id" />
+<FormView :resource="users" mode="create" />
+<FormView :resource="users" mode="edit" :id="id" />
 ```
 
-The route owns the route param and converts it to the resource identity value.
-Vue Router route names and params are type-checked against the generated route
-map. Resource routes use the registered operation and its static entry
-permissions. Use `meta.permission` for extraordinary routes without a resource
-registration.
+For a custom surface, choose the Loom primitive and pass its explicit props
+with a `source` where it loads data. See the
+[Loom resource guide](../resource_system_overhaul/ARCHITECTURE.md) and
+[UI conventions](../ui/README.md).
 
-## Data, access, and cache
+## Access and refresh
 
-Use the Hono action adapter or a typed app service in the web layer. Keep
-transport out of Loom. Standard resource reads and writes use the resource
-cache namespace. Successful standard writes invalidate affected collections
-and records. A custom command that changes another resource invalidates that
-resource through its owner.
+Set up the resource runtime once with `FrameworkPlugin`. Give loaders
+canonical resource and operation keys so reads and writes share cache
+ownership. Declare `invalidates` when a write affects related resources.
+For a row command, apply `withContext({ record })` and use `command.can(...)`
+with the server's `allowedOperations`. The server enforces all access.
 
-Client permission checks control visible actions. The API repeats access and
-domain checks on every request. Resource identity remains required for record
-detail, update, and delete operations. Do not invent IDs for nested pages.
-
-## Check changes
-
-Run the web lint and type checks plus focused tests for each changed owner. Vue
-types own schema membership and component props. Review displayed values,
-authorization and workflow behavior in source and tests. See the
-[web verification guide](../../.agents/skills/web-ui-surfaces/references/verification.md)
-for lint findings and source review.
+Use [$verify-carta-module](../../.agents/skills/verify-carta-module/SKILL.md)
+to select proof for changed application behavior.

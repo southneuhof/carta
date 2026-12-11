@@ -1,6 +1,7 @@
 # Backend API conventions
 
-Carta uses Hono, Sprindle and Drizzle in `apps/api`. The local
+The Carta reference API uses Hono, Sprindle, and Drizzle in `apps/api`.
+Publish the [Carta HTTP wire protocol](carta-wire-protocol.md) as OpenAPI 3.1. The local
 [API skill](../../.agents/skills/api-conventions/SKILL.md) owns implementation
 instructions. [Sprindle reference](../../packages/sprindle/docs/reference.md)
 owns framework vocabulary and public contracts.
@@ -17,6 +18,10 @@ owns framework vocabulary and public contracts.
 - Apply access predicates to the actual read or write, including list counts.
   Discover the app's supported authorization targets; no business hierarchy is
   assumed. A hidden UI control does not authorize or secure an API action.
+- Set `meta.permission` and enforce the same permission on the server.
+  Sprindle emits the code as `x-permission`. Declare the public response schema
+  on custom routes with `response`. Build the contract with
+  `pnpm --filter @southneuhof/api contract:build`.
 - Return schema-bound public records and current relation display data. Batch
   derived reads. Shared storage owns object operations; the product defines
   file access and retention.

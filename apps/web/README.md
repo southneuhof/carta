@@ -10,9 +10,8 @@ The current web and resource architecture is documented in
 [`docs/architecture/web-application-architecture.md`](../../docs/architecture/web-application-architecture.md).
 The approved Loom resource contract is in
 [`docs/resource_system_overhaul/ARCHITECTURE.md`](../../docs/resource_system_overhaul/ARCHITECTURE.md).
-Resources use raw operation schemas, separate form/table/detail definitions,
-and one-object `defineResource` declarations. Read those contracts before
-changing a module or scaffold.
+Declare shared `fields` and operations in one `defineResource` object.
+Pass the object to the view with `:resource`.
 
 ## Tech Stack
 
@@ -69,10 +68,8 @@ Or run the web app directly from `apps/web` with the package scripts defined in 
 - `test` - sync the API contract and run unit tests with Vitest
 - `test:unit` - same as `test`
 - `api:sync` - generate client types and runtime schemas from OpenAPI
-- `test:browser` - run the registered surface parity tests in a browser
 - `type-check` - sync the API contract, generate file-route types, and run `vue-tsc`
 - `lint` - run Oxlint, the ESLint fallback, and Oxfmt
-- `format` - format supported files with Oxfmt
 - `format:check` - check formatting with Oxfmt
 
 ## API contract
@@ -82,7 +79,9 @@ relative to `apps/web` or an HTTP(S) URL. Set `CARTA_OPENAPI_SOURCE` to override
 it for a command. The default source is `../api/.carta/openapi.json`. The sync
 command builds the default contract if the API package is present and the file
 is missing. Vite reads the contract at startup and watches local sources in
-development. Remote sources refresh when a command starts.
+development. Remote sources refresh when a command starts. See the
+[Carta HTTP wire protocol](../../docs/architecture/carta-wire-protocol.md) to
+pair this app with a different backend.
 
 ## Environment Variables
 

@@ -1,54 +1,34 @@
 import assert from 'node:assert/strict'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { buildFrameworkCatalogs } from './generate-framework-catalog.mjs'
 
-test('framework catalogs describe Loom and Sprindle source exports', () => {
-  const outputs = buildFrameworkCatalogs()
-  const loomEntry = outputs.find((item) => item.path.endsWith('packages/loom/CATALOG.md'))
-  const sprindleEntry = outputs.find((item) => item.path.endsWith('packages/sprindle/CATALOG.md'))
+test('catalogs list the public names and subpaths exposed by package exports', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'carta-catalog-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const write = (path, content) => {
+    const file = join(root, 'packages', path)
+    mkdirSync(dirname(file), { recursive: true })
+    writeFileSync(file, typeof content === 'string' ? content : JSON.stringify(content))
+  }
+  write('loom/package.json', { name: '@fixture/loom', exports: { '.': './src/index.ts', './inputs': './src/opt-in.ts' } })
+  write('loom/src/index.ts', "export { default as PublicView } from './InternalView.vue'; export * from './helper'")
+  write('loom/src/InternalView.vue', '<template><div /></template>')
+  write('loom/src/helper.ts', 'const privateValue = 1; export type PublicType = typeof privateValue')
+  write('loom/src/opt-in.ts', 'export const optIn = 1')
+  write('loom/src/internal.ts', 'export const privateExport = 1')
 
-  assert.ok(loomEntry)
-  assert.ok(sprindleEntry)
+  write('sprindle/package.json', { name: '@fixture/sprindle', exports: { '.': { types: './dist/main.d.ts' } } })
+  write('sprindle/tsconfig.build.json', { compilerOptions: { rootDir: 'src', outDir: 'dist' } })
+  write('sprindle/src/main.ts', "export { handler as route } from './handler.js'")
+  write('sprindle/src/handler.ts', 'export const handler = () => true; export const hidden = false')
 
-  assert.match(loomEntry.content, /\[public Loom entry point\]\(src\/index\.ts\)/)
-  assert.match(loomEntry.content, /`DetailView` \| `[^`]+`/)
-  assert.match(loomEntry.content, /`DateInput` \| [^|\n]*`withTimePicker`/)
-  assert.match(loomEntry.content, /Import `ViewTabs` from `@southneuhof\/loom`/)
-  assert.match(loomEntry.content, /^\| `ViewTabs` \| [^\n]+\| `panel` \|/m)
-  assert.match(loomEntry.content, /\| `StatusChip` \|[^\n]+`interactive`/)
-  assert.match(loomEntry.content, /`invalidates`/)
-  assert.match(loomEntry.content, /`useCollection<TRecord, TQuery>/)
-  assert.doesNotMatch(loomEntry.content, /\| `html` \|/)
-  assert.doesNotMatch(loomEntry.content, /`ConfirmationDialogActions`/)
-
-  const contracts = loomEntry.content.split('## High-traffic component contracts')[1]?.split('\n## ')[0]
-  assert.ok(contracts)
-  assert.match(contracts, /resource\?: Resource<TRecord, TId, TQuery, TContext>/)
-  assert.match(contracts, /filters\?: ListFilters<TQuery, TFilterInput, TContext>/)
-  assert.match(contracts, /collection: CollectionSlotProps<TRecord, TQuery>/)
-  assert.match(contracts, /teleport\?: DatepickerTeleportTarget/)
-  const builtInRenderers = loomEntry.content.split('## Built-in form renderers')[1]?.split('\n## ')[0]
-  assert.ok(builtInRenderers)
-  assert.doesNotMatch(builtInRenderers, /\| `canvas` \|/)
-  const mediaInputs = loomEntry.content.split('### `@southneuhof/loom/inputs/media`')[1]?.split('\n## ')[0]
-  assert.ok(mediaInputs)
-  assert.match(mediaInputs, /Register `mediaRenderers` for [^\n]*`canvas`/)
-  assert.match(mediaInputs, /^\| `DrawingCanvas` \|/m)
-  assert.match(loomEntry.content, /`defineTable` and `defineDetail`[^\n]+top-level `labels`[^\n]+`sortable` and `read`[^\n]+`format` inside `cell`/)
-  assert.match(loomEntry.content, /`apps\/web\/src\/manifest\/navigation\.ts` declares `kind`, `name`, `title`, `icon`, `description`, and `routes` for `VisibleNavigationModule`\. Append new modules after the existing entries\./)
-  const resourceContracts = loomEntry.content.split('## Resource custom commands and exports')[1]?.split('\n## ')[0]
-  assert.ok(resourceContracts)
-  assert.match(resourceContracts, /writes as command objects[^\n]+read sources as objects[^\n]+in `actions`/)
-  assert.match(resourceContracts, /useResource\(resource\)/)
-  assert.match(resourceContracts, /createResourceRouteAccess\(resources\)/)
-  assert.match(loomEntry.content, /`update` options:[^\n]+`load`[^\n]+`toDraft`/)
-  assert.match(resourceContracts, /withContext\(\{ record \}\)/)
-  assert.match(resourceContracts, /exports\.list\.downloads/)
-  assert.match(resourceContracts, /run\(context: \{ query: TQuery; signal: AbortSignal \}\)/)
-
-  assert.match(sprindleEntry.content, /`defineScope` \| [^|\n]*`read`/)
-  assert.match(sprindleEntry.content, /`defineRoute` \| [^|\n]*`input`/)
-  assert.match(sprindleEntry.content, /`detail` \| [^|\n]*`run`/)
-  assert.match(sprindleEntry.content, /`@southneuhof\/sprindle\/pg` \| `pgAdapter\(/)
-  assert.match(sprindleEntry.content, /`readMultipart\(c, options\)`/)
+  const [loom, sprindle] = buildFrameworkCatalogs(root)
+  assert.match(loom.content, /## `@fixture\/loom`\n\n\[Source exports\]\(src\/index\.ts\)\n\n`PublicType`, `PublicView`/)
+  assert.match(loom.content, /## `@fixture\/loom\/inputs`\n\n\[Source exports\]\(src\/opt-in\.ts\)\n\n`optIn`/)
+  assert.doesNotMatch(loom.content, /privateValue|privateExport|InternalView/)
+  assert.match(sprindle.content, /\[Source exports\]\(src\/main\.ts\)\n\n`route`/)
+  assert.doesNotMatch(sprindle.content, /`handler`|`hidden`/)
 })

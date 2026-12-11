@@ -31,6 +31,10 @@ Before writing code in any layer, open its owning skill:
 | Pages, resources, views, custom workspaces, navigation | [$web-ui-surfaces](../web-ui-surfaces/SKILL.md) and [DESIGN.md](../../../DESIGN.md) |
 | Forms, lookups, inline tables, and file inputs | [$build-resource-form](../build-resource-form/SKILL.md) |
 
+For cross-layer work, build the API's OpenAPI 3.1 contract before syncing the
+web client. Check operation permissions and schemas at the
+[wire boundary](../../../docs/architecture/carta-wire-protocol.md).
+
 Group any non-standard UI requirements in task notes with the unsupported reason.
 
 If a design record exists, mark implementation `In progress`.
@@ -41,8 +45,7 @@ choices locally.
 
 ## Finish
 
-Complete [$verify-carta-module](../verify-carta-module/SKILL.md) and, for any
-`apps/web` change, complete every gate in
-[UI review](../web-ui-surfaces/references/verification.md). Mark an existing
-design `Current` only when requirements, setup, checks, and rendered UI review
-pass. Report delivered behavior, setup status, checks, and remaining gaps.
+Complete the checks selected through
+[$verify-carta-module](../verify-carta-module/SKILL.md). Mark an existing
+design `Current` when delivery and its selected proof are complete. Report
+delivered behavior, setup status, checks, and remaining gaps.

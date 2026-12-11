@@ -22,17 +22,18 @@ state.
 
 ## Query ownership
 
-Pass `table.query` when the parent owns query values. Handle `update:query` by
+Pass `query` to `ListView` when the parent owns query values. Handle `update:query` by
 replacing the parent value. ListView search, filters, sorting, and pagination
 use that same round trip:
 
 ```ts
-const query = ref({ page: 1, limit: 25 })
+const query = ref({ page: 1, pageSize: 25 })
 ```
 
 ```vue
 <ListView
-  :table="{ ...users.list().table, query }"
+  :resource="users"
+  :query="query"
   @update:query="query = $event"
 />
 ```
@@ -80,25 +81,10 @@ const roleFilters: ListFilters<RoleQuery, { selection: string }> = {
 }
 ~~~
 
-Resource list declarations use the complete `ListView` prop contract. Keep
-filters and export options beside the table, then pass the resulting bag to
-`ListView`:
-
-```ts
-const users = defineResource({
-  key: 'users',
-  identity: (record: { id: string }) => record.id,
-  list: {
-    permission: 'view-users',
-    table: usersTable,
-    filters: usersFilters,
-    export: usersExport,
-  },
-})
-```
-
-Call `users.list()` to bind the table and its row actions. The result keeps
-filters, export, headings, and explicit route settings beside the table.
+Declare the list loader, columns, and query schema on the resource's
+`list` operation. Pass the resource and the page's filter form to
+`<ListView :resource="users" :filters="usersFilters" />`. Configure resource
+exports under `exports.list`.
 
 ## Chip filters
 
@@ -138,13 +124,8 @@ TreeTable renderer belongs on the `treeColumn`; the default tree cell keeps
 that renderer inside its indentation and expansion controls. Use `tree-cell`
 only when the whole cell needs custom rendering.
 
-Resource extraction keeps a complete primitive bag intact. Pass
-`users.list().table` to Table, `users.update(...).form` to Form or DialogForm,
-and the full `users.update(...)` page bag to FormView. `useCollection` reads
-the same managed collection for a custom page. The page views add layout and
-navigation; they do not start a second load or form session.
-
-Use the Loom and web type checks to verify surface keys and component props.
-Run web lint and focused behavior tests for changed app owners. Review route
-targets, displayed values and access rules in source. See the
-[web verification guide](../../.agents/skills/web-ui-surfaces/references/verification.md).
+For a custom collection page, pass an explicit `source` and table definition
+to `Table`, or use `useCollection` to own the presentation. Use the
+[web architecture](../architecture/web-application-architecture.md) for the
+app transport and [$verify-carta-module](../../.agents/skills/verify-carta-module/SKILL.md)
+to select proof.

@@ -10,6 +10,7 @@
 - Keep changes within the user request and preserve unrelated work.
 - Prefer existing code and the smallest change that meets the requirement.
 - Use `$verify-carta-module` to select proof for application modules and `$test-audit` before writing, changing, or reviewing tests.
+- Use the [Carta HTTP wire protocol](docs/architecture/carta-wire-protocol.md) for the API and web boundary. Generate web types from OpenAPI 3.1.
 - Implement the current contract. Add no compatibility alias or wrapper unless the user request requires it.
 - Change framework packages only when the user request explicitly includes them. Keep unsupported behavior local.
 - For an update from upstream, read [the update procedure](docs/framework-sync.md#update-carta-packages-in-a-project). It defines authorization, local work protection, conflict resolution, and required checks.

@@ -58,7 +58,7 @@ kill "$VERIFY_API_PID"; wait "$VERIFY_API_PID" || true; trap - EXIT
 
 ## Gotchas
 
-The HTTP helper proves no UI entry point. Standard create/edit bags need
+The HTTP helper proves no UI entry point. Standard create and edit declarations need
 configuration review and type checks. If confirmation is a selected business
 risk or an explicitly requested browser case, check that Cancel preserves state
 and Confirm performs the write. This recipe does not require that browser case

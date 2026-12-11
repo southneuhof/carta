@@ -15,8 +15,15 @@ boundary. An API module's `schema.ts` owns create, update, and select schemas
 made from its table, plus operation input schemas.
 
 **Entity**: Sprindle configuration that joins a table, its create, update, and
-select schemas, and persistence behavior for API operations. Web code imports
-schema values from the API module's `schema.ts`.
+select schemas, and persistence behavior for API operations.
+
+**Resource**: A plain Loom declaration with a record identity, shared fields,
+and operations that a view can use.
+
+**Carta HTTP wire protocol**: The HTTP contract between web and API. OpenAPI
+3.1 describes the operations and schemas that the web app uses to generate its
+client types and permission metadata. Follow the
+[wire protocol](docs/architecture/carta-wire-protocol.md).
 
 **Operation**: One application read or write action, such as `createSale` or
 `closeSale`.

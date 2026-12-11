@@ -8,8 +8,8 @@ tables from their owners. Set the entity in `+scope.ts`.
 The [users schema](../../../../apps/api/src/routes/%28authenticated%29/users/schema.ts)
 and [entity](../../../../apps/api/src/routes/%28authenticated%29/users/users.entity.ts)
 show table-derived and operation schemas. `userCreateSchema` accepts table inserts;
-`createUserSchema` accepts custom user-create input. Web imports follow the
-[API schema boundary](../../../../docs/architecture/web-application-architecture.md#api-schema-boundary).
+`createUserSchema` accepts custom user-create input. Sprindle emits the public schemas in OpenAPI.
+The web app derives its client schemas from that document.
 
 In `schemas.select`, use the related entity's `schemas.select` for a declared
 Drizzle relation and put nested objects outside table columns and relations in
@@ -41,8 +41,10 @@ Custom `run` owns persistence: apply `state.where` to reads and writes,
 read does not authorize an unscoped write.
 
 `create-app.ts` installs `dataWrite: auditStamp()` for canonical create/update.
-Other writes supply audit values. Set `input` and `query` on `defineRoute` to
-parse its payload. Convert the public output in the action.
+Other writes supply audit values. Set `input`, `query`, or `params` on
+`defineRoute` to parse the request. Set `response` for the public response
+schema. Use the standard envelopes in the
+[wire protocol](../../../../docs/architecture/carta-wire-protocol.md).
 
 ## Migrations
 

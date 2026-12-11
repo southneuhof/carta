@@ -144,6 +144,7 @@ async function main() {
   const skipWebUnit = values['skip-web-unit'] || (values.fast && values['web-test'] === undefined)
   const checks = [
     ['api-test', verifyApi && build.code === 0 && !values['skip-api-test'] && [...api, ...apiTest]],
+    ['api-lint', verifyApi && [...api, 'lint']],
     ['web-type-check', verifyWeb && [...web, 'type-check']],
     ['web-unit', verifyWeb && !skipWebUnit && [...web, ...webUnit]],
     ...(earlySurface ? [] : [surface]),

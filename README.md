@@ -2,14 +2,16 @@
 
 Carta is a full-stack TypeScript framework and project template for building information systems.
 
-A Carta project comes with a Hono API, a Vue web application, authentication, users, roles, permissions, database tooling, file storage support, tests, and the conventions used to build new modules. The repository also contains the two frameworks that most of the application is built on:
+A Carta project includes a Vue web app and a reference Hono API with
+authentication, users, roles, permissions, database tools, file storage, and
+tests. The web app connects to any backend that implements the
+[Carta HTTP wire protocol](docs/architecture/carta-wire-protocol.md).
+The workspace includes two frameworks:
 
 * [Sprindle](https://github.com/southneuhof/sprindle) for the backend
 * [Loom](https://github.com/southneuhof/loom) for the frontend
 
 Carta uses published [Loom M3](https://github.com/southneuhof/loom-m3) packages for Material 3 controls and styles. The component packages, workbenches, docs, and shadcn registries live in the Loom M3 repository.
-
-Carta does not replace Hono, Drizzle, or Vue. It puts a smaller application framework around them so common information-system work follows the same contracts and project structure. Application code can still use the underlying libraries directly when a module needs something outside the standard Carta path.
 
 The repo also ships agent skills for designing, planning, implementing, and verifying application modules.
 
@@ -23,7 +25,7 @@ Carta
 │   ├── sprindle/     Backend framework
 │   ├── loom/         Frontend framework
 │   ├── utilities/    Shared utilities
-│   └── sdk/          Client package boundary
+│   └── spool/        Print and XLSX exports
 │
 └── .agents/
     └── skills/       Carta development workflows
@@ -199,7 +201,7 @@ The current template includes:
 * authenticated API and web routes
 * list, detail, create, and update application patterns
 * S3-compatible file storage support
-* OpenAPI output
+* OpenAPI 3.1 output and generated web client types
 * filesystem routing on the API and web application
 * Vitest test infrastructure
 * Playwright browser tests
@@ -210,14 +212,14 @@ The included users, roles, and permissions modules are part of the application b
 
 ## How the pieces fit together
 
-Most Carta modules follow this path:
+A module in the reference application follows this path.
 
 ```text
 Vue route
     ↓
 Loom resource / view
     ↓
-Application transport
+Carta HTTP API described by OpenAPI 3.1
     ↓
 Hono + Sprindle route
     ↓
@@ -228,7 +230,9 @@ Drizzle
 PostgreSQL
 ```
 
-The application owns the product behavior.
+To pair the web app with a Sprindle, Laravel, Go, or Rust backend, set the
+OpenAPI source in `apps/web/carta.api.json` and the runtime base URL in
+`VITE_API_URL`. Follow the [connection procedure](docs/architecture/carta-wire-protocol.md#connect-the-web-app).
 
 `apps/api` contains API routes, domains, authorization, persistence, and business operations. `apps/web` contains application routes, resources, navigation, and product-specific UI.
 
@@ -272,12 +276,12 @@ Read [packages/sprindle/README.md](packages/sprindle/README.md) for the framewor
 
 Loom provides the shared contracts and components behind common information-system screens such as tables, detail pages, and forms.
 
-Applications export raw operation schemas, define form/table/detail surfaces
-with their own maps, then bind them in one `defineResource` declaration. Every
-input names its renderer and receives loaders through that component's props.
-Resource routes pass complete nested bags to Loom's page views. The
+Use a plain `defineResource` declaration with shared `fields` and explicit
+operation loaders and schemas. Pass the resource directly, for example
+`<ListView :resource="users" />`. Use standalone form, table, and detail
+definitions for custom compositions. See the
 [resource architecture](docs/resource_system_overhaul/ARCHITECTURE.md) and
-[Loom examples](packages/loom/README.md) show the current contracts.
+[Loom examples](packages/loom/README.md).
 
 Routes own URLs, navigation, dialogs, confirmations, and workflows. Loom owns
 the reusable UI contracts and components underneath those routes.
@@ -374,7 +378,6 @@ packages/sprindle
 packages/loom
 packages/spool
 packages/utilities
-packages/sdk
 ```
 
 Application-owned paths such as these are not replaced by a framework update:
@@ -420,7 +423,7 @@ The full update and contribution model is documented in [docs/framework-sync.md]
 │
 ├── packages/
 │   ├── loom/               Vue application framework
-│   ├── sdk/                Client package boundary
+│   ├── spool/              Print and XLSX exports
 │   ├── sprindle/           Hono/Drizzle backend framework
 │   └── utilities/          Shared frontend utilities
 │
@@ -430,8 +433,6 @@ The full update and contribution model is documented in [docs/framework-sync.md]
 └── package.json            Workspace scripts
 ```
 
-`packages/sdk` is currently a package boundary for future client and transport work. It does not yet contain a runtime client implementation.
-
 ## Where to read next
 
 If you are new to Carta, start with the application code and then read the framework documentation for the layer you are changing:
@@ -440,6 +441,7 @@ If you are new to Carta, start with the application code and then read the frame
 * [Web README](apps/web/README.md)
 * [Sprindle README](packages/sprindle/README.md)
 * [Loom README](packages/loom/README.md)
+* [Carta HTTP wire protocol](docs/architecture/carta-wire-protocol.md)
 * [Backend conventions](docs/architecture/api-conventions.md)
 * [Web application architecture](docs/architecture/web-application-architecture.md)
 * [Filesystem routing](docs/architecture/file-routing.md)

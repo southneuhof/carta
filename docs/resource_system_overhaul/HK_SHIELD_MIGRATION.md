@@ -1,8 +1,12 @@
-# Migrate HK Shield ADS to current Loom
+# HK Shield ADS migration record
 
 Migrate the vendored package and its website consumers together. Preserve existing
 module behavior. Use the new framework implementation instead of merging the old
-Form runtime into it. This guide records the agreed migration; migration has not run.
+Form runtime into it.
+
+This record applies to the Loom revision pinned below. For the current Carta
+contract, see the [Loom resource guide](ARCHITECTURE.md) and the
+[Carta HTTP wire protocol](../architecture/carta-wire-protocol.md).
 
 ## 1. Pin the source and protect local work
 
@@ -40,8 +44,7 @@ Reconfirm the standalone Loom and Carta package tree match for the chosen source
 
 Limit the migration to Loom, website consumers, and directly required tooling or
 guidance updates. Keep HK's Laravel transport and asset adapters. Use
-[the current architecture](ARCHITECTURE.md) for the framework contract. Carta's
-Hono adapters and API aliases are not HK integration code.
+the pinned Loom source for this migration. Keep the Laravel boundary.
 
 Completion: the source revision is fixed, local work has a recovery reference,
 and each local package patch has a disposition before replacement.
@@ -84,8 +87,7 @@ framework implementations, compatibility aliases, or retired APIs.
 
 Start with QHSSE Info for standard create, list, detail, and edit behavior. Then
 use Observations for draft-dependent inputs and SWA Reports for custom detail cards.
-Use [Carta's Users resource](../../apps/web/src/routes/%28authenticated%29/settings/users/users.resource.ts)
-as the current declaration example, not as a replacement for HK business rules.
+Use the Users resource at the pinned Carta revision as the declaration example.
 
 ### Bind resource operations with calls
 

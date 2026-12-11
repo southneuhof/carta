@@ -8,5 +8,6 @@ Keep shared identity and authorization in their owning scope and operation
 policy in the route. Moving a route changes URLs and inherited access; check
 consumers.
 
-Import `RouteContract` as a type from `@southneuhof/api/routes-contract`.
-Web schema imports follow the [API schema boundary](../../../../docs/architecture/web-application-architecture.md#api-schema-boundary).
+Run `pnpm --filter @southneuhof/api contract:build` to generate the route
+artifacts and publish OpenAPI 3.1. Web code uses the
+[HTTP contract](../../../../docs/architecture/carta-wire-protocol.md).

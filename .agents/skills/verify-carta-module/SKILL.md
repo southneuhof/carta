@@ -34,7 +34,9 @@ Loom, and shared adapter behavior. Reuse existing proof before adding tests.
 
 | Changed behavior | Default proof |
 |---|---|
-| Standard CRUD, Views, inputs, resource declarations | Required lint and type checks; configuration review |
+| Standard CRUD, views, inputs, resource declarations | Lint, type checks, and configuration review |
+| HTTP contract or operation permission change | Build OpenAPI 3.1, sync the web client, and check the changed route or permission |
+| Custom page layout or interaction | Render the affected states when source and types cannot establish the outcome |
 | Selected business rules, persistence, permissions, side effects | API tests against the real route or operation with its database |
 | Consequential business calculation or decision | Focused API unit test when cheapest |
 | Business queries or data scope | Server test with distinguishing records |
@@ -81,8 +83,9 @@ API tests own all database state transitions and business rules. Use
 mutation and refresh. See
 [runtime instructions](references/runtime.md#browser-proof-only-when-selected).
 
-Use [$test-audit](../test-audit/SKILL.md) for new or changed tests and
-[UI review](../web-ui-surfaces/references/verification.md) for changed web wiring.
+Use [$test-audit](../test-audit/SKILL.md) for new or changed tests.
+Follow [UI review](../web-ui-surfaces/references/verification.md) when this
+skill selects rendered proof.
 Use production entry points. Keep browser setup on existing public form APIs,
 without test-only setters or endpoints.
 

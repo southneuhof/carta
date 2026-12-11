@@ -20,7 +20,7 @@ on:
       paths:
         description: 'Space-separated subtree prefixes to promote'
         required: false
-        default: 'packages/loom packages/sprindle packages/utilities packages/sdk'
+        default: 'packages/loom packages/sprindle packages/spool packages/utilities'
 
 permissions:
   contents: read

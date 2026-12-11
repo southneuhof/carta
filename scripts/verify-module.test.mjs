@@ -92,6 +92,7 @@ test('runs independent web checks in parallel after a failed API build and repor
     ['exec', 'turbo', 'run', 'build', '--filter=@southneuhof/api'],
     ['--filter', '@southneuhof/framework-web', 'type-check'],
     ['--filter', '@southneuhof/framework-web', 'lint'],
+    ['--filter', '@southneuhof/api', 'lint'],
     ['--filter', '@southneuhof/framework-web', 'test:focused', '--', 'roles.spec.ts'],
     ['run', 'check:surface-architecture'],
   ].map(JSON.stringify).sort())
@@ -112,7 +113,7 @@ test('fail-fast skips subsequent steps without running them', (t) => {
   assert.equal(existsSync(join(result.logs, 'web-lint.log')), false)
 })
 
-const apiSteps = ['--filter=@southneuhof/api', 'test']
+const apiSteps = ['--filter=@southneuhof/api', 'test', 'lint']
 const webChecks = ['type-check', 'check:surface-architecture', 'lint']
 const webSteps = ['type-check', 'test:unit', 'check:surface-architecture', 'lint']
 const allSteps = [...apiSteps, ...webSteps]
@@ -129,10 +130,10 @@ for (const [args, changes, steps] of [
   [['--scope', 'web'], undefined, ['build', ...webSteps]],
   [['--scope', 'web', '--fast'], undefined, ['build', ...webChecks]],
   [['--scope', 'api'], undefined, apiSteps],
-  [['--scope', 'api', '--skip-api-test'], undefined, apiSteps.slice(0, 1)],
+  [['--scope', 'api', '--skip-api-test'], undefined, [apiSteps[0], 'lint']],
   [['--scope', 'changed'], ['apps/web/new file.vue'], ['build', ...webSteps]],
   [['--scope', 'changed'], ['apps/api/new.ts'], apiSteps],
-  [['--scope', 'changed'], ['apps/web/new.vue', 'packages/sdk/shared.ts'], allSteps],
+  [['--scope', 'changed'], ['apps/web/new.vue', 'packages/loom/shared.ts'], allSteps],
   [['--scope', 'changed'], undefined, allSteps],
 ]) {
   test(`selects checks for ${args.join(' ')} with ${changes?.join(', ') ?? 'no Git repository'}`, (t) => {
