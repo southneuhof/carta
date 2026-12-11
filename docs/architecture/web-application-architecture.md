@@ -12,6 +12,7 @@ and regenerate when the contract changes.
 | Load a collection | `api.collection(path)` |
 | Load a record | `api.record(path)` |
 | Call a typed operation | `api.call(method, path, options)` |
+| Download a GET response as a `Blob` | `api.download(path, options)` |
 | Handle an uncertain write outcome | `api.mutate(method, path)(options)` |
 | Parse a request body | `api.bodySchema(method, path)` |
 | Parse a record or infer its type | `api.recordSchema(path)` |

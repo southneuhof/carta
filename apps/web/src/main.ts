@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   app.use(createPinia())
   let authenticated: Promise<NavigationGuard> | undefined
   router.beforeEach(async (to) => {
-    if (!to.meta.requiresAuth) return
+    if (to.name === 'auth-login') return
     authenticated ??= import('./framework/authenticated').then(({ installAuthenticatedApp }) => installAuthenticatedApp(app, router, readiness))
     await authenticated
   })

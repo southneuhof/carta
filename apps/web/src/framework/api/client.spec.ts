@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { normalizeError } from '../adapters/data/normalize'
+import { ApiError } from './client'
 import { api } from './index'
 
 const deleteRole = api.mutate('DELETE', '/roles/delete/{id}')
@@ -50,6 +51,24 @@ describe('Carta write outcomes', () => {
 })
 
 describe('Carta reads', () => {
+  it('downloads a file and reports HTTP failures', async () => {
+    const csv = 'name\nAda\n'
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(csv, { headers: { 'Content-Type': 'text/csv' } }))
+      .mockResolvedValueOnce(Response.json({ error: 'forbidden' }, { status: 403 }))
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+    vi.stubGlobal('fetch', fetch)
+
+    const download = () => api.download('/files/object', { params: { query: { key: 'report.csv' } } })
+    const file = await download()
+    expect(file).toBeInstanceOf(Blob)
+    expect(file.type).toBe('text/csv')
+    await expect(file.text()).resolves.toBe(csv)
+    await expect(download()).rejects.toMatchObject({ name: 'ApiError', status: 403, code: 'forbidden' })
+    await expect(download()).rejects.toThrow(ApiError)
+  })
+
   it('treats 404 as a missing record and preserves other read errors', async () => {
     const fetch = vi
       .fn()

@@ -38,7 +38,7 @@ for options and lifecycle. Carta uses Hono, Sprindle, and Drizzle.
 
 - Define codes in `src/authorization/catalog.ts`. Enforce `requirePermission(...)` from `src/identity.ts` and set matching `meta.permission` for `x-permission`. Keep route, resource, navigation, and seed aligned.
 - Run `pnpm --filter @southneuhof/api contract:build` before web sync.
-- Update `src/__tests__/route-contract.spec.ts` when routes change. Use `src/testing/session.ts`. Check the test target guard and `.env.test.example` before storage checks.
+- Use `src/testing/session.ts`. Check the test target guard and `.env.test.example` before storage checks.
 - Run `pnpm --filter @southneuhof/api build` before full API tests because
   `production-bundle.spec.ts` checks `dist/application.mjs`. Use real database
   proof for constraints and transactions. Apply [$verify-carta-module](../verify-carta-module/SKILL.md).

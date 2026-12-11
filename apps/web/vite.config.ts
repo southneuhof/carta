@@ -44,6 +44,12 @@ const domSpecs = [
   'routes/**/*.spec.ts',
 ]
 
+const isolatedDomSpecs = ['routes/(public)/auth/login/index.route.spec.ts', 'router/__tests__/guards.spec.ts']
+const domEnvironment = {
+  environment: 'jsdom',
+  setupFiles: [fileURLToPath(new URL('./src/test/setup.ts', import.meta.url))],
+}
+
 export default defineConfig(async ({ command, mode }) => {
   const isTest = Boolean(process.env.VITEST)
   const env = loadEnv(mode, process.cwd(), '')
@@ -163,10 +169,19 @@ export default defineConfig(async ({ command, mode }) => {
         {
           extends: true,
           test: {
+            ...domEnvironment,
             name: 'dom',
             include: domSpecs,
-            environment: 'jsdom',
-            setupFiles: [fileURLToPath(new URL('./src/test/setup.ts', import.meta.url))],
+            exclude: [...configDefaults.exclude, ...isolatedDomSpecs],
+          },
+        },
+        {
+          extends: true,
+          test: {
+            ...domEnvironment,
+            name: 'dom-isolated',
+            include: isolatedDomSpecs,
+            isolate: true,
           },
         },
       ],

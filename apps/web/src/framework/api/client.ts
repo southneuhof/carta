@@ -85,6 +85,12 @@ async function call<M extends Method, P extends Path<M>>(method: M, path: P, ...
   return unwrapData(await responsePayload(method, path, options)) as Result<M, P>
 }
 
+async function download<P extends Path<'GET'>>(path: P, ...[options]: RequestArguments<'GET', P>): Promise<Blob> {
+  const { response, error } = await request('get', path, { ...options, parseAs: 'stream' })
+  if (!response.ok) throw new ApiError(response.status, error || new Error(`Request failed (HTTP ${response.status}).`))
+  return response.blob()
+}
+
 function mutate<M extends WriteMethod, P extends Path<M>>(method: M, path: P) {
   return (...options: RequestArguments<M, P>) => call(method, path, ...options)
 }
@@ -182,4 +188,4 @@ function record<P extends Path<'GET'>>(path: P & (`GET ${P}` extends RecordKey ?
   }
 }
 
-export const apiClient = { collection, record, call, mutate, bodySchema, recordSchema }
+export const apiClient = { collection, record, call, download, mutate, bodySchema, recordSchema }
