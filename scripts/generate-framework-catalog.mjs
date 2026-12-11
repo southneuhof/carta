@@ -798,68 +798,36 @@ function buildLoomCatalog(root) {
   ].join('\n')
 }
 
-function extractConstructorOptions(defPath, typeName) {
-  const sf = parseTs(defPath)
-  for (const stmt of sf.statements) {
-    if (!ts.isTypeAliasDeclaration(stmt) || stmt.name.text !== typeName) continue
-    if (!ts.isFunctionTypeNode(stmt.type) || !stmt.type.parameters[0]?.type) continue
-    const paramType = stmt.type.parameters[0].type
-    const keys = []
-    const walk = (node) => {
-      if (!node) return
-      if (ts.isTypeLiteralNode(node)) {
-        for (const m of node.members) {
-          if (ts.isPropertySignature(m)) {
-            const name = propertyNameText(m.name)
-            if (name === 'query' && m.type && ts.isTypeLiteralNode(m.type)) {
-              const nested = m.type.members.map((sub) => propertyNameText(sub.name)).filter(Boolean)
-              keys.push(`query{${nested.join(',')}}`)
-            } else if (name) {
-              keys.push(name)
-            }
-          }
-        }
-      } else if (ts.isIntersectionTypeNode(node)) {
-        for (const part of node.types) walk(part)
-      } else if (ts.isTypeReferenceNode(node) && ts.isIdentifier(node.typeName) && node.typeName.text === 'FilePipeline') {
-        keys.push('authorize', 'before', 'validate', 'after', 'error')
-      }
-    }
-    walk(paramType)
-    return [...new Set(keys)]
-  }
-  return []
-}
-
 function buildSprindleCatalog(root) {
-  const defPath = resolve(root, 'packages/sprindle/src/routes/definition.ts')
-  const entityPath = resolve(root, 'packages/sprindle/src/entity/index.ts')
-  const drizzleSourcePath = resolve(root, 'packages/sprindle/src/source/drizzle-source.ts')
-  const lockRowPath = resolve(root, 'packages/sprindle/src/source/lock-row.ts')
-
+  const source = (name) => resolve(root, `packages/sprindle/src/${name}.ts`)
+  const routes = source('routes')
   const routeConstructors = [
-    { name: 'defineScope', options: collectTypeMembers(defPath, 'FileScopeConfig'), source: 'packages/sprindle/src/routes/define-scope.ts' },
-    { name: 'defineRoute', options: ['authorize', 'before', 'validate', 'after', 'error', 'openapi', 'middleware', 'state', 'action'], source: 'packages/sprindle/src/routes/define-route.ts' },
-    { name: 'list', options: extractConstructorOptions(defPath, 'DefineFileList'), source: 'packages/sprindle/src/routes/define-route.ts' },
-    { name: 'detail', options: extractConstructorOptions(defPath, 'DefineFileDetail'), source: 'packages/sprindle/src/routes/define-route.ts' },
-    { name: 'create', options: extractConstructorOptions(defPath, 'DefineFileCreate'), source: 'packages/sprindle/src/routes/define-route.ts' },
-    { name: 'update', options: extractConstructorOptions(defPath, 'DefineFileUpdate'), source: 'packages/sprindle/src/routes/define-route.ts' },
-    { name: 'deleteRoute', options: extractConstructorOptions(defPath, 'DefineFileDelete'), source: 'packages/sprindle/src/routes/define-route.ts' },
+    ['defineScope', 'ScopeConfig'],
+    ['defineRoute', 'CustomConfig'],
+    ['list', 'ListConfig'],
+    ['detail', 'DetailConfig'],
+    ['create', 'CreateConfig'],
+    ['update', 'UpdateConfig'],
+    ['deleteRoute', 'DeleteConfig'],
   ]
-
-  const routeLines = ['| Constructor | Options | Source |', '|---|---|---|']
-  for (const item of routeConstructors) {
-    routeLines.push(`| \`${item.name}\` | ${formatList(item.options)} | \`${item.source}\` |`)
+  const routeLines = ['| Constructor | Options |', '|---|---|']
+  for (const [name, config] of routeConstructors) {
+    routeLines.push(`| \`${name}\` | ${formatList(collectTypeMembers(routes, config))} |`)
   }
 
-  const readOptions = collectTypeMembers(drizzleSourcePath, 'CreateDrizzleSourceRead')
-  const lockOptions = collectTypeMembers(lockRowPath, 'LockRowOptions')
-  const errorsPath = resolve(root, 'packages/sprindle/src/errors.ts')
-  const errorSignatures = ['HttpError', 'validationError', 'unauthorized', 'forbidden', 'notFound'].map((name) =>
-    extractTsSignature(errorsPath, name),
-  )
-  const lockSignature = extractTsSignature(lockRowPath, 'lockRow')
-  const entityHelpers = extractTsFunctionExports(entityPath)
+  const modules = [
+    ['@southneuhof/sprindle/entity', 'entity', ['defineEntity', 'isEntity']],
+    ['@southneuhof/sprindle/pg', 'pg', ['pgAdapter', 'pgResource']],
+    ['@southneuhof/sprindle/hono', 'hono', ['installSprindle', 'requestContext', 'sprindleOnError', 'sprindleNotFound']],
+    ['@southneuhof/sprindle', 'openapi', ['generateOpenApi']],
+    ['@southneuhof/sprindle', 'errors', ['HttpError', 'validationError', 'unauthorized', 'forbidden', 'notFound']],
+    ['@southneuhof/sprindle/tooling', 'tooling', ['generateRoutes', 'watchRoutes']],
+  ]
+  const moduleLines = ['| Import | API | Source |', '|---|---|---|']
+  for (const [name, file, exports] of modules) {
+    const signatures = exports.map((symbol) => extractTsSignature(source(file), symbol))
+    moduleLines.push(`| \`${name}\` | ${formatList(signatures).replaceAll('|', '\\|')} | [${file}.ts](src/${file}.ts) |`)
+  }
 
   const appApiModules = [
     'apps/api/src/identity.ts',
@@ -885,16 +853,17 @@ function buildSprindleCatalog(root) {
     '',
     '## Route and scope constructors (`@southneuhof/sprindle`)',
     '',
+    'See [routes.ts](src/routes.ts) for the constructor types.',
+    '',
     routeLines.join('\n'),
     '',
-    '- Additional route helpers: `authenticated()`, `created(c, data)`.',
+    '- Use `forScope<Scope>()` with the generated `./$types`. Use `authenticated()` in an authorization hook.',
+    `- Use \`listQuery(extra?)\` to declare list filters. The list query policy accepts ${formatList(collectTypeMembers(routes, 'ListPolicy'))}.`,
+    `- The \`read\` option on a scope accepts ${formatList(collectTypeMembers(routes, 'ScopeReadConfig'))}.`,
     '',
-    '## Entity, source, locking, and errors',
+    '## Entities, PostgreSQL, Hono, OpenAPI, errors, and route generation',
     '',
-    `- \`@southneuhof/sprindle/entity\`: ${formatList(entityHelpers)}`,
-    `  - \`createEntity({ table, schemas, read })\` read options: ${formatList(readOptions)}`,
-    `- \`@southneuhof/sprindle/source\`: \`${lockSignature}\` with options ${formatList(lockOptions)} (adds \`deletedAt IS NULL\` automatically, throws 404 or 409 \`invalid_transition\`).`,
-    `- \`@southneuhof/sprindle\` errors: ${formatList(errorSignatures)}`,
+    moduleLines.join('\n'),
     '',
     '## App API shared helpers (`apps/api/src/`)',
     '',

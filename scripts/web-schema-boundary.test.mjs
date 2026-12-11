@@ -358,11 +358,10 @@ test('web imports must use physical API schema package exports', async (t) => {
   }
 })
 
-test('build rejects direct entity, operation, database and package-root imports', async (t) => {
+test('build rejects direct entity, database and package-root imports', async (t) => {
   const fixture = createFixture(t)
   const targets = [
     [join(apiDirectory, 'src/routes/(authenticated)/users/users.entity.ts'), 'users.entity.ts'],
-    [join(apiDirectory, 'src/routes/(authenticated)/users/users.ts'), 'users.ts'],
     [join(apiDirectory, 'src/db.ts'), 'db.ts'],
     ['@southneuhof/api', 'apps/api/src/index.ts'],
   ]
@@ -375,9 +374,9 @@ test('build rejects direct entity, operation, database and package-root imports'
 
 test('dev rejects direct API runtime imports through resolved filesystem paths', async (t) => {
   const fixture = createFixture(t)
-  const target = join(apiDirectory, 'src/routes/(authenticated)/users/users.ts')
+  const target = join(apiDirectory, 'src/routes/(authenticated)/users/users.entity.ts')
   writeMain(fixture, `import '${apiEscape(fixture, target)}'\n`)
-  await expectDevBoundaryFailure(fixture, ['users.ts'])
+  await expectDevBoundaryFailure(fixture, ['users.entity.ts'])
   writeMain(fixture, "import '@southneuhof/api'\n")
   await expectDevBoundaryFailure(fixture, ['apps/api/src/index.ts'])
 })
@@ -395,10 +394,10 @@ test('build and dev reject schema re-exports and literal dynamic imports of oper
   }
 })
 
-test('schema accepts Sprindle declarations and validation and rejects model runtime imports', async (t) => {
+test('schema accepts Sprindle entity declarations and rejects the PostgreSQL runtime', async (t) => {
   for (const mode of ['build', 'dev']) {
     const fixture = createFixture(t)
-    writeApiSchema(fixture, "import { isDomainEntity } from '@southneuhof/sprindle/entity'\nexport const value = isDomainEntity\n")
+    writeApiSchema(fixture, "import { isEntity } from '@southneuhof/sprindle/entity'\nexport const value = isEntity\n")
     writeMain(fixture, `import '${fixture.schemaSpecifier}'\n`)
     if (mode === 'build') await build(buildConfig(fixture))
     else
@@ -407,13 +406,9 @@ test('schema accepts Sprindle declarations and validation and rejects model runt
         assert.ok(await server.transformRequest(`/@fs${fixture.schemaPath}`))
       })
 
-    writeApiSchema(fixture, "export { listQuerySchema as value } from '@southneuhof/sprindle/validation'\n")
-    if (mode === 'build') await build(buildConfig(fixture))
-    else await withDevServer(fixture, (server) => loadDevGraph(server, '/main.ts'))
-
-    writeApiSchema(fixture, "import '@southneuhof/sprindle/model'\nexport const value = true\n")
-    if (mode === 'build') await expectBuildBoundaryFailure(fixture, ['schema.ts', 'model/index.ts'])
-    else await expectDevBoundaryFailure(fixture, ['schema.ts', 'model/index.ts'])
+    writeApiSchema(fixture, "export { pgAdapter as value } from '@southneuhof/sprindle/pg'\n")
+    if (mode === 'build') await expectBuildBoundaryFailure(fixture, ['schema.ts', 'dist/pg.js'])
+    else await expectDevBoundaryFailure(fixture, ['schema.ts', 'dist/pg.js'])
   }
 })
 

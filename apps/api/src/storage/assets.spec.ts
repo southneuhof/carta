@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { defineRoute } from '@southneuhof/sprindle/routes'
+import { defineRoute } from '@southneuhof/sprindle'
 import { createApp } from '../create-app'
 import { projectStoredAssets, publicRecord, runWithAssetRequestUrl, storedAsset } from './assets'
 import { storedAssetSchema } from '../schema'
@@ -80,7 +80,7 @@ describe('stored asset contract', () => {
       action: ({ c }) => c.json({ file: storedAsset('uploads/installed.jpg'), text: 'uploads/plain-text.jpg' }),
     })
     const app = createApp([
-      { sourcePath: 'probe/+server.ts', httpPath: '/probe', parameters: [], methods: ['GET'], scopes: [], handlers: { GET: route } },
+      { sourcePath: 'probe/+server.ts', httpPath: '/probe', scopes: [], handlers: { GET: route } },
     ])
 
     const response = await app.request('https://api.test:3000/probe')

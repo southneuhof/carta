@@ -42,17 +42,16 @@ const { appendFileSync, readFileSync } = require('node:fs')
 const { setTimeout: delay } = require('node:timers/promises')
 const args = process.argv.slice(2)
 const callsPath = process.env.VERIFY_CALLS
-const { CARTA_TEST_ROUTES_READY, CARTA_SKIP_ROUTES_BUILD } = process.env
-appendFileSync(callsPath, JSON.stringify({ args, reuseTest: CARTA_TEST_ROUTES_READY, reuseWeb: CARTA_SKIP_ROUTES_BUILD }) + '\\n')
-if (args[2] && args[2] === process.env.VERIFY_FAILURE) {
+appendFileSync(callsPath, JSON.stringify(args) + '\\n')
+if (args.includes(process.env.VERIFY_FAILURE)) {
   console.error('API could not build')
   process.exitCode = 3
-} else if (args[0] !== 'run' && args[2] !== 'routes:compile') {
+} else if (args[0] === '--filter' && args[2] !== 'build') {
   waitForChecks()
 }
 async function waitForChecks() {
   const deadline = Date.now() + 4000
-  while (${stageSize} > 0 && readFileSync(callsPath, 'utf8').trim().split('\\n').length < ${stageSize} + 3) {
+  while (${stageSize} > 0 && readFileSync(callsPath, 'utf8').trim().split('\\n').length < ${stageSize} + 2) {
     if (Date.now() >= deadline) {
       console.error('The remaining checks did not start while this check was running.')
       process.exitCode = 4
@@ -80,50 +79,40 @@ async function waitForChecks() {
     timeout: 12_000,
   })
   assert.ifError(result.error)
-  const launches = readFileSync(callsPath, 'utf8').trim().split('\n').map((line) => JSON.parse(line))
-  return { ...result, calls: launches.map(({ args }) => args), launches, logs: join(cwd, '.local/verification/verify-module') }
+  const calls = readFileSync(callsPath, 'utf8').trim().split('\n').map((line) => JSON.parse(line))
+  return { ...result, calls, logs: join(cwd, '.local/verification/verify-module') }
 }
 
-test('prepares routes once, runs the selected checks in parallel, and reports failures', (t) => {
-  const runResult = run(t, ['--fast', '--concurrency', '4', '--api-test', 'src/auth spec.ts', '--web-test', 'roles.spec.ts'], { stageSize: 4, failure: 'build:production' })
-  assert.equal(runResult.status, 1)
-  const preparation = runResult.calls.filter((args) => ['routes:compile', 'build:production'].includes(args[2]))
-  assert.deepEqual(preparation, [
-    ['--filter', '@southneuhof/api', 'routes:compile'],
-    ['--filter', '@southneuhof/api', 'build:production'],
-  ])
-  assert.deepEqual(runResult.calls.filter((args) => !preparation.includes(args)).map(JSON.stringify).sort(), [
-    ['--filter', '@southneuhof/api', 'test:focused', '--', 'src/auth spec.ts'],
+test('runs independent web checks in parallel after a failed API build and reports failures', (t) => {
+  const result = run(t, ['--fast', '--concurrency', '3', '--api-test', 'src/auth spec.ts', '--web-test', 'roles.spec.ts'], {
+    stageSize: 3, failure: '--filter=@southneuhof/api',
+  })
+  assert.equal(result.status, 1)
+  assert.deepEqual(result.calls.map(JSON.stringify).sort(), [
+    ['exec', 'turbo', 'run', 'build', '--filter=@southneuhof/api'],
     ['--filter', '@southneuhof/framework-web', 'type-check'],
     ['--filter', '@southneuhof/framework-web', 'lint'],
     ['--filter', '@southneuhof/framework-web', 'test:focused', '--', 'roles.spec.ts'],
     ['run', 'check:surface-architecture'],
   ].map(JSON.stringify).sort())
-  assert.equal(runResult.launches.find(({ args }) => args[2] === 'test:focused' && args[1] === '@southneuhof/api').reuseTest, '1')
-  assert.equal(runResult.launches.find(({ args }) => args[2] === 'type-check').reuseWeb, '1')
-  assert.match(runResult.stdout, /api-build\s+FAIL \(3\)/)
-  assert.match(runResult.stdout, /Step\s+Result\s+Log[\s\S]+api-build \(last 12 lines\)\nAPI could not build/)
-  assert.match(runResult.stdout, /native-control warnings: 2\b/)
-  assert.match(readFileSync(join(runResult.logs, 'web-lint.log'), 'utf8'), /Review this slot override/)
+  assert.match(result.stdout, /api-test\s+SKIP/)
+  assert.match(result.stdout, /web-type-check\s+PASS/)
+  assert.match(result.stdout, /web-unit\s+PASS/)
+  assert.match(result.stdout, /api-build\s+FAIL \(3\)/)
+  assert.match(result.stdout, /Step\s+Result\s+Log[\s\S]+api-build \(last 12 lines\)\nAPI could not build/)
+  assert.match(result.stdout, /native-control warnings: 2\b/)
+  assert.match(readFileSync(join(result.logs, 'web-lint.log'), 'utf8'), /Review this slot override/)
 })
 
 test('fail-fast skips subsequent steps without running them', (t) => {
-  const result = run(t, ['--fail-fast'], { failure: 'routes:compile' })
+  const result = run(t, ['--fail-fast'], { failure: '--filter=@southneuhof/api' })
   assert.equal(result.status, 1)
-  assert.deepEqual(result.calls.map((args) => args[2]), ['routes:compile'])
+  assert.deepEqual(result.calls, [['exec', 'turbo', 'run', 'build', '--filter=@southneuhof/api']])
   assert.match(result.stdout, /web-lint\s+SKIP/)
   assert.equal(existsSync(join(result.logs, 'web-lint.log')), false)
 })
 
-test('a failed compile blocks API tests and preserves the independent web checks', (t) => {
-  const result = run(t, ['--fast', '--concurrency', '1'], { failure: 'routes:compile' })
-  assert.equal(result.status, 1)
-  assert.match(result.stdout, /api-test\s+SKIP/)
-  assert.ok(result.calls.some((args) => args[2] === 'type-check'))
-  assert.ok(!result.calls.some((args) => args[2] === 'test'))
-})
-
-const apiSteps = ['routes:compile', 'build:production', 'test']
+const apiSteps = ['--filter=@southneuhof/api', 'test']
 const webChecks = ['type-check', 'check:surface-architecture', 'lint']
 const webSteps = ['type-check', 'test:unit', 'check:surface-architecture', 'lint']
 const allSteps = [...apiSteps, ...webSteps]
@@ -137,11 +126,11 @@ test('includes committed API changes and uncommitted web changes in changed scop
 })
 
 for (const [args, changes, steps] of [
-  [['--scope', 'web'], undefined, webSteps],
-  [['--scope', 'web', '--fast'], undefined, webChecks],
+  [['--scope', 'web'], undefined, ['build', ...webSteps]],
+  [['--scope', 'web', '--fast'], undefined, ['build', ...webChecks]],
   [['--scope', 'api'], undefined, apiSteps],
-  [['--scope', 'api', '--skip-api-test'], undefined, apiSteps.slice(0, 2)],
-  [['--scope', 'changed'], ['apps/web/new file.vue'], webSteps],
+  [['--scope', 'api', '--skip-api-test'], undefined, apiSteps.slice(0, 1)],
+  [['--scope', 'changed'], ['apps/web/new file.vue'], ['build', ...webSteps]],
   [['--scope', 'changed'], ['apps/api/new.ts'], apiSteps],
   [['--scope', 'changed'], ['apps/web/new.vue', 'packages/sdk/shared.ts'], allSteps],
   [['--scope', 'changed'], undefined, allSteps],
@@ -150,6 +139,5 @@ for (const [args, changes, steps] of [
     const result = run(t, [...args, '--concurrency', '1'], { changes })
     assert.equal(result.status, 0, result.stdout + result.stderr)
     assert.deepEqual(result.calls.map((call) => call.at(-1)), steps)
-    if (steps.includes('type-check')) assert.equal(result.launches.find(({ args }) => args[2] === 'type-check').reuseWeb, '1')
   })
 }

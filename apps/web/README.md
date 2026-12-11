@@ -74,14 +74,12 @@ Or run the web app directly from `apps/web` with the package scripts defined in 
 - `format` - format supported files with Oxfmt
 - `format:check` - check formatting with Oxfmt
 
-Normal type-check and build run
-`pnpm --filter @southneuhof/api routes:build` before web validation. The API
-route producer writes `apps/api/.sprindle/routes.ts`, which is the SDK contract
-and shares its inferred handler types with runtime generation. API development
-keeps this source current through its normal route watcher. The web type-check
-also compares route imports with the actual TypeScript 6 resolution from
-`tsconfig.vitest.json`. On disagreement it reports the importer, import text,
-API target, web target, and config.
+Build the workspace Sprindle package before you run web checks directly.
+Web type-check runs `pnpm --filter @southneuhof/api routes:build` to update
+`apps/api/.sprindle/routes.ts`. The SDK imports the route contract as a type.
+The web TypeScript configuration uses `rootDirs` to resolve API routes'
+`./$types` imports in `apps/api/.sprindle/types`.
+
 ## Environment Variables
 
 - `GOOGLE_MAP_API_KEY`: used by map components

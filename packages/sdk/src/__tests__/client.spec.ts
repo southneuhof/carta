@@ -4,56 +4,33 @@ import { createRpcClient, type RpcClient } from '../client'
 
 describe('sdk createRpcClient', () => {
   it('keeps the public request and response types honest', () => {
-    const client = createRpcClient('http://localhost:8787')
-    const typedClient: RpcClient = client
-
-    function proofCalls(proofClient: RpcClient) {
-      proofClient.users.list.$get({ query: { page: '1', limit: '20' } })
-      proofClient.users.detail[':id'].$get({ param: { id: 'user-1' } })
-      proofClient.users.create.$post({ json: { name: 'Ada', email: 'ada@example.test', password: 'password-123', roleIds: ['role-1'] } })
-      proofClient.users.update[':id'].$patch({ param: { id: 'user-1' }, json: { name: 'Ada' } })
-      proofClient.roles.detail[':id'].$get({ param: { id: 'role-1' } })
-      proofClient.me.$get()
-      proofClient.api.auth['sign-out'].$post({ json: {} })
-      proofClient.files.$get({ query: { prefix: 'uploads/' } })
-
-      // @ts-expect-error missing root route must stay absent
-      proofClient.missing.$get()
-      // @ts-expect-error removed sample route must stay absent
-      proofClient.products.list.$get()
-      // @ts-expect-error id param is required
-      proofClient.users.detail[':id'].$get()
-      // @ts-expect-error list does not support POST
-      proofClient.users.list.$post({ query: { page: '1' } })
-      // @ts-expect-error create requires its JSON body
-      proofClient.users.create.$post({})
-      // @ts-expect-error create input does not accept an unknown field
-      proofClient.users.create.$post({ json: { name: 'Ada', email: 'ada@example.test', password: 'password-123', roleIds: [], wrong: true } })
-      // @ts-expect-error update input does not accept email
-      proofClient.users.update[':id'].$patch({ param: { id: 'user-1' }, json: { email: 'wrong@example.test' } })
-      // @ts-expect-error auth sign-out does not support GET
-      proofClient.api.auth['sign-out'].$get()
-      // @ts-expect-error camelCase must not exist: the path segment keeps its hyphen
-      proofClient.files.presignedUrl.$post()
-
-      return proofClient
-    }
-
-    void typedClient
-    void proofCalls
-
     type ListResponse = InferResponseType<RpcClient['users']['list']['$get'], 200>
     type CreateRequest = InferRequestType<RpcClient['users']['create']['$post']>
     type UpdateRequest = InferRequestType<RpcClient['users']['update'][':id']['$patch']>
     type CreateResponse = InferResponseType<RpcClient['users']['create']['$post'], 201>
+    type DetailArgs = Parameters<RpcClient['users']['detail'][':id']['$get']>[0]
+    type PermissionsArgs = Parameters<RpcClient['roles'][':roleId']['permissions']['$get']>[0]
+    type PermissionsSort = NonNullable<PermissionsArgs['query']>['sort_by']
+    type UpdateInput = { param: { id: string }; json: { name?: string; statusCode?: 'active' | 'expired' | 'expiring_soon' | 'non_active' } }
 
+    expectTypeOf<Extract<keyof RpcClient, 'missing' | 'products'>>().toBeNever()
+    expectTypeOf<Extract<keyof RpcClient['users']['list'], '$post'>>().toBeNever()
+    expectTypeOf<Extract<keyof RpcClient['api']['auth']['sign-out'], '$get'>>().toBeNever()
+    expectTypeOf<Extract<keyof RpcClient['files'], 'presignedUrl'>>().toBeNever()
+    expectTypeOf<{ param: { id: string } }>().toExtend<DetailArgs>()
+    expectTypeOf<Extract<DetailArgs, undefined>>().toBeNever()
+    expectTypeOf<{ param: { roleId: string } }>().toExtend<PermissionsArgs>()
+    expectTypeOf<{ query: { page: string } }>().not.toExtend<PermissionsArgs>()
+    expectTypeOf<PermissionsSort>().toEqualTypeOf<'permissionCode' | 'name' | 'description' | 'assigned' | undefined>()
     expectTypeOf<ListResponse['data'][number]>().toEqualTypeOf<{ id: string; name: string; email: string; emailVerified: boolean; image: string | null; statusCode: 'active' | 'expired' | 'expiring_soon' | 'non_active'; createdAt: string; updatedAt: string }>()
     expectTypeOf<CreateRequest>().toEqualTypeOf<{ json: { name: string; email: string; password: string; roleIds: string[] } }>()
-    expectTypeOf<UpdateRequest>().toMatchTypeOf<{ param: { id: string }; json: { name?: string; statusCode?: 'active' | 'expired' | 'expiring_soon' | 'non_active' } }>()
-    expectTypeOf<{ param: { id: string }; json: { name?: string; statusCode?: 'active' | 'expired' | 'expiring_soon' | 'non_active' } }>().toMatchTypeOf<UpdateRequest>()
+    expectTypeOf<UpdateRequest>().toMatchTypeOf<UpdateInput>()
+    expectTypeOf<UpdateInput>().toMatchTypeOf<UpdateRequest>()
+    expectTypeOf<Extract<keyof UpdateRequest['json'], 'email'>>().toBeNever()
     expectTypeOf<CreateResponse>().toEqualTypeOf<{ data: { id: string; name: string; email: string; emailVerified: boolean; image: string | null; statusCode: 'active' | 'expired' | 'expiring_soon' | 'non_active'; createdAt: string; updatedAt: string } }>()
     expectTypeOf<InferResponseType<RpcClient['users']['create']['$post'], 401>>().toEqualTypeOf<{ error: string; message?: string; issues?: Array<{ field?: string; message: string }> }>()
     expectTypeOf<InferResponseType<RpcClient['users']['create']['$post'], 500>>().toEqualTypeOf<{ error: string; message?: string; issues?: Array<{ field?: string; message: string }> }>()
+    expectTypeOf<InferResponseType<RpcClient['roles']['delete'][':id']['$delete'], 409>>().toHaveProperty('error')
   })
 
   it('keeps runtime URLs, nested paths, and credentials unchanged', async () => {

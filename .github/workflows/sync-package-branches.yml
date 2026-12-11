@@ -18,6 +18,9 @@ concurrency:
   group: sync-package-branches-main
   cancel-in-progress: false
 
+env:
+  PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN: "false"
+
 permissions:
   contents: read
 
@@ -40,7 +43,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
 
       - name: Install workspace dependencies
         run: pnpm install --frozen-lockfile

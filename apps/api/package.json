@@ -7,17 +7,13 @@
     "node": ">=24"
   },
   "scripts": {
-    "routes:build": "node scripts/ensure-tooling.mjs && sprindle-routes-build . src/routes",
-    "routes:compile": "node scripts/ensure-tooling.mjs && tsx scripts/compile-routes.ts",
-    "routes:check": "node scripts/ensure-tooling.mjs && sprindle-routes-check . src/routes",
-    "tooling:ensure": "node scripts/ensure-tooling.mjs",
-    "dev": "node scripts/dev-launcher.mjs",
-    "build": "pnpm run routes:build && pnpm run build:production",
-    "build:production": "tsx scripts/build-production.ts && sprindle-routes-check . src/routes && tsc -p tsconfig.json --noEmit --singleThreaded",
-    "type-check": "pnpm run routes:build && sprindle-routes-check . src/routes && tsc -p tsconfig.json --noEmit --singleThreaded",
+    "routes:build": "sprindle-routes-build . src/routes",
+    "dev": "tsx scripts/dev.ts",
+    "build": "tsx scripts/build-production.ts && tsc -p tsconfig.json --noEmit --singleThreaded",
+    "type-check": "pnpm run routes:build && tsc -p tsconfig.json --noEmit --singleThreaded",
     "lint": "oxlint src scripts",
-    "test:prepare": "node scripts/prepare-test-routes.mjs && pnpm run db:migrate:test",
-    "test": "pnpm run test:prepare && node --env-file-if-exists=.env --env-file=.env.test ./node_modules/vitest/vitest.mjs run --exclude scripts/ensure-tooling.test.mjs --exclude scripts/dev-launcher.test.mjs",
+    "test:prepare": "pnpm run routes:build && pnpm run db:migrate:test",
+    "test": "pnpm run test:prepare && node --env-file-if-exists=.env --env-file=.env.test ./node_modules/vitest/vitest.mjs run",
     "test:focused": "pnpm run test:prepare && sh -c 'if [ \"$1\" = \"--\" ]; then shift; fi; exec node --env-file-if-exists=.env --env-file=.env.test ./node_modules/vitest/vitest.mjs run \"$@\"' --",
     "lint:focused": "sh -c 'if [ \"$1\" = \"--\" ]; then shift; fi; exec oxlint --quiet \"$@\"' --",
     "test:lint-rules": "node ./node_modules/vitest/vitest.mjs run scripts/oxlint-plugin.spec.mjs",
@@ -37,8 +33,7 @@
     "e2e:seed": "node --env-file=.env --env-file=.env.e2e --import tsx scripts/seed-e2e.ts",
     "e2e:clear": "node --env-file=.env --env-file=.env.e2e --import tsx scripts/clear-e2e-storage.ts",
     "e2e:cleanup-incident-reports": "node --env-file=.env --env-file=.env.e2e --import tsx scripts/cleanup-e2e-incident-reports.ts",
-    "e2e:prepare": "pnpm run e2e:reset && pnpm run e2e:migrate && pnpm run e2e:clear && pnpm run e2e:seed",
-    "test:dev-routes": "node --test --test-concurrency=1 scripts/dev-route-reload.proof.mjs scripts/dev-runtime-reload.proof.mjs scripts/dev-source-contract.proof.mjs"
+    "e2e:prepare": "pnpm run e2e:reset && pnpm run e2e:migrate && pnpm run e2e:clear && pnpm run e2e:seed"
   },
   "exports": {
     ".": "./src/index.ts",

@@ -17,6 +17,7 @@
   ],
   "compilerOptions": {
     "strictNullChecks": true,
+    "rootDirs": [".", "../../apps/api", "../../apps/api/.sprindle/types"],
     "paths": {
       "@/*": [
         "./src/*"
@@ -29,12 +30,6 @@
       ],
       "@southneuhof/sdk/*": [
         "./../../packages/sdk/src/*"
-      ],
-      "@southneuhof/sprindle": [
-        "./../../packages/sprindle/src/index.ts"
-      ],
-      "@southneuhof/sprindle/*": [
-        "./../../packages/sprindle/src/*"
       ],
       "@southneuhof/utilities": [
         "./../../packages/utilities/src/index.ts"

@@ -1,13 +1,12 @@
 import { createHash } from 'node:crypto'
-import { defineRoute } from '@southneuhof/sprindle'
-import { getRouteManifest, type FileRouteManifest } from '@southneuhof/sprindle/hono'
-import { generateOpenApi } from '@southneuhof/sprindle/openapi'
+import { forScope, generateOpenApi, type ScopeView } from '@southneuhof/sprindle'
+import type { FileRouteManifest } from '@southneuhof/sprindle/hono'
 
+const { defineRoute } = forScope<ScopeView<{ manifest: FileRouteManifest }>>()
 const documents = new WeakMap<FileRouteManifest, { body: string; etag: string }>()
 
 export const GET = defineRoute({
-  action: ({ c }): Response => {
-    const manifest = getRouteManifest(c)
+  action: ({ c, context: { manifest } }): Response => {
     let document = documents.get(manifest)
     if (!document) {
       const body = JSON.stringify(generateOpenApi(manifest, { title: 'Carta API', version: '0.0.0' }))

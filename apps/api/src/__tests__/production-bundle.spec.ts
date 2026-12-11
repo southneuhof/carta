@@ -5,15 +5,18 @@ import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { expect, test } from 'vitest'
 
-test('plain Node runs the application bundle with one request asset module', () => {
+test('plain Node serves health without a database URL and shares the request asset module', () => {
   const root = fileURLToPath(new URL('../..', import.meta.url))
   const fixture = mkdtempSync(join(tmpdir(), 'carta-api-bundle-'))
   try {
     cpSync(join(root, 'dist'), join(fixture, 'dist'), { recursive: true })
     const script = `
+const databaseUrl = process.env.DATABASE_URL
+delete process.env.DATABASE_URL
 const m = await import('./dist/application.mjs')
 m.app.get('/asset-proof', (c) => c.json(m.storedAsset('uploads/file.pdf')))
 const response = await m.app.request('/health')
+process.env.DATABASE_URL = databaseUrl
 const session = await m.app.request('/api/auth/get-session')
 const asset = m.runWithAssetRequestUrl('https://api.example.test/request', () => m.storedAsset('uploads/file.pdf'))
 const routeAsset = await m.app.request('https://route.example.test/asset-proof')

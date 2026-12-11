@@ -180,15 +180,12 @@ Run web browser tests with:
 pnpm --filter @southneuhof/framework-web test:e2e
 ```
 
-Sprindle also includes a VS Code language extension for its route system. Install it after checkout with:
+Build Sprindle and generate the API route types after checkout.
 
 ```sh
-pnpm setup:editor
+pnpm --filter @southneuhof/sprindle build
+pnpm --filter @southneuhof/api routes:build
 ```
-
-API development checks an existing installation and prints this command when
-its files are old or incomplete. The check cannot tell if an open VS Code
-window has reloaded the extension.
 
 ## What you get
 

@@ -2,6 +2,7 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "rootDir": "../..",
+    "rootDirs": [".", "../../apps/api", "../../apps/api/.sprindle/types"],
     "module": "esnext",
     "strict": true
   },

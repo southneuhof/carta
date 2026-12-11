@@ -1,12 +1,13 @@
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import { consoleLogger, installSprindle, requestContext, sprindleNotFound, type FileRouteManifest } from '@southneuhof/sprindle/hono'
+import { pgAdapter } from '@southneuhof/sprindle/pg'
 import { getDb } from './db'
 import { onError } from './unique-violation'
 import { auditStamp } from './audit'
 import { assetRequestContext } from './storage/assets'
 
-export function createApp(routeManifest: FileRouteManifest) {
+export function createApp(manifest: FileRouteManifest) {
   return installSprindle(
     new Hono()
       .onError(onError)
@@ -20,9 +21,8 @@ export function createApp(routeManifest: FileRouteManifest) {
         exposeHeaders: ['Set-Cookie', 'Content-Disposition'],
         credentials: true,
         maxAge: 86400,
-      }))
-      .use('*', async (_c, next) => { getDb(); await next() }),
-    routeManifest,
-    { logger: consoleLogger, dataWrite: auditStamp() },
+      })),
+    manifest,
+    { adapter: pgAdapter(getDb), context: { manifest }, logger: consoleLogger, dataWrite: auditStamp() },
   )
 }

@@ -126,31 +126,30 @@ async function main() {
     NODE_COMPILE_CACHE: process.env.NODE_COMPILE_CACHE ?? resolve('.local/cache/verify-module-node'),
   }
   let failed = false
-  const check = async ([name, command, overrides]) => {
-    const result = await runStep(name, values['fail-fast'] && failed ? null : command, outDir, { ...env, ...overrides })
+  const check = async ([name, command]) => {
+    const result = await runStep(name, values['fail-fast'] && failed ? null : command, outDir, env)
     if (result.code) failed = true
     return result
   }
 
   const surface = ['surface-architecture', verifyWeb && ['run', 'check:surface-architecture']]
-  const compilation = check(['routes-compile', verifyApi && [...api, 'routes:compile']])
+  const preparation = verifyApi
+    ? ['api-build', ['exec', 'turbo', 'run', 'build', '--filter=@southneuhof/api']]
+    : ['sprindle-build', ['--filter', '@southneuhof/sprindle', 'build']]
+  const building = check(preparation)
   const earlySurface = verifyApi && verifyWeb && concurrency > 1 && !values['fail-fast'] ? check(surface) : null
-  const compile = await compilation
-  const routesReady = compile.code === 0
-  const apiEnv = { CARTA_TEST_ROUTES_READY: routesReady ? '1' : '0' }
-  const build = await check(['api-build', verifyApi && [...api, routesReady ? 'build:production' : 'build'], apiEnv])
-  const webEnv = { CARTA_SKIP_ROUTES_BUILD: !verifyApi || routesReady || build.code === 0 ? '1' : '0' }
+  const build = await building
   const apiTest = values['api-test'] ? ['test:focused', '--', values['api-test']] : ['test']
   const webUnit = values['web-test'] ? ['test:focused', '--', values['web-test']] : ['test:unit']
   const skipWebUnit = values['skip-web-unit'] || (values.fast && values['web-test'] === undefined)
   const checks = [
-    ['api-test', routesReady && !values['skip-api-test'] && [...api, ...apiTest], apiEnv],
-    ['web-type-check', verifyWeb && [...web, 'type-check'], webEnv],
+    ['api-test', verifyApi && build.code === 0 && !values['skip-api-test'] && [...api, ...apiTest]],
+    ['web-type-check', verifyWeb && [...web, 'type-check']],
     ['web-unit', verifyWeb && !skipWebUnit && [...web, ...webUnit]],
     ...(earlySurface ? [] : [surface]),
     ['web-lint', verifyWeb && [...web, 'lint']],
   ]
-  const results = [compile, build]
+  const results = [build]
   if (earlySurface) results.push(await earlySurface)
   results.push(...await runPool(checks, concurrency, check))
   console.log(`\nLogs: ${outDir}\n`)

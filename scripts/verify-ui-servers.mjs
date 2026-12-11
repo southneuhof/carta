@@ -1,6 +1,6 @@
 import { execFileSync, spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { closeSync, openSync, readdirSync, statSync, utimesSync } from 'node:fs'
+import { closeSync, openSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 
@@ -67,16 +67,9 @@ async function startServers({ apiUrl, webUrl, start, preview, routes }, { root, 
   }
   await Promise.all([
     (start && local(apiUrl) || routes.some((route) => route.credentials)) && service(apiUrl, new URL('/health', apiUrl), async () => {
-      const manifest = resolve(api, '.sprindle/routes.mjs')
-      const source = resolve(api, 'src')
-      const modified = readdirSync(source, { recursive: true, withFileTypes: true }).reduce((latest, entry) =>
-        Math.max(latest, statSync(resolve(entry.parentPath, entry.name)).mtimeMs), statSync(source).mtimeMs)
-      if ((statSync(manifest, { throwIfNoEntry: false })?.mtimeMs ?? -1) < modified) {
-        await prepare('routes-compile', '--filter', '@southneuhof/api', 'routes:compile', manifest)
-        if (statSync(manifest).mtimeMs < modified) utimesSync(manifest, new Date(), Math.ceil(modified) / 1000)
-      }
-      return run('api', process.execPath, ['--env-file-if-exists=.env', '--import', 'tsx', 'src/server.ts'], api, {
-        API_PORT: String(port(apiUrl)), BETTER_AUTH_URL: apiUrl.origin, APP_ORIGIN: webUrl.origin, SPRINDLE_ROUTE_MANIFEST: manifest,
+      await prepare('api-build', 'exec', 'turbo', 'run', 'build', '--filter=@southneuhof/api')
+      return run('api', process.execPath, ['--env-file-if-exists=.env', 'dist/server.mjs'], api, {
+        API_PORT: String(port(apiUrl)), BETTER_AUTH_URL: apiUrl.origin, APP_ORIGIN: webUrl.origin,
       })
     }),
     service(webUrl, webUrl, async () => {

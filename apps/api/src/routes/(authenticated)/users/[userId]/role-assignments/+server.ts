@@ -1,9 +1,12 @@
-import { defineRoute } from '@southneuhof/sprindle'
+import { forScope } from '@southneuhof/sprindle'
 import { eq } from 'drizzle-orm'
 import { getDb } from '../../../../../db'
 import { requirePermission } from '../../../../../identity'
 import { listRoleAssignments } from './role-assignments'
 import { users } from '../../users.table'
+import type { Scope } from './$types'
+
+const { defineRoute } = forScope<Scope>()
 
 export const GET = defineRoute({
   authorize: requirePermission('list-role-assignments'),

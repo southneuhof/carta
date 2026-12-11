@@ -1,10 +1,13 @@
-import { defineRoute, HttpError, notFound } from '@southneuhof/sprindle'
+import { forScope, HttpError, notFound } from '@southneuhof/sprindle'
 import { and, eq } from 'drizzle-orm'
 import { invalidateIdentityCache } from '../../../../../../authorization/identity-cache'
 import { getDb } from '../../../../../../db'
 import { requireOrgIdentity, requirePermission } from '../../../../../../identity'
 import { permissions } from '../../../../permissions/permissions.table'
 import { rolePermissions, roles } from '../../../roles.table'
+import type { Scope, RouteArgs } from './$types'
+
+const { defineRoute } = forScope<Scope>()
 
 function now() {
   return new Date().toISOString()
@@ -54,7 +57,7 @@ async function setRolePermission(actorUserId: string, roleId: string, permission
   return rolePermissionState(roleId, permissionId)
 }
 
-const change = (active: boolean) => async (args: Parameters<Parameters<typeof defineRoute>[0]['action']>[0]) => ({
+const change = (active: boolean) => async (args: RouteArgs) => ({
   data: await setRolePermission((await requireOrgIdentity(args)).userId, args.params.roleId, args.params.permissionId, active),
 })
 

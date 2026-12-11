@@ -1,12 +1,12 @@
 import { forbidden, notFound, unauthorized } from '@southneuhof/sprindle'
-import type { FileRequestArgs, RouteParameters } from '@southneuhof/sprindle'
+import type { RequestArgs } from '@southneuhof/sprindle'
 import type { PermissionCode } from './authorization/catalog'
 import { resolveIdentity, type OrgIdentity } from './authorization'
 
 export type { OrgIdentity }
 
 type SessionLike = { user?: { id?: unknown } }
-type IdentityArgs = Pick<FileRequestArgs<RouteParameters, object>, 'c' | 'identity'>
+type IdentityArgs = Pick<RequestArgs, 'c' | 'identity'>
 const CACHE_KEY = 'carta:orgIdentity'
 
 function sessionUserId(session: unknown): string | null {
@@ -38,7 +38,7 @@ export function requirePathParam(args: IdentityArgs, name: string): string {
 }
 
 export function requirePermission(code: PermissionCode) {
-  return async (args) => {
+  return async (args: IdentityArgs) => {
     const identity = await orgIdentity(args)
     if (!identity) throw unauthorized()
     if (!identity.permissions.has(code)) throw forbidden(`Missing permission "${code}".`)

@@ -32,7 +32,7 @@ describe('authentication session admission', () => {
 
   it('loads the generated source manifest before the application', () => {
     const script = `
-      const { default: manifest } = await import('./.sprindle-test/routes.mjs')
+      const { manifest } = await import('./.sprindle/routes.ts')
       const { createApp } = await import('./src/create-app.ts')
       const { closeDb } = await import('./src/db.ts')
       try {
@@ -76,16 +76,22 @@ describe('authentication session admission', () => {
 
   it('rejects replay of a warm session after sign-out', async () => {
     const user = await credentialUser('active')
-    const signedIn = await app.request('/api/auth/sign-in/email', {
+    const origin = new URL(process.env.BETTER_AUTH_URL!).origin
+    const signedIn = await app.request(new URL('/api/auth/sign-in/email', origin), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: user.email, password: 'test-password' }),
+      headers: { Origin: origin },
+      body: new URLSearchParams({ email: user.email, password: 'test-password' }),
     })
     expect(signedIn.status).toBe(200)
     const cookie = signedIn.headers.getSetCookie().map((value) => value.split(';')[0]).join('; ')
     const headers = { Cookie: cookie }
     expect((await app.request('/me', { headers })).status).toBe(200)
-    expect((await app.request('/api/auth/sign-out', { method: 'POST', headers })).status).toBe(200)
+    const signedOut = await app.request('/api/auth/sign-out', {
+      method: 'POST',
+      headers: { ...headers, 'Content-Length': '0' },
+      body: new Uint8Array(),
+    })
+    expect(signedOut.status).toBe(200)
     expect((await app.request('/files/object', { headers })).status).toBe(401)
   })
 })

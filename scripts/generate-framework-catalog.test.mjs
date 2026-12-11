@@ -49,11 +49,11 @@ test('framework catalogs stay synchronized with Loom and Sprindle source exports
   assert.match(resourceContracts, /exports\.list\.downloads/)
   assert.match(resourceContracts, /run\(context: \{ query: TQuery; signal: AbortSignal \}\)/)
 
+  assert.match(sprindleEntry.content, /`defineScope` \| [^|\n]*`read`/)
+  assert.match(sprindleEntry.content, /`defineRoute` \| [^|\n]*`input`/)
   assert.match(sprindleEntry.content, /`detail` \| [^|\n]*`run`/)
-  assert.match(sprindleEntry.content, /`list` \| [^|\n]*`query\{defaultSort,defaultOrder,enumFilters\}`/)
-  assert.match(sprindleEntry.content, /`lockRow<T>\(db: LockDb, table: T, id: string, options\?: LockRowOptions\)`/)
+  assert.match(sprindleEntry.content, /`@southneuhof\/sprindle\/pg` \| `pgAdapter\(/)
   assert.match(sprindleEntry.content, /`readMultipart\(c, options\)`/)
-  assert.match(sprindleEntry.content, /`pinnedOrder`, `searchColumns`, `virtual`/)
 
   for (const [filePath, expected] of byFile) {
     assert.equal(readFileSync(filePath, 'utf8'), expected, `${filePath} is stale; run pnpm run catalog:generate`)

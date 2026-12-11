@@ -3,8 +3,7 @@
 ## Schemas
 
 Keep tables, schemas, and entities in their module folder. Import foreign-key
-tables from their owners. `+scope.ts` registers the entity; `src/domains.ts`
-registers domain parts.
+tables from their owners. Set the entity in `+scope.ts`.
 
 The [users schema](../../../../apps/api/src/routes/%28authenticated%29/users/schema.ts)
 and [entity](../../../../apps/api/src/routes/%28authenticated%29/users/users.entity.ts)
@@ -16,21 +15,19 @@ In `schemas.select`, use the related entity's `schemas.select` for a declared
 Drizzle relation and put nested objects outside table columns and relations in
 a separate response DTO.
 
-Limit `createEntity({ schemas: { create, update } })` to table columns and
-declared Drizzle relations, and put nested child arrays or custom fields in a
-separate operation schema with a custom `create` or `update` `run` callback.
+In `defineEntity`, set the `create` and `update` schemas for the values the
+resource accepts. Use `run` for custom persistence and `defineRoute` when the
+operation needs a separate input schema.
 
 Reuse `optionalText` for nullable text. Preserve each table's audit nullability
 and foreign keys when adapting examples.
 
 ## Operations
 
-Check the [Sprindle catalog](../../../../packages/sprindle/CATALOG.md) before
-writing custom query, locking, or route boilerplate. Prefer `createEntity({ read })`
-and `list({ query })` over hand-rolled SQL filtering, use `detail({ run })`
-instead of raw `defineRoute` when a detail read needs joins or child records,
-and use `lockRow` from `@southneuhof/sprindle/source` for transactional
-`FOR UPDATE` locks with liveness and state checks.
+Check the [Sprindle catalog](../../../../packages/sprindle/CATALOG.md) for
+scope `read` options and `list({ query })`. Use `detail({ run })` for a
+detail read that needs joins or child records. When a transaction needs a
+`FOR UPDATE` lock, include the required liveness and state predicates.
 
 Use [Sprindle operations](../../../../packages/sprindle/docs/reference.md#file-routes)
 for parsing, status, and responses. Parse once at the boundary: do not re-parse
@@ -44,8 +41,8 @@ Custom `run` owns persistence: apply `state.where` to reads and writes,
 read does not authorize an unscoped write.
 
 `create-app.ts` installs `dataWrite: auditStamp()` for canonical create/update.
-Other writes supply audit values. A `defineRoute` handler must parse input and
-convert public output; OpenAPI metadata does not parse requests.
+Other writes supply audit values. Set `input` and `query` on `defineRoute` to
+parse its payload. Convert the public output in the action.
 
 ## Migrations
 

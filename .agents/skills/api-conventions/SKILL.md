@@ -6,8 +6,7 @@ description: Build or review Carta API routes, scopes, entities, permissions, an
 # API conventions
 
 Use the generated [Sprindle and API catalog](../../../packages/sprindle/CATALOG.md)
-for route constructors, entity read options, `lockRow`, and shared `apps/api`
-helpers. Use Sprindle's [reference](../../../packages/sprindle/docs/reference.md)
+for route constructors, scope read options, and shared `apps/api` helpers. Use Sprindle's [reference](../../../packages/sprindle/docs/reference.md)
 and [recipes](../../../packages/sprindle/docs/recipes.md) for lifecycle details.
 
 Add queries, guards, locks, retries, or abstractions only for a required rule,

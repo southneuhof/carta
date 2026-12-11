@@ -1,7 +1,6 @@
 import { defineRoute } from '@southneuhof/sprindle'
 import { z } from 'zod/v4'
 import { createPresignedDownload, deleteObject } from '../../../../storage/s3'
-import { readJsonBody } from '../../../../request-body'
 import { uploadKey } from '../../../../schema'
 
 const deleteObjectSchema = z.object({ key: uploadKey })
@@ -16,9 +15,8 @@ export const GET = defineRoute({
 })
 
 export const DELETE = defineRoute({
-  openapi: { requestBody: deleteObjectSchema },
-  action: async ({ c }) => {
-    const input = deleteObjectSchema.parse(await readJsonBody(c))
+  input: deleteObjectSchema,
+  action: async ({ c, input }) => {
     await deleteObject(input.key)
     return c.json({ ok: true })
   },

@@ -1,16 +1,16 @@
 import { createHash } from 'node:crypto'
 import { defineRoute } from '@southneuhof/sprindle'
-import { installSprindle, type FileRouteManifest } from '@southneuhof/sprindle/hono'
-import { Hono } from 'hono'
+import type { FileRouteManifest } from '@southneuhof/sprindle/hono'
 import { expect, it } from 'vitest'
+import { createApp } from '../../create-app'
 import { GET } from './+server'
 
 function fixture(path: string) {
   const manifest: FileRouteManifest = [
-    { sourcePath: 'openapi.json/+server.ts', httpPath: '/openapi.json', parameters: [], methods: ['GET'], scopes: [], handlers: { GET } },
-    { sourcePath: 'fixture/+server.ts', httpPath: path, parameters: [], methods: ['GET'], scopes: [], handlers: { GET: defineRoute({ action: () => ({ ok: true }) }) } },
+    { sourcePath: 'openapi.json/+server.ts', httpPath: '/openapi.json', scopes: [], handlers: { GET } },
+    { sourcePath: 'fixture/+server.ts', httpPath: path, scopes: [], handlers: { GET: defineRoute({ action: () => ({ ok: true }) }) } },
   ]
-  return installSprindle(new Hono(), manifest)
+  return createApp(manifest)
 }
 
 it('revalidates the cached JSON and keeps manifests isolated', async () => {
@@ -21,7 +21,7 @@ it('revalidates the cached JSON and keeps manifests isolated', async () => {
   const cacheControl = 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400'
   expect(first.headers.get('cache-control')).toBe(cacheControl)
   const body = await first.text()
-  expect(Object.keys(JSON.parse(body).paths)).toEqual(['/openapi.json', '/first'])
+  expect(Object.keys(JSON.parse(body).paths).sort()).toEqual(['/first', '/openapi.json'])
   const etag = `"${createHash('sha256').update(body).digest('hex')}"`
   expect(first.headers.get('etag')).toBe(etag)
 
@@ -36,5 +36,5 @@ it('revalidates the cached JSON and keeps manifests isolated', async () => {
   const other = await fixture('/second').request('/openapi.json', { headers })
   expect(other.status).toBe(200)
   expect(other.headers.get('etag')).not.toBe(etag)
-  expect(Object.keys((await other.json()).paths)).toEqual(['/openapi.json', '/second'])
+  expect(Object.keys((await other.json()).paths).sort()).toEqual(['/openapi.json', '/second'])
 })

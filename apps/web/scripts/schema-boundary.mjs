@@ -5,7 +5,8 @@ import { fileURLToPath } from 'node:url'
 
 const apiSourceRoot = realpathSync(resolve(dirname(fileURLToPath(import.meta.url)), '../../api/src'))
 const repositoryRoot = resolve(apiSourceRoot, '../../..')
-const sprindleSourceRoot = resolve(repositoryRoot, 'packages/sprindle/src')
+const sprindleRoot = resolve(repositoryRoot, 'packages/sprindle')
+const portableSprindleFiles = new Set(['src/entity.ts', 'src/errors.ts', 'dist/entity.js', 'dist/errors.js'])
 const serverPackages = new Set([
   '@aws-sdk/client-s3',
   '@aws-sdk/s3-request-presigner',
@@ -66,11 +67,10 @@ function isServerPackage(name, source = '', id = '') {
   const specifier = source.split('?', 1)[0]
   const path = normalizeId(id)
   if (isAbsolute(path)) {
-    const subpath = relative(sprindleSourceRoot, path)
-    const inSprindleSource = subpath === '' || (!subpath.startsWith(`..${sep}`) && subpath !== '..' && !isAbsolute(subpath))
-    if (inSprindleSource) return !['entity', 'validation', 'errors.ts'].includes(subpath.split(sep)[0])
+    const subpath = relative(sprindleRoot, path).split(sep).join('/')
+    if (subpath.startsWith('src/') || subpath.startsWith('dist/')) return !portableSprindleFiles.has(subpath)
   }
-  if (name === '@southneuhof/sprindle') return !['@southneuhof/sprindle/entity', '@southneuhof/sprindle/validation'].includes(specifier)
+  if (name === '@southneuhof/sprindle') return specifier !== '@southneuhof/sprindle/entity'
   return serverPackages.has(name) || name.startsWith('@aws-sdk/') || name.startsWith('@better-auth/') || name.startsWith('@libsql/') || name.startsWith('@prisma/')
 }
 

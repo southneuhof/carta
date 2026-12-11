@@ -2,10 +2,8 @@ import { randomUUID } from 'node:crypto'
 import { defineRoute } from '@southneuhof/sprindle'
 import { z } from 'zod/v4'
 import { createPresignedUpload } from '../../../../storage/s3'
-import { readJsonBody } from '../../../../request-body'
 import { storedAsset } from '../../../../storage/assets'
 
-// ponytail: fixed proof limit; make configurable when product limits vary.
 const MAX_UPLOAD_SIZE = 25 * 1024 * 1024
 
 const presignedUploadSchema = z.object({
@@ -20,9 +18,8 @@ function objectKey(filename: string) {
 }
 
 export const POST = defineRoute({
-  openapi: { requestBody: presignedUploadSchema },
-  action: async ({ c }) => {
-    const input = presignedUploadSchema.parse(await readJsonBody(c))
+  input: presignedUploadSchema,
+  action: async ({ c, input }) => {
     const key = objectKey(input.filename)
     const signed = await createPresignedUpload({ key, contentType: input.contentType })
 

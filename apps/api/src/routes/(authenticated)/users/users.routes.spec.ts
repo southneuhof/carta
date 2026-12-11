@@ -1,8 +1,9 @@
 import { afterAll, describe, expect, it } from 'vitest'
 import { hashPassword } from 'better-auth/crypto'
-import { eq } from 'drizzle-orm'
+import { eq, inArray } from 'drizzle-orm'
 import { app } from '../../../app'
 import { closeDb, getDb } from '../../../db'
+import { createSystemSession } from '../../../testing/session'
 import { accounts, sessions } from '../../auth/auth.table'
 import { getAuth } from '../../auth/auth'
 import { permissions } from '../permissions/permissions.table'
@@ -118,5 +119,28 @@ describe('user credential creation route', () => {
     expect(await getDb().select({ id: sessions.id }).from(sessions).where(eq(sessions.userId, sessionState.userId))).toHaveLength(0)
     expect((await app.request('/me', { headers: { Cookie: sessionState.cookie } })).status).toBe(401)
     expect((await fileRequest()).status).toBe(401)
+  })
+
+  it('paginates users that match the name or email search and status filter', async () => {
+    const { cookie } = await createSystemSession(['list-users'], 'user-list')
+    const term = id('search')
+    const rows = [
+      { id: id('email-match'), name: 'B User', email: `${term}@example.invalid`, statusCode: 'active' },
+      { id: id('name-match'), name: `A ${term}`, email: `${id('email')}@example.invalid`, statusCode: 'active' },
+      { id: id('inactive'), name: `A ${term}`, email: `${id('email')}@example.invalid`, statusCode: 'non_active' },
+      { id: term, name: 'Unmatched User', email: `${id('email')}@example.invalid`, statusCode: 'active' },
+    ] as const
+    await getDb().insert(users).values([...rows])
+    try {
+      const list = (page: number) => app.request(`/users/list?search=${term}&statusCode=active&limit=1&page=${page}`, { headers: { Cookie: cookie } })
+      const first = await list(1)
+      const second = await list(2)
+      expect(first.status).toBe(200)
+      expect(second.status).toBe(200)
+      expect(await first.json()).toMatchObject({ data: [{ id: rows[1].id }], total: 2 })
+      expect(await second.json()).toMatchObject({ data: [{ id: rows[0].id }], total: 2 })
+    } finally {
+      await getDb().delete(users).where(inArray(users.id, rows.map((row) => row.id)))
+    }
   })
 })

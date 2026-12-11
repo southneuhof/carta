@@ -1,9 +1,8 @@
-import { created, defineRoute, HttpError, isHttpError, unauthorized } from '@southneuhof/sprindle'
+import { defineRoute, HttpError, isHttpError } from '@southneuhof/sprindle'
 import { eq, inArray } from 'drizzle-orm'
 import { getDb } from '../../../../db'
-import { orgIdentity, requirePermission } from '../../../../identity'
+import { requireOrgIdentity, requirePermission } from '../../../../identity'
 import { getSignUpAuth } from '../../../auth/auth'
-import { readJsonBody } from '../../../../request-body'
 import { publicRecord } from '../../../../storage/assets'
 import { roleAssignments, roles } from '../../roles/roles.table'
 import { createUserSchema, userSelectSchema } from '../schema'
@@ -38,14 +37,13 @@ async function assignInitialRoles(actorUserId: string, userId: string, roleIds: 
 }
 
 export const POST = defineRoute({
-  openapi: { requestBody: createUserSchema },
+  input: createUserSchema,
   authorize: requirePermission('create-users'),
   action: async (args) => {
-    const input = createUserSchema.parse(await readJsonBody(args.c))
-    const identity = await orgIdentity(args)
-    if (!identity) throw unauthorized()
+    const { c, input } = args
+    const identity = await requireOrgIdentity(args)
     const existing = await getDb().select({ id: users.id }).from(users).where(eq(users.email, input.email)).limit(1)
-    if (existing[0]) return args.c.json({ error: 'email_exists' }, 409)
+    if (existing[0]) return c.json({ error: 'email_exists' }, 409)
 
     let userId: string | undefined
     try {
@@ -54,15 +52,14 @@ export const POST = defineRoute({
         body: { name: input.name, email: input.email, password: input.password },
       })
       userId = result.user?.id
-      if (!userId) return args.c.json({ error: 'user_create_failed' }, 422)
+      if (!userId) return c.json({ error: 'user_create_failed' }, 422)
       const updated = await getDb().select().from(users).where(eq(users.id, userId)).limit(1)
       await assignInitialRoles(identity.userId, userId, input.roleIds)
-      const createdUser = userSelectSchema.parse(updated[0] ?? result.user)
-      return created(args.c, publicRecord(userSelectSchema, createdUser))
+      return c.json({ data: publicRecord(userSelectSchema, updated[0] ?? result.user) }, 201)
     } catch (error) {
       if (userId) await getDb().delete(users).where(eq(users.id, userId))
-      if (isHttpError(error)) return args.c.json({ error: error.code, ...(error.message ? { message: error.message } : {}) }, error.status as 400)
-      return args.c.json({ error: 'user_create_failed' }, 409)
+      if (isHttpError(error)) throw error
+      return c.json({ error: 'user_create_failed' }, 409)
     }
   },
 })

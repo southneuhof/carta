@@ -1,21 +1,24 @@
-import { defineRoute, notFound } from '@southneuhof/sprindle'
+import { forScope, notFound } from '@southneuhof/sprindle'
 import { and, asc, count, desc, eq, ilike, or, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { getDb } from '../../../../../db'
 import { requirePermission } from '../../../../../identity'
 import { permissions } from '../../../permissions/permissions.table'
 import { rolePermissions, roles } from '../../roles.table'
+import type { Scope } from './$types'
+
+const { defineRoute } = forScope<Scope>()
 
 const querySchema = z.object({
-  page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(200).default(10),
+  page: z.coerce.number<string>().int().min(1).default(1),
+  limit: z.coerce.number<string>().int().min(1).max(200).default(10),
   search: z.string().trim().optional(),
   sort_by: z.enum(['permissionCode', 'name', 'description', 'assigned']).default('permissionCode'),
   sort: z.enum(['asc', 'desc']).default('asc'),
 })
 
-export const GET = defineRoute({ authorize: requirePermission('list-role-permissions'), action: async (args) => {
-  const query = querySchema.parse(args.c.req.query())
+export const GET = defineRoute({ authorize: requirePermission('list-role-permissions'), query: querySchema, action: async (args) => {
+  const { query } = args
   const role = (await getDb().select({ id: roles.id }).from(roles).where(eq(roles.id, args.params.roleId)).limit(1))[0]
   if (!role) throw notFound()
   const search = query.search ? `%${query.search}%` : undefined

@@ -25,13 +25,13 @@ owned API instance on free port `5190`:
 
 ```sh
 pnpm module:preflight -- --needs api,test
-pnpm --filter @southneuhof/api routes:compile
+pnpm exec turbo run build --filter=@southneuhof/api
 pnpm --filter @southneuhof/api db:seed:test
 export VERIFY_RUN_DIR="$PWD/.local/verification/$(date -u +%Y%m%dT%H%M%SZ)-users"
 mkdir -p "$VERIFY_RUN_DIR"
 cd apps/api
-export API_PORT=5190 BETTER_AUTH_URL=http://127.0.0.1:5190 SPRINDLE_ROUTE_MANIFEST=.sprindle-test/routes.mjs
-node --env-file-if-exists=.env --env-file=.env.test --import tsx src/server.ts > "$VERIFY_RUN_DIR/api.log" 2>&1 &
+export API_PORT=5190 BETTER_AUTH_URL=http://127.0.0.1:5190
+node --env-file-if-exists=.env --env-file=.env.test dist/server.mjs > "$VERIFY_RUN_DIR/api.log" 2>&1 &
 export VERIFY_API_PID=$!
 trap 'kill "$VERIFY_API_PID" 2>/dev/null; wait "$VERIFY_API_PID" 2>/dev/null || true' EXIT
 ```

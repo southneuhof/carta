@@ -1,4 +1,4 @@
-import { defineRoute, HttpError, notFound } from '@southneuhof/sprindle'
+import { forScope, HttpError, notFound } from '@southneuhof/sprindle'
 import { and, eq } from 'drizzle-orm'
 import { invalidateIdentityCache } from '../../../../../../authorization/identity-cache'
 import { getDb } from '../../../../../../db'
@@ -6,6 +6,9 @@ import { requireOrgIdentity, requirePermission } from '../../../../../../identit
 import { roleAssignments, roles } from '../../../../roles/roles.table'
 import { listRoleAssignments } from '../role-assignments'
 import { users } from '../../../users.table'
+import type { Scope, RouteArgs } from './$types'
+
+const { defineRoute } = forScope<Scope>()
 
 function now() {
   return new Date().toISOString()
@@ -43,7 +46,7 @@ async function setRoleAssignment(actorUserId: string, userId: string, roleId: st
   return listRoleAssignments(userId)
 }
 
-const change = (active: boolean) => async (args: Parameters<Parameters<typeof defineRoute>[0]['action']>[0]) => {
+const change = (active: boolean) => async (args: RouteArgs) => {
   const found = (await getDb().select({ id: users.id }).from(users).where(eq(users.id, args.params.userId)).limit(1))[0]
   if (!found) return args.c.json({ error: 'not_found' }, 404)
   return { data: await setRoleAssignment((await requireOrgIdentity(args)).userId, args.params.userId, args.params.roleId, active) }
