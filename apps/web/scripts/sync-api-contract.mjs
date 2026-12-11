@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process'
-import { randomUUID } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { createHash, randomUUID } from 'node:crypto'
+import { existsSync, readFileSync } from 'node:fs'
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -13,6 +13,9 @@ const source = process.env.CARTA_OPENAPI_SOURCE ?? config.source
 const remote = /^https?:\/\//i.test(source)
 export const localContractPath = remote ? undefined : resolve(webRoot, source)
 const defaultContractPath = resolve(webRoot, '../api/.carta/openapi.json')
+const cachePath = resolve(webRoot, 'node_modules/.cache/carta-api-sync.sha256')
+const schemaPath = resolve(webRoot, 'src/api/schema.d.ts')
+const metadataPath = resolve(webRoot, 'src/api/meta.ts')
 
 async function readIfPresent(path) {
   try {
@@ -128,8 +131,15 @@ function contractMetadata(document) {
 
 export async function syncApiContract() {
   let document
+  let hash
   try {
-    document = JSON.parse(await readContract())
+    const content = await readContract()
+    hash = createHash('sha256')
+      .update(content)
+      .update(await readFile(import.meta.filename))
+      .digest('hex')
+    if (hash === (await readIfPresent(cachePath)) && existsSync(schemaPath) && existsSync(metadataPath)) return
+    document = JSON.parse(content)
   } catch (error) {
     throw new Error(`Could not load OpenAPI from ${source}. ${error.stderr || error.message}`, { cause: error })
   }
@@ -138,8 +148,9 @@ export async function syncApiContract() {
   const metadata = contractMetadata(document)
   const { default: openapiTS, astToString } = await import('openapi-typescript')
   const schema = astToString(await openapiTS(document), { formatOptions: { removeComments: true } })
-  await writeIfChanged(resolve(webRoot, 'src/api/schema.d.ts'), schema)
-  await writeIfChanged(resolve(webRoot, 'src/api/meta.ts'), metadata)
+  await writeIfChanged(schemaPath, schema)
+  await writeIfChanged(metadataPath, metadata)
+  await writeIfChanged(cachePath, hash)
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -127,7 +127,8 @@ async function main() {
   }
   let failed = false
   const check = async ([name, command]) => {
-    const result = await runStep(name, values['fail-fast'] && failed ? null : command, outDir, env)
+    const stepEnv = name === 'api-test' ? { ...env, CARTA_SKIP_ROUTES_BUILD: '1' } : env
+    const result = await runStep(name, values['fail-fast'] && failed ? null : command, outDir, stepEnv)
     if (result.code) failed = true
     return result
   }
@@ -159,7 +160,9 @@ async function main() {
   for (const { name, status, log } of results) console.log(`${name.padEnd(22)}${status.padEnd(resultWidth)}${log}`)
   for (const { name, code, output } of results) {
     if (!code) continue
-    console.log(`\n${name} (last 12 lines)\n${output.trimEnd().split('\n').slice(-12).join('\n')}`)
+    const lines = output.trimEnd().split('\n')
+    const end = lines.findLastIndex((line) => line.trim() && !/^\s*\[?(?:ELIFECYCLE|ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL)\b/.test(line)) + 1
+    console.log(`\n${name} (last 35 lines)\n${lines.slice(Math.max(0, end - 35), end).join('\n')}`)
     process.exitCode = 1
   }
 }

@@ -13,7 +13,7 @@
     "build": "pnpm run contract:build && tsx scripts/build-production.ts && tsc -p tsconfig.json --noEmit --singleThreaded",
     "type-check": "pnpm run contract:build && tsc -p tsconfig.json --noEmit --singleThreaded",
     "lint": "oxlint src scripts",
-    "test:prepare": "pnpm run routes:build && pnpm run db:migrate:test",
+    "test:prepare": "([ \"${CARTA_SKIP_ROUTES_BUILD:-}\" = 1 ] || pnpm run routes:build) && ([ -f dist/application.mjs ] || tsx scripts/build-production.ts) && pnpm run db:migrate:test",
     "test": "pnpm run test:prepare && node --env-file-if-exists=.env --env-file=.env.test ./node_modules/vitest/vitest.mjs run",
     "test:focused": "pnpm run test:prepare && sh -c 'if [ \"$1\" = \"--\" ]; then shift; fi; exec node --env-file-if-exists=.env --env-file=.env.test ./node_modules/vitest/vitest.mjs run \"$@\"' --",
     "lint:focused": "sh -c 'if [ \"$1\" = \"--\" ]; then shift; fi; exec oxlint --quiet \"$@\"' --",

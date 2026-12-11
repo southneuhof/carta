@@ -37,9 +37,9 @@ with a fresh read. Keep selected assertions when a prerequisite is missing.
 
 ## Execute
 
-- Preflight: `pnpm module:preflight -- --needs api,web,test,storage`.
+- Run `pnpm module:preflight -- --needs api,web,test`. Add `,storage` only for S3 storage checks.
 - Inner loop: `pnpm verify:module --scope api --fast` or `pnpm verify:module --scope web --fast`. Select tests with `--api-test <path>` and `--web-test <path>`. Use `--skip-api-test` or `--skip-web-unit` when a suite is outside the proof.
-- Format web files with `pnpm --filter @southneuhof/framework-web format`.
+- Format web files with `pnpm format`.
 - Refresh an out-of-sync disposable test database with `pnpm --filter @southneuhof/api db:refresh:test`. The command guards the target, drops its tables, migrates, and seeds.
 - Final gate: run `pnpm verify:module` once after edits. Inspect summaries and failed step logs under `.local/verification/verify-module/`.
 - Run module and browser commands serially. Keep proof that shares a database or manifest serial. After corrections, repeat affected checks.

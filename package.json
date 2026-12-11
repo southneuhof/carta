@@ -18,6 +18,7 @@
     "test:surface-architecture": "node --test scripts/check-surface-architecture.test.mjs scripts/generate-framework-catalog.test.mjs && pnpm run check:surface-architecture",
     "type-check": "turbo run type-check --concurrency=1 --output-logs=errors-only --filter=@southneuhof/sprindle --filter=@southneuhof/spool --filter=@southneuhof/utilities --filter=@southneuhof/loom --filter=@southneuhof/api --filter=@southneuhof/framework-web",
     "lint": "turbo run lint --output-logs=errors-only",
+    "format": "pnpm --filter @southneuhof/framework-web format",
     "packages:bootstrap": "node scripts/package-repos.mjs bootstrap",
     "packages:pull": "node scripts/package-repos.mjs pull",
     "packages:push": "node scripts/package-repos.mjs push",

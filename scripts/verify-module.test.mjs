@@ -44,7 +44,9 @@ const args = process.argv.slice(2)
 const callsPath = process.env.VERIFY_CALLS
 appendFileSync(callsPath, JSON.stringify(args) + '\\n')
 if (args.includes(process.env.VERIFY_FAILURE)) {
-  console.error('API could not build')
+  for (let line = 1; line <= 38; line++) console.error('Compiler diagnostic ' + line)
+  console.error('ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL Command failed')
+  console.error('[ELIFECYCLE] Command failed with exit code 3')
   process.exitCode = 3
 } else if (args[0] === '--filter' && args[2] !== 'build') {
   waitForChecks()
@@ -100,7 +102,10 @@ test('runs independent web checks in parallel after a failed API build and repor
   assert.match(result.stdout, /web-type-check\s+PASS/)
   assert.match(result.stdout, /web-unit\s+PASS/)
   assert.match(result.stdout, /api-build\s+FAIL \(3\)/)
-  assert.match(result.stdout, /Step\s+Result\s+Log[\s\S]+api-build \(last 12 lines\)\nAPI could not build/)
+  assert.match(result.stdout, /Step\s+Result\s+Log[\s\S]+api-build \(last 35 lines\)\nCompiler diagnostic 4\n/)
+  assert.match(result.stdout, /Compiler diagnostic 38\n/)
+  assert.doesNotMatch(result.stdout, /ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL|ELIFECYCLE/)
+  assert.match(readFileSync(join(result.logs, 'api-build.log'), 'utf8'), /ELIFECYCLE/)
   assert.match(result.stdout, /native-control warnings: 2\b/)
   assert.match(readFileSync(join(result.logs, 'web-lint.log'), 'utf8'), /Review this slot override/)
 })
