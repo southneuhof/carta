@@ -20,10 +20,8 @@ on:
       - 'DESIGN.md'
       - 'README.md'
       - '.agents/skills/**'
-      - 'docs/ui/**'
       - 'docs/architecture/**'
       - 'docs/resource_system_overhaul/ARCHITECTURE.md'
-      - 'docs/resource_system_overhaul/findings/plans/README.md'
       - 'packages/loom/README.md'
       - 'apps/web/README.md'
   push:
@@ -45,10 +43,8 @@ on:
       - 'DESIGN.md'
       - 'README.md'
       - '.agents/skills/**'
-      - 'docs/ui/**'
       - 'docs/architecture/**'
       - 'docs/resource_system_overhaul/ARCHITECTURE.md'
-      - 'docs/resource_system_overhaul/findings/plans/README.md'
       - 'packages/loom/README.md'
       - 'apps/web/README.md'
 

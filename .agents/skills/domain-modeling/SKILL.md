@@ -5,22 +5,18 @@ description: Define Carta application terms in CONTEXT.md or record a consequent
 
 # Domain modeling
 
-Use this skill when terms or domain boundaries need to change. Reading an
-existing glossary does not require a separate modeling task.
+1. Read [CONTEXT.md](../../../CONTEXT.md) or follow `CONTEXT-MAP.md` if present.
+   Compare the user example, current behavior, requested rule, and owning code.
+   Resolve meaning with concrete cases. Ask only when the product rule changes.
+2. Add confirmed domain terms to the glossary as a term and short definition.
+   Record synonyms to avoid when they cause ambiguity. Group by domain only
+   when useful. Use a root glossary for one context. For multiple contexts,
+   link each glossary and describe shared terms or events in the map.
+3. Use an ADR for an agreed trade-off that is costly to reverse or surprising
+   without context. Create `docs/adr/` when needed. Name the file
+   `NNNN-slug.md` with the next number. Use a short title, context, decision,
+   and reason. Add status, alternatives, or consequences only when useful.
 
-1. Read the existing `CONTEXT.md`, or follow `CONTEXT-MAP.md` when present.
-   Compare the disputed term with the user example and the owning code.
-2. Resolve meanings with concrete cases. Separate current behavior from the
-   requested behavior. Ask only when the difference changes the product rule.
-3. Record confirmed terms with [CONTEXT-FORMAT.md](CONTEXT-FORMAT.md). Create a
-   glossary only when there is a term to retain. Keep implementation details
-   and ordinary feature decisions in their source or module design.
-4. Use [ADR-FORMAT.md](ADR-FORMAT.md) for an agreed decision that is costly to
-   reverse, surprising without context, and the result of a real trade-off.
-   Record the reason and relevant alternatives; ordinary local choices need
-   no ADR.
-
-The module design owns business behavior and approval. Glossaries and ADRs
-clarify its language and boundaries; they do not create another approval gate.
-Complete when each changed term has one meaning and each recorded decision has
-an identifiable authority. Report unresolved conflicts with the affected rule.
+The module design owns rules and approval. Keep ordinary implementation
+choices with their owners. Verify one meaning per changed term and an
+identifiable authority for each decision. Report unresolved conflicts.

@@ -5,55 +5,45 @@ description: Build or review Carta forms, value conversion, relation sources, an
 
 # Build resource forms
 
-Read [DESIGN.md](../../../DESIGN.md) for layout and search the [Loom catalog](../../../packages/loom/CATALOG.md) for input exports.
-Use the public control definitions for renderer props. Use the [form guide](../../../docs/ui/forms.md)
-when you need detailed control composition, and consult
-[ARCHITECTURE.md](../../../docs/resource_system_overhaul/ARCHITECTURE.md#4-schemas-and-value-ownership)
-only when debugging edge-case schema draft/output behavior. Reuse labels by
-business meaning and schema subsets by matching input/output contracts.
+Use [DESIGN.md](../../../DESIGN.md#actions-and-forms) for placement, the
+[Loom catalog](../../../packages/loom/CATALOG.md) for renderers, and
+[web architecture](../../../docs/architecture/web-application-architecture.md) for transport.
 
-Set the resource operation's `schema`, `fields`, and `submit`. Use
-`api.bodySchema` for HTTP request values. Put shared input configuration in
-the resource's `fields`. On update, set `load` and use `toDraft` when needed.
-Use [custom fields](references/custom-field-contract.md) for controls that
-need a custom interaction.
+## Schema and session
 
-Import opt-in inputs from their `@southneuhof/loom/inputs/*` subpaths. Add its renderer map to
-`FrameworkPlugin` under `renderers.form` when you use its keys in a form, and
-declare its optional peer dependency (`tinymce`, `@tinymce/tinymce-vue`,
-`@vuepic/vue-datepicker`, `leaflet`, or `vue3-google-map`) in
-`apps/web/package.json`.
+- Use `z.strictObject(...)`, `.strict()`, or `api.bodySchema(method, path)` for every `defineForm`, resource `create`, and resource `update` object schema. Import `z` from `zod/v4`. Loom throws `FORM_SCHEMA_INPUT_UNSUPPORTED` if input accepts unknown keys.
+- Put shared fields on `defineResource`. Select ordered fields per operation and set `schema` and `submit`. On update, use `load` and `toDraft` to map the record. Submit receives parsed output and, for updates, record identity. Extend HTTP schemas for controls while keeping parsed output compatible with `ApiBody`.
+- Drafts, loaders, defaults, and models use schema input. Transforms may change output keys. Use paired `read`/`write` field bindings for controls that edit multiple keys. Point issues to editable input. Validate business rules on the server as well.
+- `FormDraft<TInput>` allows absent or `undefined` unset keys and explicit `null` clears. Schema nullability still applies. `initialData` overrides `initialValue`; use a zero-argument factory for session-time values. Form clones mutable defaults. Use setters with detached read-only snapshots.
+- Use a plain field object for static config or `(ctx) => ({ ... })` for the full config from typed context and draft. Put `span`, `visible`, and conditional `required` on the field. Pair conditional requirements with `.superRefine()`. Ordinary requiredness comes from the schema, including preprocessing. Use `props.disabled` and `behavior.derived`.
+- Use `sections: [{ title, description?, fields }]` on `defineForm`. Empty hidden sections collapse. Each field declares a `renderer` and the component's flat `props`. Schema metadata supplies neither a renderer nor choices.
 
-Use a plain field object for static input. Use a field function when the full
-configuration depends on typed Form context or the read-only draft. Return the
-whole field configuration. Put visibility, span, and conditional `required`
-(when a `.superRefine()` rule makes an optional schema field dynamically
-required) on the field; ordinary requiredness is inferred from the schema,
-including `z.preprocess(...)` wrappers. Group multi-group forms with `sections`
-on `defineForm` (`{ title, description?, fields }[]`), which collapses empty
-hidden sections automatically. Put authored disabled state in the input props.
-Only `behavior.derived` remains for values computed from the draft. Inside
-`TableInput` inline rows, use `kind: 'display'` (`read`, `format`, `align`) for
-read-only or computed columns and format derived totals consistently.
+## Renderers and relations
 
-For file selection, imports, or preprocessing, use `FileInput` or
-`ImageInput` from Loom. Import `CameraInput` and `DrawingCanvas` from
-`@southneuhof/loom/inputs/media`. Omitted mode keeps stored
-`AssetValue` behavior. Set `mode: 'file'` for local bytes and build the
-endpoint payload in the application action. Read the
-[local file guide](../../../docs/ui/forms.md#local-files) for draft and wire values.
-For preprocessing before upload or local use, or a custom asset transport,
-read [file transforms and uploads](../../../docs/ui/forms.md#file-transforms-and-uploads).
-Choose mode independently of the transform. Check these contracts before
-creating a custom file control.
+- Use `LookupInput` with `renderer: 'lookup'` and `props: { source: { key, operation, scope?, load }, pick, view }`. Use `data` for static choices and `CheckboxGroupInput` for short relation lists.
+- Keep IDs and labels separate. Use authorized owner sources, scoped parameters, and current display data from the API. Detail lookup must hydrate selected IDs outside the current page. Distinguish retaining inactive selections from choosing new ones. Lookup access can differ from management access. Server writes check identity, membership, and state.
+- Use `DateInput` (`renderer: 'date'`, `props: { withTimePicker: true }` for date-time), `DateRangeInput` (`renderer: 'daterange'`), and `TagInput` (`renderer: 'tags'`). DateInput models a string. Convert it explicitly when needed.
+- Use `TableInput` with `mode: 'inline'` for editable row arrays. Pass its table, separate submit-free row form, and `toDraft` mapper. It owns row insert and replacement. Use `kind: 'display'` with `read`, `format`, or `align` for computed columns, or use `#cell:<key>` for a disabled Loom control.
+- Import opt-in controls from `@southneuhof/loom/inputs/*`. Register their maps in `FrameworkPlugin` under `renderers.form` and declare the required peer in `apps/web/package.json` (`tinymce`, `@tinymce/tinymce-vue`, `@vuepic/vue-datepicker`, `leaflet`, or `vue3-google-map` as applicable).
+- For a custom control use `Form` slot `#input:<key>` with `{ value, setValue, error, disabled, field, controlBindings }`. Bind `controlBindings` to a native or custom focusable control. For a Loom input pass `disabled`, `field.required`, and `error` directly; pass `field.key` as `field` for inline TableInput. Form owns the visible label, error, help, and span. Preserve its bindings and avoid a second message wrapper.
+- For reusable inputs, augment `FormRendererComponents` from `@southneuhof/loom/renderers` and register the same key. Preserve the Vue model and accessibility bindings. Keep form and display registries separate.
 
-For relations, use authorized owner sources with display labels. Read the
-[web/API connection](references/backend-form-contract.md) when changing that
-boundary. Give the input a `source` with `key` and `load`. Pass `pick` and
-`view` for the saved ID and displayed label. Use `scope` for request
-parameters that change the choices. For hydration and dependencies, read the
-[input source contract](../../../docs/resource_system_overhaul/ARCHITECTURE.md#74-lookup-option-and-location-inputs).
+## Files
 
-For a second submit action or confirmation, use the form's
-[submission options](../../../docs/resource_system_overhaul/ARCHITECTURE.md#52-submission).
-Preserve access and invalidation when you replace the write callback.
+- Use Loom `FileInput` or `ImageInput`, or media subpath `CameraInput` and `DrawingCanvas`. Omit mode for canonical `AssetValue` (`null` when empty or an array for multi). Register `adapters.assets` once in `FrameworkPlugin`. Preserve asset identity across reads and writes. In `FileComponent`, `ImagePreview`, and `ImagePreviewMulti`, use either URL props or `asset`/`assets`. Asset previews use the adapter.
+- Use `mode: 'file'` for local `File` bytes (`File[]` with `multi: true`). Read bytes and build the HTTP payload in `submit`. This mode needs no storage adapter. File limits and API text limits are separate.
+- `transform(file, { signal })` returns a `File` in either mode. Both selected and transformed files are validated. A custom asset `upload(file, { destination, signal, onProgress })` returns canonical `AssetValue`. The adapter still owns read and preview. Pending transforms and uploads block submit.
+
+## Submit and dialogs
+
+- Pass a standalone definition with `v-bind` to `Form` or `DialogForm`, or `:form` to standalone `FormView`. Use `defaultTo` or `backTo` set to `false` to disable a destination. Use `beforeSubmit` for page-specific confirmation.
+- Use `submit({ run, confirm: { title, message } })` for another action. Preserve permission and invalidation. FormView takes `submitLabel` and `submittingLabel` from the operation or form.
+  Its `actions` scope includes `submit`, `reset`, `refresh`, `submitting`,
+  `submitPending`, `postWriteError`, `validating`, `dirty`, and `inputPending`.
+  Its ref also exposes `draft` and `validate`. The default actions add page navigation.
+- Key each `DialogForm` by record. Its trigger owns opening unless another control needs `v-model:open`. It forwards Form props, events, slots, methods, and native attributes. Class and style target the dialog. Rejection preserves draft. Success closes before `submitted`; the event contains the write result.
+- Use `validation:error` for invalid local text and emit `undefined` to clear it. Errors cancel active validation and block submit. Save validates the latest settled draft. Repeated clicks share one attempt.
+- Keep the write in submit and start extra refresh from `submitted`. Report stale data after failed refresh. Pending results and errors belong to the originating session after navigation or close. Retry refresh without repeating the write.
+
+Use [$api-conventions](../api-conventions/SKILL.md) for server changes and
+[$verify-carta-module](../verify-carta-module/SKILL.md) for selected proof.
