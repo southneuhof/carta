@@ -76,19 +76,24 @@ export function isExpectedAnonymousMeConsoleError(text, url, anonymousMe401) {
 
 function browserHelpers(browser, { apiUrl, webUrl, timeout, login }) {
   const pages = new WeakMap()
+  const pageErrors = []
   const sessions = new Map()
   const authenticated = new WeakSet()
   const me = new URL('/me', apiUrl).href
   browser.on('context', (context) => context.on('page', (page) => {
     const errors = []
     pages.set(page, errors)
-    page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`))
+    const record = (error) => {
+      errors.push(error)
+      pageErrors.push(error)
+    }
+    page.on('pageerror', (error) => record(`pageerror: ${error.message}`))
     page.on('console', (entry) => {
       const url = entry.location().url
-      if (entry.type() === 'error' && !isExpectedAnonymousMeConsoleError(entry.text(), url, url === me && !authenticated.has(context))) errors.push(`console.error: ${entry.text()}`)
+      if (entry.type() === 'error' && !isExpectedAnonymousMeConsoleError(entry.text(), url, url === me && !authenticated.has(context))) record(`console.error: ${entry.text()}`)
     })
     page.on('response', (response) => {
-      if (response.status() >= 500) errors.push(`HTTP ${response.status()}: ${response.url()}`)
+      if (response.status() >= 500) record(`HTTP ${response.status()}: ${response.url()}`)
     })
   }))
   async function newContext(options = {}) {
@@ -128,7 +133,7 @@ function browserHelpers(browser, { apiUrl, webUrl, timeout, login }) {
     if (brokenImages.length) errors.push(`Broken images: ${brokenImages.join(', ')}`)
     if (errors.length) throw new Error(errors.join('\n'))
   }
-  return { newContext, loginContext, assertPageClean, authenticated }
+  return { newContext, loginContext, assertPageClean, authenticated, pageErrors }
 }
 
 async function navigate(page, url, { webUrl, apiUrl, timeout }, signal) {
@@ -143,7 +148,7 @@ async function navigate(page, url, { webUrl, apiUrl, timeout }, signal) {
   if (response?.status() >= 400) throw new Error(`Navigation failed (HTTP ${response.status()}).`)
   async function settle(start = Date.now()) {
     quietSince = Math.max(start, quietSince)
-    while (pending.size || Date.now() - quietSince < 300) {
+    while (pending.size || Date.now() - quietSince < 150) {
       if (page.isClosed() || Date.now() - start >= timeout) throw new Error('Local requests did not settle.')
       await delay(50, undefined, { signal })
     }
@@ -227,6 +232,7 @@ async function verify(config) {
   const stopped = new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }))
   let browser
   let workflowTimer
+  let workflowBrowserErrors
   const work = async () => {
     await servers.start(config)
     signal.throwIfAborted()
@@ -242,6 +248,8 @@ async function verify(config) {
     }
     if (!config.script || signal.aborted) return
     report.workflow = { path: config.script, ok: false }
+    workflowBrowserErrors = helpers.pageErrors
+    workflowBrowserErrors.length = 0
     const deadline = Math.min(Math.max(config.timeout * 4, 120_000), 2_147_483_647)
     workflowTimer = setTimeout(() => abort(new Error(`Workflow timed out after ${deadline} ms.`)), deadline)
     const { default: workflow } = await import(pathToFileURL(config.script).href)
@@ -260,6 +268,7 @@ async function verify(config) {
     if (!report.errors.includes(reason)) report.errors.push(reason)
     if (report.workflow) report.workflow.ok = false
   }
+  if (!report.workflow?.ok && workflowBrowserErrors?.length) report.browserErrors = workflowBrowserErrors
   const failedCaptures = report.captures.filter((capture) => !capture.ok)
     .map(({ route, viewport, theme, error }) => ({ route, viewport, theme, error }))
   const failures = failedCaptures.length
@@ -268,7 +277,7 @@ async function verify(config) {
   writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`)
   const summary = JSON.stringify({
     ok: report.ok, captures: report.captures.length, failures, workflow: report.workflow?.ok,
-    errors: report.errors, report: reportPath, contactSheet: report.contactSheet,
+    errors: report.errors, browserErrors: report.browserErrors, report: reportPath, contactSheet: report.contactSheet,
     failedCaptures: failures > 0 ? failedCaptures : undefined,
   })
   await new Promise((done) => process.stdout.write(`${summary}\n`, done))

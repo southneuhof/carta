@@ -148,6 +148,39 @@ test('runs the workflow with reduced motion and skips the configured captures', 
   assert.deepEqual(readdirSync(join(cwd, 'out')), ['report.json'])
 })
 
+test('reports browser errors from closed pages when a workflow fails', async (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), 'verify-ui-workflow-errors-'))
+  const server = createServer((_, response) => response.end('Ready'))
+  t.after(() => { server.close(); rmSync(cwd, { recursive: true, force: true }) })
+  const webUrl = `http://127.0.0.1:${await listen(server)}`
+  const scriptPath = join(cwd, 'workflow.mjs')
+  writeFileSync(scriptPath, `
+    export default async ({ browser, newContext }) => {
+      const context = await newContext()
+      const first = await context.newPage()
+      await first.setContent('<script>throw new Error("Form mount failed")</script>')
+      await context.close()
+      const second = await browser.newPage()
+      await second.setContent('<script>console.error("Form render failed")</script>')
+      await second.close()
+      throw new Error('Workflow failed')
+    }
+  `)
+  const { stdout } = await exec(process.execPath, [
+    fileURLToPath(new URL('./verify-ui.mjs', import.meta.url)), '--web-url', webUrl,
+    '--skip-captures', '--script', scriptPath, '--out', join(cwd, 'out'),
+  ], { timeout: 20_000 }).catch((error) => { assert.equal(error.code, 1); if (!error.stdout) throw error; return error })
+  const summary = JSON.parse(stdout)
+  if (summary.errors.some((error) => error.includes("Executable doesn't exist at"))) {
+    t.skip('Playwright Chromium is not installed.')
+    return
+  }
+  assert.equal(summary.ok, false)
+  assert.equal(summary.workflow, false)
+  assert.deepEqual(summary.errors, ['Workflow failed'])
+  assert.deepEqual(summary.browserErrors, ['pageerror: Form mount failed', 'console.error: Form render failed'])
+})
+
 test('reuses the healthy API and releases the owned web port after an unhandled rejection', async (t) => {
   const cwd = mkdtempSync(join(tmpdir(), 'verify-ui-'))
   const put = (name, contents) => {

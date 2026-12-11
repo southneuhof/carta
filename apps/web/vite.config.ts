@@ -154,6 +154,7 @@ export default defineConfig(async ({ command, mode }) => {
         },
     test: {
       css: false,
+      experimental: { fsModuleCache: true },
       env: { VITE_API_URL: 'https://api.test' },
       isolate: false,
       maxWorkers: 2,

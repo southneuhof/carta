@@ -138,22 +138,25 @@ async function main() {
     ? ['api-build', ['exec', 'turbo', 'run', 'build', '--filter=@southneuhof/api']]
     : ['sprindle-build', ['--filter', '@southneuhof/sprindle', 'build']]
   const building = check(preparation)
-  const earlySurface = verifyApi && verifyWeb && concurrency > 1 && !values['fail-fast'] ? check(surface) : null
-  const build = await building
   const apiTest = values['api-test'] ? ['test:focused', '--', values['api-test']] : ['test']
   const webUnit = values['web-test'] ? ['test:focused', '--', values['web-test']] : ['test:unit']
   const skipWebUnit = values['skip-web-unit'] || (values.fast && values['web-test'] === undefined)
-  const checks = [
-    ['api-test', verifyApi && build.code === 0 && !values['skip-api-test'] && [...api, ...apiTest]],
-    ['api-lint', verifyApi && [...api, 'lint']],
-    ['web-type-check', verifyWeb && [...web, 'type-check']],
-    ['web-unit', verifyWeb && !skipWebUnit && [...web, ...webUnit]],
-    ...(earlySurface ? [] : [surface]),
-    ['web-lint', verifyWeb && [...web, 'lint']],
-  ]
-  const results = [build]
-  if (earlySurface) results.push(await earlySurface)
-  results.push(...await runPool(checks, concurrency, check))
+  const apiSuite = ['api-test', verifyApi && !values['skip-api-test'] && [...api, ...apiTest]]
+  const apiLint = ['api-lint', verifyApi && [...api, 'lint']]
+  const webTypes = ['web-type-check', verifyWeb && [...web, 'type-check']]
+  const webSuite = ['web-unit', verifyWeb && !skipWebUnit && [...web, ...webUnit]]
+  const webLint = ['web-lint', verifyWeb && [...web, 'lint']]
+  const earlyChecks = verifyApi && concurrency > 1 && !values['fail-fast']
+  if (!earlyChecks) await building
+  const checks = earlyChecks
+    ? [preparation, surface, webLint, apiLint, apiSuite, webTypes, webSuite]
+    : [preparation, apiSuite, apiLint, webTypes, webSuite, surface, webLint]
+  const results = await runPool(checks, concurrency, async (step) => {
+    if (step === preparation) return building
+    if (step === apiSuite && (await building).code !== 0) return check(['api-test', false])
+    if (step === webTypes || step === webSuite) await building
+    return check(step)
+  })
   console.log(`\nLogs: ${outDir}\n`)
   const resultWidth = Math.max(...results.map(({ status }) => status.length), 'Result'.length) + 2
   console.log(`${'Step'.padEnd(22)}${'Result'.padEnd(resultWidth)}Log`)
