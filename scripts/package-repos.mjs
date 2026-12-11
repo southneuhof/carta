@@ -32,12 +32,6 @@ const packages = [
     remote: 'https://github.com/southneuhof/utilities.git',
     remoteName: 'pkg-utilities',
   },
-  {
-    name: '@southneuhof/sdk',
-    dir: 'packages/sdk',
-    remote: 'https://github.com/southneuhof/sdk.git',
-    remoteName: 'pkg-sdk',
-  },
 ]
 
 const command = process.argv[2]

@@ -1,8 +1,7 @@
 import type { FileManagerPluginOptions, ManagedAsset } from '@southneuhof/loom/file-manager'
-import { storedAssetSchema, type StoredAsset } from '@southneuhof/api/src/schema.ts'
-import { deleteFile, listFiles, uploadFile, type StoredFolder } from './storage'
+import { deleteFile, listFiles, storedAssetSchema, uploadFile } from './storage'
 
-function toManagedAsset(asset: StoredAsset | StoredFolder, parentId: string | null = null): ManagedAsset {
+function toManagedAsset(asset: Awaited<ReturnType<typeof listFiles>>[number], parentId: string | null = null): ManagedAsset {
   return asset.kind === 'folder' ? asset : { ...asset, parentId, previewUrl: asset.url }
 }
 

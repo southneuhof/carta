@@ -1,13 +1,12 @@
 import { fileURLToPath, URL } from 'node:url'
 
-import { loadEnv, type Plugin } from 'vite'
+import { loadEnv, runnerImport, type Plugin } from 'vite'
 import { configDefaults, defineConfig } from 'vitest/config'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 import VueRouter from 'vue-router/vite'
-import { schemaBoundaryPlugin } from './scripts/schema-boundary.mjs'
+import { viteApiSync } from './scripts/vite-api-sync.mjs'
 import { fileRouteOptions } from './src/router/file-routing/options'
-import { navigation } from './src/manifest/navigation'
 
 const legacyLoomColors: Plugin = {
   name: 'carta:legacy-loom-colors',
@@ -40,14 +39,12 @@ const domSpecs = [
   'components/**/*.spec.ts',
   'framework/acceptance/*.spec.ts',
   'framework/adapters/{bundle,data/normalize}.spec.ts',
-  'framework/hono/*.spec.ts',
   'framework/identity.spec.ts',
   'router/__tests__/{guards,navigation,nested-navigation}.spec.ts',
   'routes/**/*.spec.ts',
-  'utils/__tests__/services.spec.ts',
 ]
 
-export default defineConfig(({ command, mode }) => {
+export default defineConfig(async ({ command, mode }) => {
   const isTest = Boolean(process.env.VITEST)
   const env = loadEnv(mode, process.cwd(), '')
   const rawPort = env.WEB_PORT
@@ -58,7 +55,15 @@ export default defineConfig(({ command, mode }) => {
     }
   }
   const validPort = Number.isInteger(port) && port >= 1 && port <= 65535 ? port : undefined
-  const schemaBoundary = schemaBoundaryPlugin()
+  const apiSync = viteApiSync()
+  if (!isTest) await apiSync.start()
+  const routePlugin =
+    !isTest &&
+    VueRouter(
+      fileRouteOptions(
+        (await runnerImport<typeof import('./src/manifest/navigation')>('./src/manifest/navigation.ts', { root: fileURLToPath(new URL('.', import.meta.url)), configFile: false })).module.navigation
+      )
+    )
   return {
     envPrefix: ['VITE_', 'GOOGLE_MAP_API_KEY'],
     server: {
@@ -73,11 +78,11 @@ export default defineConfig(({ command, mode }) => {
       strictPort: true,
     },
     plugins: [
-      schemaBoundary,
+      !isTest && apiSync,
       remixIconWoff2,
       !isTest && tailwindcss(),
       legacyLoomColors,
-      !isTest && VueRouter(fileRouteOptions(navigation)),
+      routePlugin,
       vue({
         script: {
           defineModel: true,
@@ -123,13 +128,7 @@ export default defineConfig(({ command, mode }) => {
       },
     },
     optimizeDeps: {
-      include: ['vue', 'vue-router', 'pinia', 'zod', 'zod/v4', 'date-fns', 'hono/client', 'vue-sonner', 'tailwind-merge', 'dompurify', 'vuedraggable', '@vueuse/core'],
-      rolldownOptions: {
-        plugins: [schemaBoundary],
-      },
-    },
-    worker: {
-      plugins: () => [schemaBoundaryPlugin()],
+      include: ['vue', 'vue-router', 'pinia', 'zod', 'zod/v4', 'date-fns', 'openapi-fetch', 'vue-sonner', 'tailwind-merge', 'dompurify', 'vuedraggable', '@vueuse/core'],
     },
     resolve: {
       dedupe: ['vue', 'vue-router'],
@@ -138,14 +137,6 @@ export default defineConfig(({ command, mode }) => {
         {
           find: '@',
           replacement: fileURLToPath(new URL('./src', import.meta.url)),
-        },
-        {
-          find: /^@southneuhof\/sdk$/,
-          replacement: fileURLToPath(new URL('../../packages/sdk/src/index.ts', import.meta.url)),
-        },
-        {
-          find: /^@southneuhof\/sdk\//,
-          replacement: fileURLToPath(new URL('../../packages/sdk/src/', import.meta.url)),
         },
       ],
     },
@@ -157,6 +148,7 @@ export default defineConfig(({ command, mode }) => {
         },
     test: {
       css: false,
+      env: { VITE_API_URL: 'https://api.test' },
       isolate: false,
       maxWorkers: 2,
       pool: 'threads',

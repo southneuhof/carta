@@ -4,23 +4,25 @@ import { computed } from 'vue'
 import { permissions } from '@/stores/permissions'
 import { resourceCan } from './access'
 
-const meGet = vi.hoisted(() => vi.fn())
-
-vi.mock('@/framework/rpc', () => ({ rpc: { me: { $get: meGet } } }))
-
 import { clearIdentity, identity, identityStatus, loadIdentity, refreshIdentity } from './identity'
 
+const meGet = vi.fn<typeof fetch>()
+
 function profile(userId: string, grants: string[]) {
-  return Response.json({ data: { userId, user: { id: userId }, roleCodes: [], permissions: grants } })
+  return Response.json({ data: { userId, user: { id: userId, name: 'User', email: 'user@example.com', statusCode: 'active' }, roleCodes: [], permissions: grants } })
 }
 
 describe('browser identity', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     meGet.mockReset()
+    vi.stubGlobal('fetch', meGet)
   })
 
-  afterEach(() => clearIdentity())
+  afterEach(() => {
+    clearIdentity()
+    vi.unstubAllGlobals()
+  })
 
   it('shares one in-flight /me request and builds memory permissions', async () => {
     let resolve: (response: Response) => void = () => undefined

@@ -8,10 +8,7 @@ function allowsExtraordinaryRoute(meta: { permission?: string }, access: AccessA
   return !meta.permission || access.allows({ operation: 'detail', permission: meta.permission })
 }
 
-export function createResourceAccessGuard(
-  { adapters: { access } }: ResourceRuntime,
-  resources: readonly { readonly routeAccess: readonly ResourceRouteRequirement[] }[],
-): NavigationGuard {
+export function createResourceAccessGuard({ adapters: { access } }: ResourceRuntime, resources: readonly { readonly routeAccess: readonly ResourceRouteRequirement[] }[]): NavigationGuard {
   const evaluateRoute = createResourceRouteAccess(resources)
   return (to) => {
     const routeAccess = typeof to.name === 'string' ? evaluateRoute(to.name, access) : undefined

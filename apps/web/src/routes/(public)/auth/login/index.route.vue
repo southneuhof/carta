@@ -7,7 +7,7 @@ import { resolvePostLoginRoute } from '@/router/navigation'
 import { consumePostLoginRedirect } from '@/utils/post-login-redirect'
 import { Button, Card } from '@southneuhof/loom-m3-vue'
 import { Toast, Loader, TextInput, PasswordInput } from '@southneuhof/loom'
-import { rpc } from '@/framework/rpc'
+import { api, ApiError } from '@/framework/api'
 
 const loginMessage = ref<{ message: string; type: 'error' | 'warning' | 'info' | 'success' | undefined }>({ message: '', type: undefined })
 const router = useRouter()
@@ -19,15 +19,11 @@ const CONNECTION_ERROR_MESSAGE = 'Tidak dapat terhubung ke server. Silakan coba 
 const PERMISSION_ERROR_MESSAGE = 'Gagal memuat akses aplikasi. Silakan coba lagi'
 const NO_DESTINATION_MESSAGE = 'Tidak ada halaman yang dapat diakses oleh akun ini'
 
-function clearStagedAccess() {
-  clearIdentity()
-}
-
 async function rejectLogin(message: string, sessionEstablished: boolean, clearAccess = false) {
-  if (clearAccess) clearStagedAccess()
+  if (clearAccess) clearIdentity()
   if (sessionEstablished) {
     try {
-      await rpc.api.auth['sign-out'].$post({ json: {} })
+      await api.call('POST', '/api/auth/sign-out')
     } catch (_) {}
   }
   loginMessage.value = { message, type: 'error' }
@@ -39,13 +35,7 @@ async function login() {
   let sessionEstablished = false
   let failureStage: 'sign-in' | 'identity' = 'sign-in'
   try {
-    const loginResponse = await rpc.api.auth['sign-in'].email.$post({ json: formData.value })
-    if (!loginResponse.ok) {
-      await rejectLogin(INVALID_CREDENTIALS_MESSAGE, false)
-      return
-    }
-
-    const loginData = await loginResponse.json()
+    const loginData = await api.call('POST', '/api/auth/sign-in/email', { body: formData.value })
     if (!loginData?.user) {
       await rejectLogin(INVALID_CREDENTIALS_MESSAGE, false)
       return
@@ -66,7 +56,11 @@ async function login() {
     }
 
     await router.push(destination)
-  } catch (_) {
+  } catch (error) {
+    if (failureStage === 'sign-in' && error instanceof ApiError && error.status && error.status >= 400 && error.status < 500 && !error.postWrite) {
+      await rejectLogin(INVALID_CREDENTIALS_MESSAGE, false)
+      return
+    }
     await rejectLogin(failureStage === 'identity' ? PERMISSION_ERROR_MESSAGE : CONNECTION_ERROR_MESSAGE, sessionEstablished, failureStage === 'identity')
   } finally {
     loading.value = false

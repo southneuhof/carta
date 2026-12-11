@@ -4,32 +4,23 @@
     "env.d.ts",
     "src/**/*",
     "src/**/*.vue",
-    "../../packages/sdk/src/**/*",
     "../../packages/loom/src/**/*",
     "../../packages/utilities/src/**/*"
   ],
   "exclude": [
     "src/**/__tests__/*",
-    "../../packages/sdk/src/__tests__/*",
     "../../packages/loom/src/**/__tests__/*",
     "../../packages/utilities/src/**/__tests__/*",
     "../../packages/loom/src/**/__type-tests__/**/*"
   ],
   "compilerOptions": {
     "strictNullChecks": true,
-    "rootDirs": [".", "../../apps/api", "../../apps/api/.sprindle/types"],
     "paths": {
       "@/*": [
         "./src/*"
       ],
       "vue3-google-map": [
         "./node_modules/vue3-google-map/dist/types/index.d.ts"
-      ],
-      "@southneuhof/sdk": [
-        "./../../packages/sdk/src/index.ts"
-      ],
-      "@southneuhof/sdk/*": [
-        "./../../packages/sdk/src/*"
       ],
       "@southneuhof/utilities": [
         "./../../packages/utilities/src/index.ts"

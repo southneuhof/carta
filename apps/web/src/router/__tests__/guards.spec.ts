@@ -70,7 +70,6 @@ import { createAuthGuard, createResourceAccessGuard } from '../guards'
 
 const next = (() => {}) as any
 
-
 describe('createAuthGuard', () => {
   beforeEach(() => {
     authState.identity = null
@@ -174,13 +173,17 @@ describe('permission guard', () => {
   it('checks a registered project create action through the access adapter', () => {
     const resource = createFixtureResource('project-create-route', 'create-quality-inspection', 'settings-users-create')
 
-    expect(createResourceAccessGuard(createResourceRuntime({ adapters: { access: denyAll } }), [resource])({ name: 'settings-users-create', meta: {} } as any, {} as any, next)).toEqual({ name: 'dashboard' })
+    expect(createResourceAccessGuard(createResourceRuntime({ adapters: { access: denyAll } }), [resource])({ name: 'settings-users-create', meta: {} } as any, {} as any, next)).toEqual({
+      name: 'dashboard',
+    })
   })
 
   it('checks a registered project update action through the access adapter', () => {
     const resource = updateResource('project-update-route', 'update-quality-inspection')
 
-    expect(createResourceAccessGuard(createResourceRuntime({ adapters: { access: denyAll } }), [resource])({ name: 'settings-users-edit', meta: {} } as any, {} as any, next)).toEqual({ name: 'dashboard' })
+    expect(createResourceAccessGuard(createResourceRuntime({ adapters: { access: denyAll } }), [resource])({ name: 'settings-users-edit', meta: {} } as any, {} as any, next)).toEqual({
+      name: 'dashboard',
+    })
   })
 
   it('requires every static command permission with the registered operation', () => {
@@ -234,12 +237,19 @@ describe('permission guard', () => {
       identity: (record: { id: string }) => record.id,
       create: { permission: null, route: { name: 'settings-users-create' }, form: createForm },
     })
-    const result = createResourceAccessGuard(createResourceRuntime({ adapters: { access: {
-      allows: (request) => {
-        requests.push({ operation: request.operation, permission: request.permission ?? null })
-        return request.operation === 'create' && request.permission === null
-      },
-    } } }), [resource])({ name: 'settings-users-create', meta: {} } as any, {} as any, next)
+    const result = createResourceAccessGuard(
+      createResourceRuntime({
+        adapters: {
+          access: {
+            allows: (request) => {
+              requests.push({ operation: request.operation, permission: request.permission ?? null })
+              return request.operation === 'create' && request.permission === null
+            },
+          },
+        },
+      }),
+      [resource]
+    )({ name: 'settings-users-create', meta: {} } as any, {} as any, next)
 
     expect(result).toBe(true)
     expect(requests).toEqual([{ operation: 'create', permission: null }])

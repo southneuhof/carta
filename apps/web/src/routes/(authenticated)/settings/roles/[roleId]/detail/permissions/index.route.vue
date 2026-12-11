@@ -1,20 +1,21 @@
-<route>{ "meta": { "permission": "list-role-permissions" } }</route>
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { ListView, useResourceRuntime } from '@southneuhof/loom'
 import { Switch } from '@southneuhof/loom-m3-vue'
+import { api } from '@/framework/api'
 import { errorMessage } from '@/utils/error-message'
-import type { RolePermission } from './role-permissions.schema'
-import { rolePermissions as resource } from './role-permissions.resource'
+import { rolePermissions as resource, type RolePermission } from './role-permissions.resource'
+
+definePage({ meta: { permission: api.permission('GET', '/roles/{roleId}/permissions') } })
 
 const rolePermissions = resource.bind(useResourceRuntime())
 
 const route = useRoute('settings-roles-detail-permissions')
 const roleId = computed(() => String(route.params.roleId))
 const pending = ref(new Map<string, boolean>())
-const list = computed(() => rolePermissions.list({ searchParameters: { role_id: roleId.value } }))
+const list = computed(() => rolePermissions.list({ searchParameters: { roleId: roleId.value } }))
 
 function rowKey(id: string) {
   return `${roleId.value}:${id}`

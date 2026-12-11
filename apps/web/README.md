@@ -17,7 +17,7 @@ changing a module or scaffold.
 ## Tech Stack
 
 - Vue 3 (`script setup`, async components)
-- Vite 4
+- Vite
 - TypeScript
 - Vue Router (HTML5 history)
 - Pinia
@@ -63,27 +63,31 @@ Or run the web app directly from `apps/web` with the package scripts defined in 
 ## Available Scripts
 
 - `dev` - start Vite dev server
-- `build` - refresh the API route source, run the type check, and build for production
-- `build-only` - build the Vite bundle without type checking or API route source refresh
+- `build` - sync the API contract, run the type check, and build for production
+- `build-only` - sync the API contract and build the Vite bundle
 - `preview` - preview production build with the port from `apps/web/.env`
-- `test` - run unit tests with Vitest (`jsdom`)
+- `test` - sync the API contract and run unit tests with Vitest
 - `test:unit` - same as `test`
+- `api:sync` - generate client types and runtime schemas from OpenAPI
 - `test:browser` - run the registered surface parity tests in a browser
-- `type-check` - refresh API route source, generate file-route types, and run `vue-tsc`
+- `type-check` - sync the API contract, generate file-route types, and run `vue-tsc`
 - `lint` - run Oxlint, the ESLint fallback, and Oxfmt
 - `format` - format supported files with Oxfmt
 - `format:check` - check formatting with Oxfmt
 
-Build the workspace Sprindle package before you run web checks directly.
-Web type-check runs `pnpm --filter @southneuhof/api routes:build` to update
-`apps/api/.sprindle/routes.ts`. The SDK imports the route contract as a type.
-The web TypeScript configuration uses `rootDirs` to resolve API routes'
-`./$types` imports in `apps/api/.sprindle/types`.
+## API contract
+
+Set `source` in `carta.api.json` to an OpenAPI 3.1 JSON document. Use a path
+relative to `apps/web` or an HTTP(S) URL. Set `CARTA_OPENAPI_SOURCE` to override
+it for a command. The default source is `../api/.carta/openapi.json`. The sync
+command builds the default contract if the API package is present and the file
+is missing. Vite reads the contract at startup and watches local sources in
+development. Remote sources refresh when a command starts.
 
 ## Environment Variables
 
 - `GOOGLE_MAP_API_KEY`: used by map components
-- `VITE_API_URL`: API base URL for app services
+- `VITE_API_URL`: API base URL for browser requests
 - `VITE_APP_BYPASS_ALL_PERMISSIONS`: set to `true` to bypass permission checks
 
 Vite is configured with:

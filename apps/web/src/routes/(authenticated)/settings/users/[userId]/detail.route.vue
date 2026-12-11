@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { api } from '@/framework/api'
 import { useRoute } from 'vue-router'
 import { DetailView, ViewTabs, type RoutedTabItem, useResourceRuntime } from '@southneuhof/loom'
 import AppRouterView from '@/components/routing/AppRouterView.vue'
@@ -10,7 +11,7 @@ const route = useRoute('settings-users-detail')
 const userId = route.params.userId
 
 const tabs = [
-  { permission: 'view-role-assignments', to: { name: 'settings-users-detail-role-assignments', params: { userId: String(userId) } }, label: 'Role Assignments' },
+  { permission: api.permission('GET', '/users/{userId}/role-assignments'), to: { name: 'settings-users-detail-role-assignments', params: { userId: String(userId) } }, label: 'Role Assignments' },
 ] satisfies readonly RoutedTabItem[]
 </script>
 

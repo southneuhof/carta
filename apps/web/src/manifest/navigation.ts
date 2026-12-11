@@ -1,3 +1,4 @@
+import * as api from '../framework/api/permissions'
 import { defineNavigation, type NavigationDirect, type NavigationEntry, type NavigationIcon, type NavigationModule } from './contract'
 
 export const navigation = defineNavigation([
@@ -9,9 +10,9 @@ export const navigation = defineNavigation([
     icon: 'settings',
     description: 'Settings',
     routes: [
-      { to: { name: 'settings-users' }, permission: 'view-users', title: 'Users', icon: 'folder' },
-      { to: { name: 'settings-roles' }, permission: 'view-roles', title: 'Roles', icon: 'folder' },
-      { to: { name: 'settings-permissions' }, permission: 'view-permissions', title: 'Permissions', icon: 'folder' },
+      { to: { name: 'settings-users' }, permission: api.permission('GET', '/users/list'), title: 'Users', icon: 'folder' },
+      { to: { name: 'settings-roles' }, permission: api.permission('GET', '/roles/list'), title: 'Roles', icon: 'folder' },
+      { to: { name: 'settings-permissions' }, permission: api.permission('GET', '/permissions/list'), title: 'Permissions', icon: 'folder' },
     ],
   },
 ] as const satisfies readonly NavigationModule[])

@@ -7,21 +7,17 @@ import { appDisplayRenderers } from '@/framework/display/renderers'
 import { users } from '../users.resource'
 import EditRoute from './edit.route.vue'
 
-const fetch = vi.hoisted(() => vi.fn<typeof globalThis.fetch>())
-
-vi.mock('@/framework/rpc', async () => {
-  const { createRpcClient } = await import('@southneuhof/sdk')
-  return { rpc: createRpcClient('https://api.test', { fetch }) }
-})
+const fetch = vi.fn<typeof globalThis.fetch>()
 
 enableAutoUnmount(afterEach)
 afterEach(() => vi.unstubAllGlobals())
 
 async function openEditor(allowDisable: boolean) {
   const requests: string[] = []
-  const user = { id: 'u1', name: 'Original user', email: 'user@example.com', statusCode: 'active' }
+  const user = { id: 'u1', name: 'Original user', email: 'user@example.com', statusCode: 'active', emailVerified: true, image: null, createdAt: '2026-01-01', updatedAt: '2026-01-01' }
   const confirm = vi.fn(() => allowDisable)
   vi.stubGlobal('confirm', confirm)
+  vi.stubGlobal('fetch', fetch)
   fetch.mockImplementation(async (input, init) => {
     const request = new Request(input, init)
     const { pathname } = new URL(request.url)

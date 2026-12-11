@@ -29,7 +29,7 @@ describe('navigation entrypoints', () => {
         .flatMap((entry) => ('separator' in entry ? [] : [entry.name]))
 
     expect(routeNames(() => false)).toEqual(['dashboard'])
-    expect(routeNames((permission) => permission === 'view-users')).toEqual(['dashboard', 'settings-users'])
+    expect(routeNames((permission) => permission === 'list-users')).toEqual(['dashboard', 'settings-users'])
   })
 
   it('uses active catalog codes for every guarded entrypoint', () => {

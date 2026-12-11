@@ -1,20 +1,28 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import services from '@/utils/services'
+import { useRouter } from 'vue-router'
+import { toast } from 'vue-sonner'
+import { api } from '@/framework/api'
+import { errorMessage } from '@/utils/error-message'
 import { useColorPreference } from '@/stores/colorpreference'
-import { identity } from '@/framework/identity'
+import { clearIdentity, identity } from '@/framework/identity'
 import { Icon } from '@southneuhof/loom'
 import { Button, Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@southneuhof/loom-m3-vue'
 
 const profileData = computed(() => identity.value?.user)
 const signingOut = ref(false)
+const router = useRouter()
 const colorPreference = useColorPreference()
 
 async function signOut() {
   if (signingOut.value) return
   signingOut.value = true
   try {
-    await services.signOut()
+    await api.call('POST', '/api/auth/sign-out')
+    clearIdentity()
+    await router.replace({ name: 'auth-login' })
+  } catch (error) {
+    toast.error(errorMessage(error, 'Sign-out failed.'))
   } finally {
     signingOut.value = false
   }

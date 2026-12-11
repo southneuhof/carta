@@ -7,7 +7,6 @@ on:
       - 'apps/api/**'
       - 'packages/loom/**'
       - 'packages/utilities/**'
-      - 'packages/sdk/**'
       - 'packages/sprindle/**'
       - '**/package.json'
       - 'pnpm-workspace.yaml'
@@ -32,7 +31,6 @@ on:
       - 'apps/api/**'
       - 'packages/loom/**'
       - 'packages/utilities/**'
-      - 'packages/sdk/**'
       - 'packages/sprindle/**'
       - '**/package.json'
       - 'pnpm-workspace.yaml'
@@ -90,8 +88,8 @@ jobs:
       - name: Build Sprindle
         run: pnpm --filter @southneuhof/sprindle build
 
-      - name: Test API route contract generation
-        run: node --test apps/web/scripts/ensure-routes-contract.test.mjs
+      - name: Build API contract
+        run: pnpm --filter @southneuhof/api contract:build
 
       - name: Check surface architecture
         run: pnpm test:surface-architecture

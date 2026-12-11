@@ -5,7 +5,6 @@ on:
     paths:
       - 'packages/sprindle/**'
       - 'apps/api/**'
-      - 'packages/sdk/**'
       - 'pnpm-workspace.yaml'
       - 'pnpm-lock.yaml'
       - 'tsconfig.base.json'
@@ -15,7 +14,6 @@ on:
     paths:
       - 'packages/sprindle/**'
       - 'apps/api/**'
-      - 'packages/sdk/**'
       - 'pnpm-workspace.yaml'
       - 'pnpm-lock.yaml'
       - 'tsconfig.base.json'
@@ -77,17 +75,16 @@ jobs:
       - name: Install workspace dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build Sprindle, API, and SDK
-        run: pnpm exec turbo run build --filter=@southneuhof/sdk
+      - name: Build Sprindle and API
+        run: pnpm exec turbo run build --filter=@southneuhof/api
 
-      - name: Lint Sprindle, API, and SDK
+      - name: Lint Sprindle and API
         run: |
           pnpm --filter @southneuhof/sprindle lint
           pnpm --filter @southneuhof/api lint
-          node packages/sprindle/node_modules/oxlint/bin/oxlint packages/sdk/src packages/sdk/scripts
 
-      - name: Type-check Sprindle, API, and SDK
-        run: pnpm exec turbo run type-check --filter=@southneuhof/sdk --concurrency=1
+      - name: Type-check Sprindle and API
+        run: pnpm exec turbo run type-check --filter=@southneuhof/api --concurrency=1
 
       - name: Configure the isolated API test database
         run: |
@@ -102,7 +99,5 @@ jobs:
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/carta_api_test
         run: pnpm --filter @southneuhof/sprindle test
 
-      - name: Test API and SDK
-        run: |
-          pnpm --filter @southneuhof/api test
-          pnpm --filter @southneuhof/sdk test
+      - name: Test API
+        run: pnpm --filter @southneuhof/api test

@@ -1,8 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { locationOperations } from './location'
 
-vi.mock('@/utils/services', () => ({ default: { get: vi.fn() } }))
-
 describe('locationOperations', () => {
   it('returns an empty apiKey and empty autocomplete results for openstreetmap when VITE_GEOAPIFY_API_KEY is unset', async () => {
     vi.stubEnv('VITE_GEOAPIFY_API_KEY', '')

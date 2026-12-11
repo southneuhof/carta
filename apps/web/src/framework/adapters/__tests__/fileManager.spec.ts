@@ -5,7 +5,7 @@ const { listFiles, uploadFile } = vi.hoisted(() => ({
   listFiles: vi.fn(),
   uploadFile: vi.fn(),
 }))
-vi.mock('../storage', () => ({ listFiles, uploadFile }))
+vi.mock('../storage', async (importOriginal) => ({ ...(await importOriginal<typeof import('../storage')>()), listFiles, uploadFile }))
 
 const asset = {
   kind: 'file' as const,

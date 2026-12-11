@@ -2,8 +2,15 @@ import { defineDetail, defineForm, defineResource, defineTable } from '@southneu
 import { appDisplayPresets } from '@/configs/display-presets'
 import { appInputPresets } from '@/configs/input-presets'
 import { appLabels } from '@/configs/labels'
-import { rolesActions } from './roles.actions'
-import { rolesCreateSchema, rolesRecordSchema, rolesUpdateSchema } from './roles.schema'
+import { api, collectionQueryFields } from '@/framework/api'
+import { z } from 'zod/v4'
+
+const rolesRecordSchema = api.recordSchema('/roles/detail/{id}')
+const loadDetail = api.record('/roles/detail/{id}')
+const querySchema = z.object({ ...collectionQueryFields, sort_by: z.enum(['roleCode', 'name']).optional() })
+const loadList = api.collection('/roles/list', { querySchema })
+const rolesCreateSchema = api.bodySchema('POST', '/roles/create').strip()
+const rolesUpdateSchema = api.bodySchema('PATCH', '/roles/update/{id}').strip()
 
 const roleLabels = { ...appLabels, roleCode: 'Role Code', name: 'Role Name', description: 'Description', createdAt: 'Created At' }
 
@@ -38,7 +45,7 @@ const roleForm = defineForm({
     description: appInputPresets.description,
     active: appInputPresets.active,
   },
-  submit: rolesActions.create,
+  submit: (body) => api.call('POST', '/roles/create', { body }),
 })
 
 const roleUpdateForm = defineForm({
@@ -55,32 +62,31 @@ const roleUpdateForm = defineForm({
 export const roles = defineResource({
   key: 'roles',
   identity: (record: { id: string }) => record.id,
-  actions: { list: rolesActions.list },
   list: {
-    permission: 'view-roles',
+    permission: api.permission('GET', '/roles/list'),
     route: { name: 'settings-roles' },
-    table: { ...rolesTable, load: rolesActions.list },
+    table: { ...rolesTable, querySchema, load: loadList },
   },
   create: {
-    permission: 'create-roles',
+    permission: api.permission('POST', '/roles/create'),
     route: { name: 'settings-roles-create' },
     form: roleForm,
   },
   detail: {
-    permission: 'view-roles',
+    permission: api.permission('GET', '/roles/detail/{id}'),
     route: { name: 'settings-roles-detail', params: (id) => ({ roleId: String(id) }) },
     title: 'Detail Role',
-    detail: () => ({ ...roleDetail, load: rolesActions.detail }),
+    detail: () => ({ ...roleDetail, load: loadDetail }),
   },
   update: {
-    permission: 'update-roles',
+    permission: api.permission('PATCH', '/roles/update/{id}'),
     route: { name: 'settings-roles-edit', params: (id) => ({ roleId: String(id) }) },
-    load: rolesActions.detail,
+    load: loadDetail,
     toDraft: (record) => ({ roleCode: record.roleCode, name: record.name, description: record.description, active: record.active }),
     form: ({ id }) => ({
       ...roleUpdateForm,
-      submit: (output: (typeof rolesUpdateSchema)['_output']) => rolesActions.update(id, output),
+      submit: (output: (typeof rolesUpdateSchema)['_output']) => api.call('PATCH', '/roles/update/{id}', { params: { path: { id: String(id) } }, body: output }),
     }),
   },
-  delete: { permission: 'delete-roles', run: (record) => rolesActions.delete(record.id) },
+  delete: { permission: api.permission('DELETE', '/roles/delete/{id}'), run: (record) => api.call('DELETE', '/roles/delete/{id}', { params: { path: { id: record.id } } }) },
 })

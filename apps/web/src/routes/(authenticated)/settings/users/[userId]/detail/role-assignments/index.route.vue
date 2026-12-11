@@ -1,15 +1,16 @@
-<route>{ "meta": { "permission": "view-role-assignments" } }</route>
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { ListView, useResourceRuntime } from '@southneuhof/loom'
 import { Switch } from '@southneuhof/loom-m3-vue'
+import { api } from '@/framework/api'
 import { errorMessage } from '@/utils/error-message'
-import { roleAssignments as resource } from './role-assignments.resource'
+import { roleAssignments as resource, type RoleAssignment } from './role-assignments.resource'
+
+definePage({ meta: { permission: api.permission('GET', '/users/{userId}/role-assignments') } })
 
 const roleAssignments = resource.bind(useResourceRuntime())
-import type { RoleAssignment } from './role-assignments.schema'
 
 const route = useRoute('settings-users-detail-role-assignments')
 const userId = computed(() => String(route.params.userId))

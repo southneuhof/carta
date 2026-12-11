@@ -7,33 +7,19 @@ describe('web data adapter', () => {
     expect(() => normalizeCollection(payload)).toThrow('invalid collection envelope')
   })
 
-  it.each([{ total: -1 }, { page: 0 }, { limit: 0 }, { pageSize: 1.5 }, { totalPage: Infinity }, { total: Number.MAX_SAFE_INTEGER + 1 }, { page: '1' }])(
-    'rejects invalid supplied collection metadata: %j',
-    (meta) => {
-      expect(() => normalizeCollection({ data: [], meta })).toThrow('invalid collection metadata')
-    }
-  )
+  it.each([{ total: -1 }, { page: 0 }, { pageSize: 1.5 }, { total: Number.MAX_SAFE_INTEGER + 1 }, { page: '1' }])('rejects invalid supplied collection metadata: %j', (meta) => {
+    expect(() => normalizeCollection({ data: [], meta: { page: 1, pageSize: 10, total: 12, ...meta } })).toThrow('invalid collection metadata')
+  })
 
   it('rejects a malformed metadata envelope', () => {
     expect(() => normalizeCollection({ data: [], meta: null })).toThrow('invalid collection metadata')
   })
 
   it('retains empty collections and optional metadata without requiring pagination', () => {
-    expect(normalizeCollection([])).toEqual({ data: [] })
-    expect(normalizeCollection({ data: [], total: 0, limit: 10 })).toEqual({
+    expect(normalizeCollection({ data: [] })).toEqual({ data: [] })
+    expect(normalizeCollection({ data: [], meta: { total: 0, page: 1, pageSize: 10 } })).toEqual({
       data: [],
-      meta: { total: 0, page: undefined, pageSize: 10, totalPage: 0 },
-    })
-    expect(normalizeCollection({ data: [] })).toEqual({
-      data: [],
-      meta: { total: undefined, page: undefined, pageSize: undefined, totalPage: undefined },
-    })
-  })
-
-  it('normalizes the project collection envelope once', () => {
-    expect(normalizeCollection({ data: [{ id: '1' }], page: 1, limit: 10, total: 21 })).toEqual({
-      data: [{ id: '1' }],
-      meta: { page: 1, pageSize: 10, total: 21, totalPage: 3 },
+      meta: { total: 0, page: 1, pageSize: 10, totalPage: 1 },
     })
   })
 
@@ -41,17 +27,19 @@ describe('web data adapter', () => {
     expect(
       normalizeCollection({
         data: [{ id: '1' }],
-        meta: { page: 2, pageSize: 10, total: 21, totalPage: 3 },
+        meta: { page: 2, pageSize: 10, total: 21 },
+        context: { team: 'sales' },
       })
     ).toEqual({
       data: [{ id: '1' }],
       meta: { page: 2, pageSize: 10, total: 21, totalPage: 3 },
+      context: { team: 'sales' },
     })
   })
 
   it('unwraps record envelopes using the configured adapter function shape', () => {
     expect(normalizeRecord({ data: { id: '1' } })).toEqual({ id: '1' })
-    expect(normalizeRecord({ id: '1' })).toEqual({ id: '1' })
+    expect(normalizeRecord({ id: '1' })).toBeUndefined()
   })
 
   it('keeps post-write error details when it normalizes the message', () => {

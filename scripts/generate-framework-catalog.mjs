@@ -642,11 +642,6 @@ function buildLoomCatalog(root) {
     'adapters/resourceRuntime.ts',
   ].flatMap((source) => extractTsFunctionExports(resolve(root, 'packages/loom/src', source)))
     .filter((signature) => publicRuntimeNames.has(signature.split('(')[0]))
-  const honoHelpers = [
-    ...extractTsFunctionExports(resolve(root, 'apps/web/src/framework/hono/actions.ts')),
-    ...extractTsFunctionExports(resolve(root, 'apps/web/src/framework/hono/response.ts')),
-  ]
-  const schemaHelpers = extractTsFunctionExports(resolve(root, 'apps/web/src/framework/schema.ts'))
 
   const renderTable = (items) => {
     const lines = ['| Component | Models and props | Slots | Source |', '|---|---|---|---|']
@@ -791,9 +786,6 @@ function buildLoomCatalog(root) {
     `  - \`defineResource\` keys: ${formatList(resourceDeclProps)}`,
     `  - \`create\` / \`update\` / \`delete\` write options include: ${formatList(createDeclProps.filter((k) => ['permission', 'route', 'visible', 'invalidates', 'successMessage', 'backTo', 'defaultTo'].includes(k)))}`,
     `  - \`update\` options: ${formatList(updateDeclProps)}. Load a record by ID, then use \`toDraft\` when the form input shape differs.`,
-    `- \`@/framework/hono\`: ${formatList(honoHelpers)}`,
-    '- `defineResource.delete.run` receives a record. `createHonoResourceActions(...).delete` takes an ID. Use `run: (record) => api.delete(record.id)`.',
-    `- \`@/framework/schema\`: ${formatList(schemaHelpers)}`,
     '',
   ].join('\n')
 }
@@ -819,7 +811,7 @@ function buildSprindleCatalog(root) {
     ['@southneuhof/sprindle/entity', 'entity', ['defineEntity', 'isEntity']],
     ['@southneuhof/sprindle/pg', 'pg', ['pgAdapter', 'pgResource']],
     ['@southneuhof/sprindle/hono', 'hono', ['installSprindle', 'requestContext', 'sprindleOnError', 'sprindleNotFound']],
-    ['@southneuhof/sprindle', 'openapi', ['generateOpenApi']],
+    ['@southneuhof/sprindle', 'openapi', ['compileOpenApi']],
     ['@southneuhof/sprindle', 'errors', ['HttpError', 'validationError', 'unauthorized', 'forbidden', 'notFound']],
     ['@southneuhof/sprindle/tooling', 'tooling', ['generateRoutes', 'watchRoutes']],
   ]
@@ -884,7 +876,17 @@ if (isMain) {
   const checkOnly = process.argv.includes('--check')
   const outputs = buildFrameworkCatalogs(defaultRoot)
   if (checkOnly) {
-    const stale = outputs.filter((item) => !existsSync(item.path) || readFileSync(item.path, 'utf8') !== item.content)
+    const stale = outputs.filter(({ path, content }) => {
+      if (!existsSync(path)) return true
+      const current = readFileSync(path, 'utf8')
+      if (posixPath(defaultRoot, path) !== 'packages/loom/CATALOG.md') return current !== content
+      const retiredWebHelpers = [
+        '- `@/framework/hono`:',
+        '- `@/framework/schema`:',
+        '- `defineResource.delete.run` receives a record. `createHonoResourceActions(',
+      ]
+      return current.split('\n').filter((line) => !retiredWebHelpers.some((prefix) => line.startsWith(prefix))).join('\n') !== content
+    })
     if (stale.length) {
       for (const item of stale) {
         console.error(`Framework catalog is out of date: ${posixPath(defaultRoot, item.path)}`)

@@ -1,10 +1,16 @@
 import { defineDetail, defineForm, defineResource, defineTable } from '@southneuhof/loom'
-import { roles } from '../roles/roles.resource'
 import { appDisplayPresets } from '@/configs/display-presets'
 import { appInputPresets } from '@/configs/input-presets'
 import { appLabels } from '@/configs/labels'
-import { usersActions } from './users.actions'
-import { createUserFormSchema, userRecordSchema, userUpdateFormSchema } from './users.schema'
+import { api, collectionQueryFields } from '@/framework/api'
+import { z } from 'zod/v4'
+import { createUserFormSchema, userUpdateFormSchema } from './users.schema'
+
+const userRecordSchema = api.recordSchema('/users/detail/{id}')
+const loadDetail = api.record('/users/detail/{id}')
+const querySchema = z.object({ ...collectionQueryFields, sort_by: z.enum(['name', 'email']).optional() })
+const loadList = api.collection('/users/list', { querySchema })
+const loadRoleOptions = api.collection('/roles/list', { query: { pageSize: 200 } })
 
 const userLabels = { ...appLabels, roleIds: 'Roles', password: 'Password', createdAt: 'Created At', updatedAt: 'Updated At' }
 
@@ -41,14 +47,13 @@ const userCreateForm = defineForm({
     roleIds: {
       renderer: 'checkbox-group',
       props: {
-        load: roles.actions.list,
+        load: async (context) => (await loadRoleOptions(context)).data.filter((role) => role.active),
         pick: 'id',
         view: 'name',
-        searchParameters: { active: true },
       },
     },
   },
-  submit: usersActions.create,
+  submit: (body) => api.call('POST', '/users/create', { body }),
 })
 
 const userUpdateForm = defineForm({
@@ -61,29 +66,29 @@ export const users = defineResource({
   key: 'users',
   identity: (record: { id: string }) => record.id,
   list: {
-    permission: 'view-users',
+    permission: api.permission('GET', '/users/list'),
     route: { name: 'settings-users' },
-    table: { ...usersTable, load: usersActions.list },
+    table: { ...usersTable, querySchema, load: loadList },
   },
   create: {
-    permission: 'create-users',
+    permission: api.permission('POST', '/users/create'),
     route: { name: 'settings-users-create' },
     form: userCreateForm,
   },
   detail: {
-    permission: 'view-users',
+    permission: api.permission('GET', '/users/detail/{id}'),
     route: { name: 'settings-users-detail', params: (id) => ({ userId: String(id) }) },
     title: 'User Detail',
-    detail: () => ({ ...userDetail, load: usersActions.detail }),
+    detail: () => ({ ...userDetail, load: loadDetail }),
   },
   update: {
-    permission: 'update-users',
+    permission: api.permission('PATCH', '/users/update/{id}'),
     route: { name: 'settings-users-edit', params: (id) => ({ userId: String(id) }) },
-    load: usersActions.detail,
+    load: loadDetail,
     toDraft: (record) => ({ name: record.name, statusCode: record.statusCode }),
     form: ({ id }) => ({
       ...userUpdateForm,
-      submit: (output: (typeof userUpdateFormSchema)['_output']) => usersActions.update(id, output),
+      submit: (output: (typeof userUpdateFormSchema)['_output']) => api.call('PATCH', '/users/update/{id}', { params: { path: { id: String(id) } }, body: output }),
     }),
   },
 })
