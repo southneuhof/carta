@@ -96,26 +96,11 @@ nav {
   font-size: 16px;
 }
 nav a {
-  gap: 5px;
   min-height: 44px;
   transition: opacity 0.2s;
 }
 nav a:hover {
   opacity: 0.8;
-}
-nav svg {
-  width: 16px;
-  height: 16px;
-  stroke-width: 2;
-  transition: transform 0.35s var(--ease);
-}
-nav a:hover svg:not(.github) {
-  transform: translate(2px, -2px);
-}
-nav .github {
-  width: 21px;
-  height: 21px;
-  margin-right: 3px;
 }
 main {
   height: 100%;
@@ -310,17 +295,6 @@ code strong {
   nav {
     font-size: 14px;
   }
-  nav a {
-    gap: 2px;
-  }
-  nav span {
-    display: none;
-  }
-  nav .github {
-    margin: 0;
-    width: 23px;
-    height: 23px;
-  }
 }
 @media (orientation: landscape) and (max-height: 550px) {
   :root {
@@ -348,15 +322,5 @@ code strong {
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
-  }
-}
-@media (max-width: 960px) {
-  nav span {
-    display: none;
-  }
-}
-@media (max-width: 380px) {
-  nav a:first-child svg {
-    display: none;
   }
 }
