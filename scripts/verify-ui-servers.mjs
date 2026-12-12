@@ -1,12 +1,27 @@
 import { execFileSync, spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { closeSync, openSync } from 'node:fs'
+import { closeSync, lstatSync, openSync, readdirSync, statSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 
 const host = (url) => url.hostname.replace(/^\[|\]$/g, '')
 const port = (url) => Number(url.port || (url.protocol === 'https:' ? 443 : 80))
 export const local = (url) => ['127.0.0.1', 'localhost', '::1'].includes(host(url))
+
+export function isApiBuildFresh(root) {
+  const server = statSync(resolve(root, 'apps/api/dist/server.mjs'), { throwIfNoEntry: false })
+  if (!server?.isFile()) return false
+  function isCurrent(path) {
+    const item = lstatSync(path, { throwIfNoEntry: false })
+    if (!item || item.mtimeMs > server.mtimeMs) return false
+    return !item.isDirectory() || readdirSync(path).every((name) =>
+      name === 'node_modules' || isCurrent(resolve(path, name)))
+  }
+  return [
+    'apps/api/src', 'apps/api/package.json', 'apps/api/scripts/build-production.ts',
+    'packages/sprindle/src', 'packages/sprindle/dist', 'packages/sprindle/package.json',
+  ].every((path) => isCurrent(resolve(root, path)))
+}
 
 function launch(log, command, args, cwd, vars) {
   const fd = openSync(log, 'w')
@@ -67,7 +82,7 @@ async function startServers({ apiUrl, webUrl, start, preview, routes }, { root, 
   }
   await Promise.all([
     (start && local(apiUrl) || routes.some((route) => route.credentials)) && service(apiUrl, new URL('/health', apiUrl), async () => {
-      await prepare('api-build', 'exec', 'turbo', 'run', 'build', '--filter=@southneuhof/api')
+      if (!isApiBuildFresh(root)) await prepare('api-build', 'exec', 'turbo', 'run', 'build', '--filter=@southneuhof/api')
       return run('api', process.execPath, ['--env-file-if-exists=.env', 'dist/server.mjs'], api, {
         API_PORT: String(port(apiUrl)), BETTER_AUTH_URL: apiUrl.origin, APP_ORIGIN: webUrl.origin,
       })

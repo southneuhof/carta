@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
 import { once } from 'node:events'
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -9,6 +9,7 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { isExpectedAnonymousMeConsoleError, readConfig } from './verify-ui.mjs'
+import { isApiBuildFresh } from './verify-ui-servers.mjs'
 
 const exec = promisify(execFile)
 
@@ -57,6 +58,109 @@ async function listen(server, port = 0) {
   await once(server, 'listening')
   return server.address().port
 }
+
+async function runUi(t, config, serve) {
+  const cwd = mkdtempSync(join(tmpdir(), 'verify-ui-'))
+  const server = createServer(serve)
+  t.after(() => { server.close(); rmSync(cwd, { recursive: true, force: true }) })
+  const webUrl = `http://127.0.0.1:${await listen(server)}`
+  const configPath = join(cwd, 'config.json')
+  writeFileSync(configPath, JSON.stringify({ webUrl, apiUrl: webUrl, outDir: 'out', ...config }))
+  const run = async (...args) => {
+    const { stdout } = await exec(process.execPath, [
+      fileURLToPath(new URL('./verify-ui.mjs', import.meta.url)), '--config', configPath, ...args,
+    ], { timeout: 15_000 }).catch((error) => { if (error.code !== 1 || !error.stdout) throw error; return error })
+    const summary = JSON.parse(stdout)
+    if (summary.errors.some((error) => error.includes("Executable doesn't exist at"))) {
+      t.skip('Playwright Chromium is not installed.')
+      return
+    }
+    return summary
+  }
+  return { cwd, webUrl, run }
+}
+
+test('reports fatal errors during navigation and locator waits within five seconds', async (t) => {
+  const { webUrl, run } = await runUi(t, { timeout: 10_000, routes: [
+    { name: 'load', path: '/load', waitFor: 'Ready' },
+    { name: 'mount', path: '/mount', waitFor: 'Ready' },
+  ] }, (request, response) => {
+    response.setHeader('Content-Type', 'text/html')
+    if (request.url === '/load') response.end('<script src="/broken.js"></script>')
+    else if (request.url === '/broken.js') response.writeHead(500).end()
+    else if (request.url === '/mount') response.end('<script>setTimeout(() => { throw new Error("Mount failed") }, 700)</script>')
+    else response.end('Ready')
+  })
+  const start = performance.now()
+  const summary = await run()
+  if (!summary) return
+  assert.ok(performance.now() - start < 5_000)
+  assert.equal(summary.failures, 2)
+  assert.ok(summary.failedCaptures[0].error.includes(`HTTP 500: ${webUrl}/broken.js`))
+  assert.equal(summary.failedCaptures[1].error, 'pageerror: Mount failed')
+})
+
+test('reports HTTP 4xx diagnostics for failed captures and workflows', async (t) => {
+  const { cwd, webUrl, run } = await runUi(t, { script: 'workflow.mjs', routes: [
+    { name: 'ready', path: '/ready', waitFor: 'Ready' },
+    { name: 'other', path: '/ready', waitFor: 'Ready' },
+    { name: 'forbidden', path: '/forbidden', waitFor: 'Never' },
+  ] }, (request, response) => {
+    if (request.url === '/capture-error') response.writeHead(403).end()
+    else if (request.url === '/api/auth/sign-in') response.writeHead(404).end()
+    else if (request.url === '/me') response.writeHead(401).end()
+    else if (request.url === '/forbidden') response.writeHead(200, { 'Content-Type': 'text/html' }).end('<p>Loading</p><script>fetch("/capture-error")</script>')
+    else if (request.url === '/ready') response.writeHead(200, { 'Content-Type': 'text/html' }).end('<p>Ready</p>')
+    else response.end('Ready')
+  })
+  writeFileSync(join(cwd, 'workflow.mjs'), `
+    export default async ({ browser, webUrl }) => {
+      const page = await browser.newPage()
+      await page.goto(webUrl)
+      await page.evaluate(() => Promise.all([fetch('/me'), fetch('/api/auth/sign-in')]).then(() => {}))
+    }
+  `)
+  const passing = await run('--routes', 'ready=/ready')
+  if (!passing) return
+  assert.equal(passing.ok, true)
+  assert.equal(passing.workflow, true)
+  assert.equal(passing.browserErrors, undefined)
+  writeFileSync(join(cwd, 'fail.mjs'), `
+    import workflow from './workflow.mjs'
+    export default async (options) => {
+      await workflow(options)
+      throw new Error('Workflow failed')
+    }
+  `)
+  const failing = await run('--script', join(cwd, 'fail.mjs'))
+  assert.deepEqual(failing.errors, ['Workflow failed'])
+  assert.equal(failing.workflow, false)
+  assert.ok(failing.browserErrors.includes(`HTTP 404: ${webUrl}/api/auth/sign-in`))
+  assert.equal(failing.contactSheet, join(cwd, 'out/contact-sheet.png'))
+  assert.equal(failing.failures, 1)
+  assert.equal(failing.failedCaptures[0].route, 'forbidden')
+  assert.ok(failing.failedCaptures[0].error.includes(`HTTP 403: ${webUrl}/capture-error`))
+})
+
+test('rebuilds the API when a build input is newer than the server', (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), 'verify-ui-build-'))
+  t.after(() => rmSync(cwd, { recursive: true, force: true }))
+  for (const file of [
+    'apps/api/src/routes/route.ts', 'apps/api/package.json', 'apps/api/scripts/build-production.ts',
+    'packages/sprindle/src/index.ts', 'packages/sprindle/dist/index.mjs', 'packages/sprindle/package.json',
+    'apps/api/dist/server.mjs',
+  ]) {
+    const path = join(cwd, file)
+    mkdirSync(dirname(path), { recursive: true })
+    writeFileSync(path, '')
+  }
+  const newer = new Date(Date.now() + 10_000)
+  utimesSync(join(cwd, 'apps/api/dist/server.mjs'), newer, newer)
+  assert.equal(isApiBuildFresh(cwd), true)
+  const newest = new Date(Date.now() + 20_000)
+  utimesSync(join(cwd, 'apps/api/src/routes/route.ts'), newest, newest)
+  assert.equal(isApiBuildFresh(cwd), false)
+})
 
 test('captures the settled click result and makes a contact sheet from clean pages', async (t) => {
   const cwd = mkdtempSync(join(tmpdir(), 'verify-ui-capture-'))

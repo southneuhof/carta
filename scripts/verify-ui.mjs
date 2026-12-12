@@ -57,6 +57,7 @@ export function readConfig(args, cwd = process.cwd()) {
     if (!viewports.length || viewports.some((name) => !Object.hasOwn(sizes, name))) throw new Error('Use desktop or mobile viewports.')
     if (!Array.isArray(colorModes) || !colorModes.length || colorModes.some((theme) => !themes.includes(theme))) throw new Error('Use light or dark themes.')
     if (!Array.isArray(click) || click.some((selector) => typeof selector !== 'string' || !selector.trim())) throw new Error(`Route ${route.name} needs nonempty click selectors.`)
+    if (route.waitTimeout !== undefined && (!Number.isSafeInteger(route.waitTimeout) || route.waitTimeout <= 0 || route.waitTimeout > 2_147_483_647)) throw new Error(`Use an integer from 1 to 2147483647 for waitTimeout on route ${route.name}.`)
     return { ...route, url: url.href, credentials, viewports, themes: [...new Set(colorModes)], click }
   })
   if (new Set(routes.map(({ name }) => name.toLowerCase())).size !== routes.length) throw new Error('Route names must be unique.')
@@ -76,24 +77,40 @@ export function isExpectedAnonymousMeConsoleError(text, url, anonymousMe401) {
 
 function browserHelpers(browser, { apiUrl, webUrl, timeout, login }) {
   const pages = new WeakMap()
-  const pageErrors = []
+  const workflowBrowserErrors = []
+  const workflowClientErrors = []
+  const contactSheetContexts = new WeakSet()
   const sessions = new Map()
   const authenticated = new WeakSet()
   const me = new URL('/me', apiUrl).href
   browser.on('context', (context) => context.on('page', (page) => {
+    if (contactSheetContexts.has(context)) return
     const errors = []
-    pages.set(page, errors)
+    const clientErrors = []
+    const state = { errors, clientErrors, onFatal: undefined }
+    pages.set(page, state)
     const record = (error) => {
       errors.push(error)
-      pageErrors.push(error)
+      workflowBrowserErrors.push(error)
+      state.onFatal?.(new Error(errors.join('\n')))
     }
     page.on('pageerror', (error) => record(`pageerror: ${error.message}`))
     page.on('console', (entry) => {
+      if (entry.type() !== 'error') return
+      const text = entry.text()
       const url = entry.location().url
-      if (entry.type() === 'error' && !isExpectedAnonymousMeConsoleError(entry.text(), url, url === me && !authenticated.has(context))) record(`console.error: ${entry.text()}`)
+      if (isExpectedAnonymousMeConsoleError(text, url, url === me && !authenticated.has(context))) return
+      record(`console.error: ${text}`)
     })
     page.on('response', (response) => {
-      if (response.status() >= 500) record(`HTTP ${response.status()}: ${response.url()}`)
+      const status = response.status()
+      const url = response.url()
+      if (status >= 500) record(`HTTP ${status}: ${url}`)
+      else if (status >= 400 && !(status === 401 && url === me && !authenticated.has(context))) {
+        const diagnostic = `HTTP ${status}: ${url}`
+        clientErrors.push(diagnostic)
+        workflowClientErrors.push(diagnostic)
+      }
     })
   }))
   async function newContext(options = {}) {
@@ -128,12 +145,12 @@ function browserHelpers(browser, { apiUrl, webUrl, timeout, login }) {
         })
         .map((img) => img.currentSrc || img.getAttribute('src') || '(no source)'),
     }))
-    const errors = [...(pages.get(page) ?? [])]
+    const errors = [...(pages.get(page)?.errors ?? [])]
     if (overflow) errors.push('Horizontal page overflow.')
     if (brokenImages.length) errors.push(`Broken images: ${brokenImages.join(', ')}`)
     if (errors.length) throw new Error(errors.join('\n'))
   }
-  return { newContext, loginContext, assertPageClean, authenticated, pageErrors }
+  return { newContext, loginContext, assertPageClean, authenticated, pages, workflowBrowserErrors, workflowClientErrors, contactSheetContexts }
 }
 
 async function navigate(page, url, { webUrl, apiUrl, timeout }, signal) {
@@ -161,53 +178,88 @@ async function captureRoutes(config, helpers, captures, signal) {
   const queue = config.routes.flatMap((route) => route.viewports.flatMap((viewport) =>
     route.themes.map((theme) => ({ route, result: { route: route.name, viewport, theme } }))))
   captures.push(...queue.map(({ result }) => result))
-  async function capture(route, result) {
-    const { viewport, theme } = result
-    const session = route.credentials && await helpers.loginContext(route.credentials)
+  const contexts = new Map()
+  async function openContext(credentials, viewport, theme) {
+    const session = credentials && await helpers.loginContext(credentials)
     const context = await helpers.newContext({ storageState: await session?.storageState(), colorScheme: theme, viewport: config.viewportSizes[viewport] })
     if (session) helpers.authenticated.add(context)
     try {
       await context.addInitScript(({ origin, theme }) => {
         if (location.origin === origin) try { localStorage.setItem('colorPreference', JSON.stringify(theme)) } catch {}
       }, { origin: config.webUrl.origin, theme })
-      const page = await context.newPage()
+      return context
+    } catch (error) {
+      await context.close()
+      throw error
+    }
+  }
+  async function capture(route, result) {
+    const { credentials } = route
+    const { viewport, theme } = result
+    const key = JSON.stringify([credentials && [credentials.email, credentials.password], theme, viewport])
+    if (!contexts.has(key)) contexts.set(key, openContext(credentials, viewport, theme))
+    const context = await contexts.get(key)
+    const page = await context.newPage()
+    const state = helpers.pages.get(page)
+    const { errors, clientErrors } = state
+    const waitTimeout = route.waitTimeout ?? Math.min(config.timeout, 10_000)
+    async function waitForVisible(locator) {
+      if (errors.length) throw new Error(errors.join('\n'))
+      const fatal = new Promise((_, reject) => { state.onFatal = reject })
+      try {
+        await Promise.race([locator.first().waitFor({ state: 'visible', timeout: waitTimeout }), fatal])
+      } finally {
+        state.onFatal = undefined
+      }
+    }
+    try {
       const settle = await navigate(page, route.url, config, signal)
+      if (errors.length) throw new Error(errors.join('\n'))
       const destination = new URL(page.url())
       if (destination.origin !== config.webUrl.origin) throw new Error('The route redirected to another origin.')
       if (route.credentials && destination.pathname === '/auth/login' && new URL(route.url).pathname !== '/auth/login') throw new Error('The route redirected to login.')
-      if (route.waitFor) await page.getByText(route.waitFor).first().waitFor({ state: 'visible' })
-      if (route.selector) await page.locator(route.selector).first().waitFor({ state: 'visible' })
+      if (route.waitFor) await waitForVisible(page.getByText(route.waitFor))
+      if (route.selector) await waitForVisible(page.locator(route.selector))
       for (const selector of route.click) await page.locator(selector).click()
       if (route.click.length) await settle()
       const screenshot = `${route.name}-${viewport}-${theme}.png`
       await page.screenshot({ path: resolve(config.outDir, screenshot), fullPage: true })
       result.screenshot = screenshot
       await helpers.assertPageClean(page)
+    } catch (error) {
+      if (clientErrors.length) throw new Error([message(error), ...clientErrors].join('\n'))
+      throw error
     } finally {
-      await context.close()
+      await page.close()
     }
   }
-  await Promise.all(Array.from({ length: Math.min(config.concurrency, queue.length) }, async () => {
-    while (queue.length && !signal.aborted) {
-      const { route, result } = queue.shift()
-      try {
-        await capture(route, result)
-        result.ok = true
-      } catch (error) {
-        Object.assign(result, { ok: false, error: message(error) })
+  try {
+    await Promise.all(Array.from({ length: Math.min(config.concurrency, queue.length) }, async () => {
+      while (queue.length && !signal.aborted) {
+        const { route, result } = queue.shift()
+        try {
+          await capture(route, result)
+          result.ok = true
+        } catch (error) {
+          Object.assign(result, { ok: false, error: message(error) })
+        }
       }
-    }
-  }))
+    }))
+  } finally {
+    await Promise.all([...contexts.values()].map((opening) => opening.then((context) => context.close(), () => {})))
+  }
 }
 
-async function captureContactSheet(browser, outDir, captures, timeout) {
+async function captureContactSheet(browser, outDir, captures, timeout, contactSheetContexts) {
   const path = resolve(outDir, 'contact-sheet.png')
   const panels = captures.map(({ route, viewport, theme, screenshot }) => {
     const png = readFileSync(resolve(outDir, screenshot)).toString('base64')
     return `<figure><figcaption>${route} · ${viewport} · ${theme}</figcaption><img src="data:image/png;base64,${png}"></figure>`
   })
-  const page = await browser.newPage({ viewport: { width: sizes.desktop.width, height: 1 } })
+  const context = await browser.newContext({ viewport: { width: sizes.desktop.width, height: 1 } })
+  contactSheetContexts.add(context)
   try {
+    const page = await context.newPage()
     await page.setContent(`<!doctype html><style>
       body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 16px; background: #e5e7eb; font: 18px system-ui; }
       figure { margin: 0; } figcaption { padding: 8px; background: white; } img { display: block; width: 100%; }
@@ -215,7 +267,7 @@ async function captureContactSheet(browser, outDir, captures, timeout) {
     await page.screenshot({ path, fullPage: true, timeout })
     return path
   } finally {
-    await page.context().close()
+    await context.close()
   }
 }
 
@@ -233,32 +285,42 @@ async function verify(config) {
   let browser
   let workflowTimer
   let workflowBrowserErrors
+  let workflowClientErrors
+  const recordError = (error) => report.errors.push(message(error))
   const work = async () => {
-    await servers.start(config)
-    signal.throwIfAborted()
     const { chromium } = createRequire(resolve(web, 'package.json'))('@playwright/test')
     browser = chromium.launch({ timeout: config.timeout, handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false })
-    const active = await browser
+    const [active] = await Promise.all([browser, servers.start(config)])
     signal.throwIfAborted()
     const helpers = browserHelpers(active, config)
-    if (!config.skipCaptures) {
-      await captureRoutes(config, helpers, report.captures, signal)
-      const successful = report.captures.filter(({ ok }) => ok)
-      if (successful.length >= 2 && !signal.aborted) report.contactSheet = await captureContactSheet(active, outDir, successful, config.timeout)
-    }
-    if (!config.script || signal.aborted) return
+    if (!config.skipCaptures) await captureRoutes(config, helpers, report.captures, signal)
+    const successful = report.captures.filter(({ ok }) => ok)
+    const contactSheet = successful.length >= 2 && !signal.aborted
+      ? captureContactSheet(active, outDir, successful, config.timeout, helpers.contactSheetContexts).then((path) => { report.contactSheet = path })
+      : undefined
+    if (!config.script || signal.aborted) return contactSheet
     report.workflow = { path: config.script, ok: false }
-    workflowBrowserErrors = helpers.pageErrors
+    workflowBrowserErrors = helpers.workflowBrowserErrors
+    workflowClientErrors = helpers.workflowClientErrors
     workflowBrowserErrors.length = 0
+    workflowClientErrors.length = 0
     const deadline = Math.min(Math.max(config.timeout * 4, 120_000), 2_147_483_647)
     workflowTimer = setTimeout(() => abort(new Error(`Workflow timed out after ${deadline} ms.`)), deadline)
-    const { default: workflow } = await import(pathToFileURL(config.script).href)
-    signal.throwIfAborted()
-    const { newContext, loginContext, assertPageClean } = helpers
-    await workflow({ browser: active, newContext, loginContext, assertPageClean, webUrl: webUrl.origin, apiUrl: apiUrl.origin, outDir })
-    report.workflow.ok = true
+    const workflow = import(pathToFileURL(config.script).href).then(async ({ default: runWorkflow }) => {
+      signal.throwIfAborted()
+      const { newContext, loginContext, assertPageClean } = helpers
+      await runWorkflow({ browser: active, newContext, loginContext, assertPageClean, webUrl: webUrl.origin, apiUrl: apiUrl.origin, outDir })
+      report.workflow.ok = true
+    })
+    await Promise.all([
+      contactSheet?.catch(recordError),
+      workflow.catch(recordError).finally(() => clearTimeout(workflowTimer)),
+    ])
   }
-  await Promise.race([work(), stopped]).catch((error) => report.errors.push(message(error)))
+  await Promise.race([work(), stopped]).catch((error) => {
+    recordError(error)
+    abort(error)
+  })
   clearTimeout(workflowTimer)
   const cleanup = [servers.close(), browser?.then((active) => active.close(), () => {})]
   for (const result of await Promise.allSettled(cleanup)) if (result.status === 'rejected') report.errors.push(message(result.reason))
@@ -268,7 +330,8 @@ async function verify(config) {
     if (!report.errors.includes(reason)) report.errors.push(reason)
     if (report.workflow) report.workflow.ok = false
   }
-  if (!report.workflow?.ok && workflowBrowserErrors?.length) report.browserErrors = workflowBrowserErrors
+  const browserErrors = [...(workflowBrowserErrors ?? []), ...(workflowClientErrors ?? [])]
+  if (!report.workflow?.ok && browserErrors.length) report.browserErrors = browserErrors
   const failedCaptures = report.captures.filter((capture) => !capture.ok)
     .map(({ route, viewport, theme, error }) => ({ route, viewport, theme, error }))
   const failures = failedCaptures.length
