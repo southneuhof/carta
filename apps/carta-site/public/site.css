@@ -158,7 +158,6 @@ h1 > span,
   transform-origin: left center;
 }
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
   h1 > span:first-child,
   .letters,
   .glyph,

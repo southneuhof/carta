@@ -217,8 +217,6 @@ code, pre, .expressive-code { --ec-codeFontFml: "Google Sans Code", monospace; f
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-
   :root[data-astro-transition] { view-transition-name: none; }
   :root[data-astro-transition] .docs-main { view-transition-name: docs-route-page; }
   :root[data-astro-transition]::view-transition { pointer-events: none; }
