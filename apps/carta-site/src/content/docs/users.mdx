@@ -1,0 +1,48 @@
+---
+title: Example review of Users
+description: Trace the Users list in the Carta starter.
+---
+This example uses the starter’s role-based access control (RBAC) template. You can change its roles and permissions or replace the access model in your project.
+
+[Ask your agent to trace the request](/docs/agents/#example-review). Then compare its findings with the starter code below.
+
+## The page
+
+The Vue page gives Loom a resource. The resource tells the list which fields to show and how to load the records.
+
+```vue
+<script setup lang="ts">
+import { ListView } from '@southneuhof/loom'
+import { users as resource } from './users.resource'
+</script>
+
+<template>
+  <div>
+    <ListView :resource="resource" title="Users" />
+  </div>
+</template>
+```
+
+## The resource
+
+In `users.resource.ts`, the list calls the generated client for `/users/list`. The resource lets you sort by name or email.
+
+```ts
+load: api.collection('/users/list'),
+```
+
+## The API route
+
+The starter applies its own `requirePermission` helper to the Sprindle route. It requires `list-users`. The route accepts a status filter.
+
+```ts
+import { list } from '@southneuhof/sprindle'
+import { requirePermission } from '../../../../identity'
+import { userStatusCodeSchema } from '../schema'
+
+export const GET = list({ ...requirePermission('list-users'), query: { enumFilters: { statusCode: userStatusCodeSchema.options } } })
+```
+
+## The response
+
+The API returns the records in `data`. Loom uses `meta.total` for pagination. See the [HTTP wire protocol](/docs/http/).

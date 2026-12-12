@@ -1,5 +1,25 @@
-# Carta suite site
+# Carta website
 
-Run `pnpm --filter @southneuhof/carta-site build` from the workspace root. The static site builds to `apps/carta-site/dist`. Cloudflare Workers Static Assets uses the configuration in `apps/carta-site/wrangler.jsonc`.
+The homepage and the docs share one static build. Install the workspace dependencies with pnpm and Node.js 24 or later.
 
-The Carta mark comes from `apps/web/public/favicon-96x96.png`. The site includes [Google Sans Flex](https://github.com/googlefonts/googlesans-flex) under the [SIL Open Font License](public/assets/google-sans-flex-license.txt).
+```sh
+pnpm --filter @southneuhof/carta-site dev
+pnpm --filter @southneuhof/carta-site type-check
+pnpm --filter @southneuhof/carta-site build
+pnpm --filter @southneuhof/carta-site preview
+```
+
+Open `/docs/` on the URL that Astro prints. Use the production preview to check Pagefind search. The development server does not build the search index.
+
+## Edit the site
+
+- Edit the homepage in `public/index.html`. Its styles and scripts stay separate from the docs.
+- Add a Markdown or MDX page under `src/content/docs/`. Give it a title and description in the frontmatter. Add its extensionless path to `src/navigation.ts` to set the sidebar and reading order. The start page maps to `/docs/`.
+- Use MDX for interactive examples. The Products tutorial mounts a Vue catalog in the browser. It keeps edits in memory.
+- Edit the reference generator in `reference.mjs`. The site commands rebuild the starter OpenAPI contract and generate the endpoint and package references before Astro reads the collection. They use workspace sources and do not run migrations. Restart the dev server after a package or API change.
+
+## Publish
+
+Check the build at `/`, `/docs/`, and `/docs/products/`. Try a search and a direct link to a guide. Cloudflare Workers Static Assets serves `dist` with the domain and worker in `wrangler.jsonc`. Run Wrangler from this directory after approval.
+
+The Carta mark matches `apps/web/public/carta.svg`. Google Sans Flex and Google Sans Code use the SIL Open Font License. See the licenses under `public/assets/`.

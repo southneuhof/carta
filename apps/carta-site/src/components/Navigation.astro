@@ -1,0 +1,25 @@
+---
+import { docsPath, sections } from '../navigation'
+
+interface Props {
+  titles: Record<string, string>
+  current: string
+}
+
+const { current, titles } = Astro.props
+---
+
+<nav aria-label="Documentation" class="docs-navigation">
+  {sections.map(({ title, pages }, index) => (
+    <details open={index === 0 || pages.includes(current)} class="docs-nav-group">
+      <summary>{title}</summary>
+      <ul>
+        {pages.map(id => (
+          <li><a class="docs-nav-link" href={docsPath(id)} aria-current={current === id ? 'page' : undefined}>{titles[id]}</a></li>
+        ))}
+      </ul>
+    </details>
+  ))}
+  <a class="docs-nav-link external" href="https://loom-m3.southneuhof.tech/">Loom M3 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 19 18 6M6 6h12v12"/></svg></a>
+  <a class="docs-nav-link external" href="https://github.com/southneuhof/carta">GitHub <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 19 18 6M6 6h12v12"/></svg></a>
+</nav>

@@ -5,6 +5,9 @@ and Drizzle API, a Vue web app, and reusable framework packages. The web app
 uses an OpenAPI 3.1 contract and can connect to another backend that implements
 the [Carta HTTP wire protocol](docs/architecture/carta-wire-protocol.md).
 
+Read the [Carta docs](https://carta.southneuhof.tech/docs/) to set up your
+project with a coding agent and [build your first module](https://carta.southneuhof.tech/docs/products/).
+
 ## Quickstart
 
 Install Node.js 24 or newer, Git, and PostgreSQL. Use the pnpm version in

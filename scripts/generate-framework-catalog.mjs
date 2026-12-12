@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 const workspace = fileURLToPath(new URL('..', import.meta.url))
 const ts = createRequire(new URL('../packages/loom/package.json', import.meta.url))('typescript')
 
-function packageCatalog(root, title) {
+export function packageExports(root) {
   const { name, exports } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
   const buildPath = join(root, 'tsconfig.build.json')
   const build = existsSync(buildPath) ? ts.getParsedCommandLineOfConfigFile(buildPath, {}, {
@@ -31,13 +31,32 @@ function packageCatalog(root, title) {
     : undefined)
   const program = ts.createProgram(entries.map(({ file }) => file), options, host)
   const checker = program.getTypeChecker()
-  const lines = [`# ${title} catalog`, '', 'Generated from the public package exports. Run `pnpm run catalog:generate` to update.', '']
-  for (const { specifier, file } of entries) {
+  return entries.map(({ specifier, file }) => {
     const source = program.getSourceFile(file)
     const module = source && checker.getSymbolAtLocation(source)
     if (!module) throw new Error(`Cannot read exports for ${specifier} at ${file}.`)
-    const names = checker.getExportsOfModule(module).map((symbol) => symbol.getName()).sort()
-    const path = relative(root, file).replaceAll('\\', '/')
+    const symbols = checker.getExportsOfModule(module).map(symbol => {
+      const target = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol
+      const declaration = target.declarations?.[0] ?? symbol.declarations?.[0]
+      const origin = declaration?.getSourceFile() ?? source
+      const line = declaration ? origin.getLineAndCharacterOfPosition(declaration.getStart()).line + 1 : 1
+      const type = symbol.declarations?.some(ts.isTypeOnlyExportDeclaration)
+        || (target.flags & ts.SymbolFlags.Type && !(target.flags & ts.SymbolFlags.Value))
+      const signature = declaration && ts.isFunctionDeclaration(declaration)
+        ? origin.text.slice(declaration.getStart(), declaration.body?.getStart() ?? declaration.end).trim()
+        : declaration && (ts.isInterfaceDeclaration(declaration) || ts.isTypeAliasDeclaration(declaration))
+          ? declaration.getText()
+          : undefined
+      return { name: symbol.getName(), type: Boolean(type), path: relative(root, origin.fileName), line, signature }
+    })
+    return { specifier, path: relative(root, file).replaceAll('\\', '/'), symbols }
+  })
+}
+
+function packageCatalog(root, title) {
+  const lines = [`# ${title} catalog`, '', 'Generated from the public package exports. Run `pnpm run catalog:generate` to update.', '']
+  for (const { specifier, path, symbols } of packageExports(root)) {
+    const names = symbols.map(symbol => symbol.name).sort()
     lines.push(`## \`${specifier}\``, '', `[Source exports](${path})`, '')
     for (let index = 0; index < names.length; index += 6) {
       lines.push(names.slice(index, index + 6).map((name) => `\`${name}\``).join(', ') + (index + 6 < names.length ? ',' : ''))

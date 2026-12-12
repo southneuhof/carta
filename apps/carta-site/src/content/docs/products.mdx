@@ -1,0 +1,72 @@
+---
+title: Your first module
+description: Design a Products module, approve the rules, and use Carta Module Development to build and check it.
+---
+import ProductCatalog from '../../components/ProductCatalog.vue'
+
+Build a searchable catalog with your agent. Catalog editors can add and edit products. Viewers can only read them. The example uses a stock keeping unit (SKU) to identify each product.
+
+Complete [Get started](/docs/) first. Use local development and test databases. The agent will apply migrations and run seed scripts.
+
+## Draft the design
+
+Send this prompt from the project root.
+
+```text
+Use $carta-module-design to design a Products module.
+Each product has a name and a unique SKU.
+Catalog editors can list, view, create, and edit products.
+Viewers can list and view products. Exclude deletion.
+Use this project’s access model. Explain how it enforces each rule.
+Show the SKU and name in a searchable list.
+Write plans/products/design.md and stop for review.
+```
+
+Open `plans/products/design.md`. Expect `Design: Draft` and `Implementation: Not started`. Check which users can write and what happens when two products have the same SKU.
+
+## Resolve a business rule
+
+Would you let the catalog contain both `A-100` and `a-100`? In this example, they identify the same product. Ask the agent to record the decision.
+
+```text
+Treat SKUs as case-insensitive. If a SKU is already in use,
+show an error on the SKU field. Keep the original product
+unchanged. Update the draft and show me the revised rules.
+```
+
+Review the revised design. Check that the rule applies to edits as well as new products.
+
+## Try the rule
+
+Enter `a-100` as the SKU for a new product. Then try `A-102` and switch to **Viewer**. The example runs in this tab. Reload to reset it.
+
+<ProductCatalog client:load />
+
+This preview illustrates the rule. Your application must also enforce uniqueness and access on the server. Ask the agent [how the database handles two simultaneous writes](/docs/sprindle/overview/).
+
+## Approve and build
+
+Send this prompt only when you accept the design.
+
+```text
+I approve plans/products/design.md.
+Use $carta-module-development to implement it.
+Check duplicate SKUs and access for viewers.
+Show me the Products page and report any checks you
+could not run.
+```
+
+The agent marks the implementation `In progress`. It creates the table, migration, API routes, and permissions. It runs `pnpm module:sync --generate products` for the new migration. This updates the local databases and generates the web types. The agent then connects the Loom resource, pages, and navigation.
+
+## Check the result
+
+Ask the agent for evidence of each outcome. Use the same cases when you try the page yourself.
+
+| Try this | Expected result |
+|---|---|
+| As an editor, create a product with SKU `A-100`. Search for it. | The list shows the saved product. |
+| Create another product with SKU `a-100`. | The form shows a SKU error. The first product stays unchanged. |
+| As a viewer, open the list and a product. | You can read both pages. |
+| Review the result of a write request as a viewer. | The API refuses the write. The stored product stays unchanged. |
+
+Look for the result of `pnpm verify:module` and the browser report from `pnpm verify:ui`. Check the evidence for each rule. If a check could not run, ask the agent to explain the blocker. The design should show `Implementation: Current` only after the code and browser checks pass.
