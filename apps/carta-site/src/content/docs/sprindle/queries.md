@@ -1,13 +1,13 @@
 ---
-title: "Search, filters, and pagination"
-description: "Check how a Sprindle collection combines a search term, a filter, a sort key, and record access."
+title: Queries
+description: Combine search, filters, and sorting without counting records the caller cannot see.
 ---
 
-A user searches a list and sees one row. Does the total mean one matching record or one row on the current page? In Carta, `meta.total` counts **all accessible matches before pagination**.
+`meta.total` counts all matching records the caller can see, even when the current page contains only one row.
 
-## Inspect a list query
+## Search and filters
 
-Ask the agent to trace this request against the starter's Users module.
+Trace a search in the starter's Users module.
 
 ```text
 Use $carta-module-development to review GET /users/list.
@@ -16,7 +16,7 @@ Which columns does search use? How does the API calculate total?
 Check the query parameters against OpenAPI. Make no edits.
 ```
 
-Under `apps/api/src/routes/(authenticated)/users/`, the scope in `+scope.ts` selects the search columns and default sort.
+In `apps/api/src/routes/(authenticated)/users/`, `+scope.ts` sets the search columns and default sort order.
 
 ```ts
 export default defineScope({
@@ -29,7 +29,7 @@ export default defineScope({
 })
 ```
 
-The list route in `list/+server.ts` adds a filter.
+`list/+server.ts` adds the status filter.
 
 ```ts
 export const GET = list({
@@ -38,11 +38,11 @@ export const GET = list({
 })
 ```
 
-The status values come from `schema.ts`. The same options appear in the generated OpenAPI document.
+`schema.ts` defines the status options. Sprindle includes them in OpenAPI.
 
-## Predict the result
+## Pagination
 
-Suppose an authorized caller can read these three example accounts.
+The caller can read these three accounts.
 
 | Name | Email | Status |
 | --- | --- | --- |
@@ -54,21 +54,19 @@ Suppose an authorized caller can read these three example accounts.
 GET /users/list?search=ada&statusCode=active&sort=name&order=asc&pageSize=1&page=2
 ```
 
-The PostgreSQL adapter searches name and email for a case-insensitive substring. The status filter removes Cara. Ada and Ben remain, in that order. The second page contains Ben. The response includes this `meta` object.
+The PostgreSQL adapter looks for `ada` anywhere in the name or email, ignoring case. The status filter excludes Cara. Ada comes first, so page two contains Ben.
 
 ```json
 { "page": 2, "pageSize": 1, "total": 2 }
 ```
 
-Change `page` to `3`. The list is empty, and `total` remains `2`. If the caller loses access to Ben, the total falls to `1`.
+Page three has no rows. The total stays at `2`. If the caller loses access to Ben, the total falls to `1`.
 
-## Review a new filter
+## Adding a filter
 
-Ask the agent to check each part of a collection change.
+- Declare the filter in OpenAPI. Use the schema options for an enum. For a range, declare `read.query` and apply the predicate in `read.listWhere`.
+- Sort by a declared key such as `name`. The PostgreSQL adapter breaks ties with primary keys. Give custom queries a stable order too.
+- Reset to page 1 when the filter changes. Sprindle defaults to 10 rows per page and accepts 1 to 200.
+- Apply the same [access rules](/docs/sprindle/access/) to rows and totals. A custom `run` must enforce them in both queries.
 
-- **Query.** Publish the filter in OpenAPI. For an enum, use the schema options. For a custom range, declare the query in `read.query` and implement its predicate in `read.listWhere`.
-- **Sort.** Use a declared field key such as `name`. The PostgreSQL adapter uses primary keys to break ties. A custom query needs a stable order too.
-- **Page size.** Sprindle starts at page 1 with 10 rows per page. The client can request 1 to 200 rows. Return to page 1 when a filter changes.
-- **Access.** Apply the same [record restrictions](/docs/sprindle/access/) to rows and totals. A custom `run` must include those restrictions in both queries.
-
-To verify a custom filter, ask for one visible match, one row that fails the filter, and one match the caller cannot access. The response should contain one row and report a total of one.
+Test with a visible match, a hidden match, and a row outside the filter. Expect one row and a total of one.

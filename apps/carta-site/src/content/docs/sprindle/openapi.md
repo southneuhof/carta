@@ -1,13 +1,13 @@
 ---
-title: "OpenAPI and client generation"
-description: "Sync a Sprindle route with the Vue client or connect the client to a different backend."
+title: OpenAPI
+description: Generate web types from OpenAPI 3.1 and connect the browser to the right server.
 ---
 
-Carta generates web types from OpenAPI 3.1. Two settings control which API the web app uses. The generator reads the **contract source**. The browser sends requests to the **runtime URL**. Check both when a page compiles but calls the wrong server.
+Carta generates web types from an OpenAPI 3.1 document. The generator reads the source in `apps/web/carta.api.json`. The browser calls `VITE_API_URL`. If a page compiles but calls the wrong API, compare those settings.
 
-## Sync an API change
+## Sync changes
 
-For a route or schema change that needs no database migration, send this prompt.
+For a route or schema change without a database migration, give your agent this task.
 
 ```text
 Use $carta-module-development to sync the changed API contract.
@@ -16,30 +16,30 @@ permission, input, and public response. Check the web callers.
 Report which contract source and runtime URL the project uses.
 ```
 
-From the workspace root, `pnpm module:sync` runs the following steps.
+Run `pnpm module:sync` from the project root.
 
 1. The API generates the route manifest and writes `apps/api/.carta/openapi.json`. The running API also serves `GET /openapi.json`.
 2. The web generator reads `apps/web/carta.api.json`. Its default source is `../api/.carta/openapi.json`, relative to `apps/web`.
-3. The generator writes path and payload types to `apps/web/src/api/schema.d.ts`. It writes permissions and runtime schemas to `apps/web/src/api/meta.ts`. The `routes:generate` command also generates route types.
+3. The generator writes request and response types to `apps/web/src/api/schema.d.ts` and permissions and runtime schemas to `apps/web/src/api/meta.ts`. The `routes:generate` command creates route types.
 
-When a field changes, update the source schema and run the sync again. Manual edits to generated files disappear on the next sync. For changes to stored data, use the [migration workflow](/docs/sprindle/overview/#inspect-the-migration).
+Edit the source schema and run the sync again. Each sync overwrites generated files. For stored data changes, [check the migration](/docs/sprindle/overview/#migration-review) first.
 
-## Inspect an operation
+## Permission lookup
 
-In a starter checkout, run this command at the workspace root after the sync.
+After the sync, check the Roles list permission from the starter project root.
 
 ```sh
 node -p "require('./apps/api/.carta/openapi.json').paths['/roles/list'].get['x-permission']"
 ```
 
-Expect `list-roles`. The web app looks up that permission with `permission('GET', '/roles/list')` in `apps/web/src/framework/routeAccess.ts`. If the value is missing, check the route metadata and the contract source.
+Expect `list-roles`. The web app calls `permission('GET', '/roles/list')` in `apps/web/src/framework/routeAccess.ts`. If the permission is missing, check the route metadata and contract source.
 
-## Connect a different backend
+## Other backends
 
-The web client can use another server that implements the [Carta HTTP wire protocol](/docs/http/). Ask the agent to compare the server's contract with the operations your pages use before it changes the client.
+The web client works with any server that follows the [Carta HTTP protocol](/docs/http/). Before switching servers, have the agent compare the new contract with the operations your pages call.
 
-1. Publish the server's OpenAPI 3.1 JSON document. Bundle external references into the document.
-2. In `apps/web/carta.api.json`, set `source` to its path or HTTP URL. The example below assumes a local server on port 8080.
+1. Publish the server's OpenAPI 3.1 JSON document with all external references bundled.
+2. Set `source` in `apps/web/carta.api.json` to the document's path or URL.
 3. Set `VITE_API_URL` in `apps/web/.env` to the server's base URL, such as `http://localhost:8080`. Restart the web dev server.
 4. Run `pnpm --filter @southneuhof/framework-web api:sync` to generate the client using that contract. Update resource paths and permission lookups if they changed.
 
@@ -47,10 +47,8 @@ The web client can use another server that implements the [Carta HTTP wire proto
 { "source": "http://localhost:8080/openapi.json" }
 ```
 
-If generation still reads the old document, check `CARTA_OPENAPI_SOURCE`. This environment variable takes precedence over the file setting.
+If the generator still reads the old document, check `CARTA_OPENAPI_SOURCE`. It overrides the file setting.
 
-## Check a signed-in request
+## Browser checks
 
-Ask the agent to verify sign-in, `GET /me`, one protected list, and sign-out in the browser. Check the request origin and response body. For different web and API origins, the server must accept the web origin and credentialed requests. If the server uses a different session flow, adapt the project's authentication screens.
-
-A successful sync checks the document. A browser request also checks the server, cookies, and access decisions.
+Verify sign-in, `GET /me`, a protected list, and sign-out. Inspect the request origin and response body. If the web app and API have different origins, the server must allow the web origin and credentials. Adapt the sign-in pages if the server uses a different session flow.

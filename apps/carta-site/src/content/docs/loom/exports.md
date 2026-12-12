@@ -1,8 +1,8 @@
 ---
-title: "Print and Excel exports"
-description: "Export a filtered Loom list or use Spool to print a custom Vue report and download an XLSX workbook."
+title: Exports
+description: Export a filtered list, print a report, or download an Excel workbook with Spool.
 ---
-Decide which rows belong in the export. A filtered product catalog can span several pages. A hand-picked packing list might include only the selected rows.
+Choose which rows to export. A catalog export may need every match across several pages. A packing list may need only the rows the user selected.
 
 ```text
 Use $carta-module-development to review the approved
@@ -12,11 +12,13 @@ Show a print preview and an Excel workbook. Check a product
 code with leading zeroes and a filter that spans two pages.
 ```
 
-## Export a Loom list
+## List exports
 
-Loom enables list exports by default. The standard export collects every page for the active query and uses the visible columns. It offers XLSX and PDF in landscape orientation. Use `exports: { list: false }` on the resource or `:export="false"` on `ListView` to disable it. Detail pages need an explicit `exports.detail` configuration or an `export` prop.
+By default, Loom exports every page of the active query with the visible columns. Users can download an Excel workbook or a landscape PDF.
 
-Set `exports: productExports` on the resource to name the worksheet and enable printing on the detail page.
+To disable list exports, set `exports: { list: false }` on the resource or `:export="false"` on `ListView`. Enable detail exports with `exports.detail` or the `export` prop.
+
+Set `exports: productExports` on the resource to name the worksheet and enable detail printing.
 
 ```ts
 const productExports = {
@@ -29,11 +31,11 @@ const productExports = {
 } as const
 ```
 
-If the report uses a different source, ask the agent to check its `sourceGuard` and the server's access rules. For a custom download, use `exports.list.downloads`. Its `run` function receives the active query and an abort signal.
+If the report uses another source, check `sourceGuard` and the server's access rules. For custom downloads, define `exports.list.downloads`. Its `run` function receives the current query and an abort signal.
 
-## Print a custom report with Spool
+## Custom reports
 
-For a report independent of a resource, declare `@southneuhof/spool` as a direct `workspace:^` dependency of the app. The following Vue component receives the authorized rows after loading finishes. It exports the table inside the report element. Both actions sit outside it.
+For a report outside a resource, add `@southneuhof/spool` to the app's direct dependencies with `workspace:^`. This Vue component takes rows the user can read. Only the report element prints, so the action buttons stay off the page.
 
 ```vue
 <script setup lang="ts">
@@ -79,10 +81,10 @@ async function run(action: () => Promise<void>) {
 </template>
 ```
 
-Spool copies a mounted report and waits for styles, fonts, and images. Print opens the browser dialog. Pick **Save as PDF** there if the browser offers it. The print call cannot confirm that the user saved the file.
+Spool copies the mounted report and waits for styles, fonts, and images. **Print** opens the browser dialog. If the browser offers **Save as PDF**, you can save a copy there. The app cannot tell whether you saved it.
 
-## Check the workbook
+## Excel output
 
-Open the workbook. A SKU such as `0017` should keep its leading zeroes. A quantity should work in a sum. The heading outside the table prints but stays out of Excel. Put any title that belongs in the workbook inside a table row.
+Open the workbook. Check that `0017` keeps its leading zeroes and that quantities work in a sum. The heading outside the table prints but stays out of Excel. Put the title in a table row to include it in the workbook.
 
-See the [Spool reference](/docs/reference/spool/) for worksheet helpers and the [Loom reference](/docs/reference/loom/) for export controls.
+See the [Spool API](/docs/reference/spool/) for worksheet helpers and the [Loom API](/docs/reference/loom/) for export controls.

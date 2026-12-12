@@ -1,17 +1,17 @@
 ---
 title: Glossary
-description: The terms used in Carta designs, prompts, and code reviews.
+description: Terms for Carta modules, API routes, and Vue pages.
 ---
-Use these terms when you [describe a module](/docs/workflow/design/). Record names that have a special meaning in your project in `CONTEXT.md`.
+When you [design a module](/docs/workflow/design/), record project-specific terms in `CONTEXT.md`.
 
-## Application design
+## Module design
 
 | Term | Meaning | Products example |
 |---|---|---|
-| Module | One application responsibility and the code that owns it | The product catalog |
-| Workflow | A sequence of operations that achieves a business goal | Find a product, edit its name, and save it |
+| Module | The code and rules for one part of the app | The product catalog |
+| Workflow | The steps a user takes to complete a task | Find a product, edit its name, and save it |
 | Operation | One read or write action | Search for products |
-| Contract | An agreement at a boundary between parts of a system | A search result contains records and a total |
+| Contract | The inputs and outputs two parts of the app agree on | A search result contains records and a total |
 | Skill | Instructions the agent reads for a specific type of task | `$carta-module-design` describes how to draft the catalog rules |
 
 ## Data and API
@@ -23,10 +23,10 @@ Use these terms when you [describe a module](/docs/workflow/design/). Record nam
 | Entity | Sprindle configuration that connects a table, schemas, and persistence behavior |
 | API route | An HTTP method and path for an operation |
 | Scope | Context, access, entity, and hooks that a group of API routes inherits |
-| Wire protocol | The [HTTP agreement](/docs/http/) between the client and server |
+| Wire protocol | The [HTTP rules](/docs/http/) for requests and responses |
 | OpenAPI | A machine-readable description of operations and their inputs and outputs |
 
-## Web application
+## Web app
 
 | Term | Meaning |
 |---|---|

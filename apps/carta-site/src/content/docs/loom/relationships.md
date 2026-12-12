@@ -1,8 +1,8 @@
 ---
-title: "Lookups and child rows"
-description: "Design an order form that selects existing products and saves its line items with the order."
+title: Lookups and child rows
+description: Select products and save an order with its line items.
 ---
-An order line refers to an existing product. The order owns the line and its quantity. Ask your agent to record that distinction before it chooses an input.
+An order line refers to a product in the catalog. The order owns the line and its quantity. When you delete the line, keep the product.
 
 ```text
 Use $carta-module-design to draft an Orders module that
@@ -14,26 +14,26 @@ Describe what happens if a product becomes unavailable
 before save. Stop for review.
 ```
 
-Decide whether editors can keep an unavailable product on an existing order. Include that decision in the approved design. Then ask `$carta-module-development` to implement the design with `$build-resource-form`.
+Decide whether an existing order can keep an unavailable product. Once you approve the rule, ask `$carta-module-development` to implement it with `$build-resource-form`.
 
-## Select an existing record
+## Product lookup
 
-For a short fixed list, use a `select` field with `props.data`. For a searchable catalog, use `lookup`. Its source loads authorized results as the user searches or changes pages.
+For a short, fixed list, use `select` with `props.data`. For a searchable catalog, use `lookup`. Its source loads records the user can access as they search or change pages.
 
-| Lookup option | Purpose in an order line |
+| Lookup option | Purpose |
 |---|---|
 | `source.key` and `source.operation` | Identify the catalog and the selection operation for caching. |
 | `source.scope` | Include values that change the choices, such as the warehouse ID. |
 | `source.load` | Load the matching page and its metadata. |
 | `table.columns` | Show SKU and name so the editor can distinguish similar products. |
 | `pick` and `view` | Use `id` for the saved key and `name` for the visible selection. |
-| `loadDetail` | Resolve a single saved ID even when the product is outside the current results. |
+| `loadDetail` | Look up a saved ID even when the current page omits the product. |
 
-A single lookup writes the selected ID. A lookup with `multi: true` writes records. If the API accepts an array of IDs, convert the records when the form schema parses the draft. Check the selected products and their availability again on the server.
+A single lookup writes the selected ID. With `multi: true`, it writes records. If the API expects IDs, convert the records when the schema parses the draft. Check availability and access again on the server.
 
-## Edit the child rows
+## Order lines
 
-Use Loom's `table` renderer for the order's `lines` array. For compact rows, use inline mode. The following example assumes that the module supplies `productLookup` with the options above. Each new row starts with no selection and one unit.
+Use Loom's `table` renderer for the `lines` array. This inline example uses `productLookup` with the options above. Each new row starts with no product and a quantity of one.
 
 ```ts
 const linesInput = {
@@ -53,11 +53,13 @@ const linesInput = {
 } as const
 ```
 
-The [parent form](/docs/loom/forms/) validates the array and submits the order. An issue at `['lines', 1, 'quantity']` identifies the second row. If a line needs a larger editor, use dialog mode with `table`, a row `form` without its own submit operation, and `toDraft`. The dialog updates the parent draft.
+The [parent form](/docs/loom/forms/) validates the array and submits the order. An error at `['lines', 1, 'quantity']` points to the quantity in the second row.
 
-## Check the full order
+For a larger editor, use dialog mode with `table`, a row `form`, and `toDraft`. Omit the row's submit operation. The dialog updates the parent draft.
 
-1. Choose a product from the second page of results. Save the order and reopen it. The label should appear without another search.
-2. Add a second line with a quantity of zero. The error should identify that quantity. Correct it and save.
-3. Ask the agent to show the database result when one line fails on the server. The order must have no partial changes.
+## Order checks
+
+1. Choose a product from the second page of results. Save the order and reopen it. Check that the product label appears without another search.
+2. Add a second line with a quantity of zero. Check that the error points to the second quantity. Correct it and save.
+3. Make one line fail on the server. Read the order again to confirm the server saved no partial changes.
 4. Change a product's availability between selection and save. Compare the result with the rule you approved.

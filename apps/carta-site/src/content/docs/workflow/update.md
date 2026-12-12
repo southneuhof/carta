@@ -1,13 +1,13 @@
 ---
-title: "Update Carta packages"
-description: "Ask an agent to update framework packages in a downstream project, protect local work, and report the checks after the merge."
+title: Package updates
+description: Update Carta packages without losing local changes.
 ---
 
-Use this procedure in a project that keeps Carta's Git history and the package directories under `packages/`. Carta pulls framework code as Git subtrees. Your project owns the applications, root tooling, plans, and environment files.
+Carta uses Git subtrees to update framework code under `packages/`. These steps require Carta's Git history. Your project controls the apps, root tools, plans, and environment files.
 
-## Inspect the available sources
+## Package sources
 
-To find out what an update would touch, start with a read-only request.
+Ask the agent which packages have updates before it changes any files.
 
 ```text
 Read docs/framework-sync.md, package.json, and scripts/package-repos.mjs.
@@ -16,7 +16,7 @@ for each package, any local changes, and any missing source.
 Do not pull or change files yet.
 ```
 
-The status command queries remote branches without changing your remotes. Its `last` field shows the most recent **local** commit that touched the package. Record the current project commit and package revisions for comparison after the update.
+The status command reads remote branches without changing your Git remotes. The `last` field shows the most recent local commit that changed each package. Record the project commit and package revisions so you can compare them after the update.
 
 | Package | Source branch |
 | --- | --- |
@@ -25,9 +25,9 @@ The status command queries remote branches without changing your remotes. Its `l
 | `packages/spool` | `carta`. Spool uses `main` for its standalone release. |
 | `packages/utilities` | `main` or the remote default |
 
-## Request the update
+## Local merge
 
-An update authorizes local package merges, conflict resolution, and the changes your application needs to use the new contracts. Give the agent any product behavior it must preserve.
+An update lets the agent merge packages, resolve conflicts, and adapt your app to API changes. Specify the behavior you need to preserve.
 
 ```text
 Update all Carta framework packages in this project.
@@ -38,16 +38,16 @@ Report each package revision before and after the update.
 Keep the changes local. Do not push, publish, or deploy.
 ```
 
-Before the first pull, expect a local backup branch and a clean working tree. If you have local changes, the agent saves tracked and untracked work in a named stash. It records the stash commit ID and leaves ignored files in place.
+Before the first pull, check for a local backup branch and a clean working tree. The agent saves tracked and untracked changes in a named stash and records its commit ID. It leaves ignored files in place.
 
-The root command `pnpm carta:update` runs package pulls, dependency installation, type checks, and tests in that order. If a subtree merge stops on a conflict, the agent must finish the merge and rerun the command for the remaining packages. Check the report for skipped packages. A missing source branch can cause a skip.
+`pnpm carta:update` pulls packages, installs dependencies, checks types, then runs tests. If a merge stops, the agent resolves the conflict, finishes the merge, and reruns the command for the remaining packages. Check the report for skipped packages. A missing source branch can cause a skip.
 
-## Check the restored project
+## Restored changes
 
-1. Review the package changes and any migration notes. Check how the agent adapted your application to changed APIs.
-2. Confirm that the agent restored local work with `git stash apply --index <recorded-id>` if it saved a stash. Compare the restored changes with the saved work. Retain the stash.
-3. Check that the agent reran `pnpm install`, `pnpm type-check`, and `pnpm test` with your local changes restored.
-4. Inspect results for affected packages and project routes. If the API changed, confirm that the agent synchronized the [web contract](/docs/http/).
-5. Review `git diff --check`, the final Git status, the recovery references, and any missing evidence.
+1. Review migration notes and changes to the packages and your app.
+2. If the agent saved a stash, confirm it ran `git stash apply --index <recorded-id>`. Compare the restored changes with the stash. Keep the stash.
+3. Check that the agent ran `pnpm install`, `pnpm type-check`, and `pnpm test` again after restoring your work.
+4. Review results for the affected packages and routes. If the API changed, check that the agent synced the [web client](/docs/http/).
+5. Review `git diff --check`, Git status, the backup branch, the stash ID, and any checks the agent could not run.
 
-If the new contract conflicts with a local business rule, ask for the specific choice and its effect on your users. Let independent checks continue while you decide.
+If an API change conflicts with a business rule, ask how each option affects your users. The agent can run unrelated checks while you decide.

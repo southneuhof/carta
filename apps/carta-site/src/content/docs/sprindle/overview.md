@@ -1,15 +1,13 @@
 ---
-title: "Tables, schemas, and entities"
-description: "Review how your agent maps a business rule to a PostgreSQL table, a request schema, and a Sprindle entity."
+title: Entities
+description: Connect a Drizzle table to Zod schemas and enforce unique product codes in PostgreSQL.
 ---
 
-A product code must be unique even when two editors save at the same time. Both forms can report that the code is available. A database constraint can still prevent the second write.
+A Sprindle entity connects a Drizzle table to the Zod schemas for creating, updating, and reading records. The table defines what PostgreSQL can store. The schemas define what the API accepts and returns.
 
-Sprindle connects API operations to the records your application owns. The Carta starter uses Drizzle for table definitions, PostgreSQL for storage, and Zod for request and response schemas.
+## Unique product codes
 
-## Ask for a data review
-
-After you approve [the Products design](/docs/products/), ask the agent to explain how it will store the records.
+In [Products](/docs/products/), two editors can try to save the same SKU at once. Ask your agent where the design prevents duplicates.
 
 ```text
 Use $carta-module-development to review plans/products/design.md.
@@ -19,20 +17,20 @@ Which fields can an editor change? Which does the server set?
 Report any decisions the design leaves open. Do not edit files.
 ```
 
-For case-insensitive codes, one option is a unique index on `lower(sku)`. A unique index on the original text alone permits different letter cases under ordinary case-sensitive comparison. Ask the agent how it will handle existing duplicates before it applies the migration.
+A unique index on `lower(sku)` treats `A-100` and `a-100` as equal. A case-sensitive index on `sku` permits both. Check for existing duplicates before applying the migration.
 
-## Read an entity in the starter
+## Roles example
 
-Open `apps/api/src/routes/(authenticated)/roles/`. This example uses the starter's replaceable access model.
+The starter defines roles in `apps/api/src/routes/(authenticated)/roles/` as part of its optional access template.
 
 | File | What to check |
 | --- | --- |
-| `roles.table.ts` | The database generates an initial value for `active`. The table requires a unique `roleCode`. |
-| `schema.ts` | Create requires `roleCode` and `name`. Update accepts a subset of writable fields. Select describes the record the API can return. |
+| `roles.table.ts` | The database sets the default for `active` and requires a unique `roleCode`. |
+| `schema.ts` | Create requires `roleCode` and `name`. Update accepts a subset of writable fields. Select defines the public record. |
 | `roles.entity.ts` | The entity binds those schemas to the Drizzle table. |
 | `+scope.ts` | Child routes inherit the entity. |
 
-The declaration in `roles.entity.ts` imports `defineEntity` from `@southneuhof/sprindle/entity`.
+`roles.entity.ts` imports `defineEntity` from `@southneuhof/sprindle/entity`.
 
 ```ts
 export const role = defineEntity('roles', {
@@ -45,26 +43,26 @@ export const role = defineEntity('roles', {
 })
 ```
 
-A client can read `createdAt` but cannot set it through the create schema. For standard create and update operations, the starter supplies audit values through `auditStamp()` in `apps/api/src/create-app.ts`. A custom write must preserve those server values.
+Clients can read `createdAt`. Only the server sets it. The starter uses `auditStamp()` in `apps/api/src/create-app.ts` for standard writes. Custom writes must preserve those audit values.
 
-## Inspect the migration
+## Migration review
 
-Drizzle Kit reads `apps/api/src/routes/**/*.table.ts` and writes migrations under `apps/api/drizzle/`. Ask the agent to show the SQL and check existing rows before it changes a database.
+Drizzle Kit reads `apps/api/src/routes/**/*.table.ts` and writes migrations to `apps/api/drizzle/`. Review the SQL and check existing rows before applying a migration.
 
-For a separate SQL review, the agent can generate the migration first.
+To review the SQL first, generate the migration separately.
 
 ```sh
 pnpm --filter @southneuhof/api db:generate --name products
 ```
 
-Check the targets in `apps/api/.env` and `apps/api/.env.test`. The next command applies pending migrations and runs seeds on **both** the development and test databases. Use isolated targets.
+Check `apps/api/.env` and `apps/api/.env.test`. The next command applies pending migrations and runs seeds on both databases. Use isolated development and test databases.
 
 ```sh
 pnpm module:sync --db
 ```
 
-If the change needs no separate SQL review, `pnpm module:sync --generate products` combines generation and application. Use one approach per migration. Both update the [API contract and web types](/docs/sprindle/openapi/).
+To generate and apply the migration in one step, use `pnpm module:sync --generate products` instead. Both workflows refresh the [API contract and web types](/docs/sprindle/openapi/).
 
-## Check the rule
+## Duplicate check
 
-Ask the agent to submit both product codes against an isolated database. The API should accept one write, reject the duplicate, and leave one record. Check the persisted value with a fresh read. If the design requires an error beside the SKU field, check the [error response](/docs/sprindle/routes/#return-an-actionable-error) too.
+Have the agent submit both SKUs to an isolated database. Expect one success and one rejection. Read the table again to confirm that it contains one product. If the form needs a field error, check the [API response](/docs/sprindle/routes/#error-responses).

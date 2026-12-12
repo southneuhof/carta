@@ -1,13 +1,13 @@
 ---
-title: "Design a module"
-description: "Give your agent a business problem, review the decisions in the draft, and approve the behavior you want it to build."
+title: Module design
+description: Draft and approve the rules for a stock count.
 ---
 
-Start with a decision someone will make in your app. For example, a clerk counts twelve notebooks at a store. Can another clerk at the same store replace that count? The answer affects the records you keep and who can change them.
+Ana counts 12 notebooks. Ben counts 10 at the same store. Can Ben replace Ana's count? Decide which counts to keep and who can change them before your agent builds the module.
 
-## Survey the project
+## Products and store access
 
-If you built [Products](/docs/products/), use that catalog for this example. Ask the agent to find what your project already supports before it proposes new tables or roles.
+If you built [Products](/docs/products/), use that catalog. Ask the agent how the app identifies products and assigns clerks to stores.
 
 ```text
 Use $carta-module-design to survey this checkout for a stock count
@@ -17,11 +17,11 @@ Separate what you observed from what you inferred.
 Return findings only. Do not edit files or query a live database.
 ```
 
-Check the findings. A Products table proves that a product exists. It tells you nothing about which stores a clerk can access. If you have no store assignments, decide where they should come from before you approve the workflow.
+The catalog identifies products. If the agent finds no store assignments, decide how the app will determine which stores a clerk can access.
 
-## Ask for a draft
+## First draft
 
-Give the agent the actor, the action, and the result. Include a case that must fail and say what must stay unchanged. Name anything outside the scope.
+Describe what a clerk can do, what the app must reject, and which records must stay unchanged.
 
 ```text
 Use $carta-module-design to draft plans/stock-counts/design.md.
@@ -33,11 +33,11 @@ Flag choices that affect the records we keep or who can edit them.
 Recommend an option for each choice. Stop after the draft.
 ```
 
-The agent uses the [design template](https://github.com/southneuhof/carta/blob/main/.agents/skills/carta-module-design/assets/design-template.md). Open the resulting file. A new design starts with `Design: Draft` and `Implementation: Not started`.
+Check `plans/stock-counts/design.md` against the [design template](https://github.com/southneuhof/carta/blob/main/.agents/skills/carta-module-design/assets/design-template.md). A new design starts with `Design: Draft` and `Implementation: Not started`.
 
-## Decide what happens on a second count
+## Duplicate counts
 
-Suppose your team wants an audit trail. A second clerk must never overwrite the first clerk's work. Give the agent a concrete case.
+If your team needs to preserve the first count, give the agent Ana and Ben's example.
 
 ```text
 At the same store, Ana records 12 for A-100. Ben submits 10 for
@@ -46,7 +46,7 @@ Ben's submission. Show Ben the saved count. Exclude corrections
 from this release. Revise the draft and show the affected rules.
 ```
 
-Look for a workflow table like this excerpt in the revised design.
+Check the revised workflow against these cases.
 
 | Trigger | Result and effects | Next step |
 | --- | --- | --- |
@@ -54,11 +54,11 @@ Look for a workflow table like this excerpt in the revised design.
 | A clerk submits another count for the same store, product, and date. | Reject the duplicate and preserve the first count. | Show the saved count to the authorized clerk. |
 | A clerk submits a count for an unassigned store. | Deny access and leave all counts unchanged. | Let the clerk select an assigned store. |
 
-Check what happens if two clerks submit at once. Ask the agent to explain how the API will preserve one count. Keep details of individual implementation steps outside the design.
+Two clerks may submit at the same time. Ask how the API will keep only the first count. Record the rule in the design and leave the implementation details to the agent.
 
-## Approve the design
+## Approval
 
-Resolve outstanding questions about access, business dates, and ownership. Then approve the specific file.
+Settle any questions about access, business dates, and ownership. Name the file you approve.
 
 ```text
 I approve plans/stock-counts/design.md.
@@ -67,4 +67,4 @@ Show that a duplicate cannot replace the saved count and that
 an unassigned clerk cannot write to the store.
 ```
 
-Approval changes the design to `Approved`. The agent marks implementation `In progress` while it works. [Review the results](/docs/workflow/verify/) before you rely on the module.
+The agent sets `Design: Approved` and marks implementation `In progress` when it starts work. [Verify the module](/docs/workflow/verify/) against the approved rules.

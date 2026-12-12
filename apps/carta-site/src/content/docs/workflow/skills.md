@@ -1,11 +1,11 @@
 ---
-title: "Skills reference"
-description: "Find the skill for a Carta task, identify the files it covers, and check how your project receives skill updates."
+title: Skills
+description: Choose a Carta skill and check which version your agent uses.
 ---
 
-Each skill lives in `.agents/skills/<name>/SKILL.md`. Its description tells the agent when to use it. The body gives the procedure and links to any templates or supporting instructions.
+Carta stores each skill in `.agents/skills/<name>/SKILL.md`. The description tells the agent when to use it. The file contains the steps and links to any templates.
 
-Open the project root so your agent can find `AGENTS.md` and the local skills. If your tool does not recognize a name such as `$carta-module-development`, give it the file path.
+Open the project root so the agent can read `AGENTS.md`. If it cannot find a skill by name, give it the path.
 
 ```text
 Read AGENTS.md and .agents/skills/carta-module-development/SKILL.md.
@@ -13,9 +13,9 @@ Review the Products module against plans/products/design.md.
 Give me findings with file paths. Leave the checkout unchanged.
 ```
 
-## Module work
+## Modules
 
-Start with [the agent workflow](/docs/agents/). The development skill selects supporting skills as the task requires them.
+The [development skill](/docs/agents/) selects the other skills it needs.
 
 | Skill | Responsibility |
 | --- | --- |
@@ -27,7 +27,7 @@ Start with [the agent workflow](/docs/agents/). The development skill selects su
 | `$verify-carta-module` | Choose evidence for changed behavior and check the delivered result. |
 | `$test-audit` | Evaluate which tests catch distinct failures before adding, changing, or reviewing tests. |
 
-For a task that spans several layers, name the goal once.
+For a change that affects both the API and the web app, describe the task once.
 
 ```text
 Use $carta-module-development to implement the approved Products
@@ -35,7 +35,7 @@ design. Follow our project conventions for forms and access.
 Show what an editor can save and what a viewer can read.
 ```
 
-## Project maintenance
+## Maintenance
 
 | Skill | Responsibility |
 | --- | --- |
@@ -45,16 +45,16 @@ Show what an editor can save and what a viewer can read.
 | `$writing-for-agents` | Edit instructions such as `AGENTS.md` and skill text. |
 | `$skill-creator` | Define a skill's scope, selection criteria, and supporting files. |
 
-## Skill sources and updates
+## Installation and updates
 
-Use the instructions in your checkout when you work on that version of the project. Carta's [skill sync workflow](https://github.com/southneuhof/carta/blob/main/.github/workflows/sync-skills.yml) copies the project skills to [southneuhof/skills](https://github.com/southneuhof/skills) when the workflow runs. It does not update your local checkout.
+Your agent uses the files in your checkout. Carta's [sync workflow](https://github.com/southneuhof/carta/blob/main/.github/workflows/sync-skills.yml) copies skills to [southneuhof/skills](https://github.com/southneuhof/skills). Your local files stay unchanged.
 
-For a project missing a skill, the root script accepts its name.
+To install a missing skill, run this command at the project root.
 
 ```sh
 pnpm skills:add carta-module-development
 ```
 
-The underlying command is `npx skills@latest add southneuhof/skills --skill carta-module-development`. Check the selected installation location and any companion skills the file links to.
+The script runs `npx skills@latest add southneuhof/skills --skill carta-module-development`. Check the installation path and the other skills the file links to.
 
-`pnpm skills:update` runs `npx skills update` for skills the installer tracks. Review local changes before you run it. Check the resulting diff and linked files afterward. [Framework package updates](/docs/workflow/update/) follow a separate procedure.
+Review local changes before you run `pnpm skills:update`. It runs `npx skills update` for skills the installer tracks. Check the diff and linked files afterward. [Update framework packages](/docs/workflow/update/) separately.

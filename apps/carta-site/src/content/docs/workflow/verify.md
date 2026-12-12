@@ -1,11 +1,11 @@
 ---
-title: "Review an agent’s work"
-description: "Check a module against its approved rules, read the verification reports, and identify work the agent could not verify."
+title: Verification
+description: Check saved records, test results, and browser captures against the approved design.
 ---
 
-Start with the rule most likely to cost someone time or data if it breaks. In the [Products tutorial](/docs/products/), a duplicate SKU must never replace an existing product. A screenshot of an error tells you what the editor saw. A fresh read tells you what the application saved.
+In [Products](/docs/products/), a duplicate SKU must leave the original product unchanged. A screenshot shows the error. Read the product again to check what the API saved.
 
-## Request evidence for each rule
+## Evidence for each rule
 
 ```text
 Use $verify-carta-module to review the Products changes against
@@ -16,8 +16,6 @@ List failed, skipped, and unverified cases separately.
 Use isolated local data. Keep credentials out of the report.
 ```
 
-Match the evidence to the question.
-
 | Question | Evidence to inspect |
 | --- | --- |
 | Does the editor see which field needs attention? | A browser capture after the failed submission. |
@@ -25,22 +23,22 @@ Match the evidence to the question.
 | Can a viewer change a product through the API? | A rejected write with otherwise valid data. A fresh read must show no change. |
 | Can the client read the new field? | The generated OpenAPI contract, synchronized web types, and the affected page. |
 
-Ask the agent to reuse existing checks when they cover the risk. Apply `$test-audit` before changing tests. For a regression, ask which failure the agent reproduced before the fix.
+Reuse checks that cover the rule. Ask the agent to use `$test-audit` before changing tests. For a bug fix, ask which failure it reproduced.
 
-## Read the module report
+## Module report
 
-The agent can use focused checks while it edits. After the last change, look for a complete run from the project root.
+The agent can run focused checks while it edits. After the last change, run the full check at the project root.
 
 ```sh
 pnpm module:preflight -- --needs api,web,test
 pnpm verify:module
 ```
 
-The default run builds the API, runs API tests and lint, checks web types, runs web unit tests and lint, and checks the project architecture. Each step has a log under `.local/verification/verify-module/`. Start with the first failed step. A failed API build can prevent the API tests from running.
+The default run builds the API, tests and lints the API and web app, checks web types, and checks the project architecture. Read the first failed step's log in `.local/verification/verify-module/`. If the API build fails, API tests may never start.
 
-## Inspect the page
+## Browser captures
 
-Ask the agent to capture the actual route and state you changed. Store the configuration under `.local/`. For example, this configuration captures the starter's public sign-in page at two widths without credentials.
+Capture the route and state you changed. This configuration captures the starter's public sign-in page at two widths without credentials.
 
 ```json
 {
@@ -57,17 +55,17 @@ Ask the agent to capture the actual route and state you changed. Store the confi
 }
 ```
 
-Save the example as `.local/login.json`. Run the capture after the module checks finish.
+Save this file as `.local/login.json`. After the module checks finish, run the capture.
 
 ```sh
 pnpm verify:ui --config .local/login.json
 ```
 
-For a protected route, use a local test account in the config's `login` object and remove `auth: false`. For a write, verify the database target first. When the command starts the API, it uses `apps/api/.env`, even in preview mode. Use an isolated target for any action that changes data.
+For a protected route, remove `auth: false` and put a local test account in `login`. When the command starts the API, it uses `apps/api/.env` even in preview mode. Check the database target before any write. Use an isolated database for actions that change data.
 
-Open `.local/verification/verify-ui/report.json`. Check the route, viewport, and result for each capture. Open the PNG files or `contact-sheet.png` for multiple successful captures. A sign-in screenshot only verifies the sign-in page. Ask for a separate interaction check if your rule depends on a sequence of edits.
+Check each route, viewport, and result in `.local/verification/verify-ui/report.json`. Open the PNG files or `contact-sheet.png` for multiple captures. If the rule depends on a sequence of edits, ask the agent to perform those edits and check the saved record.
 
-## Resolve missing evidence
+## Missing evidence
 
 | Symptom | Next step |
 | --- | --- |
@@ -76,4 +74,4 @@ Open `.local/verification/verify-ui/report.json`. Check the route, viewport, and
 | A protected page redirects to sign-in. | Check the account, API origin, and access settings for the selected route. |
 | A capture times out before the page is ready. | Check the local server logs and the selector first. Set the route's `waitTimeout` in milliseconds if the correct element needs longer. |
 
-Rerun affected checks after a fix. Keep the implementation status open until the code and browser checks pass. See the [command reference](/docs/reference/cli/) for more options.
+Rerun the [affected checks](/docs/reference/cli/) after a fix. Keep the implementation open until the code and browser checks pass.

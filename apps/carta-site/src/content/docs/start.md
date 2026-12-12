@@ -1,22 +1,22 @@
 ---
 title: Build with an agent
-description: Use Carta’s project skills to turn a business rule into a working module with your coding agent.
+description: Set up Carta and give your coding agent its first module.
 ---
-Describe what your application should do. Your agent drafts a design for you to review. Once you approve it, the agent builds the database, API, and pages and shows you how it checked the result.
+Describe a task your users need to do. Your agent drafts a module design. Once you approve it, the agent builds the database tables, API, and pages, then runs the checks.
 
-Already have a working checkout? [Build your first module](/docs/products/) with the agent.
+If Carta already runs locally, [build your first module](/docs/products/).
 
 ## Create a project
 
-Install Node.js 24 or later, pnpm, Git, and PostgreSQL. Run the starter in a terminal.
+Install Node.js 24 or later, pnpm, Git, and PostgreSQL. Then run this command.
 
 ```sh
 npx --yes create-carta-app@latest my-app
 ```
 
-## Open the project in your agent
+## Local settings
 
-Open the `my-app` folder in your coding agent. Send this prompt.
+Open `my-app` in your coding agent and send this prompt.
 
 ```text
 Read AGENTS.md and inspect this Carta project.
@@ -26,11 +26,18 @@ Tell me which settings I need to fill in, without printing secrets.
 Stop before you migrate or seed any database.
 ```
 
-Set the missing values locally. Use separate development, test, and browser test databases. See [local files](/docs/reference/cli/#local-files) for the settings. The starter uses `apps/api/.env` for the development database and `apps/api/.env.test` for tests. Set the web port and API URL in `apps/web/.env`.
+Fill in the [local settings](/docs/reference/cli/#local-files). Use separate databases for development, API tests, and browser tests.
+
+| File | Settings |
+| --- | --- |
+| `apps/api/.env` | Development database and administrator credentials |
+| `apps/api/.env.test` | API test database |
+| `apps/api/.env.e2e` | Browser test database and storage bucket |
+| `apps/web/.env` | Web port and API URL |
 
 ## Start the app
 
-Check the database targets before sending the next prompt.
+Confirm that the database URLs point to the right local databases before you let the agent run migrations.
 
 ```text
 Check the local API, web, test, and browser prerequisites.
@@ -39,10 +46,10 @@ Otherwise, migrate and seed the local development database,
 start Carta, and give me the local sign-in URL.
 ```
 
-Open the URL and sign in with the administrator account you configured. If you use file storage, ask the agent to check your S3-compatible service too.
+Sign in with the administrator account you configured. For file uploads, have the agent check your S3-compatible storage.
 
-## Build your first module
+## First module
 
-[Design a Products module](/docs/products/). You decide if two product codes that differ only in case can coexist. The agent uses `$carta-module-design` to record the rule and `$carta-module-development` to implement it after approval.
+In [Your first module](/docs/products/), you decide whether `A-100` and `a-100` can identify different products. The agent records your rule with `$carta-module-design` and implements it with `$carta-module-development` after you approve the design.
 
-See [Carta Module Development](/docs/agents/) for prompts you can use in an existing project.
+For an existing module, see the [development skill](/docs/agents/).

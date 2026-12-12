@@ -1,8 +1,8 @@
 ---
-title: "Lists, filters, and details"
-description: "Add searchable lists and detail pages that keep filters, sort order, and browser history in sync."
+title: Lists and filters
+description: Keep the search, filters, and page number when a buyer returns to a product list.
 ---
-A buyer filters the catalog, opens a product, then goes back to compare it with another. Ask your agent to keep the buyer's place.
+A buyer filters the catalog, opens a product, then goes back to compare prices. Keep the page number and filters in the URL so the buyer can return to the same results.
 
 ```text
 Use $carta-module-development to connect the Products list
@@ -12,9 +12,9 @@ Show me the results for an empty catalog, a search with
 no matches, and a request that fails.
 ```
 
-## Bind the views
+## List and detail views
 
-The [resource](/docs/loom/resources/) supplies `list.load`, `list.columns`, `detail.load`, and `detail.fields`. Each route renders a view. For example, the starter's Permissions list page needs only the resource and a title.
+The [resource](/docs/loom/resources/) defines `list.load`, `list.columns`, `detail.load`, and `detail.fields`. Each route renders a view. The starter's Permissions list passes a resource and title to `ListView`.
 
 ```vue
 <script setup lang="ts">
@@ -27,11 +27,11 @@ import { permissionResource } from './permissions.resource'
 </template>
 ```
 
-For the record page, pass the current route ID to `DetailView`. Keep the ID reactive when the user can switch records on the same page. Use `sections` to group fields. A `#controls` slot adds actions beside the standard ones.
+Pass the current route ID to `DetailView`. Keep it reactive if users can switch records on the same page. Group fields with `sections` and add actions in the `#controls` slot.
 
-## Add a filter
+## Category filter
 
-Suppose a catalog already supports a `category` query parameter with the values `paper` and `ink`. Check that the API declares the filter and applies it before it counts and pages records. Then include the same key in the resource's `list.querySchema`.
+The example assumes the API accepts `paper` and `ink` for `category`. Verify that the server filters before it counts and pages records. Add `category` to the resource's `list.querySchema`.
 
 ```ts
 import type { ListFilters } from '@southneuhof/loom'
@@ -69,15 +69,17 @@ const filters: ListFilters<z.output<typeof querySchema>, z.input<typeof schema>>
 }
 ```
 
-Pass `:filters="filters"` to `ListView`. The view owns its URL state by default. `toDraft` reads untrusted URL values. `queryKeys` lists every key the filter can set or clear. Loom manages `page` itself.
+Pass `:filters="filters"` to `ListView`. By default, the view stores filters in the URL. `toDraft` parses URL values. List every key the filter sets or clears in `queryKeys`. Loom manages `page`.
 
-The toolbar puts secondary filters in a popover. For a frequent choice, add its key to `inlineKeys` and render a compact control in `#inline-filters`. Both use the same draft.
+Secondary filters open in a popover. For a filter people use often, add its key to `inlineKeys` and render the control in `#inline-filters`. Both controls share the same draft.
 
-## Check the result
+## Saved filters
 
 1. Search for a word that matches products in both categories.
 2. Select **Paper**. Check that the rows and total include only paper products.
-3. Open a detail page. Use browser **Back** and reload the list. Check the selected category and search text.
-4. Clear the category. The search should still apply across both categories.
+3. Open a product, go **Back**, and reload. Check that the list keeps the category and search text.
+4. Clear the category. Confirm the search now finds products in both categories.
 
-For a card grid, use `#collection` with the ready records and their `rowActions`. For a hierarchy, use `tree` with nested records and a stable row key. See [custom views](/docs/loom/navigation/) and [exports](/docs/loom/exports/).
+## Other layouts
+
+For a card grid, render the records and their `rowActions` in `#collection`. For a hierarchy, use `tree` with nested records and a stable row key. See [navigation](/docs/loom/navigation/) for custom pages and [exports](/docs/loom/exports/) for reports.

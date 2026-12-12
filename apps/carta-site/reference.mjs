@@ -8,17 +8,17 @@ await mkdir(output, { recursive: true })
 const packages = [
   {
     title: 'Sprindle',
-    intro: 'Use [routes and scopes](/docs/sprindle/routes/) to choose an operation. Import the entity definition from the entity entry point and the PostgreSQL adapter from the pg entry point.',
+    intro: 'Import [route operations](/docs/sprindle/routes/) from `@southneuhof/sprindle`, entity definitions from `@southneuhof/sprindle/entity`, and the PostgreSQL adapter from `@southneuhof/sprindle/pg`.',
     example: "import { defineEntity } from '@southneuhof/sprindle/entity'\nimport { list, detail } from '@southneuhof/sprindle'",
   },
   {
     title: 'Loom',
-    intro: 'Start with a [resource](/docs/loom/resources/) for shared fields and operations. Import views from the main entry point. Use the smaller entry points for optional inputs and the file manager.',
+    intro: 'Import [resources](/docs/loom/resources/) and views from `@southneuhof/loom`. Optional inputs and the file manager have separate import paths.',
     example: "import { defineResource, ListView, type CollectionQuery } from '@southneuhof/loom'",
   },
   {
     title: 'Spool',
-    intro: 'For [print and Excel exports](/docs/loom/exports/), use the main entry point for browser functions. Use the Vue entry point for reactive state and report components.',
+    intro: 'Import [print and Excel functions](/docs/loom/exports/) from `@southneuhof/spool`. Use `@southneuhof/spool/vue` for reactive state and report components.',
     example: "import { preparePrint, writeXlsx } from '@southneuhof/spool'\nimport { usePrint, useXlsx } from '@southneuhof/spool/vue'",
   },
 ]
@@ -29,7 +29,7 @@ for (const { title, intro, example } of packages) {
   const lines = [
     '---', `title: ${title} API`, `description: Public imports and type declarations for ${title}.`, '---',
     intro, '', '```ts', example, '```', '',
-    'Each heading is an import path. Expand a function or type to inspect its declaration. Follow the source links for implementations and Vue components.', '',
+    'Each heading gives the import path. Expand a name to read its declaration or open the source link for the implementation.', '',
     '<label class="symbol-filter" hidden>Find an export<input type="search" placeholder="Filter by name" /><output></output></label>', '',
   ]
   for (const { specifier, symbols } of packageExports(root)) {
@@ -58,8 +58,8 @@ for (const { title, intro, example } of packages) {
 const contract = JSON.parse(await readFile(new URL('../api/.carta/openapi.json', import.meta.url), 'utf8'))
 const lines = [
   '---', 'title: Starter endpoints', 'description: Requests, permissions and response codes in the starter OpenAPI contract.', '---',
-  'This page lists the operations in the starter’s OpenAPI document. Your project can replace the starter modules and their access rules. A missing permission code does not imply anonymous access. Check the route’s inherited scope and session requirements.', '',
-  'Open `/openapi.json` on your API server for the complete schemas. See the [HTTP wire protocol](/docs/http/) for response bodies and [OpenAPI generation](/docs/sprindle/openapi/) to sync a changed contract.', '',
+  'Your project can replace the starter modules and access rules. A route without a permission code may still require a session or inherit access rules from its scope.', '',
+  'Open `/openapi.json` on your API server for the current schemas. See [HTTP protocol](/docs/http/) for response bodies and [OpenAPI](/docs/sprindle/openapi/) to sync the client.', '',
 ]
 const paths = Object.entries(contract.paths).sort(([a], [b]) => a.localeCompare(b))
 let section
@@ -72,7 +72,7 @@ for (const [path, methods] of paths) {
   for (const [method, operation] of Object.entries(methods)) {
     lines.push(`### ${method.toUpperCase()} ${path}`, '')
     const permission = operation['x-permission']
-    if (permission) lines.push(`Required permission code \`${permission}\``, '')
+    if (permission) lines.push(`Requires \`${permission}\`.`, '')
     const parameters = operation.parameters ?? []
     const body = operation.requestBody?.content['application/json']?.schema
     const schema = body?.$ref ? contract.components.schemas[body.$ref.split('/').at(-1)] : body

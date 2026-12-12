@@ -1,40 +1,38 @@
 ---
-title: Carta Module Development
-description: Use Carta Module Development to implement, extend, or review a module in your project.
+title: Development skill
+description: Use $carta-module-development to build, change, or review a Carta module.
 ---
-Carta includes the **Carta Module Development** skill. Use `$carta-module-development` to give your coding agent a task. The skill tells the agent how to connect the database, API, and Vue pages, and how to check the result.
+Use `$carta-module-development` to build an approved design, fix a bug, or review existing code. The skill tells your agent how to connect database changes to API routes and Vue pages. It also tells the agent which checks to run.
 
-[Build your first module with an agent](/docs/products/)
+For a [new module](/docs/products/), start with `$carta-module-design`. You decide the business rules and who can perform each action.
 
-Open the Carta project root in your coding agent. Carta keeps its rules in `AGENTS.md` and its skills in `.agents/skills/`. If your agent cannot find a skill by name, ask it to read the corresponding `SKILL.md` file.
+Open the project root so your agent can read `AGENTS.md`. If it cannot find the skill by name, give it `.agents/skills/carta-module-development/SKILL.md`.
 
-## Choose the task
+## Choosing a task
 
-| Your goal | What to ask for |
+| Task | Instructions for the agent |
 |---|---|
-| Understand an existing module | Ask for a survey or review. Expect findings and file paths. |
-| Build a new module | Start with `$carta-module-design`. Review the draft before you approve it. |
-| Implement an approved design | Give `$carta-module-development` the path to the design. |
-| Fix a bug within the approved behavior | Describe the expected result and how to reproduce the bug. The agent can use the existing design. |
-| Change a rule, stored data, access, or the API | Ask for a revised design. Review the changed decisions before implementation. |
+| Review a module | Report findings with file paths. Leave the files unchanged. |
+| Design a module | Draft `plans/<module>/design.md` with `$carta-module-design`. Stop for approval. |
+| Build an approved design | Pass the design path to `$carta-module-development`. |
+| Fix a bug | Reproduce the failure and restore the approved behavior. |
+| Change a rule, stored data, access, or the API | Revise the design and wait for approval before changing code. |
 
-## What the skill does
+## Supporting skills
 
-The development skill reads your existing changes and the approved design. It uses the skills that apply to the task.
+The agent checks your local changes and the approved design before it edits files. It selects [supporting skills](/docs/workflow/skills/) for the work.
 
-- `$api-conventions` covers tables, routes, and permissions. The agent builds the OpenAPI contract and generates the web types.
-- `$web-ui-surfaces` and `$build-resource-form` guide the resource, views, forms, and navigation.
-- `$verify-carta-module` helps the agent choose checks for the behavior that changed.
+- `$api-conventions` covers tables, routes, permissions, and the OpenAPI contract.
+- `$web-ui-surfaces` and `$build-resource-form` cover resources, pages, forms, and navigation.
+- `$verify-carta-module` selects checks for the behavior that changed.
 
-You decide the business rules and who can perform each action. For a new module, review these decisions in `plans/<module>/design.md`.
+## Verification
 
-## Review the result
-
-Ask what changed, which commands ran, and what the agent could not verify. Check the migration and seed changes before you use a shared database. For a new page, inspect the browser evidence. A screenshot of a hidden button cannot prove that the API denies access.
+Ask which checks ran and what remains unverified. Review migrations and seeds before using a shared database. For an access rule, check the page and the API response. A hidden button alone tells you nothing about whether the server rejects the write.
 
 ## Example review
 
-The starter includes a template for role-based access control (RBAC). You can adapt or replace it. If your project still uses the template, try this review.
+If your project uses the starter's role-based access control template, try this prompt. You can replace the template with your own access rules.
 
 ```text
 Use $carta-module-development to review the Users list.
@@ -43,6 +41,6 @@ Which permission does the API require?
 Cite the files you inspected. Do not change any files.
 ```
 
-Check the answer against [the Users example](/docs/users/). The starter API requires `list-users`. Ask the agent to distinguish what it read in the code from what it ran.
+Compare the answer with the [Users example](/docs/users/). The starter API requires `list-users`. Ask which checks the agent ran and which conclusions it drew from the code.
 
-The skill files in your checkout describe the workflow for your version of Carta. The current source is available for [module development](https://github.com/southneuhof/carta/blob/main/.agents/skills/carta-module-development/SKILL.md), [module design](https://github.com/southneuhof/carta/blob/main/.agents/skills/carta-module-design/SKILL.md), and [verification](https://github.com/southneuhof/carta/blob/main/.agents/skills/verify-carta-module/SKILL.md).
+Your local skill files apply to your checkout. For the latest versions, see [module development](https://github.com/southneuhof/carta/blob/main/.agents/skills/carta-module-development/SKILL.md), [module design](https://github.com/southneuhof/carta/blob/main/.agents/skills/carta-module-design/SKILL.md), and [verification](https://github.com/southneuhof/carta/blob/main/.agents/skills/verify-carta-module/SKILL.md).

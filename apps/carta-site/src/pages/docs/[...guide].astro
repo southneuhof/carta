@@ -16,12 +16,12 @@ export const getStaticPaths = (async () => {
     if (index < 0) throw new Error(`Missing navigation entry: ${entry.id}`)
     return {
       params: { guide },
-      props: { entry, navigation, previous: pages[index - 1], next: pages[index + 1] },
+      props: { entry, navigation, pageTitle: pages[index].title, previous: pages[index - 1], next: pages[index + 1] },
     }
   })
 }) satisfies GetStaticPaths
 
-const { entry, navigation, previous, next } = Astro.props
+const { entry, navigation, pageTitle, previous, next } = Astro.props
 const { title, description } = entry.data
 const { Content, headings } = await render(entry)
 const outline = headings.filter(heading => heading.depth === 2)
@@ -32,7 +32,7 @@ const outline = headings.filter(heading => heading.depth === 2)
   siteName="Carta"
   themeKey="carta-docs-theme"
   favicon="/assets/carta-mark.svg"
-  title={title}
+  title={pageTitle}
   description={description}
   navigation={navigation}
 >
@@ -41,6 +41,7 @@ const outline = headings.filter(heading => heading.depth === 2)
   </div>
   <DocsArticle title={title} headings={outline} previous={previous} next={next}>
     <Content />
+    {pageTitle !== title && <span hidden data-pagefind-meta="title">{pageTitle}</span>}
   </DocsArticle>
 </DocsLayout>
 
@@ -58,7 +59,7 @@ const outline = headings.filter(heading => heading.depth === 2)
         symbol.hidden = !symbol.dataset.export!.toLowerCase().includes(query)
         if (!symbol.hidden) found++
       }
-      filter.querySelector('output')!.textContent = query ? (found ? `${found} matching` : 'No matching exports') : ''
+      filter.querySelector('output')!.textContent = query ? (found === 1 ? '1 match' : `${found} matches`) : ''
     })
   })
 </script>

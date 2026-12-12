@@ -1,11 +1,11 @@
 ---
-title: "Routes and scopes"
-description: "Trace a request through Sprindle file routes, inherited scopes, operation handlers, and error responses."
+title: Routes and scopes
+description: Define HTTP operations, inherit access rules, and return field errors.
 ---
 
-A Sprindle route connects an HTTP method and a URL to an operation. The directory determines the path. The named export in `+server.ts` determines the method. Each `+scope.ts` supplies rules for its directory and descendants.
+A route's directory sets the URL path. The exported handler in `+server.ts` sets the HTTP method. A `+scope.ts` file supplies rules to its directory and all child routes.
 
-## Trace a request
+## Request path
 
 ```text
 Use $carta-module-development to trace GET /roles/detail/{id}.
@@ -14,9 +14,9 @@ Show the access check and the schema for a successful response.
 Cite the source files and compare them with OpenAPI. Make no edits.
 ```
 
-Start at `apps/api/src/routes/`. The starter resolves the session in `+scope.ts`. The `(authenticated)/+scope.ts` file requires a signed-in session. The `roles/+scope.ts` file inside that group binds the role entity.
+In `apps/api/src/routes/`, the root `+scope.ts` reads the session. The scope in `(authenticated)/` requires a signed-in user. The scope in `roles/` supplies the role entity.
 
-Parentheses omit a directory from the URL. A directory named `[id]` captures a path parameter. The route at `(authenticated)/roles/detail/[id]/+server.ts` contains this declaration.
+Sprindle omits folders in parentheses from the URL. A folder named `[id]` captures a path parameter. The detail handler lives in `(authenticated)/roles/detail/[id]/+server.ts`.
 
 ```ts
 import { detail } from '@southneuhof/sprindle'
@@ -27,9 +27,9 @@ export const GET = detail({ ...requirePermission('detail-roles') })
 
 A successful request returns the role under `data`. Check the [access guide](/docs/sprindle/access/) if a valid session still receives HTTP 403.
 
-## Choose the operation
+## Standard operations
 
-The starter's Roles module demonstrates all five standard operations. The table uses OpenAPI path notation. A request replaces `{id}` with a record ID.
+The starter's Roles module uses five operations. Replace `{id}` with a record ID when you send a request.
 
 | Request | Sprindle factory | Success |
 | --- | --- | --- |
@@ -39,13 +39,17 @@ The starter's Roles module demonstrates all five standard operations. The table 
 | `PATCH /roles/update/{id}` | `update()` | 200 with `data` |
 | `DELETE /roles/delete/{id}` | `deleteRoute()` | 200 with `{ "ok": true }` |
 
-Expose only the actions in the approved design. A read-only catalog can use list and detail alone.
+Expose only the operations in the design. A read-only catalog may need just `list()` and `detail()`.
 
-Use a custom `run` when a standard operation needs a transaction or a join. For a different HTTP contract, use `defineRoute`. Declare the applicable `params`, `query`, and `input` schemas. Sprindle checks access before it parses these values. Declare the public `response` and any additional `errors` so the client can read the contract.
+## Custom operations
 
-## Return an actionable error
+Use `run` to add a transaction or join to a standard operation. Use `defineRoute` for a different HTTP contract.
 
-The starter refuses to delete a role with active assignments. The delete handler locks the role in a transaction and counts active assignments. A role with two assignments returns HTTP 409.
+Declare the `params`, `query`, and `input` schemas the route needs. Sprindle checks access before it parses those values. Declare `response` and any extra `errors` for the client.
+
+## Error responses
+
+The starter locks a role in a transaction and counts its active assignments before deletion. If two assignments remain, the API returns HTTP 409.
 
 ```json
 {
@@ -55,12 +59,12 @@ The starter refuses to delete a role with active assignments. The delete handler
 }
 ```
 
-The client can use `error` to choose the next action. For a field error, use `issues` with a path that matches the form. For example, a Products handler can report a duplicate SKU with Sprindle's `validationError` helper.
+The client can use `error` to decide what to do next. For a field error, set the issue path to the field name. For example, a Products handler can report a duplicate SKU with `validationError`.
 
 ```ts
 throw validationError([{ path: ['sku'], message: 'This SKU is already in use.' }])
 ```
 
-This returns HTTP 400. Map only the relevant database constraint to that field. Ask the agent to show the response and confirm that the [Loom form](/docs/loom/forms/) displays the message next to the SKU.
+This returns HTTP 400. Map only the SKU uniqueness violation to this field. Check that the [Loom form](/docs/loom/forms/) shows the message beside the SKU.
 
-After a route change, [regenerate the contract](/docs/sprindle/openapi/) and check the method, path, permission, and response status. See the [Sprindle reference](/docs/reference/sprindle/) for public exports.
+After a change, [regenerate OpenAPI](/docs/sprindle/openapi/) and check the method, path, permission, and status code. See the [Sprindle API](/docs/reference/sprindle/) for exports.
