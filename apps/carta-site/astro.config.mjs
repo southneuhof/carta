@@ -1,8 +1,8 @@
 import mdx from '@astrojs/mdx'
 import sitemap from '@astrojs/sitemap'
 import vue from '@astrojs/vue'
+import { docsIntegrations } from '@southneuhof/loom-m3-docs-kit/integrations'
 import { defineConfig } from 'astro/config'
-import expressiveCode from 'astro-expressive-code'
 
 export default defineConfig({
   site: 'https://carta.southneuhof.tech',
@@ -12,12 +12,7 @@ export default defineConfig({
     ssr: { noExternal: ['@southneuhof/loom-m3-core', '@southneuhof/loom-m3-astro', '@southneuhof/loom-m3-web'] },
   },
   integrations: [
-    expressiveCode({
-      defaultProps: { frame: 'none', wrap: true },
-      styleOverrides: { frames: { frameBoxShadowCssValue: "none" } },
-      useDarkModeMediaQuery: false,
-      themeCssSelector: theme => `[data-theme="${theme.type}"]`,
-    }),
+    ...docsIntegrations({ wrap: true, glob: 'docs/**/*.html' }),
     mdx(),
     vue(),
     sitemap({ customPages: ['https://carta.southneuhof.tech/'] }),

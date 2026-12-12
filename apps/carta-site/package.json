@@ -5,7 +5,7 @@
   "scripts": {
     "reference": "pnpm --filter @southneuhof/api contract:build && node reference.mjs",
     "dev": "pnpm run reference && astro dev",
-    "build": "pnpm run reference && astro build && pagefind --site dist",
+    "build": "pnpm run reference && astro build",
     "preview": "astro preview",
     "type-check": "pnpm run reference && astro check"
   },
@@ -14,11 +14,8 @@
     "@astrojs/sitemap": "3.7.6",
     "@astrojs/vue": "6.0.1",
     "@southneuhof/loom-m3-astro": "0.1.0",
-    "@southneuhof/loom-m3-core": "0.1.0",
-    "@southneuhof/loom-m3-web": "0.1.0",
+    "@southneuhof/loom-m3-docs-kit": "file:vendor/southneuhof-loom-m3-docs-kit-0.1.1.tgz",
     "astro": "6.4.8",
-    "astro-expressive-code": "0.42.0",
-    "pagefind": "1.6.0",
     "vue": "^3.5.39"
   },
   "devDependencies": {

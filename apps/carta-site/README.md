@@ -11,6 +11,12 @@ pnpm --filter @southneuhof/carta-site preview
 
 Open `/docs/` on the URL that Astro prints. Use the production preview to check Pagefind search. The development server does not build the search index.
 
+## Update the shared docs kit
+
+The private `@southneuhof/loom-m3-docs-kit` package owns the Astro shell, navigation, search, article components, and motion. Carta installs a versioned archive from `vendor/`. A clean checkout needs no Loom M3 checkout or npm publication.
+
+Edit the package in `packages/loom-m3-docs-kit` in the Loom M3 repository. Follow its README to pack a new version. Update the file dependency and lockfile together. Keep the Carta mark, guide order, reference filter, and examples here.
+
 ## Edit the site
 
 - Edit the homepage in `public/index.html`. Its styles and scripts stay separate from the docs.
