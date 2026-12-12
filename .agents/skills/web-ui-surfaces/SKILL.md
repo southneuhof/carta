@@ -24,7 +24,7 @@ Read [DESIGN.md](../../../DESIGN.md) for layout and visual rules. Follow the [us
 
 - `#collection` receives ready, non-empty `records`, `rowActions`, and collection controls. Render `<component :is="rowActions" :record="record" />` inside cards. Keep the outer card by default; `body-variant="plain"` removes it.
 - Action slots: `#create-action` replaces Create; `#resource-action` follows Create (and renders even without Create); `#row-actions` adds extra row actions; `#row-actions-view`, `#row-actions-edit`, and `#row-actions-delete` replace individual defaults.
-- Totals: use `list.footerRows` with row keys and `cells` keyed by column or one `fullWidth` cell.
+- Totals: use `list.footerRows` with row keys and `cells` keyed by column (`{ text }`) or one `fullWidth` cell.
 - Exports: use `exports.list` for snapshot `xlsx`/`pdf` exports or server downloads via `{ permission, formats: [], downloads: [{ label, run }] }`. `ListView` handles permission checks, active query, pending state, and errors.
 - `TreeTable` takes nested root rows with descendants in `children` (nest flat rows in the API or loader). Key props: `rowKey`, `children`, `treeColumn`, `expandedKeys`/`defaultExpandedKeys`, `subtreeFooterRows` (rendered after each subtree's last visible descendant), and `footerRows`. Set a column renderer on `treeColumn` to preserve indentation and expansion; use `#tree-cell` only for full cell replacement.
 - Keep `defineTable.columns` and `defineDetail.fields` independent and share field configs by spread. `read` receives `(record, context)` (not `{ record }`). Format dates and structured values explicitly and show relation names.
