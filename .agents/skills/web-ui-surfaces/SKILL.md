@@ -32,9 +32,9 @@ Read [DESIGN.md](../../../DESIGN.md) for layout and visual rules. Follow the [us
 
 ## Filters and query state
 
-- Configure `ListFilters` with `{ schema, fields, defaults, queryKeys, toDraft }` (`z` from `zod/v4`). Declare every key set or cleared, omit `page`, and validate raw URL values inside `toDraft`.
-- `#filters` provides `field(key)`, `draft`, and `setValue`. Set `filter-controls="slot"` when inline controls own all filters.
-- Pass `:query` and replace it on `update:query` for parent-owned query state; omit `:query` to let `ListView` own namespaced URL state and browser Back restoration. Valid filter or search changes reset paging once, clearing removes owned keys, and invalid changes preserve the prior query.
+- Configure `ListFilters` with `{ schema, fields, defaults, queryKeys, toDraft, inlineKeys? }` (`z` from `zod/v4`) on `<ListView :filters="filters" />`. Declare every key set or cleared, omit `page`, and validate raw URL values inside `toDraft`. `ListView` renders all non-inline fields in its built-in toolbar filter popover, so do not hand-roll a `Popover` or bypass `:filters` with manual `:query` on `ListView`.
+- Use `#inline-filters` (`{ field, draft, setValue }`) only for compact inline controls (such as status chips or a `Table` / `Cards` `ViewTabs`) and list their field keys in `filters.inlineKeys` so they stay out of the built-in popover (which hides automatically when all fields are inline). Keep inline controls label-free and compact (`field(key).input` omits `label` and supplies `placeholder` and `aria-label`).
+- Omit `:query` on `ListView` so it owns namespaced URL state and browser Back restoration; pass `:query` and `@update:query` only when an ancestor must own query state externally.
 - For single-select filter chips, use M3 `ChipGroup selection="single"` with `Chip variant="filter"` and string values. Clicking the active chip clears it; for a required selection, initialize the parent ref and ignore empty updates. Use `selection="multiple"` for array values.
 
 ## M3 controls
