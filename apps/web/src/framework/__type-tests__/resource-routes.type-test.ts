@@ -42,7 +42,7 @@ const resource = defineResource({
   },
 })
 
-resource.detail?.load({ id: '1', searchParameters: {} })
+resource.detail?.load({ id: '1' })
 
 const invalidRoute = {
   permission: 'view-users',

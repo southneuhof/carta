@@ -3,7 +3,7 @@
 ## Module navigation
 
 - Declare `kind: 'module' | 'standalone'` in `apps/web/src/manifest/navigation.ts`.
-- Module targets use static `/<name>/<submodule>` URLs with a landing page at `<name>/<submodule>/index.route.vue`; record routes extend that path.
+- Module targets use static `/<name>/<submodule>` URLs with a landing page at `<name>/<submodule>/index.route.vue`; record routes extend that path. Set `pathPrefix` on a `module` group when multiple navigation groups share one URL prefix.
 - Standalone targets map to direct `/<name>` pages. Public routes and pages outside navigation are exempt. Type checks, builds, and Vite generation verify resolved paths and overrides.
 
 ## Page placement and nested layouts

@@ -27,7 +27,7 @@ Read [DESIGN.md](../../../DESIGN.md) for layout and visual rules. Follow the [us
 - Totals: use `list.footerRows` with row keys and `cells` keyed by column or one `fullWidth` cell.
 - Exports: use `exports.list` for snapshot `xlsx`/`pdf` exports or server downloads via `{ permission, formats: [], downloads: [{ label, run }] }`. `ListView` handles permission checks, active query, pending state, and errors.
 - `TreeTable` takes nested root rows with descendants in `children` (nest flat rows in the API or loader). Key props: `rowKey`, `children`, `treeColumn`, `expandedKeys`/`defaultExpandedKeys`, `subtreeFooterRows` (rendered after each subtree's last visible descendant), and `footerRows`. Set a column renderer on `treeColumn` to preserve indentation and expansion; use `#tree-cell` only for full cell replacement.
-- Keep `defineTable.columns` and `defineDetail.fields` independent and share field configs by spread. Format dates and structured values explicitly and show relation names.
+- Keep `defineTable.columns` and `defineDetail.fields` independent and share field configs by spread. `read` receives `(record, context)` (not `{ record }`). Format dates and structured values explicitly and show relation names.
 - For custom tables or non-CRUD workspaces, use `Table` with an explicit `source` and definition, `useCollection`, or `useRecord`.
 
 ## Filters and query state
@@ -39,7 +39,7 @@ Read [DESIGN.md](../../../DESIGN.md) for layout and visual rules. Follow the [us
 
 ## M3 controls
 
-- Set `ariaLabel` on `IconButton` and `SearchBar` (`:aria-label` for dynamic values). Use `Button tone="error"` for destructive actions.
+- Set `ariaLabel` (`:ariaLabel` for dynamic values, not `aria-label`) on `IconButton` and `SearchBar`. Use `Button tone="error"` for destructive actions.
 - Compose `Dialog`, `Sheet`, `Popover`, `Menu`, and `Tooltip` with their trigger and content parts, using `v-model:open` for controlled visibility and `*Trigger as-child` to wrap controls. `Dialog`, `Sheet`, and `Popover` expose `close`; use `@select` on `MenuItem` and wrap `Tooltip` in `TooltipProvider`.
 - Structure dialogs with `DialogHeader`, `DialogTitle`, `DialogDescription`, and `DialogFooter` inside `DialogContent`. Structure sheets with `SheetHeader`, a scrollable `flex-1 overflow-y-auto px-6 py-3` body, and `SheetFooter` inside `SheetContent`.
 - `ListItem` defaults to `div`. For selectable queue rows, set `as="button"` and `:selected` (omit explicit `type` and `aria-pressed` under `checkUnknownProps`). Use the default slot for the headline and `#overline`, `#supporting`, `#leading`, and `#trailing` for secondary content.
@@ -48,7 +48,7 @@ Read [DESIGN.md](../../../DESIGN.md) for layout and visual rules. Follow the [us
 ## Commands and refresh
 
 - Call `useResource(resource)` in setup and `command.withContext({ record })` for row commands.
-- `command.can(...)` combines action permission with server `allowedOperations` (when present, omitted actions are hidden). Keep list-only commands off detail pages and collection-only commands off rows; list and create need no record gate.
+- `command.can(...)` combines action permission with server `allowedOperations` (when present, omitted actions are hidden); `visible` callbacks receive `({ record, access })`. Keep list-only commands off detail pages and collection-only commands off rows; list and create need no record gate.
 - Use `invalidates: ['other-key']` for cross-resource writes and `api.mutate` for writes with uncertain outcomes. `delete.run` receives the record.
 
 ## Prototype adaptation and proof

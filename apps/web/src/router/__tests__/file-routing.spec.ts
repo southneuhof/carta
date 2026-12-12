@@ -158,6 +158,47 @@ describe('native file routing', () => {
     ).rejects.toThrow(/Duplicate route (?:name|path)/)
   })
 
+  it('accepts separate navigation groups with the same URL prefix', async () => {
+    const router = await scan({ 'settings/users.route.vue': page, 'settings/roles.route.vue': page }, [
+      {
+        kind: 'module',
+        name: 'accounts',
+        pathPrefix: 'settings',
+        title: 'Accounts',
+        icon: 'folder',
+        description: '',
+        routes: [{ to: { name: 'settings-users' }, permission: null, title: 'Users', icon: 'folder' }],
+      },
+      {
+        kind: 'module',
+        name: 'access',
+        pathPrefix: 'settings',
+        title: 'Access',
+        icon: 'folder',
+        description: '',
+        routes: [{ to: { name: 'settings-roles' }, permission: null, title: 'Roles', icon: 'folder' }],
+      },
+    ])
+    expect(router.resolve({ name: 'settings-users' }).path).toBe('/settings/users')
+    expect(router.resolve({ name: 'settings-roles' }).path).toBe('/settings/roles')
+  })
+
+  it('rejects a route under the group name when the group specifies a different URL prefix', async () => {
+    await expect(
+      scan({ 'settings/users.route.vue': page }, [
+        {
+          kind: 'module',
+          name: 'settings',
+          pathPrefix: 'accounts',
+          title: 'Settings',
+          icon: 'folder',
+          description: '',
+          routes: [{ to: { name: 'settings-users' }, permission: null, title: 'Users', icon: 'folder' }],
+        },
+      ])
+    ).rejects.toThrow(/Actual URL: \/settings\/users\. Expected structure: \/accounts\/<submodule>/)
+  })
+
   it.each(['settings/index.route.vue', 'settings/users/archive.route.vue', 'other/users.route.vue', 'settings/[section].route.vue'])(
     'rejects a module entry for %s at the wrong depth, group, or path',
     async (file) => {
