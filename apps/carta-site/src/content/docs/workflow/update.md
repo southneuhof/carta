@@ -51,22 +51,3 @@ The root command `pnpm carta:update` runs package pulls, dependency installation
 5. Review `git diff --check`, the final Git status, the recovery references, and any missing evidence.
 
 If the new contract conflicts with a local business rule, ask for the specific choice and its effect on your users. Let independent checks continue while you decide.
-
-## Contribute a framework change
-
-Keep project-specific changes in your project. Mark local patches clearly, for example with the commit prefix `local-patch:`. If you want to propose a reusable fix, explicitly name the package and ask the agent to prepare a separate change.
-
-```text
-Prepare the reusable Loom fix for review. Show the package diff
-and the history that would leave this project. Exclude local
-patches, application code, project data, and credentials.
-Stop before pushing a branch or opening a pull request.
-```
-
-Review the proposed history as well as the final files. A subtree split includes history for the selected path. A commit prefix alone cannot exclude a private change.
-
-After authorization, use the [promotion workflow template](https://github.com/southneuhof/carta/blob/main/docs/promote-to-carta.template.yml) with only the intended package paths. Open a pull request in `southneuhof/carta` for maintainer review. Keep application directories, private documents, plans, and environment files out of the path list.
-
-Avoid `pnpm packages:push` for a review proposal. It pushes package histories directly to their source branches.
-
-For the procedure that governs these steps, see [Framework sync](https://github.com/southneuhof/carta/blob/main/docs/framework-sync.md#update-carta-packages-in-a-project).

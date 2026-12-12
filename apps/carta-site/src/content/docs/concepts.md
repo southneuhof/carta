@@ -4,6 +4,8 @@ description: Locate a module in the workspace and trace a product search through
 ---
 A Carta project includes a TypeScript application, framework packages, and instructions for coding agents. The starter gives you an application you can change. For example, you can replace its role-based access control (RBAC) template with your own access rules.
 
+The starter uses [Sprindle](/docs/sprindle/) to build the API and [Loom](/docs/loom/) to build the web app. The API describes its operations in OpenAPI. Carta uses that description to generate the types the web app uses for requests and responses.
+
 ## Follow a product search
 
 Suppose an editor enters `A-100` in the catalog you built in [Your first module](/docs/products/).
@@ -39,12 +41,14 @@ For an example that ships with the starter, [follow the Users request](/docs/use
 | `packages/` | Reusable framework packages |
 | `apps/carta-site/` | This documentation site |
 
-Ask the agent to keep product rules in the application. A rule about the format of your SKU belongs to Products. If several modules need a new framework capability, review that change separately.
+Ask the agent to keep product rules in the application. A rule about the format of your SKU belongs to Products.
 
 ## Choose a framework guide
 
-[Sprindle](/docs/sprindle/overview/) connects Hono routes to application operations and Drizzle data. A different backend can serve the [HTTP contract](/docs/http/).
-
-[Loom](/docs/loom/resources/) connects Vue views to operations. [Loom M3](https://loom-m3.southneuhof.tech/) supplies individual controls. For a new date field, start with the Loom form guide. For the behavior of the date picker itself, consult Loom M3.
-
-[Spool](/docs/loom/exports/) prints a mounted report or creates a workbook. The application decides which records and columns the reader may export.
+| Question | Guide |
+| --- | --- |
+| Who can save a product, and which rules must the server enforce? | [What is Sprindle?](/docs/sprindle/) |
+| How do a list, a detail page, and a form share the same product fields? | [What is Loom?](/docs/loom/) |
+| How does a date picker or a menu work? | [Loom M3 controls](https://loom-m3.southneuhof.tech/) |
+| How can a user print a report or create a workbook? | [Spool exports](/docs/loom/exports/) |
+| Can the web app use a different backend? | [Carta HTTP wire protocol](/docs/http/) |

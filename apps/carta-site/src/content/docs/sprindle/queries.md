@@ -71,4 +71,4 @@ Ask the agent to check each part of a collection change.
 - **Page size.** Sprindle starts at page 1 with 10 rows per page. The client can request 1 to 200 rows. Return to page 1 when a filter changes.
 - **Access.** Apply the same [record restrictions](/docs/sprindle/access/) to rows and totals. A custom `run` must include those restrictions in both queries.
 
-To verify a custom filter, ask for a result with one match, one excluded row, and one inaccessible match. Only the accessible match should contribute to the total.
+To verify a custom filter, ask for one visible match, one row that fails the filter, and one match the caller cannot access. The response should contain one row and report a total of one.

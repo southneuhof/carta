@@ -12,11 +12,11 @@ const sections = [
   },
   {
     title: 'Sprindle · API',
-    pages: ['sprindle/overview', 'sprindle/routes', 'sprindle/queries', 'sprindle/access', 'sprindle/openapi'],
+    pages: ['sprindle', 'sprindle/overview', 'sprindle/routes', 'sprindle/queries', 'sprindle/access', 'sprindle/openapi'],
   },
   {
     title: 'Loom · Web',
-    pages: ['loom/resources', 'loom/views', 'loom/forms', 'loom/relationships', 'loom/navigation', 'loom/files', 'loom/exports'],
+    pages: ['loom', 'loom/resources', 'loom/views', 'loom/forms', 'loom/relationships', 'loom/navigation', 'loom/files', 'loom/exports'],
   },
   {
     title: 'Reference',
