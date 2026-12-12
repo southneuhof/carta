@@ -6,7 +6,7 @@ import { allowsPermission } from '@/framework/adapters/bundle'
 import { Button, Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger, IconButton } from '@southneuhof/loom-m3-vue'
 import { Icon } from '@southneuhof/loom'
 import ProfileSegment from './layouts/ProfileSegment.vue'
-import Logo from '@/assets/corporate/common/Logo.vue'
+import Wordmark from '@/assets/corporate/common/Wordmark.vue'
 import { routeBreadcrumbs } from './breadcrumbs'
 
 const route = useRoute()
@@ -56,9 +56,8 @@ onBeforeUnmount(async () => {
               <div class="window-body">
                 <DialogTitle class="sr-only">Menu</DialogTitle>
                 <DialogDescription class="sr-only">Menu links</DialogDescription>
-                <div class="flex flex-row items-center justify-between gap-3 border-b border-outline-variant px-6 pb-4 pt-6">
-                  <Logo class="size-6 shrink-0" />
-                  <span class="min-w-0 truncate text-sm font-semibold tracking-[-0.01em]">Information System</span>
+                <div class="flex items-center border-b border-outline-variant px-6 pb-4 pt-6">
+                  <Wordmark class="text-2xl" />
                 </div>
                 <nav aria-label="Mobile navigation" class="menu-list space-y-5 px-3 py-4">
                   <section v-for="module in navigation" :key="module.name">

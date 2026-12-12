@@ -1,6 +1,6 @@
 {
-  "name": "MyWebSite",
-  "short_name": "MySite",
+  "name": "Carta",
+  "short_name": "Carta",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",

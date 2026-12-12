@@ -4,7 +4,7 @@ import { breakpointsTailwind, useBreakpoints } from '@vueuse/core'
 import Sidebar from '@/components/navigations/sidebar/rail/Sidebar.vue'
 import AppRouterView from '@/components/routing/AppRouterView.vue'
 import GlobalToolbar from '@/components/navigations/GlobalToolbar.vue'
-import Logo from '@/assets/corporate/common/Logo.vue'
+import Wordmark from '@/assets/corporate/common/Wordmark.vue'
 
 const MobileNavigation = defineAsyncComponent({
   loader: () => import('@/components/navigations/MobileNavigation.vue'),
@@ -18,9 +18,8 @@ const wide = useBreakpoints(breakpointsTailwind).greaterOrEqual('lg')
     class="authenticated-shell relative grid h-[var(--app-content-height)] w-full grid-cols-1 grid-rows-[minmax(0,1fr)] bg-surface-container-low text-on-surface lg:grid-cols-[17rem_minmax(0,1fr)] lg:grid-rows-[var(--app-toolbar-height)_minmax(0,1fr)]"
     style="--app-toolbar-height: 3.5rem"
   >
-    <div class="relative z-[2] hidden h-full items-center gap-3 overflow-hidden px-5 lg:col-start-1 lg:row-start-1 lg:flex">
-      <Logo class="size-8 shrink-0" />
-      <span class="truncate text-sm font-semibold tracking-[-0.01em]">Information System</span>
+    <div class="relative z-[2] hidden h-full items-center overflow-hidden px-5 lg:col-start-1 lg:row-start-1 lg:flex">
+      <Wordmark class="text-[1.75rem]" />
     </div>
     <GlobalToolbar class="lg:col-start-2 lg:row-start-1" />
     <Sidebar class="lg:col-start-1 lg:row-start-1 lg:row-end-3" />
