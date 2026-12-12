@@ -64,6 +64,15 @@ import SearchBar from '@southneuhof/loom-m3-astro/SearchBar.astro'
     }
   })
 
+  document.addEventListener('astro:before-preparation', () => {
+    dialog.open = false
+    window.clearTimeout(timer)
+    request++
+    query.value = ''
+    results.replaceChildren()
+    expansion.inert = true
+  })
+
   query.addEventListener('input', () => {
     window.clearTimeout(timer)
     const term = query.value.trim()

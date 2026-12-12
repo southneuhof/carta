@@ -138,6 +138,24 @@ code, pre, .expressive-code { --ec-codeFontFml: "Google Sans Code", monospace; f
 .docs-nav-link:hover, .docs-nav-group summary:hover, .docs-outline a:hover { background: var(--md-sys-color-surface-container-high); }
 .docs-nav-link[aria-current] { color: var(--md-sys-color-on-secondary-container); background: var(--md-sys-color-secondary-container); font-weight: 600; }
 
+@media (prefers-reduced-motion: no-preference) {
+  .docs-nav-group { --group-motion: 180ms cubic-bezier(.16, 1, .3, 1); }
+  .docs-nav-group summary::after { transition: rotate var(--group-motion); }
+
+  @supports selector(::details-content) {
+    .docs-nav-group::details-content {
+      display: grid;
+      grid-template-rows: minmax(0, 0fr);
+      overflow: clip;
+      transition:
+        grid-template-rows var(--group-motion),
+        content-visibility var(--group-motion) allow-discrete;
+    }
+    .docs-nav-group[open]::details-content { grid-template-rows: minmax(0, 1fr); }
+    .docs-nav-group:not([open]) > ul { interactivity: inert; }
+  }
+}
+
 .docs-mobile-nav {
   position: fixed;
   inset: 0 auto 0 0;
@@ -196,6 +214,39 @@ code, pre, .expressive-code { --ec-codeFontFml: "Google Sans Code", monospace; f
     border-radius: var(--docs-frame-radius);
     box-shadow: 0 18px 50px -24px color-mix(in srgb, var(--md-sys-color-shadow) 42%, transparent);
   }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+
+  :root[data-astro-transition] { view-transition-name: none; }
+  :root[data-astro-transition] .docs-main { view-transition-name: docs-route-page; }
+  :root[data-astro-transition]::view-transition { pointer-events: none; }
+  ::view-transition-group(docs-route-page) {
+    overflow: clip;
+    border-radius: var(--docs-frame-radius);
+    animation-duration: 400ms;
+  }
+  ::view-transition-old(docs-route-page) {
+    animation: docs-route-exit 100ms cubic-bezier(.2, 0, 0, 1) both;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-new(docs-route-page) {
+    animation: docs-route-enter 200ms linear 200ms both;
+    mix-blend-mode: normal;
+  }
+  [data-astro-transition-fallback="old"] .docs-main { animation: docs-route-exit 100ms cubic-bezier(.2, 0, 0, 1) both; }
+  [data-astro-transition-fallback="new"] .docs-main { animation: docs-route-enter 200ms linear 100ms both; }
+}
+
+@keyframes docs-route-exit {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes docs-route-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .docs-reading {

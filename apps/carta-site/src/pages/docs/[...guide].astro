@@ -1,4 +1,5 @@
 ---
+import { ClientRouter } from 'astro:transitions'
 import type { GetStaticPaths } from 'astro'
 import { getCollection, render } from 'astro:content'
 import IconButton from '@southneuhof/loom-m3-astro/IconButton.astro'
@@ -39,6 +40,7 @@ const next = pageIds[index + 1]
     <link rel="icon" type="image/svg+xml" href="/assets/carta-mark.svg" />
     <link rel="canonical" href={new URL(docsPath(id), Astro.site)} />
     <link rel="preload" href="/assets/google-sans-flex-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <ClientRouter />
     <script is:inline>
       let theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
       try {
@@ -52,16 +54,16 @@ const next = pageIds[index + 1]
   <body>
     <a class="docs-skip" href="#content">Skip to content</a>
     <div class="docs-shell">
-      <aside class="docs-sidebar">
-        <a class="docs-brand" href="/" aria-label="Carta home">Carta</a>
+      <aside class="docs-sidebar" transition:persist>
+        <a class="docs-brand" href="/" data-astro-reload aria-label="Carta home">Carta</a>
         <Navigation {titles} current={id} />
       </aside>
       <header class="docs-toolbar">
         <IconButton class="docs-menu-toggle" ariaLabel="Open navigation" aria-controls="navigation">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
         </IconButton>
-        <div class="docs-breadcrumbs"><a class="docs-brand" href="/" aria-label="Carta home"></a><span>{section?.title} / </span><strong>{title}</strong></div>
-        <div class="docs-toolbar-actions">
+        <div class="docs-breadcrumbs"><a class="docs-brand" href="/" data-astro-reload aria-label="Carta home"></a><span>{section?.title} / </span><strong>{title}</strong></div>
+        <div class="docs-toolbar-actions" transition:persist>
           {import.meta.env.PROD && <DocsSearch />}
           <IconButton class="docs-theme-control" ariaLabel="Change color theme">
             <svg class="docs-moon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M20.5 15A9 9 0 0 1 9 3.5 9 9 0 1 0 20.5 15Z" /></svg>
@@ -92,9 +94,9 @@ const next = pageIds[index + 1]
         </main>
       </div>
     </div>
-    <dialog class="docs-mobile-nav" id="navigation" aria-label="Documentation navigation" closedby="any">
+    <dialog class="docs-mobile-nav" id="navigation" transition:persist aria-label="Documentation navigation" closedby="any">
       <div class="docs-mobile-nav-header">
-        <a class="docs-brand" href="/" aria-label="Carta home">Carta</a>
+        <a class="docs-brand" href="/" data-astro-reload aria-label="Carta home">Carta</a>
         <form method="dialog">
           <IconButton type="submit" ariaLabel="Close navigation" autofocus>
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
@@ -115,36 +117,71 @@ const next = pageIds[index + 1]
         try { localStorage.setItem('carta-docs-theme', root.dataset.theme) } catch {}
         labelTheme()
       })
-      const filter = document.querySelector<HTMLLabelElement>('.symbol-filter')
-      if (filter) {
-        filter.hidden = false
-        const input = filter.querySelector('input')!
-        const symbols = document.querySelectorAll<HTMLElement>('[data-export]')
-        input.addEventListener('input', () => {
-          const query = input.value.trim().toLowerCase()
-          let found = 0
-          for (const symbol of symbols) {
-            symbol.hidden = !symbol.dataset.export!.toLowerCase().includes(query)
-            if (!symbol.hidden) found++
-          }
-          filter.querySelector('output')!.textContent = query ? (found ? `${found} matching` : 'No matching exports') : ''
-        })
-      }
-      const outline = document.querySelector<HTMLDetailsElement>('.docs-outline')
-      if (outline) {
-        const wide = matchMedia('(min-width: 72rem)')
-        outline.open = wide.matches
-        wide.addEventListener('change', () => { outline.open = wide.matches })
-      }
       const drawer = document.querySelector<HTMLDialogElement>('#navigation')!
-      const showCurrent = () => document.querySelectorAll('.docs-navigation a[aria-current]').forEach(link => link.scrollIntoView({ block: 'nearest' }))
-      showCurrent()
-      document.querySelector('.docs-menu-toggle')!.addEventListener('click', () => {
-        drawer.showModal()
-        showCurrent()
-      })
+      const contentWidth = matchMedia('(min-width: 72rem)')
+      const scrollPositions = new Map<string, number>()
+      function sizeOutline() {
+        const outline = document.querySelector<HTMLDetailsElement>('.docs-outline')
+        if (outline) outline.open = contentWidth.matches
+      }
+      contentWidth.addEventListener('change', sizeOutline)
       matchMedia('(min-width: 64rem)').addEventListener('change', event => {
         if (event.matches) drawer.close()
+      })
+
+      function setupPage() {
+        sizeOutline()
+        document.querySelector('.docs-menu-toggle')!.addEventListener('click', () => {
+          drawer.showModal()
+          drawer.querySelector('a[aria-current]')?.scrollIntoView({ block: 'nearest' })
+        })
+        const filter = document.querySelector<HTMLLabelElement>('.symbol-filter')
+        if (filter) {
+          filter.hidden = false
+          const input = filter.querySelector('input')!
+          const symbols = document.querySelectorAll<HTMLElement>('[data-export]')
+          input.addEventListener('input', () => {
+            const query = input.value.trim().toLowerCase()
+            let found = 0
+            for (const symbol of symbols) {
+              symbol.hidden = !symbol.dataset.export!.toLowerCase().includes(query)
+              if (!symbol.hidden) found++
+            }
+            filter.querySelector('output')!.textContent = query ? (found ? `${found} matching` : 'No matching exports') : ''
+          })
+        }
+      }
+
+      setupPage()
+      document.querySelector('.docs-sidebar a[aria-current]')?.scrollIntoView({ block: 'nearest' })
+      document.addEventListener('astro:before-preparation', () => drawer.close())
+      document.addEventListener('astro:before-swap', event => {
+        event.viewTransition.ready.catch(error => {
+          if (error.name !== 'AbortError') throw error
+        })
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches || event.from.pathname === event.to.pathname) {
+          event.viewTransition.skipTransition()
+        }
+        const nextRoot = event.newDocument.documentElement
+        nextRoot.dataset.theme = root.dataset.theme
+        nextRoot.classList.toggle('dark', root.classList.contains('dark'))
+        scrollPositions.set(event.from.href, document.getElementById('content')!.scrollTop)
+        const swap = event.swap
+        event.swap = () => {
+          swap()
+          setupPage()
+          const main = document.getElementById('content')!
+          if (event.navigationType === 'traverse') main.scrollTop = scrollPositions.get(event.to.href) ?? 0
+          for (const link of document.querySelectorAll<HTMLAnchorElement>('.docs-nav-group a')) {
+            if (link.pathname === event.to.pathname) {
+              link.setAttribute('aria-current', 'page')
+              link.closest('details')!.open = true
+              link.scrollIntoView({ block: 'nearest' })
+            } else {
+              link.removeAttribute('aria-current')
+            }
+          }
+        }
       })
     </script>
   </body>

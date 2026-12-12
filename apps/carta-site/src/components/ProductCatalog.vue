@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+
+const ready = ref(false)
+onMounted(() => { ready.value = true })
 
 const products = ref([
   { sku: 'A-100', name: 'Grid notebook' },
@@ -38,7 +41,7 @@ function save() {
 </script>
 
 <template>
-  <section class="catalog" aria-label="Product catalog example" data-pagefind-ignore>
+  <section class="catalog" :inert="!ready" aria-label="Product catalog example" data-pagefind-ignore>
     <header>
       <strong>Products</strong>
       <label>View as
