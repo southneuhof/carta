@@ -8,22 +8,6 @@ import VueRouter from 'vue-router/vite'
 import { viteApiSync } from './scripts/vite-api-sync.mjs'
 import { fileRouteOptions } from './src/router/file-routing/options'
 
-const legacyLoomColors: Plugin = {
-  name: 'carta:legacy-loom-colors',
-  enforce: 'pre',
-  transform: {
-    filter: { id: /\/packages\/loom\/src\/.*\.vue$/ },
-    handler(source) {
-      const code = source.replace(/rgb\((var\(--md-sys-color-[\w-]+\))(?:\s*\/\s*(\d*\.?\d+)(%)?)?\)/g, (_match, color: string, opacity?: string, percent?: string) => {
-        if (opacity === undefined) return color
-        const weight = percent ? `${opacity}%` : `calc(${opacity} * 100%)`
-        return `color-mix(in srgb, ${color} ${weight}, transparent)`
-      })
-      if (code !== source) return { code, map: null }
-    },
-  },
-}
-
 const remixIconWoff2: Plugin = {
   name: 'carta:remix-icon-woff2',
   enforce: 'pre',
@@ -87,7 +71,6 @@ export default defineConfig(async ({ command, mode }) => {
       !isTest && apiSync,
       remixIconWoff2,
       !isTest && tailwindcss(),
-      legacyLoomColors,
       routePlugin,
       vue({
         script: {
