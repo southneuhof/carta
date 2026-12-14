@@ -2,7 +2,7 @@ import { stableValue } from '../query/keys'
 import { parseCollectionQuery } from '../query/collectionRequest'
 import { sourceScope } from '../resources/source'
 import type { CollectionResult, RecordIdentity } from '../contracts'
-import type { CollectionSourceOptions } from '../components/core/contracts'
+import type { CollectionSourceOptions } from '../query/contracts'
 
 export interface ExportCollection<TRecord extends object, TQuery extends object>
   extends Pick<CollectionSourceOptions<TRecord, TQuery>, 'load' | 'source' | 'sourceGuard' | 'querySchema' | 'searchParameters'> {

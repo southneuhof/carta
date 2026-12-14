@@ -1,4 +1,4 @@
-import { computed, inject, provide, ref, type InjectionKey } from 'vue'
+import { computed, hasInjectionContext, inject, provide, ref, type InjectionKey } from 'vue'
 
 function createPendingRegistry(track: boolean) {
   const pending = ref(0)
@@ -28,5 +28,5 @@ export function provideFormInputPending() {
 }
 
 export function useFormInputPending() {
-  return inject(key, standalone)
+  return hasInjectionContext() ? inject(key, standalone) : standalone
 }

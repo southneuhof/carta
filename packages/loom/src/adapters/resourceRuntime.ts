@@ -8,7 +8,7 @@ export interface ResourceRuntime {
   readonly queryClient: QueryClient
 }
 
-export const resourceRuntimeKey: InjectionKey<ResourceRuntime> = Symbol()
+export const resourceRuntimeKey: InjectionKey<ResourceRuntime> = Symbol.for('loom-resource-runtime')
 
 export function createResourceRuntime(options: { adapters?: FrameworkAdaptersInput; queryClient?: QueryClient } = {}): ResourceRuntime {
   const { adapters, queryClient } = options

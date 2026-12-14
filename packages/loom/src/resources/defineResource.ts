@@ -25,8 +25,8 @@ export function defineResource<
   })
   for (const [name, action] of Object.entries(definition.actions ?? {})) {
     if ('run' in action && action.route) {
-      const permission = typeof action.permission === 'function' ? action.routePermission! : action.permission
-      routeAccess.push(routeRequirement(definition.key, name, action.route.name, permission))
+      const permission = typeof action.permission === 'function' ? action.routePermission : action.permission
+      if (permission !== undefined) routeAccess.push(routeRequirement(definition.key, name, action.route.name, permission))
     }
   }
   return { ...definition, routeAccess }

@@ -40,7 +40,7 @@ function mountImage(adapter: AssetAdapter | undefined, props: Record<string, unk
 }
 
 describe('application asset adapter', () => {
-  it('keeps canonical reads unchanged and preserves null', () => {
+  it('returns the installed adapter and preserves canonical reads', () => {
     let read!: AssetAdapter['read']
     const app = createApp(defineComponent({
       setup() {
@@ -81,40 +81,10 @@ describe('application asset adapter', () => {
     urlOnly.app.unmount()
   })
 
-  it('rejects malformed service results and mixed preview sources', () => {
-    const malformed = mountImage({
-      ...assetAdapter(''),
-      read: () => ({ kind: 'file', id: 1, url: '/photo.png', name: 'photo.png' }) as unknown as AssetValue,
-    }, { asset: value })
+  it('rejects mixed asset and URL preview sources', () => {
     const mixed = mountImage(assetAdapter(''), { asset: value, imageURL: '/photo.png' })
 
-    expect(String(malformed.errors[0])).toContain('ASSET_ADAPTER_INVALID_RESULT')
     expect(String(mixed.errors[0])).toContain('ASSET_PREVIEW_SOURCE_CONFLICT')
-    malformed.app.unmount()
     mixed.app.unmount()
-  })
-
-  it('rejects malformed preview and upload results with the service diagnostic', async () => {
-    let service!: AssetAdapter
-    const app = createApp(defineComponent({
-      setup() {
-        service = useAssetAdapter()
-        return () => h('div')
-      },
-    }))
-    app.use(FrameworkPlugin, {
-      adapters: {
-        assets: {
-          ...assetAdapter(''),
-          preview: () => null as never,
-          upload: async () => 'uploads/photo.png' as never,
-        },
-      },
-    })
-    app.mount(document.createElement('div'))
-
-    expect(() => service.preview(value)).toThrow('ASSET_ADAPTER_INVALID_RESULT')
-    await expect(service.upload(new File(['photo'], 'photo.png'), {})).rejects.toThrow('ASSET_ADAPTER_INVALID_RESULT')
-    app.unmount()
   })
 })

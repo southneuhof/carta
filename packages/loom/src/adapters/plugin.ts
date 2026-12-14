@@ -31,8 +31,12 @@ export const FrameworkPlugin: Plugin<[options?: FrameworkPluginOptions]> = {
       form: { ...builtInFormRenderers, ...options.renderers?.form },
       display: options.renderers?.display,
     }))
-    app.provide(displayFormattersKey, createDisplayFormatters(options.display))
-    app.provide(frameworkUiDefaultsKey, resolveFrameworkUiDefaults(options.uiDefaults))
+    const uiDefaults = resolveFrameworkUiDefaults(options.uiDefaults)
+    app.provide(displayFormattersKey, createDisplayFormatters({
+      locale: options.display?.locale ?? uiDefaults.locale,
+      ...options.display,
+    }))
+    app.provide(frameworkUiDefaultsKey, uiDefaults)
     app.use(VueQueryPlugin, { queryClient })
     installReadFailureFeedback(app, queryClient)
   },

@@ -1,38 +1,5 @@
-import { inject, type InjectionKey } from 'vue'
-
-export interface FrameworkUiDefaultsInput {
-  locale?: string
-  backLabel?: string
-  saveLabel?: string
-  previewUnavailableLabel?: string
-  submitLabel?: string
-  loadingLabel?: string
-  notFoundLabel?: string
-  retryLabel?: string
-  activeFiltersLabel?: (count: number) => string
-  applyFiltersLabel?: string
-  resetFilterLabel?: string
-  exportLabel?: string
-  exportPdfLabel?: string
-  exportXlsxLabel?: string
-  exportWorksheetLabel?: string
-  exportWorksheetsLabel?: string
-  exportDocumentLabel?: string
-  exportPreviewLabel?: string
-  addLabel?: string
-  addRowLabel?: string
-  editRowLabel?: string
-  cancelLabel?: string
-  confirmTitle?: string
-  confirmMessage?: string
-  removeLabel?: string
-  expandLabel?: string
-  collapseLabel?: string
-  selectPlaceholder?: string
-  searchPlaceholder?: string
-  emptyOptionsLabel?: string
-  clearSelectionLabel?: string
-}
+import { hasInjectionContext, inject, type InjectionKey } from 'vue'
+import type { Coordinate } from '../contracts/location'
 
 export interface ResolvedFrameworkUiDefaults {
   locale: string
@@ -65,50 +32,61 @@ export interface ResolvedFrameworkUiDefaults {
   selectPlaceholder: string
   searchPlaceholder: string
   emptyOptionsLabel: string
+  emptyDataLabel: string
   clearSelectionLabel: string
+  moreItemsLabel: (count: number) => string
+  timePlaceholder: string
+  deviceLocationUnsupportedLabel: string
+  defaultMapCenter: Coordinate
 }
 
-export const frameworkUiDefaultsKey: InjectionKey<ResolvedFrameworkUiDefaults> =
-  Symbol.for('loom-ui-defaults')
+export type FrameworkUiDefaultsInput = Partial<ResolvedFrameworkUiDefaults>
 
-export function resolveFrameworkUiDefaults(
-  input: FrameworkUiDefaultsInput = {},
-): ResolvedFrameworkUiDefaults {
-  return {
-    locale: input.locale ?? 'en-US',
-    ...(input.backLabel === undefined ? {} : { backLabel: input.backLabel }),
-    submitLabel: input.submitLabel ?? 'Submit',
-    saveLabel: input.saveLabel ?? 'Save',
-    previewUnavailableLabel: input.previewUnavailableLabel ?? 'Preview is unavailable for this file type.',
-    loadingLabel: input.loadingLabel ?? 'Loading…',
-    notFoundLabel: input.notFoundLabel ?? 'Record not found.',
-    retryLabel: input.retryLabel ?? 'Retry',
-    activeFiltersLabel: input.activeFiltersLabel ?? ((count) => `${count} active`),
-    applyFiltersLabel: input.applyFiltersLabel ?? 'Apply filters',
-    resetFilterLabel: input.resetFilterLabel ?? 'Reset filter',
-    exportLabel: input.exportLabel ?? 'Export',
-    exportPdfLabel: input.exportPdfLabel ?? 'Export as PDF',
-    exportXlsxLabel: input.exportXlsxLabel ?? 'Export as XLSX',
-    exportWorksheetLabel: input.exportWorksheetLabel ?? 'Data',
-    exportWorksheetsLabel: input.exportWorksheetsLabel ?? 'Worksheets',
-    exportDocumentLabel: input.exportDocumentLabel ?? 'Export document',
-    exportPreviewLabel: input.exportPreviewLabel ?? 'Export preview',
-    addLabel: input.addLabel ?? 'Add',
-    addRowLabel: input.addRowLabel ?? 'Add row',
-    editRowLabel: input.editRowLabel ?? 'Edit row',
-    cancelLabel: input.cancelLabel ?? 'Cancel',
-    confirmTitle: input.confirmTitle ?? 'Are you sure you want to continue?',
-    confirmMessage: input.confirmMessage ?? 'Select Continue to proceed.',
-    removeLabel: input.removeLabel ?? 'Remove',
-    expandLabel: input.expandLabel ?? 'Expand',
-    collapseLabel: input.collapseLabel ?? 'Collapse',
-    selectPlaceholder: input.selectPlaceholder ?? 'Select an option',
-    searchPlaceholder: input.searchPlaceholder ?? 'Search…',
-    emptyOptionsLabel: input.emptyOptionsLabel ?? 'No options available.',
-    clearSelectionLabel: input.clearSelectionLabel ?? 'Clear selection',
-  }
+export const frameworkUiDefaultsKey: InjectionKey<ResolvedFrameworkUiDefaults> = Symbol.for('loom-ui-defaults')
+
+const baseUiDefaults: ResolvedFrameworkUiDefaults = {
+  locale: 'en-US',
+  submitLabel: 'Submit',
+  saveLabel: 'Save',
+  previewUnavailableLabel: 'Preview is unavailable for this file type.',
+  loadingLabel: 'Loading…',
+  notFoundLabel: 'Record not found.',
+  retryLabel: 'Retry',
+  activeFiltersLabel: (count) => `${count} active`,
+  applyFiltersLabel: 'Apply filters',
+  resetFilterLabel: 'Reset filter',
+  exportLabel: 'Export',
+  exportPdfLabel: 'Export as PDF',
+  exportXlsxLabel: 'Export as XLSX',
+  exportWorksheetLabel: 'Data',
+  exportWorksheetsLabel: 'Worksheets',
+  exportDocumentLabel: 'Export document',
+  exportPreviewLabel: 'Export preview',
+  addLabel: 'Add',
+  addRowLabel: 'Add row',
+  editRowLabel: 'Edit row',
+  cancelLabel: 'Cancel',
+  confirmTitle: 'Are you sure you want to continue?',
+  confirmMessage: 'Select Continue to proceed.',
+  removeLabel: 'Remove',
+  expandLabel: 'Expand',
+  collapseLabel: 'Collapse',
+  selectPlaceholder: 'Select an option',
+  searchPlaceholder: 'Search…',
+  emptyOptionsLabel: 'No options available.',
+  emptyDataLabel: 'No data',
+  clearSelectionLabel: 'Clear selection',
+  moreItemsLabel: (count) => `+${count} more`,
+  timePlaceholder: 'Select time',
+  deviceLocationUnsupportedLabel: 'Device location is unavailable. Search for a location or pick a point on the map.',
+  defaultMapCenter: { lat: 0, lng: 0 },
+}
+
+export function resolveFrameworkUiDefaults(input: FrameworkUiDefaultsInput = {}): ResolvedFrameworkUiDefaults {
+  const overrides = Object.fromEntries(Object.entries(input).filter(([, value]) => value !== undefined))
+  return { ...baseUiDefaults, ...overrides }
 }
 
 export function useFrameworkUiDefaults(): ResolvedFrameworkUiDefaults {
-  return inject(frameworkUiDefaultsKey, undefined) ?? resolveFrameworkUiDefaults()
+  return (hasInjectionContext() ? inject(frameworkUiDefaultsKey, undefined) : undefined) ?? baseUiDefaults
 }

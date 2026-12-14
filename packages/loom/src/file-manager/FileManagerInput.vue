@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import type { AssetValue } from '../../../../assets/contracts'
-import { commonProps } from '../../../inputs/commonprops'
-import { useFileInputController } from '../../../inputs/useFileInputController'
-import { useFileManager } from '../../../../file-manager/provider'
-import { useFormInputPending } from '../../../core/useFormInputState'
-import BaseInput from '../../../inputs/BaseInput.vue'
+import type { AssetValue } from '../assets/contracts'
+import { commonProps } from '../components/inputs/commonprops'
+import { useFileInputController } from '../components/inputs/useFileInputController'
+import { useFormInputPending } from '../forms/useFormInputState'
+import BaseInput from '../components/inputs/BaseInput.vue'
 import { Button } from '@southneuhof/loom-m3-vue'
-import FileManagerPickerDialog from '../../../../file-manager/FileManagerPickerDialog.vue'
+import FileManagerPickerDialog from './FileManagerPickerDialog.vue'
+import { useFileManager } from './provider'
 
 const props = defineProps({ ...commonProps, multi: Boolean })
 const modelValue = defineModel<AssetValue | AssetValue[] | null>()

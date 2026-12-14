@@ -1,4 +1,4 @@
-import { inject, type InjectionKey } from 'vue'
+import { hasInjectionContext, inject, type InjectionKey } from 'vue'
 import type { AccessAdapter } from '../contracts/access'
 import type { QueryLocationAdapter, QueryValues } from '../query/contracts'
 import { WriteRefreshError, type SchemaIssue, type SubmitError } from '../contracts/results'
@@ -72,8 +72,8 @@ export function resolveFrameworkAdapters({ data, query = createMemoryQueryLocati
 
 export const frameworkAdaptersKey: InjectionKey<ResolvedFrameworkAdapters> = Symbol.for('loom-adapters')
 export function useFrameworkAdapters(): ResolvedFrameworkAdapters {
-  const adapters = inject(frameworkAdaptersKey)
+  const adapters = hasInjectionContext() ? inject(frameworkAdaptersKey) : undefined
   if (!adapters) throw new Error('[loom] FrameworkPlugin is not installed.')
   return adapters
 }
-export const useFrameworkUi = (): UiAdapter => inject(frameworkAdaptersKey)?.ui ?? defaultUiAdapter
+export const useFrameworkUi = (): UiAdapter => (hasInjectionContext() ? inject(frameworkAdaptersKey)?.ui : undefined) ?? defaultUiAdapter

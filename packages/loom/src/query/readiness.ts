@@ -1,4 +1,4 @@
-import { inject, onScopeDispose, watch, type InjectionKey, type Ref } from 'vue'
+import { hasInjectionContext, inject, onScopeDispose, watch, type InjectionKey, type Ref } from 'vue'
 
 type TrackedLoader = { loading: Readonly<Ref<boolean>>; error: Readonly<Ref<unknown>> }
 
@@ -66,5 +66,5 @@ export function createPageReadiness(element: HTMLElement) {
   }
 }
 
-export const pageReadinessKey: InjectionKey<ReturnType<typeof createPageReadiness>> = Symbol()
-export const usePageReadiness = () => inject(pageReadinessKey, undefined)
+export const pageReadinessKey: InjectionKey<ReturnType<typeof createPageReadiness>> = Symbol.for('loom-page-readiness')
+export const usePageReadiness = () => (hasInjectionContext() ? inject(pageReadinessKey, undefined) : undefined)

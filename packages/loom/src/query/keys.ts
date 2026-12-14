@@ -1,5 +1,12 @@
-import type { RecordIdentity } from '../contracts/load'
+import { getCurrentInstance } from 'vue'
+import type { LoadSignalContext, RecordIdentity } from '../contracts/load'
+import type { Source } from '../resources/source'
 import type { QueryKey, QueryNamespace, QueryValues } from './contracts'
+
+export function instanceIdentity(fallback: string): string {
+  const instance = getCurrentInstance()
+  return instance ? `${fallback}-${instance.uid}` : fallback
+}
 
 export function normalizeQueryFilters(filters: Readonly<Record<string, unknown>>): Record<string, unknown> {
   return Object.fromEntries(Object.entries(filters).filter(([, value]) => value != null && value !== ''))
@@ -44,4 +51,22 @@ export function collectionKey({ resource, query, searchParameters, namespace, op
 }
 export function recordKey({ resource, id, variant, namespace, searchParameters, operation }: RecordKeyInput): QueryKey {
   return [...recordKeyPrefix(resource, id), variant, operation ?? null, namespace ?? null, filtersKey(searchParameters)]
+}
+
+export function recordCacheKey(
+  resource: string,
+  id: RecordIdentity | undefined,
+  variant: RecordKeyInput['variant'],
+  namespace: QueryNamespace | undefined,
+  scope: QueryValues,
+  source?: Pick<Source<LoadSignalContext, unknown>, 'key' | 'operation' | 'scope'>,
+): QueryKey {
+  return recordKey({
+    resource: source?.key ?? resource,
+    id: id ?? null,
+    variant,
+    operation: source?.operation,
+    namespace: source ? undefined : namespace,
+    searchParameters: normalizeQueryFilters({ ...source?.scope, ...scope }),
+  })
 }

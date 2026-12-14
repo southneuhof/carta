@@ -1,5 +1,3 @@
-/** Backend authorization stays authoritative. */
-
 const rowOperations = ['detail', 'update', 'delete'] as const
 export const resourceOperations = ['list', 'create', ...rowOperations] as const
 export type ResourceOperation = typeof resourceOperations[number]

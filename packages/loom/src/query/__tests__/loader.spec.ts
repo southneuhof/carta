@@ -5,7 +5,7 @@ import { useLoader } from '../loader'
 import { collectionKey, recordKey } from '../keys'
 import { createPageReadiness } from '../readiness'
 import { createFrameworkQueryClient, invalidateResourceData } from '../client'
-import { recordCacheKey } from '../../components/core/useCoreData'
+import { recordCacheKey } from '../keys'
 import type { CollectionLoadContext, CollectionResult, RecordLoadContext } from '../../contracts'
 import { deferred, flush, withApp } from './harness'
 

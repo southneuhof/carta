@@ -131,8 +131,6 @@ it.each([
     from: [''],
     except: ['components/views', 'index.ts'],
     forbidden: ['components/views'],
-    allow: (file: string, edge: ImportEdge) =>
-      within(file, 'resources') && edge.target === 'components/views/contracts.ts' && !edge.runtime,
   },
   {
     rule: 'keeps form renderers, inputs, and composites decoupled from display',
@@ -228,7 +226,6 @@ function scriptComments(ast: ts.SourceFile) {
 
 it('allows only the recorded external-constraint comments in production', () => {
   const allowed = new Set([
-    'contracts/access.ts:1: /** Backend authorization stays authoritative. */',
     'components/inputs/iconSelect.utils.ts:31: // Some stylesheets are cross-origin and throw when reading cssRules.',
   ])
   const violations: string[] = []

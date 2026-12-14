@@ -11,7 +11,7 @@ export interface FormArrayContext {
   setError: (path: FormPath, message: string | undefined) => void
   update: (field: string, rows: readonly object[], previousIndices: readonly (number | null)[], changedIndex?: number) => void
 }
-export const formArrayContextKey: InjectionKey<FormArrayContext> = Symbol('Form array fields')
+export const formArrayContextKey: InjectionKey<FormArrayContext> = Symbol.for('loom-form-array-fields')
 
 export function plainRecord(value: unknown): value is Record<string, unknown> {
   if (typeof value !== 'object' || value === null) return false

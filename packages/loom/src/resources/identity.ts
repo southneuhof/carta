@@ -26,10 +26,3 @@ export function resolveIdentity<TRecord, TId extends RecordIdentity>(resource: s
 export function sameIdentity(left: unknown, right: RecordIdentity): boolean {
   return isRecordIdentity(left) && identityToken(left) === identityToken(right)
 }
-
-export function bindRecordContext<TId extends RecordIdentity, TContext extends { id?: unknown }>(resource: string, operation: string, id: TId, context: TContext): Omit<TContext, 'id'> & { id: TId } {
-  if (context.id !== undefined && !sameIdentity(context.id, id)) {
-    throw new Error(`[loom][RESOURCE_IDENTITY_INVALID] Resource "${resource}" operation "${operation}" loader identity conflicts with its binding.`)
-  }
-  return { ...context, id }
-}

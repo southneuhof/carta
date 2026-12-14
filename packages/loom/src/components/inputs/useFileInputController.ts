@@ -5,7 +5,7 @@ import type { AssetValue } from '../../assets/contracts'
 import { useAssetAdapter } from '../../assets/provider'
 import { frameworkAdaptersKey } from '../../adapters/projectAdapters'
 import { equalValue } from '../../forms/draft'
-import { useFormInputPending } from '../core/useFormInputState'
+import { useFormInputPending } from '../../forms/useFormInputState'
 import type { FileInputMode, FileInputModelValue, FileTransform } from './fileInput.types'
 type Value = File | AssetValue
 type ValueRow = { id: string; kind: 'value'; value: Value }

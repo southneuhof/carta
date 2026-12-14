@@ -2,7 +2,7 @@ import { defineAsyncComponent, inject, type Plugin } from 'vue'
 import { rendererRegistriesKey } from '../renderers/registry'
 import type { FileManagerPluginOptions } from './contracts'
 import { fileManagerKey } from './provider'
-const fileManagerInput = defineAsyncComponent(() => import('../components/composites/form-inputs/FileManager/FileManagerInput.vue'))
+const fileManagerInput = defineAsyncComponent(() => import('./FileManagerInput.vue'))
 declare module '../renderers/formContracts' {
   interface FormRendererComponents {
     'file-manager': typeof fileManagerInput

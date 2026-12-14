@@ -8,8 +8,6 @@ export interface TableColumnContext<TContext extends object = {}> {
   readonly context: TContext
 }
 
-export type TableColumnContextValue<TEntry> = CallbackScopeContext<TEntry>
-
 type TableColumnCellContextValue<TEntry> = (TEntry extends (...args: never[]) => unknown ? ReturnType<TEntry> : TEntry) extends { readonly cell: infer TCell }
   ? CallbackScopeContext<TCell>
   : never
@@ -47,7 +45,7 @@ export type TableColumnEntry<TRecord extends object, TContext extends object = {
   | TableColumnResolver<TRecord, TContext>
 
 export type TableColumnsContext<TColumns extends object> = ContextRequirements<{
-  [TKey in keyof TColumns]: TableColumnContextValue<Exclude<TColumns[TKey], undefined>> | TableColumnCellContextValue<Exclude<TColumns[TKey], undefined>>
+  [TKey in keyof TColumns]: CallbackScopeContext<Exclude<TColumns[TKey], undefined>> | TableColumnCellContextValue<Exclude<TColumns[TKey], undefined>>
 }[keyof TColumns]>
 
 export interface TableDefinition<

@@ -16,7 +16,7 @@ import { sourceScope } from '../../resources/source'
 import { routeTarget, useResource } from '../../resources/useResource'
 import { checkIdentityValue } from '../../resources/identity'
 import { WriteRefreshError } from '../../contracts/results'
-import { recordCacheKey, instanceIdentity } from '../core/useCoreData'
+import { instanceIdentity, recordCacheKey } from "../../query/keys"
 import { Button, Card, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@southneuhof/loom-m3-vue'
 import PageHeader from './PageHeader.vue'
 import { useFrameworkUiDefaults } from '../../defaults/uiDefaults'

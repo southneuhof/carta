@@ -3,7 +3,7 @@ import type { DetailProps } from './contracts'
 import type { RecordLoadContext, RecordResult, SubmitError } from '../../contracts'
 import { useLoader } from '../../query/loader'
 import { sourceScope } from '../../resources/source'
-import { recordCacheKey, instanceIdentity } from './useCoreData'
+import { instanceIdentity, recordCacheKey } from '../../query/keys'
 
 export interface RecordReader<TRecord extends object> {
   readonly record: Ref<TRecord | undefined>

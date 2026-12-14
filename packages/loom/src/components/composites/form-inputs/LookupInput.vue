@@ -20,7 +20,7 @@ import Icon from '../../base/Icon.vue'
 import LoadingState from '../../base/LoadingState.vue'
 import SearchBox from '../../inputs/SearchBox.vue'
 import Table from '../../core/Table.vue'
-import { instanceIdentity } from '../../core/useCoreData'
+import { instanceIdentity } from '../../../query/keys'
 
 defineOptions({ inheritAttrs: false, loomForm: { context: true } })
 const props = withDefaults(defineProps<LookupInputProps<TRecord, TContext>>(), {

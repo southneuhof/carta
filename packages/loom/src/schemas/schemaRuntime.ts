@@ -67,13 +67,17 @@ function stringOptions(schema: Inspectable): string[] | undefined {
   }
 }
 
-export function assertSafeFieldKey(key: PropertyKey, code = 'SURFACE_OPTION_INVALID'): void {
+const runtimeCache = new WeakMap<RawSchema, SchemaRuntime<object>>()
+
+export function assertSafeFieldKey(key: PropertyKey, code: string): void {
   if (typeof key !== 'string' || ['__proto__', 'prototype', 'constructor'].includes(key) || key !== '' && Number.isFinite(Number(key))) {
     throw new Error(`[loom][${code}] Form field key "${String(key)}" must be a named object property.`)
   }
 }
 
 export function createSchemaRuntime<TSchema extends RawSchema<object, object>>(schema: TSchema): SchemaRuntime<RawSchemaOutput<TSchema>> {
+  const cached = runtimeCache.get(schema)
+  if (cached) return cached as SchemaRuntime<RawSchemaOutput<TSchema>>
   const input = objectSchema(schema)
   if (!input) throw new Error('[loom][FORM_SCHEMA_INPUT_UNSUPPORTED] Form schema input must be a discoverable finite object.')
   if (input.catchall && input.catchall._def?.type !== 'never') {
@@ -83,7 +87,7 @@ export function createSchemaRuntime<TSchema extends RawSchema<object, object>>(s
   for (const key of inputKeys) assertSafeFieldKey(key, 'FORM_SCHEMA_INPUT_UNSUPPORTED')
   const parse = schema.parseAsync.bind(schema) as (input: unknown, context: Parameters<ZodType['parseAsync']>[1]) => Promise<RawSchemaOutput<TSchema>>
 
-  return {
+  const runtime: SchemaRuntime<RawSchemaOutput<TSchema>> = {
     inputKeys,
     requiredKeys: new Set(inputKeys.filter(key => required(input.shape[key]))),
     async parseAsync(input) {
@@ -101,6 +105,8 @@ export function createSchemaRuntime<TSchema extends RawSchema<object, object>>(s
       }
     },
   }
+  runtimeCache.set(schema, runtime as SchemaRuntime<object>)
+  return runtime
 }
 
 export function schemaSortValues(schema: RawSchema): readonly string[] | undefined {
