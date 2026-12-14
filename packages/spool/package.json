@@ -2,6 +2,7 @@
   "name": "@southneuhof/spool",
   "version": "0.1.0",
   "type": "module",
+  "sideEffects": false,
   "description": "Browser PDF printing and XLSX exports with optional Vue bindings",
   "exports": {
     ".": "./src/index.ts",

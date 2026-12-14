@@ -122,3 +122,11 @@ it('selects the same scoped sheet roots and order for discovery and HTML extract
   const unmarked = document.createElement('div')
   expect(discoverSheets(unmarked)).toEqual([{ name: 'Sheet1', element: unmarked }])
 })
+
+it('sanitizes illegal Excel worksheet characters and ignores zero-alpha rgba backgrounds', async () => {
+  const target = document.createElement('div')
+  target.innerHTML = `<table data-xlsx-sheet="'Q1/Q2:Report?*'"><tr><td style="background-color: rgba(255, 255, 255, 0)">Clear</td></tr></table>`
+  const workbook = await extractWorkbook(target)
+  expect(workbook.sheets[0]!.name).toBe('Q1 Q2 Report')
+  expect(workbook.sheets[0]!.cells[0]!.style?.background).toBeUndefined()
+})

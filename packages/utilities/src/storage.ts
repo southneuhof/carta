@@ -15,18 +15,25 @@ export const storage = {
   },
   cookie: {
     get: (key: string) => {
-      const value = document.cookie.match('(^|;)?' + key + '=([^;]*)(;|$)')
-      return value ? decodeURI(value[2]!) : undefined
+      for (const entry of document.cookie.split(';')) {
+        const trimmed = entry.trim()
+        if (!trimmed) continue
+        const eq = trimmed.indexOf('=')
+        const name = eq === -1 ? trimmed : trimmed.slice(0, eq)
+        if (name === key) return eq === -1 ? '' : decodeURIComponent(trimmed.slice(eq + 1))
+      }
+      return undefined
     },
-    set: (key: string, value: string) => (document.cookie = key + '=' + value),
+    set: (key: string, value: string) => {
+      document.cookie = `${key}=${encodeURIComponent(value)};path=/`
+    },
     clear: () => {
-      const cookies = document.cookie.split(';')
-      for (let i = 0; i < cookies.length; i++) {
-        const cookie = cookies[i]
-        if (!cookie) continue
-        const eqPos = cookie.indexOf('=')
-        const name = eqPos > -1 ? cookie.slice(0, eqPos) : cookie
-        document.cookie = name + '=;expires=Thu, 01 Jan 1970 00:00:00 GMT'
+      for (const entry of document.cookie.split(';')) {
+        const trimmed = entry.trim()
+        if (!trimmed) continue
+        const eq = trimmed.indexOf('=')
+        const name = eq === -1 ? trimmed : trimmed.slice(0, eq)
+        document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`
       }
     },
   },

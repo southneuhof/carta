@@ -1,16 +1,26 @@
-export function groupBy(xs: any[], key: string) {
-  return xs.reduce((rv, x) => {
-    ;(rv[x[key]] = rv[x[key]] || []).push(x)
-    return rv
-  }, {} as Record<string, any[]>)
+export function groupBy<T extends Record<string, unknown>, K extends keyof T>(items: readonly T[], key: K): Record<string, T[]> {
+  const grouped: Record<string, T[]> = Object.create(null)
+  for (const item of items) {
+    const bucket = String(item[key])
+    ;(grouped[bucket] ??= []).push(item)
+  }
+  return grouped
 }
 
-export const MIME_TYPE_NAMES: Record<string, string> = {
-  'application/pdf': 'PDF',
-  'image/png': 'PNG',
-  'image/jpeg': 'JPEG',
-  'image/jpg': 'JPG',
+const PREVIEWABLE_MEDIA: Readonly<Record<string, { ext: string; label: string }>> = {
+  'application/pdf': { ext: 'pdf', label: 'PDF' },
+  'image/png': { ext: 'png', label: 'PNG' },
+  'image/jpeg': { ext: 'jpeg', label: 'JPEG' },
+  'image/jpg': { ext: 'jpg', label: 'JPG' },
+  'image/gif': { ext: 'gif', label: 'GIF' },
+  'image/webp': { ext: 'webp', label: 'WEBP' },
 }
+
+export const MIME_TYPE_NAMES: Record<string, string> = Object.fromEntries(
+  Object.entries(PREVIEWABLE_MEDIA).map(([mime, { label }]) => [mime, label]),
+)
+
+const PREVIEWABLE_EXTENSIONS = new Set(Object.values(PREVIEWABLE_MEDIA).map(({ ext }) => ext))
 
 export function getFileExtension(fileName: string): string {
   const dot = fileName.lastIndexOf('.')
@@ -18,47 +28,42 @@ export function getFileExtension(fileName: string): string {
 }
 
 export function isPreviewableExtension(ext: string) {
-  return ['pdf', 'png', 'jpg', 'jpeg', 'gif', 'webp'].includes(ext)
+  return PREVIEWABLE_EXTENSIONS.has(ext.toLowerCase())
 }
 
 export function dataURItoBlob(dataURI: string) {
-  const byteString = atob(dataURI.split(',')[1])
-  const mimeString = dataURI.split(',')[0].split(':')[1].split(';')[0]
-  const ab = new ArrayBuffer(byteString.length)
-  const ia = new Uint8Array(ab)
-  for (let i = 0; i < byteString.length; i++) {
-    ia[i] = byteString.charCodeAt(i)
-  }
-  return new Blob([ab], { type: mimeString })
+  const [header = '', encoded = ''] = dataURI.split(',', 2)
+  const mime = header.split(':')[1]?.split(';')[0] ?? 'application/octet-stream'
+  const bytes = Uint8Array.from(atob(encoded), (char) => char.charCodeAt(0))
+  return new Blob([bytes], { type: mime })
 }
 
-export const debounce = (fn: Function, ms = 300) => {
-  let timeoutId: ReturnType<typeof setTimeout>
-  return function (this: any, ...args: any[]) {
+export function debounce<T extends (...args: never[]) => void>(fn: T, ms = 300) {
+  let timeoutId: ReturnType<typeof setTimeout> | undefined
+  return function (this: ThisParameterType<T>, ...args: Parameters<T>) {
     clearTimeout(timeoutId)
     timeoutId = setTimeout(() => fn.apply(this, args), ms)
   }
 }
 
-export function getObjectValue(o: any, s: string): any {
-  s = s.replace(/\[(\w+)\]/g, '.$1')
-  s = s.replace(/^\./, '')
-  const a = s.split('.')
-  for (let i = 0; i < a.length; i++) {
-    const k = a[i]
-    if (k in o) o = o[k]
-    else return undefined
+export function getObjectValue(source: unknown, path: string): unknown {
+  const segments = path.replace(/\[(\w+)\]/g, '.$1').replace(/^\./, '').split('.')
+  let current: unknown = source
+  for (const key of segments) {
+    if (current == null || typeof current !== 'object' || !(key in current)) return undefined
+    current = (current as Record<string, unknown>)[key]
   }
-  return o
+  return current
 }
 
-export function sumArray(numbers: any[]): number {
+export function sumArray(numbers: readonly number[]): number {
   return numbers.reduce((sum, num) => sum + num, 0)
 }
 
 export function indexCompare<T>(mode: 'moreThan' | 'lessThan' | 'moreThanOrEqual' | 'lessThanOrEqual', values: readonly T[], value: T, reference: T): boolean {
-  const index = values.findIndex(item => item === value)
-  const referenceIndex = values.findIndex(item => item === reference)
+  const index = values.indexOf(value)
+  const referenceIndex = values.indexOf(reference)
+  if (index === -1 || referenceIndex === -1) return false
   switch (mode) {
     case 'moreThan':
       return index > referenceIndex

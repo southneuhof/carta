@@ -1,4 +1,4 @@
-import { discoverSheets } from './sheets'
+import { PRINT_ATTR, XLSX_ATTR } from './sheets'
 
 export type PageOrientation = 'portrait' | 'landscape'
 
@@ -35,8 +35,9 @@ const printCss = `
 [data-spool-frame]>tbody>tr{break-inside:auto}
 [data-spool-frame]>thead>tr>td,[data-spool-frame]>tbody>tr>td,[data-spool-frame]>tfoot>tr>td{padding:0;border:0;vertical-align:top}
 [data-spool-footer]{position:fixed;bottom:0;left:0;right:0}
-[data-print-break]{height:0;break-before:page;page-break-before:always}
-[data-print-keep]{break-inside:avoid;page-break-inside:avoid}
+[${PRINT_ATTR.break}]{height:0;break-before:page;page-break-before:always}
+[${PRINT_ATTR.keep}]{break-inside:avoid;page-break-inside:avoid}
+[${XLSX_ATTR.sheet}]~[${XLSX_ATTR.sheet}]{break-before:page;page-break-before:always}
 html,body{margin:0;min-height:0}
 [data-spool-context]{position:static!important;display:block!important;overflow:visible!important;transform:none!important;height:auto!important;min-height:0!important;max-height:none!important;width:auto!important}
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -53,6 +54,42 @@ function copyAttributes(source: Element, destination: Element): void {
   for (const attribute of source.attributes) destination.setAttribute(attribute.name, attribute.value)
 }
 
+type LiveElementMap = {
+  HTMLInputElement: HTMLInputElement
+  HTMLTextAreaElement: HTMLTextAreaElement
+  HTMLSelectElement: HTMLSelectElement
+  HTMLCanvasElement: HTMLCanvasElement
+}
+
+function isInstanceOf<T extends keyof LiveElementMap>(node: Element, ctor: T): node is LiveElementMap[T] {
+  const view = node.ownerDocument.defaultView as Record<string, unknown> | null
+  const Ctor = (view?.[ctor] ?? globalThis[ctor]) as (new (...args: never[]) => unknown) | undefined
+  return Boolean(Ctor && node instanceof Ctor)
+}
+
+function wrapWithAncestors(
+  document: Document,
+  start: HTMLElement | null,
+  stop: HTMLElement | null,
+  content: Node,
+  options: { includeStop?: boolean; stripSheet?: boolean; markContext?: boolean },
+): Node {
+  let current = content
+  let ancestor = start
+  while (ancestor) {
+    if (!options.includeStop && ancestor === stop) break
+    const shell = document.createElement(ancestor.tagName)
+    copyAttributes(ancestor, shell)
+    if (options.stripSheet) shell.removeAttribute(XLSX_ATTR.sheet)
+    if (options.markContext) shell.setAttribute('data-spool-context', '')
+    shell.append(current)
+    current = shell
+    if (options.includeStop && ancestor === stop) break
+    ancestor = ancestor.parentElement
+  }
+  return current
+}
+
 function group(document: Document, name: 'thead' | 'tbody' | 'tfoot', content: Node): HTMLElement {
   const section = document.createElement(name)
   const row = document.createElement('tr')
@@ -64,27 +101,18 @@ function group(document: Document, name: 'thead' | 'tbody' | 'tfoot', content: N
 }
 
 function frameHelpers(document: Document, target: HTMLElement): Node {
-  const headers = target.querySelectorAll<HTMLElement>('[data-print-header="every-page"]')
-  const footers = target.querySelectorAll<HTMLElement>('[data-print-footer="every-page"]')
+  const headers = target.querySelectorAll<HTMLElement>(`[${PRINT_ATTR.header}="every-page"]`)
+  const footers = target.querySelectorAll<HTMLElement>(`[${PRINT_ATTR.footer}="every-page"]`)
   if (headers.length > 1 || footers.length > 1) throw new Error('Spool supports one repeated header and one repeated footer per report.')
   const header = headers.item(0)
   const footer = footers.item(0)
   if (!header && !footer) return target
-  function contextFor(helper: HTMLElement): HTMLElement {
-    let content = helper
-    let ancestor = helper.parentElement
-    while (ancestor) {
-      const shell = document.importNode(ancestor, false)
-      shell.removeAttribute('data-xlsx-sheet')
-      shell.append(content)
-      content = shell
-      if (ancestor === target) break
-      ancestor = ancestor.parentElement
-    }
-    return content
-  }
-  const headerContent = header ? contextFor(header) : null
-  const footerContent = footer ? contextFor(footer) : null
+  const headerContent = header
+    ? wrapWithAncestors(document, header.parentElement, target, header, { includeStop: true, stripSheet: true }) as HTMLElement
+    : null
+  const footerContent = footer
+    ? wrapWithAncestors(document, footer.parentElement, target, footer, { includeStop: true, stripSheet: true }) as HTMLElement
+    : null
   const wrapper = document.createElement('div')
   const table = document.createElement('table')
   table.setAttribute('data-spool-frame', '')
@@ -110,15 +138,15 @@ function copyLiveState(source: HTMLElement, clone: HTMLElement): HTMLElement {
   for (const [index, original] of sources.entries()) {
     const destination = clones[index]
     if (!destination) continue
-    if (original instanceof (source.ownerDocument.defaultView?.HTMLInputElement ?? HTMLInputElement) && 'checked' in destination && 'value' in destination) {
+    if (isInstanceOf(original, 'HTMLInputElement') && 'checked' in destination && 'value' in destination) {
       destination.value = original.value
       destination.checked = original.checked
-    } else if (original instanceof (source.ownerDocument.defaultView?.HTMLTextAreaElement ?? HTMLTextAreaElement) && 'value' in destination) {
+    } else if (isInstanceOf(original, 'HTMLTextAreaElement') && 'value' in destination) {
       destination.value = original.value
       destination.textContent = original.value
-    } else if (original instanceof (source.ownerDocument.defaultView?.HTMLSelectElement ?? HTMLSelectElement) && 'selectedIndex' in destination) {
+    } else if (isInstanceOf(original, 'HTMLSelectElement') && 'selectedIndex' in destination) {
       destination.selectedIndex = original.selectedIndex
-    } else if (original instanceof (source.ownerDocument.defaultView?.HTMLCanvasElement ?? HTMLCanvasElement)) {
+    } else if (isInstanceOf(original, 'HTMLCanvasElement')) {
       const canvas = clone.ownerDocument.createElement('canvas')
       copyAttributes(original, canvas)
       canvas.width = original.width
@@ -142,7 +170,10 @@ function loaded(element: HTMLLinkElement | HTMLImageElement): Promise<void> {
   })
 }
 
-async function prepare(options: PreparePrintOptions, paginate: boolean): Promise<PreparedPrint> {
+async function prepareFrame(
+  options: PreparePrintOptions,
+  customize?: (document: Document, clone: HTMLElement) => { css?: string; content: Node },
+): Promise<PreparedPrint> {
   const { target, signal } = options
   if (!target.isConnected) throw new Error('The export target must be connected to a document.')
   signal?.throwIfAborted()
@@ -183,26 +214,18 @@ async function prepare(options: PreparePrintOptions, paginate: boolean): Promise
       link.href = href
       document.head.append(link)
     }
-    const css = document.createElement('style')
-    css.textContent = `${printCss}\n${options.orientation ? `@page{size:${options.orientation}}` : ''}\n${styles.css ?? ''}`
-    document.head.append(css)
     const clone = copyLiveState(target, document.importNode(target, true))
-    for (const [index, { element }] of discoverSheets(clone).entries()) {
-      if (element.hasAttribute('data-xlsx-sheet')) element.style.breakBefore = index === 0 ? 'auto' : 'page'
-    }
     for (const script of clone.querySelectorAll('script')) script.remove()
-    let content: Node = paginate ? frameHelpers(document, clone) : clone
-    if (styles.mode === 'inherit') {
-      let ancestor = target.parentElement
-      while (ancestor && ancestor !== source.body) {
-        const shell = document.createElement(ancestor.tagName)
-        copyAttributes(ancestor, shell)
-        shell.setAttribute('data-spool-context', '')
-        shell.append(content)
-        content = shell
-        ancestor = ancestor.parentElement
-      }
+    const customized = customize?.(document, clone) ?? { content: clone }
+    const cssText = [customized.css, styles.css].filter(Boolean).join('\n')
+    if (cssText) {
+      const css = document.createElement('style')
+      css.textContent = cssText
+      document.head.append(css)
     }
+    const content = styles.mode === 'inherit'
+      ? wrapWithAncestors(document, target.parentElement, source.body, customized.content, { markContext: true })
+      : customized.content
     document.body.append(content)
     const ready = Promise.all([
       ...Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'), loaded),
@@ -237,14 +260,15 @@ async function prepare(options: PreparePrintOptions, paginate: boolean): Promise
   }
 }
 
-/** Prepare reusable content without moving print helpers into pagination wrappers. */
 export function prepareDocument(options: PreparePrintOptions): Promise<PreparedPrint> {
-  return prepare(options, false)
+  return prepareFrame(options)
 }
 
-/** Prepare a document for native browser printing. */
 export function preparePrint(options: PreparePrintOptions): Promise<PreparedPrint> {
-  return prepare(options, true)
+  return prepareFrame(options, (document, clone) => ({
+    css: `${printCss}\n${options.orientation ? `@page{size:${options.orientation}}` : ''}`,
+    content: frameHelpers(document, clone),
+  }))
 }
 
 export async function print(options: PreparePrintOptions): Promise<void> {
