@@ -168,7 +168,7 @@ const hasHeaderControls = () => slots.controls || updateTarget.value || canDelet
 
 <template>
   <section class="is-detail-view flex flex-col gap-2">
-    <slot name="header" v-bind="controls" :export-controls="exportControls">
+    <slot name="header" v-bind="controls">
       <PageHeader :title="title ?? operation?.title ?? ''" :description="description ?? operation?.description" :back-to="backTo">
         <template v-if="$slots.title" #title><slot name="title" v-bind="controls" /></template>
         <template v-if="$slots.description" #description><slot name="description" v-bind="controls" /></template>
@@ -219,7 +219,7 @@ const hasHeaderControls = () => slots.controls || updateTarget.value || canDelet
       <slot v-if="$slots.body" name="body" v-bind="readyProps" />
       <Card v-else variant="outlined" class="bg-surface-container gap-4 p-0">
         <div class="overflow-x-auto p-3 sm:p-4">
-          <DetailFields :record="readyProps.record" :schema="detail.schema" :fields="detail.fields" :labels="detail.labels" :sections="detail.sections" :context="detail.context">
+          <DetailFields :record="readyProps.record" :fields="detail.fields" :labels="detail.labels" :sections="detail.sections" :context="detail.context">
             <template v-for="name in detailSlotNames()" #[name]="slotProps" :key="name">
               <slot :name="name" v-bind="slotProps ?? {}" />
             </template>

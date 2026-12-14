@@ -3,6 +3,7 @@ import { Popover, PopoverAnchor, PopoverContent } from '@southneuhof/loom-m3-vue
 import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch, useId, type InputHTMLAttributes, type PropType } from 'vue'
 import { getOutsideInteractionSelectors } from '../../../utilities/outside-interaction'
 import type { Coordinate, LocationOperations, LocationPrediction } from '../../../contracts/location'
+import { useFrameworkUiDefaults } from '../../../defaults/uiDefaults'
 import { commonProps } from '../../inputs/commonprops'
 import { useFieldAttrs } from '../../inputs/useFieldAttrs'
 import OpenStreetMap from '../../utils/OpenStreetMap.vue'
@@ -18,6 +19,7 @@ const props = defineProps({
   mapProvider: { type: String as PropType<'google' | 'openstreetmap'>, default: 'google' },
   operations: { type: Object as PropType<LocationOperations>, required: true },
 })
+const uiDefaults = useFrameworkUiDefaults()
 const { fieldProps, nativeAttrs } = useFieldAttrs(props)
 const modelValue = defineModel<Coordinate | null>()
 const emit = defineEmits<{ 'validation:touch': [] }>()
@@ -28,7 +30,7 @@ const active = ref(-1)
 const searchAnchor = ref<HTMLDivElement>()
 const resultsId = useId()
 const predictions = ref<readonly LocationPrediction[]>([])
-const center = computed(() => modelValue.value ?? { lat: -1.2100164677737193, lng: 117.56306695042623 })
+const center = computed(() => modelValue.value ?? uiDefaults.defaultMapCenter)
 const selected = ref<{ point: Coordinate; label: string }>()
 const searchPlaceholder = computed(() => {
   const point = modelValue.value
@@ -123,7 +125,7 @@ function selectPrediction(prediction: LocationPrediction) {
 }
 function getCurrentLocation() {
   if (!navigator.geolocation) {
-    error.value = { message: 'Browser ini tidak mendukung lokasi perangkat. Search location atau pilih titik pada peta.', actionLabel: 'Search location', retry: focusSearch }
+    error.value = { message: uiDefaults.deviceLocationUnsupportedLabel, actionLabel: 'Search location', retry: focusSearch }
     return
   }
   return locate((signal) => new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(

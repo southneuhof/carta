@@ -2,19 +2,15 @@
 import { type PropType } from 'vue'
 import { Switch as M3Switch } from '@southneuhof/loom-m3-vue'
 import BaseInput from './BaseInput.vue'
+import { commonProps } from './commonprops'
 import { useFieldAttrs } from './useFieldAttrs'
 
 const props = defineProps({
   onToggle: { type: Function as PropType<(value: boolean) => void>, default: () => {} },
   onActive: { type: Function, default: () => {} },
   onDeactive: { type: Function, default: () => {} },
-  label: String,
   description: { type: String, default: '' },
-  disabled: { type: Boolean, default: false },
-  field: { type: String, default: '' },
-  helperMessage: { type: String, default: '' },
-  error: { type: String, default: '' },
-  required: { type: Boolean, default: false },
+  ...commonProps,
 })
 
 defineOptions({ inheritAttrs: false })

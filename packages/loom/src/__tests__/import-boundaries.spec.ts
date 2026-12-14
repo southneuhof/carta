@@ -225,9 +225,7 @@ function scriptComments(ast: ts.SourceFile) {
 }
 
 it('allows only the recorded external-constraint comments in production', () => {
-  const allowed = new Set([
-    'components/inputs/iconSelect.utils.ts:31: // Some stylesheets are cross-origin and throw when reading cssRules.',
-  ])
+  const allowed = new Set<string>()
   const violations: string[] = []
 
   for (const [file, { scripts, descriptor }] of sources) {

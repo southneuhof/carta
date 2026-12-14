@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, normalizeClass, ref, watch } from 'vue'
 import { twMerge } from 'tailwind-merge'
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger, IconButton } from '@southneuhof/loom-m3-vue'
 import type { PreviewImage } from './imagePreviewSource'
@@ -40,7 +40,7 @@ watch(() => [props.image?.url, props.image?.thumbnail], () => {
     <DialogTrigger v-if="$slots.trigger" as-child>
       <button type="button" class="cursor-pointer"><slot name="trigger" /></button>
     </DialogTrigger>
-    <div v-else :class="twMerge('relative flex w-28 items-center justify-center rounded-xl bg-surface-container-high', square && 'aspect-square', $attrs.class as string)">
+    <div v-else :class="twMerge('relative flex w-28 items-center justify-center rounded-xl bg-surface-container-high', square && 'aspect-square', normalizeClass($attrs.class))">
       <template v-if="thumbnailSrc || detailSrc || $slots['image-thumbnail']">
         <DialogTrigger v-if="disableControls" as-child>
           <button type="button" aria-label="Preview image" class="absolute inset-0 cursor-pointer rounded-xl hover:bg-scrim/12 focus-visible:outline-2 focus-visible:outline-primary" />

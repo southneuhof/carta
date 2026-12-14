@@ -12,8 +12,8 @@ import { sourceScope } from '../../../resources/source'
 import { useCollectionQuery } from '../../../query/collectionRequest'
 import type { LookupInputProps, LookupModelValue } from './lookupInput.types'
 import { hasOptionSelection, optionParametersKey, sameOptionKeys, useOptionSelection } from '../../inputs/useOptionSource'
-import { useFieldAttrs } from '../../inputs/useFieldAttrs'
 import { useFrameworkUiDefaults } from '../../../defaults/uiDefaults'
+import { useFieldAttrs } from '../../inputs/useFieldAttrs'
 import BaseInput from '../../inputs/BaseInput.vue'
 import ConfirmationDialog from '../ConfirmationDialog.vue'
 import Icon from '../../base/Icon.vue'
@@ -194,7 +194,7 @@ const selectedIds = computed(() => staged.value.map((item) => identityOf(item)))
 const displayValue = computed(() => {
   const labels = committedRecords.value.map(viewValue).filter((value) => value != null && value !== '').map(String)
   if (!labels.length) return committed.value.length ? `${committed.value.length} Selected` : props.placeholder
-  return labels.length > 2 ? `${labels.slice(0, 2).join(', ')}, ${labels.length - 2} lainnya` : labels.join(', ')
+  return labels.length > 2 ? `${labels.slice(0, 2).join(', ')}, ${uiDefaults.moreItemsLabel(labels.length - 2)}` : labels.join(', ')
 })
 </script>
 

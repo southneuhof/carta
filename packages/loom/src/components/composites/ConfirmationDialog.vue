@@ -10,7 +10,6 @@ export type ConfirmationDialogActions = {
     variant?: 'elevated' | 'filled' | 'tonal' | 'outlined' | 'text' | 'standard'
     kind?: 'button' | 'icon' | 'split'
     color?: 'primary' | 'warning' | 'error' | 'info' | 'success'
-    size?: 'square' | 'full'
     type?: 'button' | 'submit' | 'reset'
     disabled?: boolean
   }

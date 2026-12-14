@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import { Dialog, DialogClose, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@southneuhof/loom-m3-vue'
 import Icon from '../base/Icon.vue'
 
-const props = defineProps({
+defineProps({
   url: {
     type: String,
     required: true,

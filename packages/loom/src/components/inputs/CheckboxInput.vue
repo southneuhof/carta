@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed } from 'vue'
 import { Checkbox as M3Checkbox } from '@southneuhof/loom-m3-vue'
 import BaseInput from './BaseInput.vue'
-import { useFieldAttrs } from './useFieldAttrs'
 import { commonProps } from './commonprops'
+import { useFieldAttrs } from './useFieldAttrs'
 
 defineOptions({ inheritAttrs: false })
 
@@ -19,34 +19,20 @@ const props = defineProps({
 
 const emit = defineEmits<{ (event: 'validation:touch'): void }>()
 const modelValue = defineModel<boolean | 'Y' | 'N'>()
-if (modelValue.value === 'Y') modelValue.value = true
-else if (modelValue.value === 'N') modelValue.value = false
-const inputValue = ref(modelValue.value === true)
-
-if (props.static)
-  watch(
-    () => props.checked,
-    () => {
-      inputValue.value = props.checked
-    },
-    { immediate: true }
-  )
+const checkedValue = computed(() => {
+  if (props.static) return props.checked
+  return modelValue.value === true || modelValue.value === 'Y'
+})
 
 function setChecked(value: boolean | 'indeterminate') {
   if (props.disabled || typeof value !== 'boolean') return
-  inputValue.value = value
-  props.onToggle(inputValue.value)
-  if (inputValue.value) props.onActive()
+  props.onToggle(value)
+  if (value) props.onActive()
   else props.onDeactive()
-  modelValue.value = inputValue.value
+  modelValue.value = value
 }
 
-watch(
-  () => modelValue.value,
-  (value) => (inputValue.value = value === true || value === 'Y')
-)
 const { fieldProps, nativeAttrs } = useFieldAttrs(props)
-
 </script>
 
 <template>
@@ -58,7 +44,7 @@ const { fieldProps, nativeAttrs } = useFieldAttrs(props)
     <div class="flex w-fit items-center gap-2" @click.stop>
       <M3Checkbox
         v-bind="{ ...nativeAttrs(), ...controlBindings }"
-        :model-value="inputValue || checked"
+        :model-value="checkedValue"
         :label="props.label ? undefined : props.description"
         :error="Boolean(error)"
         @update:model-value="setChecked"

@@ -49,7 +49,7 @@ const { text: inputValue, updateText, guard } = useConstrainedInput(
         @beforeinput="guard"
       >
         <template v-if="props.icon" #leading>
-          <Icon :name="(props.icon as any)" />
+          <Icon :name="props.icon" />
         </template>
         <template v-if="$slots.action" #trailing>
           <slot name="action" />

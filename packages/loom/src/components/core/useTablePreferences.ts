@@ -25,11 +25,17 @@ export function useTablePreferences(
     return {}
   }
 
+  function safeSet(key: string, value: string) {
+    try { localStorage.setItem(key, value) } catch {}
+  }
+  function safeRemove(key: string) {
+    try { localStorage.removeItem(key) } catch {}
+  }
   let pending: { timer: ReturnType<typeof setTimeout>; key: string; payload: string } | undefined
   function flush(write = true) {
     if (!pending) return
     clearTimeout(pending.timer)
-    if (write) localStorage.setItem(pending.key, pending.payload)
+    if (write) safeSet(pending.key, pending.payload)
     pending = undefined
   }
 
@@ -62,11 +68,11 @@ export function useTablePreferences(
     setSizes(next: Sizes) {
       sizes.value = next
       const key = sizeKey()
-      if (key) localStorage.setItem(key, JSON.stringify(next))
+      if (key) safeSet(key, JSON.stringify(next))
     },
     resetColumns() {
       flush(false)
-      for (const key of [sizeKey(), visibleKey()]) if (key) localStorage.removeItem(key)
+      for (const key of [sizeKey(), visibleKey()]) if (key) safeRemove(key)
       sizes.value = {}
       visibleKeys.value = [...keys()]
     },

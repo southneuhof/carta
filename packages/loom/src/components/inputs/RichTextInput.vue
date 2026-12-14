@@ -12,6 +12,7 @@ function processEditorQueue() {
 <script setup lang="ts">
 import { commonProps } from './commonprops'
 import BaseInput from './BaseInput.vue'
+import { useFieldAttrs } from './useFieldAttrs'
 import LoadingState from '../base/LoadingState.vue'
 import { onBeforeUnmount, ref } from 'vue'
 import 'tinymce/tinymce'
@@ -37,6 +38,8 @@ import 'tinymce/plugins/media/plugin.js'
 import 'tinymce/plugins/table/plugin.js'
 import RichTextEditorControl from './RichTextEditorControl.vue'
 
+defineOptions({ inheritAttrs: false })
+
 const props = defineProps({
   height: {
     type: Number,
@@ -44,6 +47,7 @@ const props = defineProps({
   },
   ...commonProps,
 })
+const { fieldProps } = useFieldAttrs(props)
 
 const modelValue = defineModel<string>()
 
@@ -75,12 +79,16 @@ const init = {
 }
 
 const shouldMount = ref(false)
+let mountTimeout: ReturnType<typeof setTimeout> | undefined
 
 const mountEditor = () => {
   shouldMount.value = true
+  mountTimeout = setTimeout(finishMount, 15_000)
 }
 
 function finishMount() {
+  clearTimeout(mountTimeout)
+  mountTimeout = undefined
   if (initializingEditor !== mountEditor) return
   initializingEditor = undefined
   processEditorQueue()
@@ -97,7 +105,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <BaseInput v-bind="props">
+  <BaseInput v-bind="fieldProps()">
     <template #default="{ controlBindings }">
       <RichTextEditorControl v-if="shouldMount" v-model="modelValue" :control-bindings="controlBindings" :init="init" @ready="finishMount" />
       <LoadingState v-else label="Loading editor…" class="editor-placeholder min-h-0 flex-none" :style="{ height: `${props.height}px` }" />

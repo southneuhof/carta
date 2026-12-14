@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { SearchBar } from '@southneuhof/loom-m3-vue'
-import { onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { useFrameworkUiDefaults } from '../../defaults/uiDefaults'
 
 defineOptions({ inheritAttrs: false })
 
@@ -12,9 +13,11 @@ const props = withDefaults(defineProps<{
   'aria-label'?: string
 }>(), {
   debounced: true,
-  placeholder: 'Search...',
   clearable: true,
 })
+const uiDefaults = useFrameworkUiDefaults()
+const effectivePlaceholder = computed(() => props.placeholder ?? uiDefaults.searchPlaceholder)
+const effectiveAriaLabel = computed(() => props.ariaLabel ?? props['aria-label'])
 
 const modelValue = defineModel<string>({ default: '' })
 const value = ref(modelValue.value)
@@ -46,9 +49,9 @@ onBeforeUnmount(() => clearTimeout(debounceTimer))
 <template>
   <SearchBar
     :model-value="value"
-    :placeholder="placeholder"
+    :placeholder="effectivePlaceholder"
     :clearable="clearable"
-    :ariaLabel="ariaLabel"
+    :ariaLabel="effectiveAriaLabel"
     @update:model-value="updateValue"
     @clear="clear"
     v-bind="$attrs"

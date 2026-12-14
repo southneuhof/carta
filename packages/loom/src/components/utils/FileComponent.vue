@@ -69,32 +69,25 @@ const file = computed(() => {
   }
 })
 
-const filename = computed(() => file.value.filename)
-const url = computed(() => file.value.url)
-const invalidAsset = computed(() => file.value.invalid)
-const extension = computed(() => file.value.extension)
-
-const isPreviewable = computed(() => {
-  return isPreviewableExtension(extension.value)
-})
+const isPreviewable = computed(() => isPreviewableExtension(file.value.extension))
 </script>
 
 <template>
-  <p v-if="invalidAsset" role="alert" class="text-sm text-error">Invalid asset value.</p>
+  <p v-if="file.invalid" role="alert" class="text-sm text-error">Invalid asset value.</p>
   <div v-else-if="props.style === 'card'" class="flex max-w-max flex-row items-center gap-4 rounded-md p-4 outline outline-1 outline-outline/[24%]">
     <Icon :name="props.icon"></Icon>
     <div>
-      <div class="text-sm">{{ filename || url?.split('/').pop() }}</div>
+      <div class="text-sm">{{ file.filename || file.url?.split('/').pop() }}</div>
       <div class="flex flex-row items-center gap-2">
-        <template v-if="url">
+        <template v-if="file.url">
           <div class="flex flex-row gap-4">
-            <a :href="url" target="_blank" rel="noopener noreferrer" class="cursor-pointer text-sm text-primary">Download <Icon name="download" size="sm"></Icon></a>
+            <a :href="file.url" target="_blank" rel="noopener noreferrer" class="cursor-pointer text-sm text-primary">Download <Icon name="download" size="sm"></Icon></a>
           </div>
           <template v-if="isPreviewable">
             <div class="h-[12px] w-[1px] bg-outline/[24%]"></div>
-            <IframePreviewDialog :url="url" :title="filename">
+            <IframePreviewDialog :url="file.url" :title="file.filename">
               <template #trigger>
-                <button class="cursor-pointer text-sm text-primary">Preview <Icon name="eye" size="sm"></Icon></button>
+                <button type="button" class="cursor-pointer text-sm text-primary">Preview <Icon name="eye" size="sm"></Icon></button>
               </template>
             </IframePreviewDialog>
           </template>
@@ -119,8 +112,8 @@ const isPreviewable = computed(() => {
       </div>
     </div>
   </div>
-  <a v-else :href="url" class="flex items-center gap-1 whitespace-nowrap text-info" target="_blank" rel="noopener noreferrer">
+  <a v-else :href="file.url" class="flex items-center gap-1 whitespace-nowrap text-info" target="_blank" rel="noopener noreferrer">
     <Icon :name="props.icon"></Icon>
-    <span class="max-w-[150px] overflow-hidden text-ellipsis underline">{{ filename }}</span>
+    <span class="max-w-[150px] overflow-hidden text-ellipsis underline">{{ file.filename }}</span>
   </a>
 </template>

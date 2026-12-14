@@ -19,6 +19,7 @@ import { WriteRefreshError } from '../../contracts/results'
 import { instanceIdentity, recordCacheKey } from "../../query/keys"
 import { Button, Card, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@southneuhof/loom-m3-vue'
 import PageHeader from './PageHeader.vue'
+import { forwardableFormSlots, useFormProxy } from '../../forms/useFormProxy'
 import { useFrameworkUiDefaults } from '../../defaults/uiDefaults'
 import { withCurrentQuery } from './routeQuery'
 
@@ -132,21 +133,13 @@ const router = useRouter()
 const uiDefaults = useFrameworkUiDefaults()
 const submitLabel = computed(() => form.value?.submitLabel ?? uiDefaults.submitLabel)
 const instance = shallowRef<FormExposed<TInput, TOutput, TResult, TContext> | null>(null)
-const draft = computed(() => instance.value?.draft)
-const dirty = computed(() => instance.value?.dirty ?? false)
-const submitting = computed(() => instance.value?.submitting ?? false)
-const submitPending = computed(() => instance.value?.submitPending ?? false)
-const postWriteError = computed(() => instance.value?.postWriteError)
-const validating = computed(() => instance.value?.validating ?? false)
-const inputPending = computed(() => instance.value?.inputPending ?? false)
+const { draft, dirty, submitting, submitPending, postWriteError, validating, inputPending, validate, reset } = useFormProxy(instance)
 const discardDialogOpen = ref(false)
 let allowNextLeave = false
 let resolvePendingLeave: ((allow: boolean) => void) | undefined
-const formSlotNames = () => Object.keys(slots).filter(name => name === 'loading' || name === 'load-error' || name.startsWith('input:'))
-const validate = () => instance.value?.validate()
+const formSlotNames = () => forwardableFormSlots(slots)
 const submit = (options?: Parameters<FormExposed<TInput, TOutput, TResult, TContext>['submit']>[0]) =>
   saved.value ? undefined : instance.value?.submit(options)
-const reset = () => instance.value?.reset()
 
 async function refresh(): Promise<void> {
   const state = completion.value
@@ -285,8 +278,8 @@ onBeforeUnmount(() => settlePendingLeave(false))
             <template #actions="actions">
               <slot name="actions" v-bind="{ ...actions, refresh }">
                 <div class="is-form-view-controls flex flex-col gap-2 border-t border-outline-variant pt-5 sm:flex-row sm:justify-end">
-                  <Button type="button" variant="text" class="w-full sm:w-auto" :disabled="instance?.submitting || instance?.validating" @click="router.back()">Cancel</Button>
-                  <Button v-if="form.submit" type="submit" class="w-full sm:w-auto" :disabled="form.disabled === true || actions.submitPending || postWriteError !== undefined || actions.inputPending">{{
+                  <Button type="button" variant="text" class="w-full sm:w-auto" :disabled="submitting || submitPending || validating" @click="router.back()">Cancel</Button>
+                  <Button v-if="form.submit" type="submit" class="w-full sm:w-auto" :disabled="form.disabled === true || actions.submitPending || actions.submitting || postWriteError !== undefined || actions.inputPending" @mousedown.left.prevent>{{
                     submitting ? form.submittingLabel ?? submitLabel : submitLabel
                   }}</Button>
                 </div>

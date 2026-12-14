@@ -1,6 +1,13 @@
 import { computed, shallowRef, toRaw } from 'vue'
 import type { TreePresentationOptions } from './contracts'
 
+export function resolveRowKey<TRecord extends object>(
+  record: TRecord,
+  rowKey: TreePresentationOptions<TRecord>['rowKey'],
+): string | number | unknown {
+  return typeof rowKey === 'function' ? rowKey(record) : Reflect.get(record, rowKey)
+}
+
 export function buildTreeTableIndex<TRecord extends object>(
   records: readonly TRecord[],
   rowKey: TreePresentationOptions<TRecord>['rowKey'],
@@ -14,7 +21,7 @@ export function buildTreeTableIndex<TRecord extends object>(
     const { record: input, parent } = stack.pop()!
     const record = toRaw(input)
     if (entries.has(record)) throw new Error('[loom] TreeTable children contain a cycle or a repeated record reference.')
-    const value = typeof rowKey === 'function' ? rowKey(record) : Reflect.get(record, rowKey)
+    const value = resolveRowKey(record, rowKey)
     if ((typeof value !== 'string' && typeof value !== 'number') || value === '') {
       throw new Error('[loom] TreeTable rowKey must resolve to a nonempty string or a number.')
     }

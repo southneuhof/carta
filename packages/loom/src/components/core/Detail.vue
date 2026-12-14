@@ -26,7 +26,7 @@ defineExpose({ refresh })
       <slot v-if="error" name="read-error" :error="error" :refresh="refresh">
         <p role="alert">{{ error.message }}</p>
       </slot>
-      <DetailFields :record="record" :schema="props.schema" :fields="props.fields" :labels="props.labels" :sections="props.sections" :context="props.context">
+      <DetailFields :record="record" :fields="props.fields" :labels="props.labels" :sections="props.sections" :context="props.context">
         <template v-for="name in valueSlotNames()" :key="name" #[name]="scope">
           <slot :name="name" v-bind="scope ?? {}" />
         </template>

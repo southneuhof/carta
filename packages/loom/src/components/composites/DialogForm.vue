@@ -7,6 +7,7 @@ import type { SubmitError } from '../../contracts/results'
 import type { DialogFormCloseReason, DialogFormProps, DialogFormSlots, FormProps } from '../../forms/props'
 import Form from '../core/Form.vue'
 import { defaultDataAdapter, frameworkAdaptersKey, normalizeWriteError } from '../../adapters/projectAdapters'
+import { forwardableFormSlots, useFormProxy } from '../../forms/useFormProxy'
 import { useFrameworkUiDefaults } from '../../defaults/uiDefaults'
 
 defineOptions({ inheritAttrs: false })
@@ -31,7 +32,7 @@ const formProps = computed(() => {
   if (controlled.value) return { ...rest, modelValue, submit, 'onUpdate:modelValue': updateModel }
   return { ...rest, submit }
 })
-const slotNames = () => Object.keys(slots).filter((name) => name === 'loading' || name === 'load-error' || name.startsWith('input:'))
+const slotNames = () => forwardableFormSlots(slots)
 const ui = useFrameworkUiDefaults()
 const submitLabel = computed(() => props.submitLabel ?? ui.submitLabel)
 const data = inject(frameworkAdaptersKey, null)?.data ?? defaultDataAdapter
@@ -45,13 +46,7 @@ watch(open, (value) => {
   else emit('close')
 }, { flush: 'sync' })
 onBeforeUnmount(() => { closing.value = undefined })
-const draft = computed(() => form.value?.draft)
-const dirty = computed(() => Boolean(form.value?.dirty))
-const submitting = computed(() => Boolean(form.value?.submitting))
-const submitPending = computed(() => Boolean(form.value?.submitPending))
-const postWriteError = computed(() => form.value?.postWriteError)
-const validating = computed(() => Boolean(form.value?.validating))
-const inputPending = computed(() => Boolean(form.value?.inputPending))
+const { draft, dirty, submitting, submitPending, postWriteError, validating, inputPending, validate, reset, refresh } = useFormProxy(form)
 const checkingClose = computed(() => closing.value !== undefined)
 const busy = computed(() => submitting.value || submitPending.value || validating.value)
 
@@ -87,7 +82,7 @@ function submit(options?: Parameters<FormExposed<TInput, TOutput, TResult, TCont
 }
 defineExpose({
   draft, dirty, submitting, submitPending, postWriteError, validating, inputPending, checkingClose, submit, requestClose,
-  validate: () => form.value?.validate(), reset: () => form.value?.reset(), refresh: () => form.value?.refresh(),
+  validate, reset, refresh,
 })
 </script>
 

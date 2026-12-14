@@ -21,8 +21,14 @@ const contentRef = ref<{ expandAll: () => void; collapseAll: () => void; reveal:
 defineExpose({
   refresh: collection.refresh,
   query: collection.query,
+  records: collection.records,
+  meta: collection.meta,
+  context: collection.context,
+  loading: collection.loading,
+  error: collection.error,
   updateQuery: collection.updateQuery,
   replaceQuery: collection.replaceQuery,
+  readReady: computed(() => !collection.loading.value && !collection.error.value),
   expandAll: () => contentRef.value?.expandAll(),
   collapseAll: () => contentRef.value?.collapseAll(),
   reveal: (keys: readonly string[]) => contentRef.value?.reveal(keys),
@@ -39,7 +45,6 @@ defineExpose({
     @update:visible-columns="emit('update:visibleColumns', $event)"
     @update:column-sizing="emit('update:columnSizing', $event)"
     @row-click="(record, index) => emit('row-click', record, index)"
-    @row-reorder="emit('row-reorder', $event)"
   >
     <template v-for="name in Object.keys(slots)" :key="name" #[name]="scope">
       <slot :name="name" v-bind="scope ?? {}" />

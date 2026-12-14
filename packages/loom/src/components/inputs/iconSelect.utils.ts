@@ -28,7 +28,6 @@ export function extractRemixiconClassNamesFromStyleSheets(styleSheets: Iterable<
         collectIconClassesFromRule(rule, icons)
       }
     } catch {
-      // Some stylesheets are cross-origin and throw when reading cssRules.
       continue
     }
   }

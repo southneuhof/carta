@@ -5,6 +5,7 @@ import type { OptionLoad } from '../../contracts/load'
 import type { QueryNamespace } from '../../query/contracts'
 import { RadioGroup, RadioGroupItem } from '@southneuhof/loom-m3-vue'
 import LoadingState from '../base/LoadingState.vue'
+import { useFrameworkUiDefaults } from '../../defaults/uiDefaults'
 import { commonProps } from './commonprops'
 import BaseInput from './BaseInput.vue'
 import { useFieldAttrs } from './useFieldAttrs'
@@ -28,6 +29,7 @@ const props = defineProps({
   ...commonProps,
 })
 const modelValue = defineModel<string | number | boolean>()
+const uiDefaults = useFrameworkUiDefaults()
 const { fieldProps, nativeAttrs } = useFieldAttrs(props)
 const emit = defineEmits<{ (event: 'validation:touch'): void }>()
 const source = useOptionSource(props, (options) => options.map((item) => item[props.pick]))
@@ -124,6 +126,6 @@ watch(loading, applyDefault, { immediate: true })
         </template>
       </RadioGroupItem>
     </RadioGroup>
-    <p v-else class="text-muted">Tidak ada data</p>
+    <p v-else class="text-muted">{{ uiDefaults.emptyDataLabel }}</p>
   </BaseInput>
 </template>

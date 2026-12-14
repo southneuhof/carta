@@ -13,7 +13,7 @@ import Icon from '../base/Icon.vue'
 import LoadingState from '../base/LoadingState.vue'
 import { useTablePreferences } from './useTablePreferences'
 import { createReusableTemplate, useResizeObserver } from '@vueuse/core'
-import { buildTreeTableIndex, useTreeTableState } from './useTreeTableState'
+import { buildTreeTableIndex, resolveRowKey, useTreeTableState } from './useTreeTableState'
 import { useTreeCollapseFocus } from './useTreeCollapseFocus'
 import TableFooterRows from './TableFooterRows.vue'
 import { useFrameworkUiDefaults } from '../../defaults/uiDefaults'
@@ -153,7 +153,7 @@ function rowIdentity(record: TRecord) {
   if (hierarchy.value) return hierarchy.value.keyFor(record)
   const { rowKey } = props
   if (rowKey === undefined) throw new Error('[loom] Table reorderable mode requires rowKey.')
-  const value = typeof rowKey === 'function' ? rowKey(record) : Reflect.get(record, rowKey)
+  const value = resolveRowKey(record, rowKey)
   if (typeof value !== 'string' && typeof value !== 'number') throw new Error('[loom] Table rowKey must resolve to a string or number.')
   return String(value)
 }
