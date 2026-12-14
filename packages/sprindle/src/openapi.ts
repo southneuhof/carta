@@ -1,7 +1,10 @@
 import { z } from 'zod'
 import { errorEnvelopeSchema } from './errors.js'
-import { compileManifest, type FileRouteManifest } from './hono.js'
-import { httpMethods, listMetaSchema, resolveListQuery, resolveResponse, type RuntimeRoute } from './routes.js'
+import {
+  BODYLESS_STATUSES, compileManifest, PATH_PARAM_PATTERN, resolveListQuery, resolveResponse, resolveSelectSchema,
+  type FileRouteManifest,
+} from './manifest.js'
+import { httpMethods, listMetaSchema, type RuntimeRoute } from './routes.js'
 
 export interface OpenApiInfo {
   title: string
@@ -60,8 +63,21 @@ function propertiesOf(schema: z.core.JSONSchema.JSONSchema) {
   }
 }
 
-function queryParameters(route: RuntimeRoute, inherited: Parameters<typeof resolveListQuery>[1]) {
-  const { schemas, defaults } = route.kind === 'list' ? resolveListQuery(route.config.query, inherited)
+function rewriteRefs(value: unknown, prefix: string): unknown {
+  if (Array.isArray(value)) return value.map((item) => rewriteRefs(item, prefix))
+  if (!value || typeof value !== 'object') return value
+  return Object.fromEntries(Object.entries(value).map(([key, entry]) => [
+    key,
+    key === '$ref' && typeof entry === 'string' && entry.startsWith('#') ? prefix + entry.slice(1) : rewriteRefs(entry, prefix),
+  ]))
+}
+
+function queryParameters(
+  route: RuntimeRoute,
+  inherited: Parameters<typeof resolveListQuery>[1],
+  defaultSortOrder?: 'asc' | 'desc',
+) {
+  const { schemas, defaults } = route.kind === 'list' ? resolveListQuery(route.config.query, inherited, defaultSortOrder)
     : { schemas: route.kind === 'route' && route.config.query ? [route.config.query] : [], defaults: undefined }
   const fields = propertiesOf({ allOf: schemas.map((schema) => jsonSchema(schema, 'input')) })
   return [...fields].map(([name, field]) => {
@@ -90,17 +106,14 @@ export function compileOpenApi(manifest: FileRouteManifest, info: OpenApiInfo): 
       known.set(identity, name)
       names.set(schema, known)
       const ref = `#/components/schemas/${name}`
-      const serialized = JSON.stringify(jsonSchema(schema, io), (key, value) => {
-        return key === '$ref' && typeof value === 'string' && value.startsWith('#') ? ref + value.slice(1) : value
-      })
-      document.components.schemas[name] = JSON.parse(serialized)
+      document.components.schemas[name] = rewriteRefs(jsonSchema(schema, io), ref) as Schema
     }
     return { $ref: `#/components/schemas/${name}` }
   }
 
   const error = component('HttpError', errorEnvelopeSchema, 'output')
   for (const group of compileManifest(manifest)) {
-    const path = group.httpPath.replace(/:([A-Za-z_][A-Za-z0-9_]*)/g, '{$1}')
+    const path = group.httpPath.replace(PATH_PARAM_PATTERN, '{$1}')
     const operations: Record<string, unknown> = {}
     document.paths[path] = operations
     for (const method of httpMethods) {
@@ -109,7 +122,7 @@ export function compileOpenApi(manifest: FileRouteManifest, info: OpenApiInfo): 
       const { route, resource } = endpoint
       const operationName = `${method.toLowerCase()} ${path}`
       const entity = resource?.entity
-      const select = resource?.enrich?.schema ?? entity?.schemas.select
+      const select = resolveSelectSchema(resource)
       const record = entity && select && route.kind !== 'route' && route.kind !== 'delete'
         ? component(entity.name, select, 'output')
         : {}
@@ -119,7 +132,7 @@ export function compileOpenApi(manifest: FileRouteManifest, info: OpenApiInfo): 
       const params = route.kind === 'route' && route.config.params ? jsonSchema(route.config.params, 'input').properties : undefined
       const parameters = [
         ...group.parameters.map((name) => ({ name, in: 'path', required: true, schema: params?.[name] ?? { type: 'string' } })),
-        ...queryParameters(route, resource?.read?.query),
+        ...queryParameters(route, resource?.read?.query, resource?.read?.defaultSort?.order),
       ]
       const { status, schema, headers, contentType = 'application/json' } = resolveResponse(route)
       const { permission, summary, operationId } = route.config.meta ?? {}
@@ -127,7 +140,7 @@ export function compileOpenApi(manifest: FileRouteManifest, info: OpenApiInfo): 
         [...new Set([400, 401, 403, 404, 500, ...Object.keys(route.config.errors ?? {}).map(Number), status])].map((code) => {
           const success = code === status
           const declared = success ? schema : route.config.errors?.[code]
-          const bodyless = method === 'HEAD' || [204, 205, 304].includes(code) || declared instanceof z.ZodVoid
+          const bodyless = method === 'HEAD' || BODYLESS_STATUSES.has(code) || declared instanceof z.ZodVoid
           const body = bodyless ? undefined : declared ? component(`${operationName} ${code}`, declared, 'output')
             : success ? responseSchema(route.kind, record) : error
           return [code, {

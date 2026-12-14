@@ -2,7 +2,7 @@ import type { SQL, SQLWrapper } from 'drizzle-orm'
 import type { Context, MiddlewareHandler } from 'hono'
 import { z } from 'zod'
 import type { Entity, EntityCreateInput, EntityCreateOutput, EntitySchemas, EntitySelect, EntityUpdateInput, EntityUpdateOutput } from './entity.js'
-import { HttpError, unauthorized, validationError, type ErrorIssue } from './errors.js'
+import { unauthorized, type ErrorIssue } from './errors.js'
 
 const SCOPE = Symbol.for('southneuhof.sprindle.scope')
 const ROUTE = Symbol.for('southneuhof.sprindle.route')
@@ -63,9 +63,9 @@ export type BeforePatch<TState> = (
     : Partial<TState>
 ) | void
 
-type Awaitable<T> = T | Promise<T>
-type Hooks<T> = T | readonly T[]
-type Issues = ValidationIssue | readonly ValidationIssue[]
+export type Awaitable<T> = T | Promise<T>
+export type Hooks<T> = T | readonly T[]
+export type Issues = ValidationIssue | readonly ValidationIssue[]
 
 export interface Pipeline<
   TScope extends ScopeView = ScopeView,
@@ -344,8 +344,10 @@ interface ScopedConstructors<TScope extends ScopeView> {
   deleteRoute: typeof deleteRoute<TScope>
 }
 
+const scopedConstructors = Object.freeze({ defineRoute, defineScope, list, detail, create, update, deleteRoute })
+
 export function forScope<TScope extends ScopeView>(): ScopedConstructors<TScope> {
-  return { defineRoute, defineScope, list, detail, create, update, deleteRoute }
+  return scopedConstructors as ScopedConstructors<TScope>
 }
 
 export function authenticated() {
@@ -412,103 +414,4 @@ export function isScopeDefinition(value: unknown): value is { config: RuntimeSco
 
 export function isRouteDefinition(value: unknown): value is RuntimeRoute {
   return typeof value === 'object' && value !== null && ROUTE in value && value[ROUTE] === true
-}
-
-export function resolveListQuery(query?: ListPolicy | ListSchema, inherited?: ListSchema): {
-  schemas: [ListSchema, ...z.ZodType<Record<string, unknown>>[]]
-  defaults?: { sort?: string; order?: 'asc' | 'desc' }
-} {
-  if (query instanceof z.ZodType) return { schemas: inherited ? [inherited, query] : [query] }
-  if (!query) return { schemas: [inherited ?? listQuerySchema] }
-
-  const defaults = {
-    ...(query.defaultSort === undefined ? {} : { sort: query.defaultSort }),
-    ...(query.defaultOrder === undefined ? {} : { order: query.defaultOrder }),
-  }
-  const filters = z.object(Object.fromEntries(Object.entries(query.enumFilters ?? {})
-    .filter(([key]) => !Object.hasOwn(baseListQueryShape, key))
-    .map(([key, values]) => [key, z.enum(values).optional()])))
-  return { schemas: [inherited ?? listQuerySchema, filters], defaults }
-}
-
-export function resolveResponse(route: RuntimeRoute) {
-  const response = route.config.response
-  const declared = response instanceof z.ZodType ? { schema: response } : response
-  return { ...declared, status: declared?.status ?? (route.kind === 'create' ? 201 : 200) }
-}
-
-function hooks<T>(value: Hooks<T> | undefined): readonly T[] {
-  if (value === undefined) return []
-  return isHookArray(value) ? value : [value]
-}
-
-function isHookArray<T>(value: Hooks<T>): value is readonly T[] {
-  return Array.isArray(value)
-}
-
-function normalizeIssues(issues: Issues): ErrorIssue[] {
-  return [issues].flat().map((issue) => typeof issue === 'string' ? { path: [], message: issue } : issue)
-}
-
-export async function runBefore(pipeline: RuntimePipeline, args: RuntimeArgs, resource: boolean) {
-  const { state } = args
-  for (const hook of hooks(pipeline.before)) {
-    const patch = await hook(args)
-    if (!patch) continue
-    const next = { ...patch }
-    if (resource && 'where' in state && Array.isArray(state.where) && 'where' in next) {
-      next.where = next.where == null ? state.where : [...state.where, ...[next.where].flat()]
-    }
-    if (resource && 'values' in state && 'values' in next) {
-      next.values = Object.assign({}, state.values, next.values)
-    }
-    Object.assign(state, next)
-  }
-}
-
-export async function runAuthorize(pipeline: RuntimePipeline, args: RequestArgs<RuntimeScope>) {
-  for (const hook of hooks(pipeline.authorize)) {
-    const result = await hook(args)
-    if (result instanceof Response) return result
-    if (result) throw new HttpError(403, 'forbidden', { issues: normalizeIssues(result) })
-  }
-}
-
-export async function runValidate(pipeline: RuntimePipeline, args: RuntimeArgs) {
-  for (const hook of hooks(pipeline.validate)) {
-    const result = await hook(args)
-    if (result) throw validationError(normalizeIssues(result))
-  }
-}
-
-export async function runAfter(pipeline: RuntimePipeline, args: RuntimeArgs, response: Response) {
-  for (const hook of hooks(pipeline.after)) {
-    response = await hook({ ...args, response }) ?? response
-  }
-  return response
-}
-
-export async function runError(pipeline: RuntimePipeline, args: RequestArgs<RuntimeScope> & RuntimeParsed & { state?: object; error: unknown }) {
-  for (const hook of hooks(pipeline.error)) {
-    const response = await hook(args)
-    if (response) return response
-  }
-}
-
-export function isPathParameter(name: string) {
-  return /^[A-Za-z_][A-Za-z0-9_]*$/.test(name)
-}
-
-export function isStaticSegment(segment: string) {
-  return /^[^/:*{}[\]?#\\]+$/.test(segment) && segment !== '.' && segment !== '..'
-}
-
-export function compareRoutePaths(left: string, right: string) {
-  const a = left.split('/')
-  const b = right.split('/')
-  for (let index = 0; index < Math.min(a.length, b.length); index++) {
-    const difference = Number(a[index].startsWith(':')) - Number(b[index].startsWith(':'))
-    if (difference) return difference
-  }
-  return b.length - a.length || (left < right ? -1 : Number(left > right))
 }

@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm'
 import { expect, test } from 'vitest'
 import { z } from 'zod'
 import { defineEntity } from '../entity.js'
@@ -112,5 +113,16 @@ test('documents request and response contracts for file routes and CRUD resource
   expect(plans.post).toMatchObject({
     'x-permission': 'create-plans', operationId: 'createPlan', summary: 'Create a plan',
     responses: { 201: json({ properties: { data: enriched } }) },
+  })
+})
+
+test('documents scope defaultSort order when route does not override order', () => {
+  const entity = defineEntity('logs', { table: {}, schemas: { select: z.object({ id: z.string() }) } })
+  const scope = defineScope({ entity, read: { defaultSort: { column: sql`1`, order: 'desc' } } })
+  const doc = compileOpenApi([
+    { httpPath: '/logs', sourcePath: 'logs', scopes: [scope], handlers: { GET: list() } },
+  ], { title: 'Logs', version: '1.0.0' })
+  expect(doc.paths['/logs'].get).toMatchObject({
+    parameters: expect.arrayContaining([query('order', expect.objectContaining({ default: 'desc' }))]),
   })
 })

@@ -2,7 +2,7 @@ import { Hono } from 'hono'
 import { expect, test, vi } from 'vitest'
 import { z } from 'zod'
 import { defineEntity } from '../entity.js'
-import { compileManifest, installSprindle, requestContext, sprindleNotFound, sprindleOnError } from '../hono.js'
+import { installSprindle, requestContext, sprindleNotFound, sprindleOnError } from '../hono.js'
 import type { FileRouteManifest, SprindleInstallOptions } from '../hono.js'
 import { authenticated, create, defineRoute, defineScope, deleteRoute, detail, forScope, list, listQuery, update } from '../routes.js'
 import type { ResourceOperations, ScopeView } from '../routes.js'
@@ -187,7 +187,8 @@ test('enriches with the declaring scope before applying route enrichment', async
   await response(app.request('/widgets/w1'), 200, { data: { ...widget, label: { text: 'north/parent/south/child' } } })
 })
 
-test('classifies invalid request data as 400 and rejected enrichment output as 500', async () => {
+test('classifies invalid request data as 400 and logs rejected enrichment output as 500', async () => {
+  const log = vi.fn()
   const app = install([
     endpoint('/widgets', { POST: create() }, [resource]),
     endpoint('/widgets/:id', { PATCH: update() }, [resource]),
@@ -202,7 +203,7 @@ test('classifies invalid request data as 400 and rejected enrichment output as 5
     endpoint('/invalid/:id', { GET: detail() }, [defineScope({
       entity, source, enrich: { schema: row.extend({ name: z.string().min(20) }), run: (record) => record },
     })]),
-  ])
+  ], { logger: { info: vi.fn(), warn: vi.fn(), error: log } })
   for (const [path, method] of [['/widgets', 'POST'], ['/widgets/w1', 'PATCH'], ['/custom?mode=on', 'POST']]) {
     await response(app.request(path, json(method, '{')), 400, { error: 'validation_error', message: 'Invalid JSON body.' })
   }
@@ -219,6 +220,7 @@ test('classifies invalid request data as 400 and rejected enrichment output as 5
   ] })
   await response(app.request('/invalid/w1'), 500, { error: 'internal_error' })
   await response(app.request('/invalid-plain/w1'), 500, { error: 'internal_error' })
+  expect(log).toHaveBeenCalledTimes(2)
 })
 
 test('validates inherited filters with both list policy and route schema options', async () => {
@@ -315,7 +317,6 @@ const invalidManifests = [
 ] as const
 
 test.each(invalidManifests)('rejects invalid manifest %#: %j', async (entries, error) => {
-  expect(() => compileManifest([valid, ...entries])).toThrow(error)
   const app = new Hono()
   expect(() => installSprindle(app, [valid, ...entries])).toThrow(error)
   expect((await app.request(valid.httpPath)).status).toBe(404)

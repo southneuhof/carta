@@ -4,7 +4,11 @@ import { mkdir, readdir, readFile, rename, rmdir, unlink, writeFile } from 'node
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { watch } from 'chokidar'
 import type { OpenApiDocument } from './openapi.js'
-import { compareRoutePaths, isPathParameter, isStaticSegment } from './routes.js'
+import { compareRoutePaths, isPathParameter, isStaticSegment } from './manifest.js'
+
+const SCOPE_FILE = '+scope.ts'
+const SERVER_FILE = '+server.ts'
+const toPosix = (filePath: string) => filePath.split(sep).join('/')
 
 interface RouteDirectory {
   relativeDir: string
@@ -47,8 +51,8 @@ async function discoverRoutes(routesDir: string): Promise<RouteDirectory[]> {
     const entries = await optional(() => readdir(dir, { withFileTypes: true })) ?? []
     entries.sort((a, b) => a.name < b.name ? -1 : Number(a.name > b.name))
     const files = new Set(entries.filter((entry) => entry.isFile()).map((entry) => entry.name))
-    const scopePath = files.has('+scope.ts') ? join(dir, '+scope.ts') : undefined
-    const serverPath = files.has('+server.ts') ? join(dir, '+server.ts') : undefined
+    const scopePath = files.has(SCOPE_FILE) ? join(dir, SCOPE_FILE) : undefined
+    const serverPath = files.has(SERVER_FILE) ? join(dir, SERVER_FILE) : undefined
     if (scopePath || serverPath) {
       const parameters = segments.filter((segment) => segment.startsWith(':')).map((segment) => segment.slice(1))
       if (new Set(parameters).size !== parameters.length) throw new Error(`${dir}: duplicate path parameter.`)
@@ -89,7 +93,7 @@ function projectRelativeRoutes(root: string, routesDir: string) {
 }
 
 function importPath(from: string, to: string) {
-  const path = relative(dirname(from), to).split(sep).join('/').replace(/\.ts$/, '.js')
+  const path = toPosix(relative(dirname(from), to)).replace(/\.ts$/, '.js')
   return JSON.stringify(path.startsWith('../') ? path : `./${path}`)
 }
 
@@ -126,10 +130,10 @@ async function removeStaleTypes(dir: string, expected: ReadonlySet<string>) {
   }
   if (!empty) return false
   try {
-    await optional(() => rmdir(dir))
+    await rmdir(dir)
   } catch (error) {
     if (hasCode(error, 'ENOTEMPTY')) return false
-    throw error
+    if (!hasCode(error, 'ENOENT')) throw error
   }
   return true
 }
@@ -186,7 +190,7 @@ export async function generateRoutes({ root, routesDir, outDir = '.sprindle' }: 
     entries.push([
       '  {',
       `    httpPath: ${JSON.stringify(httpPath)},`,
-      `    sourcePath: ${JSON.stringify(relative(project, serverPath).split(sep).join('/'))},`,
+      `    sourcePath: ${JSON.stringify(toPosix(relative(project, serverPath)))},`,
       `    scopes: [${scopes.map((scope) => binding(scope, 'scope')).join(', ')}],`,
       `    handlers: ${binding(serverPath, 'server')},`,
       '  },',
@@ -238,7 +242,7 @@ export async function watchRoutes(options: WatchOptions) {
     ignored: (path: string, stats?: Stats) => {
       const parts = relative(routesDir, path).split(sep).filter(Boolean)
       return parts.some(ignoredDirectory) || Boolean(
-        stats?.isFile() && !['+scope.ts', '+server.ts'].includes(parts.at(-1) ?? ''),
+        stats?.isFile() && ![SCOPE_FILE, SERVER_FILE].includes(parts.at(-1) ?? ''),
       )
     },
   })

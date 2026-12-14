@@ -5,7 +5,7 @@ import type { PgColumn, PgQueryResultHKT, PgTable, PgTransactionConfig } from 'd
 import type { PgAsyncDatabase } from 'drizzle-orm/pg-core/async'
 import { z } from 'zod'
 import type { Entity } from './entity.js'
-import { HttpError, validationError } from './errors.js'
+import { validationError } from './errors.js'
 import { baseListQueryShape } from './routes.js'
 import type { ParsedListQuery, ResourceAdapter, ResourceOperations, ScopeReadConfig } from './routes.js'
 
@@ -49,6 +49,11 @@ function columnPredicate(column: PgColumn, field: string, value: unknown) {
     const bigint = BigInt(raw)
     if (bigint < -(2n ** 63n) || bigint >= 2n ** 63n) throw invalid()
     return eq(sql`${column}`, bigint)
+  }
+
+  if (type === 'uuid') {
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(raw)) throw invalid()
+    return eq(column, raw)
   }
 
   if (/^(numeric|decimal|real|double precision)(?:\(|$)/.test(type)) {
@@ -128,7 +133,7 @@ export function pgResource(db: PgDb | (() => PgDb), entity: Entity, read: ScopeR
 
     async create({ input, values }) {
       const [record] = await getDb().insert(table).values({ ...input, ...values }).returning()
-      if (!record) throw new HttpError(500, 'internal_error')
+      if (!record) throw new Error(`Insert into "${entity.name}" returned no row.`)
       return record
     },
 
