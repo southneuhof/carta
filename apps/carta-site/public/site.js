@@ -34,7 +34,7 @@ let elapsed = 0
 let previousTime
 let frame
 let currentWord
-const period = 3250
+const period = 5000
 const wordLead = 200
 const art = createArtwork(document.querySelector('canvas'))
 
@@ -119,7 +119,7 @@ function run() {
   cancelAnimationFrame(frame)
   previousTime = undefined
   if (reduced.matches) {
-    if (currentWord === undefined) elapsed = 1050
+    if (currentWord === undefined) elapsed = period * 0.32
     for (const animation of document.getAnimations()) animation.finish()
   }
   render(performance.now())
