@@ -3,7 +3,7 @@ import { defineComponent, h, ref } from 'vue'
 import { z } from 'zod'
 import TreeTable from '../TreeTable.vue'
 import type { TreeRowScope } from '../contracts'
-import { flush, mountCore } from './harness'
+import { deferred, flush, mountCore } from './harness'
 
 type TreeRecord = {
   id: string | number
@@ -45,24 +45,33 @@ function treeProps(overrides: Record<string, unknown> = {}) {
   }
 }
 
-function visibleNames(view: ReturnType<typeof mountCore>) {
-  return view.all('tbody tr .is-tree-table-label').map((element) => element.textContent?.trim())
+function visibleRowKeys(view: ReturnType<typeof mountCore>) {
+  return view.all('tbody tr').map((row) => row.getAttribute('data-tree-key') ?? row.textContent?.trim())
 }
 
 describe('TreeTable ownership and presentation', () => {
-  it('places nested keyed footers after each visible subtree', async () => {
+  it('places nested keyed footers after each visible subtree and spans full-width footers across all rendered columns', async () => {
     const view = mountCore(TreeTable, treeProps({
       data: makeTree().roots,
       defaultExpandedKeys: ['root-a', 'child-a'],
       subtreeFooterRows: ({ record, tree }: TreeRowScope<TreeRecord>) => tree.expanded
         ? [{ key: 'total', cells: { status: { text: `Total ${record.name}` } } }]
         : [],
-    }))
+      footerRows: [{ key: 'summary', fullWidth: { text: 'Tree total' } }],
+    }), {
+      slots: {
+        'row-prefix': () => h('span', 'Prefix'),
+        'row-actions': () => h('button', { type: 'button' }, 'Open'),
+      },
+    })
     await flush()
 
-    expect(view.all('tbody tr').map((row) => row.getAttribute('data-tree-key') ?? row.textContent)).toEqual([
+    expect(visibleRowKeys(view)).toEqual([
       'root-a', 'child-a', 'grandchild', 'Total Child A', 'child-b', 'Total Root A', 'root-b',
     ])
+    const footer = view.find<HTMLTableCellElement>('tfoot td')
+    expect(footer?.colSpan).toBe(4)
+    expect(footer?.textContent).toBe('Tree total')
     view.unmount()
   })
 
@@ -76,25 +85,25 @@ describe('TreeTable ownership and presentation', () => {
       slots: {
         'cell:name': (scope) => {
           cellScopes.push(scope)
-          return h('strong', { class: 'custom-tree-label' }, `custom:${String(scope.value)}`)
+          return h('strong', { 'data-tree-label': '' }, `custom:${String(scope.value)}`)
         },
         'cell:status': (scope) => h('span', `status:${String(scope.value)}`),
         'row-prefix': (scope) => {
           prefixScopes.push(scope)
-          return h('span', { class: 'row-prefix' }, String(scope.tree && (scope.tree as { depth: number }).depth))
+          return h('span', String((scope.tree as { depth: number }).depth))
         },
         'row-actions': (scope) => {
           actionScopes.push(scope)
-          return h('button', { class: 'row-action', type: 'button' }, (scope.record as TreeRecord).name)
+          return h('button', { 'data-row-action': '', type: 'button' }, (scope.record as TreeRecord).name)
         },
       },
     })
     await flush()
 
-    expect(visibleNames(view)).toEqual(['custom:Root A', 'custom:Root B'])
+    expect(view.all('[data-tree-label]').map((node) => node.textContent)).toEqual(['custom:Root A', 'custom:Root B'])
     expect(view.all('tbody tr')).toHaveLength(2)
-    expect(view.find('.is-tree-table-label')?.parentElement?.querySelector('button[aria-expanded="false"]')).not.toBeNull()
-    expect(view.all('.is-tree-table-disclosure-spacer')).toHaveLength(1)
+    expect(view.all('button[aria-expanded]')).toHaveLength(1)
+    expect(view.find('button[aria-label="Expand Root A"]')?.getAttribute('aria-expanded')).toBe('false')
     expect(cellScopes[0]?.record).toBe(tree.rootA)
     expect(cellScopes[0]?.tree).toMatchObject({ key: 'root-a', depth: 0, parentKey: null, hasChildren: true, expanded: false })
     expect(prefixScopes[0]?.record).toBe(tree.rootA)
@@ -102,11 +111,12 @@ describe('TreeTable ownership and presentation', () => {
     expect((actionScopes[0]!.tree as { key: string }).key).toBe('root-a')
     expect(view.text()).toContain('status:open')
 
-    const rootDisclosure = view.find<HTMLButtonElement>('button[aria-label="Expand Root A"]')!
-    rootDisclosure.click()
+    view.find<HTMLButtonElement>('button[aria-label="Expand Root A"]')!.click()
     await flush()
     expect(rowClick).not.toHaveBeenCalled()
-    expect(visibleNames(view)).toEqual(['custom:Root A', 'custom:Child A', 'custom:Child B', 'custom:Root B'])
+    expect(view.all('[data-tree-label]').map((node) => node.textContent)).toEqual([
+      'custom:Root A', 'custom:Child A', 'custom:Child B', 'custom:Root B',
+    ])
     expect(cellScopes.find((scope) => (scope.record as TreeRecord).id === 'child-a')?.tree).toMatchObject({
       key: 'child-a',
       depth: 1,
@@ -114,15 +124,55 @@ describe('TreeTable ownership and presentation', () => {
       hasChildren: true,
       expanded: false,
     })
+
     view.find<HTMLButtonElement>('button[aria-label="Expand Child A"]')!.click()
     await flush()
-    expect(visibleNames(view)).toEqual(['custom:Root A', 'custom:Child A', 'custom:Grandchild', 'custom:Child B', 'custom:Root B'])
+    expect(view.all('[data-tree-label]').map((node) => node.textContent)).toEqual([
+      'custom:Root A', 'custom:Child A', 'custom:Grandchild', 'custom:Child B', 'custom:Root B',
+    ])
     expect(cellScopes.find((scope) => (scope.record as TreeRecord).id === 'grandchild')?.record).toBe(tree.grandchild)
 
-    view.find<HTMLButtonElement>('.row-action')!.click()
+    view.find<HTMLButtonElement>('[data-row-action]')!.click()
     expect(rowClick).not.toHaveBeenCalled()
     view.find('tbody tr:last-child')!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
     expect(rowClick).toHaveBeenCalledWith(tree.rootB, 4)
+    view.unmount()
+  })
+
+  it('exposes local reveal, expandAll, and collapseAll commands without reloading or mutating query', async () => {
+    const tree = makeTree()
+    const load = vi.fn(async () => ({ data: tree.roots }))
+    const updateQuery = vi.fn()
+    const emitted: string[][] = []
+    const view = mountCore(TreeTable, treeProps({
+      load,
+      'onUpdate:query': updateQuery,
+      'onUpdate:expandedKeys': (keys: string[]) => emitted.push(keys),
+    }))
+    await flush()
+    expect(load).toHaveBeenCalledOnce()
+    expect(visibleRowKeys(view)).toEqual(['root-a', 'root-b'])
+
+    const exposed = view.exposed() as {
+      reveal: (keys: readonly string[]) => void
+      expandAll: () => void
+      collapseAll: () => void
+    }
+    exposed.reveal(['grandchild'])
+    await flush()
+    expect(visibleRowKeys(view)).toEqual(['root-a', 'child-a', 'grandchild', 'child-b', 'root-b'])
+    expect(emitted[0]).toEqual(['root-a', 'child-a'])
+    expect(load).toHaveBeenCalledOnce()
+    expect(updateQuery).not.toHaveBeenCalled()
+
+    exposed.collapseAll()
+    await flush()
+    expect(visibleRowKeys(view)).toEqual(['root-a', 'root-b'])
+
+    exposed.expandAll()
+    await flush()
+    expect(visibleRowKeys(view)).toEqual(['root-a', 'child-a', 'grandchild', 'child-b', 'root-b'])
+    expect(load).toHaveBeenCalledOnce()
     view.unmount()
   })
 
@@ -136,7 +186,7 @@ describe('TreeTable ownership and presentation', () => {
         h(TreeTable, {
           ...treeProps({ data: tree.roots, expandedKeys: keys.value }),
           'onUpdate:expandedKeys': (next: string[]) => updates.push(next),
-        })
+        }),
     )
     const view = mountCore(Host, {})
     await flush()
@@ -164,7 +214,7 @@ describe('TreeTable ownership and presentation', () => {
         pagination: 'always',
         meta: { total: 3, pageSize: 1, totalPage: 3 },
         defaultExpandedKeys: ['root-a'],
-      })
+      }),
     )
     await flush()
     expect(view.all('tbody tr')).toHaveLength(3)
@@ -184,27 +234,36 @@ describe('TreeTable ownership and presentation', () => {
         columns: { name: { label: 'Name', sortable: true } },
         data: ordered,
         'onUpdate:query': updateQuery,
-      })
+      }),
     )
     await flush()
     view.all('thead th button')[0]!.click()
     await flush()
     expect(updateQuery).toHaveBeenCalledWith(expect.objectContaining({ sort: 'name', order: 'asc' }))
-    expect(visibleNames(view)).toEqual(['Zebra', 'Alpha'])
+    expect(visibleRowKeys(view)).toEqual(['z', 'a'])
     view.unmount()
   })
 
-  it('validates loader queries through querySchema before calling the loader', async () => {
+  it('forwards loading and error slots and validates loader queries through querySchema', async () => {
+    const pending = deferred<{ data: TreeRecord[] }>()
     const tree = makeTree()
-    const load = vi.fn(async () => ({ data: tree.roots }))
+    const load = vi.fn(() => pending.promise)
     const view = mountCore(
       TreeTable,
       treeProps({
         load,
         querySchema: z.object({ page: z.number(), pageSize: z.number(), search: z.string().optional() }),
       }),
-      { slots: { error: ({ error }) => h('p', `Query error: ${(error as Error).message}`) } }
+      {
+        slots: {
+          loading: () => h('p', 'Tree loading'),
+          error: ({ error }) => h('p', `Query error: ${(error as Error).message}`),
+        },
+      },
     )
+    expect(view.text()).toContain('Tree loading')
+
+    pending.resolve({ data: tree.roots })
     await flush(12)
     expect(load).toHaveBeenCalledTimes(1)
 

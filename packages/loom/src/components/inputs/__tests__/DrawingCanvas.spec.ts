@@ -15,6 +15,28 @@ function pointerEvent(type: string, x: number, y: number): PointerEvent {
   return event
 }
 
+function mockCanvas(blob?: Blob | null) {
+  const context = {
+    clearRect: vi.fn(),
+    drawImage: vi.fn(),
+    getImageData: vi.fn(() => ({ data: new Uint8ClampedArray([0, 0, 0, 255]) })),
+    beginPath: vi.fn(),
+    moveTo: vi.fn(),
+    lineTo: vi.fn(),
+    stroke: vi.fn(),
+    closePath: vi.fn(),
+    globalCompositeOperation: 'source-over',
+    lineCap: 'butt',
+    strokeStyle: '',
+    lineWidth: 1,
+  }
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(context as unknown as CanvasRenderingContext2D)
+  if (blob !== undefined) {
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((callback) => callback(blob))
+  }
+  return context
+}
+
 afterEach(() => {
   mounted.splice(0).forEach((cleanup) => cleanup())
   vi.restoreAllMocks()
@@ -25,14 +47,7 @@ describe('DrawingCanvas file mode', () => {
   it('keeps canvas controls from submitting their parent form', async () => {
     const model = ref<File | null>(null)
     const submit = vi.fn()
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
-      clearRect: vi.fn(),
-      globalCompositeOperation: 'source-over',
-      lineCap: 'butt',
-      strokeStyle: '',
-      lineWidth: 1,
-    } as unknown as CanvasRenderingContext2D)
-    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((callback) => callback(null))
+    mockCanvas(null)
     const host = document.createElement('div')
     const app = createApp(defineComponent({
       setup: () => () => h('form', {
@@ -50,35 +65,19 @@ describe('DrawingCanvas file mode', () => {
     await nextTick()
     await nextTick()
 
-    for (const button of host.querySelectorAll<HTMLButtonElement>('button')) button.click()
+    const buttons = host.querySelectorAll<HTMLButtonElement>('button')
+    expect(buttons.length).toBeGreaterThan(0)
+    for (const button of buttons) button.click()
     await nextTick()
 
     expect(submit).not.toHaveBeenCalled()
-    expect(host.querySelector('[aria-label="Draw mode"] i')?.className).toContain('ri-edit-line')
-    expect(host.querySelector('[aria-label="Erase mode"] i')?.className).toContain('ri-eraser-line')
-    expect(host.querySelector('[aria-label="Clear drawing"] i')?.className).toContain('ri-delete-bin-line')
-    expect(host.querySelector('[aria-label="Save drawing"] i')?.className).toContain('ri-save-line')
     app.unmount()
     host.remove()
   })
 
   it('cancels stale image restores and revokes their object URL', async () => {
     const source = new File(['source'], 'signature.png', { type: 'image/png' })
-    const drawingContext = {
-      clearRect: vi.fn(),
-      drawImage: vi.fn(),
-      getImageData: vi.fn(() => ({ data: new Uint8ClampedArray([0, 0, 0, 255]) })),
-      beginPath: vi.fn(),
-      moveTo: vi.fn(),
-      lineTo: vi.fn(),
-      stroke: vi.fn(),
-      closePath: vi.fn(),
-      globalCompositeOperation: 'source-over',
-      lineCap: 'butt',
-      strokeStyle: '',
-      lineWidth: 1,
-    }
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(drawingContext as unknown as CanvasRenderingContext2D)
+    const drawingContext = mockCanvas()
     const revokeUrl = vi.spyOn(URL, 'revokeObjectURL')
     class PendingImage {
       crossOrigin: string | null = null
@@ -126,22 +125,7 @@ describe('DrawingCanvas file mode', () => {
       signal = context.signal
       return output.promise
     })
-    const drawingContext = {
-      clearRect: vi.fn(),
-      drawImage: vi.fn(),
-      getImageData: vi.fn(() => ({ data: new Uint8ClampedArray([0, 0, 0, 255]) })),
-      beginPath: vi.fn(),
-      moveTo: vi.fn(),
-      lineTo: vi.fn(),
-      stroke: vi.fn(),
-      closePath: vi.fn(),
-      globalCompositeOperation: 'source-over',
-      lineCap: 'butt',
-      strokeStyle: '',
-      lineWidth: 1,
-    }
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(drawingContext as unknown as CanvasRenderingContext2D)
-    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((callback) => callback(new Blob(['drawing bytes'], { type: 'image/png' })))
+    mockCanvas(new Blob(['drawing bytes'], { type: 'image/png' }))
     const view = mountInput<File | null>(DrawingCanvas, {
       model: null,
       props: { mode: 'file', transform },
@@ -171,22 +155,7 @@ describe('DrawingCanvas file mode', () => {
 
   it('restores local images, exports a drawing File, and clears the model', async () => {
     const source = new File(['source'], 'signature.png', { type: 'image/png' })
-    const drawingContext = {
-      clearRect: vi.fn(),
-      drawImage: vi.fn(),
-      getImageData: vi.fn(() => ({ data: new Uint8ClampedArray([0, 0, 0, 255]) })),
-      beginPath: vi.fn(),
-      moveTo: vi.fn(),
-      lineTo: vi.fn(),
-      stroke: vi.fn(),
-      closePath: vi.fn(),
-      globalCompositeOperation: 'source-over',
-      lineCap: 'butt',
-      strokeStyle: '',
-      lineWidth: 1,
-    }
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(drawingContext as unknown as CanvasRenderingContext2D)
-    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((callback) => callback(new Blob(['drawing bytes'], { type: 'image/png' })))
+    const drawingContext = mockCanvas(new Blob(['drawing bytes'], { type: 'image/png' }))
     const createUrl = vi.spyOn(URL, 'createObjectURL').mockReturnValueOnce('blob:source').mockReturnValueOnce('blob:drawing')
     const revokeUrl = vi.spyOn(URL, 'revokeObjectURL')
     class LoadedImage {

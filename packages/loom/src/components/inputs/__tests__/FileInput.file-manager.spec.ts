@@ -2,7 +2,7 @@ import { z } from 'zod'
 import Form from '../../core/Form.vue'
 import { defineForm } from '../../../forms/defineForm'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createApp, defineComponent, h, nextTick, ref, type App } from 'vue'
+import { createApp, defineComponent, h, nextTick, ref, type App, type Component, type VNode } from 'vue'
 import type { AssetAdapter, AssetValue } from '../../../assets/contracts'
 import { FrameworkPlugin } from '../../../adapters/plugin'
 import { createFrameworkQueryClient } from '../../../query/client'
@@ -18,26 +18,12 @@ const stored: AssetValue = {
   name: 'report.pdf',
   mimeType: 'application/pdf',
 }
-const managed: ManagedAsset = {
-  kind: 'file',
-  id: stored.id,
-  name: stored.name,
-  mimeType: stored.mimeType,
-  previewUrl: stored.url,
-}
 const secondStored: AssetValue = {
   kind: 'file',
   id: 'uploads/photo.png',
   url: 'https://files.test/photo.png',
   name: 'photo.png',
   mimeType: 'image/png',
-}
-const secondManaged: ManagedAsset = {
-  kind: 'file',
-  id: secondStored.id,
-  name: secondStored.name,
-  mimeType: secondStored.mimeType,
-  previewUrl: secondStored.url,
 }
 const thirdStored: AssetValue = {
   kind: 'file',
@@ -46,13 +32,15 @@ const thirdStored: AssetValue = {
   name: 'avatar.png',
   mimeType: 'image/png',
 }
-const thirdManaged: ManagedAsset = {
+const toManaged = (asset: AssetValue): ManagedAsset => ({
   kind: 'file',
-  id: thirdStored.id,
-  name: thirdStored.name,
-  mimeType: thirdStored.mimeType,
-  previewUrl: thirdStored.url,
-}
+  id: asset.id,
+  name: asset.name,
+  mimeType: asset.mimeType,
+  previewUrl: asset.url,
+})
+const managed = toManaged(stored)
+const managedAssets = [managed, toManaged(secondStored), toManaged(thirdStored)]
 const apps: App[] = []
 
 function assetAdapter(read: AssetAdapter['read']): AssetAdapter {
@@ -69,12 +57,36 @@ function readFixture(value: unknown): AssetValue | null {
   return [stored, secondStored, thirdStored].find((item) => item.id === id) ?? null
 }
 
-function fileManagerOptions(toModel: FileManagerPluginOptions['values']['toModel']): FileManagerPluginOptions {
+function fileManagerOptions(
+  toModel: FileManagerPluginOptions['values']['toModel'] = async () => stored,
+  fromModel: FileManagerPluginOptions['values']['fromModel'] = () => managed,
+): FileManagerPluginOptions {
   return {
     root: 'uploads/',
-    operations: { list: async () => ({ data: [managed, secondManaged, thirdManaged] }) },
-    values: { fromModel: () => managed, toModel },
+    operations: { list: async () => ({ data: managedAssets }) },
+    values: { fromModel, toModel },
   }
+}
+
+function mountFileManager(
+  render: () => VNode,
+  options: {
+    read?: AssetAdapter['read']
+    toModel?: FileManagerPluginOptions['values']['toModel']
+    fromModel?: FileManagerPluginOptions['values']['fromModel']
+  } = {},
+) {
+  const host = document.createElement('div')
+  document.body.append(host)
+  const app = createApp(defineComponent({ setup: () => render }))
+  app.use(FrameworkPlugin, {
+    adapters: { assets: assetAdapter(options.read ?? readFixture) },
+    queryClient: createFrameworkQueryClient({ retry: 0, staleTime: 0 }),
+  })
+  app.use(FileManagerPlugin, fileManagerOptions(options.toModel, options.fromModel))
+  app.mount(host)
+  apps.push(app)
+  return host
 }
 
 function deferred<T>() {
@@ -104,6 +116,24 @@ function openSourceMenu(button: HTMLButtonElement | undefined) {
   button?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }))
 }
 
+async function openPicker(host: HTMLElement, source: 'file-manager' | 'file' | 'image') {
+  if (source === 'file-manager') {
+    const trigger = findButton('Choose file')
+    expect(trigger).toBeDefined()
+    trigger?.click()
+    return
+  }
+  const sourceButton = source === 'file'
+    ? findButton('Choose file source')
+    : host.querySelector<HTMLButtonElement>('[aria-label="Choose image source"]') ?? undefined
+  expect(sourceButton).toBeDefined()
+  openSourceMenu(sourceButton)
+  await flush()
+  const pickerItem = findMenuItem('Choose from file manager')
+  expect(pickerItem).toBeDefined()
+  pickerItem?.click()
+}
+
 afterEach(() => {
   apps.splice(0).forEach((app) => app.unmount())
   document.body.innerHTML = ''
@@ -112,18 +142,7 @@ afterEach(() => {
 describe('FileManager asset selection', () => {
   it('renders a direct invalid asset error through BaseInput', async () => {
     const invalid: AssetValue = { ...stored, id: 'uploads/missing.pdf' }
-    const host = document.createElement('div')
-    document.body.append(host)
-    const app = createApp(defineComponent({
-      setup: () => () => h(FileManagerInput, { modelValue: invalid }),
-    }))
-    app.use(FrameworkPlugin, {
-      adapters: { assets: assetAdapter(readFixture) },
-      queryClient: createFrameworkQueryClient({ retry: 0, staleTime: 0 }),
-    })
-    app.use(FileManagerPlugin, fileManagerOptions(async () => stored))
-    app.mount(host)
-    apps.push(app)
+    const host = mountFileManager(() => h(FileManagerInput, { modelValue: invalid }))
     await flush()
 
     expect(host.querySelector('[role="alert"]')?.textContent).toBe('Invalid asset value.')
@@ -131,20 +150,9 @@ describe('FileManager asset selection', () => {
   })
 
   it('keeps direct asset provider failures visible', async () => {
-    const options = fileManagerOptions(async () => stored)
-    options.values.fromModel = async () => { throw new Error('Asset lookup failed.') }
-    const host = document.createElement('div')
-    document.body.append(host)
-    const app = createApp(defineComponent({
-      setup: () => () => h(FileManagerInput, { modelValue: stored }),
-    }))
-    app.use(FrameworkPlugin, {
-      adapters: { assets: assetAdapter(readFixture) },
-      queryClient: createFrameworkQueryClient({ retry: 0, staleTime: 0 }),
+    const host = mountFileManager(() => h(FileManagerInput, { modelValue: stored }), {
+      fromModel: async () => { throw new Error('Asset lookup failed.') },
     })
-    app.use(FileManagerPlugin, options)
-    app.mount(host)
-    apps.push(app)
     await flush()
 
     expect(host.querySelector('[role="alert"]')?.textContent).toBe('Asset lookup failed.')
@@ -154,35 +162,19 @@ describe('FileManager asset selection', () => {
   it('commits the canonical asset after a FileInput picker selection', async () => {
     const selection = { ...stored, name: 'Picker label.pdf' }
     const model = ref<AssetValue | null>(null)
-    const host = document.createElement('div')
-    document.body.append(host)
-    const app = createApp(defineComponent({
-      setup: () => () => h(FileInput, {
+    const host = mountFileManager(
+      () => h(FileInput, {
         modelValue: model.value,
         'onUpdate:modelValue': (value: AssetValue | null) => { model.value = value },
       }),
-    }))
-    app.use(FrameworkPlugin, {
-      adapters: { assets: assetAdapter(readFixture) },
-      queryClient: createFrameworkQueryClient({ retry: 0, staleTime: 0 }),
-    })
-    app.use(FileManagerPlugin, fileManagerOptions(async () => selection))
-    app.mount(host)
-    apps.push(app)
+      { toModel: async () => selection },
+    )
     await flush()
 
-    const sourceButton = findButton('Choose file source')
-    expect(sourceButton).toBeDefined()
-    openSourceMenu(sourceButton)
-    await flush()
-    const pickerItem = findMenuItem('Choose from file manager')
-    expect(pickerItem).toBeDefined()
-    pickerItem?.click()
+    await openPicker(host, 'file')
     await vi.waitFor(() => expect(findButton(stored.name), document.body.textContent).toBeDefined())
     await flush()
-    const assetButton = findButton(stored.name)
-    expect(assetButton, document.body.textContent).toBeDefined()
-    assetButton?.click()
+    findButton(stored.name)?.click()
     await flush()
 
     expect(model.value).toEqual(stored)
@@ -191,26 +183,13 @@ describe('FileManager asset selection', () => {
 
   it('selects a stored asset through the standalone FileManagerInput', async () => {
     const model = ref<AssetValue | null>(null)
-    const host = document.createElement('div')
-    document.body.append(host)
-    const app = createApp(defineComponent({
-      setup: () => () => h(FileManagerInput, {
-        modelValue: model.value,
-        'onUpdate:modelValue': (value: AssetValue | null) => { model.value = value },
-      }),
+    const host = mountFileManager(() => h(FileManagerInput, {
+      modelValue: model.value,
+      'onUpdate:modelValue': (value: AssetValue | null) => { model.value = value },
     }))
-    app.use(FrameworkPlugin, {
-      adapters: { assets: assetAdapter(readFixture) },
-      queryClient: createFrameworkQueryClient({ retry: 0, staleTime: 0 }),
-    })
-    app.use(FileManagerPlugin, fileManagerOptions(async () => stored))
-    app.mount(host)
-    apps.push(app)
     await flush()
 
-    const trigger = findButton('Choose file')
-    expect(trigger).toBeDefined()
-    trigger?.click()
+    await openPicker(host, 'file-manager')
     await vi.waitFor(() => expect(findButton(stored.name)).toBeDefined())
     findButton(stored.name)?.click()
     await flush()
@@ -220,18 +199,13 @@ describe('FileManager asset selection', () => {
   })
 
   it('keeps the FileManagerInput picker open after a conversion error', async () => {
-    const host = document.createElement('div')
-    document.body.append(host)
     const update = vi.fn()
-    const app = createApp({
-      render: () => h(FileManagerInput, { modelValue: null, 'onUpdate:modelValue': update }),
-    })
-    app.use(FrameworkPlugin, { adapters: { assets: assetAdapter(readFixture) } })
-    app.use(FileManagerPlugin, fileManagerOptions(async () => { throw new Error('Could not convert the asset.') }))
-    app.mount(host)
-    apps.push(app)
+    const host = mountFileManager(
+      () => h(FileManagerInput, { modelValue: null, 'onUpdate:modelValue': update }),
+      { toModel: async () => { throw new Error('Could not convert the asset.') } },
+    )
 
-    findButton('Choose file')?.click()
+    await openPicker(host, 'file-manager')
     await vi.waitFor(() => expect(findButton(stored.name)).toBeDefined())
     findButton(stored.name)?.click()
     await vi.waitFor(() => {
@@ -249,19 +223,12 @@ describe('FileManager asset selection', () => {
       fields: {},
       submit,
     })
-    const host = document.createElement('div')
-    document.body.append(host)
-    const app = createApp({
-      render: () => h(Form, {
-        ...form, fields: { attachment: { renderer: FileManagerInput } },
-      }),
-    })
-    app.use(FrameworkPlugin, { adapters: { assets: assetAdapter(readFixture) } })
-    app.use(FileManagerPlugin, fileManagerOptions(() => conversion.promise))
-    app.mount(host)
-    apps.push(app)
+    const host = mountFileManager(
+      () => h(Form, { ...form, fields: { attachment: { renderer: FileManagerInput } } }),
+      { toModel: () => conversion.promise },
+    )
 
-    findButton('Choose file')?.click()
+    await openPicker(host, 'file-manager')
     await vi.waitFor(() => expect(findButton(stored.name)).toBeDefined())
     findButton(stored.name)?.click()
     await flush()
@@ -275,208 +242,77 @@ describe('FileManager asset selection', () => {
     await vi.waitFor(() => expect(submit).toHaveBeenCalledWith({ attachment: stored }, expect.any(Object)))
   })
 
-  it('does not commit a pending FileManager selection after disable', async () => {
-    let resolveModel!: (value: AssetValue) => void
+  it.each([
+    { name: 'FileManagerInput', component: FileManagerInput as Component, source: 'file-manager' as const },
+    { name: 'FileInput', component: FileInput as Component, source: 'file' as const },
+  ])('does not commit a pending $name selection after disable', async ({ component, source }) => {
+    const request = deferred<AssetValue>()
     const model = ref<AssetValue | null>(null)
     const disabled = ref(false)
-    const host = document.createElement('div')
-    document.body.append(host)
-    const app = createApp(defineComponent({
-      setup: () => () => h(FileManagerInput, {
+    const host = mountFileManager(
+      () => h(component, {
         modelValue: model.value,
         disabled: disabled.value,
         'onUpdate:modelValue': (value: AssetValue | null) => { model.value = value },
       }),
-    }))
-    app.use(FrameworkPlugin, {
-      adapters: { assets: assetAdapter((value) => value === stored ? stored : null) },
-      queryClient: createFrameworkQueryClient({ retry: 0, staleTime: 0 }),
-    })
-    app.use(FileManagerPlugin, fileManagerOptions(() => new Promise((resolve) => { resolveModel = resolve })))
-    app.mount(host)
-    apps.push(app)
+      {
+        read: (value) => (value === stored ? stored : null),
+        toModel: () => request.promise,
+      },
+    )
     await flush()
 
-    const trigger = findButton('Choose file')
-    expect(trigger).toBeDefined()
-    trigger?.click()
+    await openPicker(host, source)
     await vi.waitFor(() => expect(findButton(stored.name)).toBeDefined())
-    const assetButton = findButton(stored.name)
-    expect(assetButton).toBeDefined()
-    assetButton?.click()
+    findButton(stored.name)?.click()
     await flush()
+
     disabled.value = true
     await flush()
-    resolveModel(stored)
+    request.resolve(stored)
     await flush()
 
     expect(model.value).toBeNull()
   })
 
-  it('does not commit a pending FileInput asset-picker selection after disable', async () => {
-    let resolveModel!: (value: AssetValue) => void
-    const model = ref<AssetValue | null>(null)
-    const disabled = ref(false)
-    const host = document.createElement('div')
-    document.body.append(host)
-    const app = createApp(defineComponent({
-      setup: () => () => h(FileInput, {
-        modelValue: model.value,
-        disabled: disabled.value,
-        'onUpdate:modelValue': (value: AssetValue | null) => { model.value = value },
-      }),
-    }))
-    app.use(FrameworkPlugin, {
-      adapters: { assets: assetAdapter((value) => value === stored ? stored : null) },
-      queryClient: createFrameworkQueryClient({ retry: 0, staleTime: 0 }),
-    })
-    app.use(FileManagerPlugin, fileManagerOptions(() => new Promise((resolve) => { resolveModel = resolve })))
-    app.mount(host)
-    apps.push(app)
-    await flush()
-
-    const sourceButton = findButton('Choose file source')
-    expect(sourceButton).toBeDefined()
-    openSourceMenu(sourceButton)
-    await flush()
-    const pickerItem = findMenuItem('Choose from file manager')
-    expect(pickerItem).toBeDefined()
-    pickerItem?.click()
-    await vi.waitFor(() => expect(findButton(stored.name)).toBeDefined())
-    const assetButton = findButton(stored.name)
-    expect(assetButton).toBeDefined()
-    assetButton?.click()
-    await flush()
-
-    disabled.value = true
-    await flush()
-    resolveModel(stored)
-    await flush()
-
-    expect(model.value).toBeNull()
-  })
-
-  it('preserves an external FileInput model replacement while a selection is pending', async () => {
+  it.each([
+    { name: 'FileInput', component: FileInput as Component, source: 'file' as const, picked: stored, replacement: secondStored },
+    { name: 'ImageInput', component: ImageInput as Component, source: 'image' as const, picked: secondStored, replacement: thirdStored },
+    { name: 'FileManagerInput', component: FileManagerInput as Component, source: 'file-manager' as const, picked: stored, replacement: secondStored },
+  ])('preserves an external $name model replacement while a selection is pending', async ({ component, source, picked, replacement }) => {
     const pending = new Map<string, ReturnType<typeof deferred<AssetValue>>>()
     const model = ref<AssetValue[]>([])
     const updates: Array<AssetValue | AssetValue[] | null> = []
-    const host = document.createElement('div')
-    document.body.append(host)
-    const app = createApp(defineComponent({
-      setup: () => () => h(FileInput, {
+    const host = mountFileManager(
+      () => h(component, {
         multi: true,
         modelValue: model.value,
-        'onUpdate:modelValue': (value: AssetValue | AssetValue[] | null) => { updates.push(value); if (Array.isArray(value)) model.value = value },
+        'onUpdate:modelValue': (value: AssetValue | AssetValue[] | null) => {
+          updates.push(value)
+          if (Array.isArray(value)) model.value = value
+        },
       }),
-    }))
-    app.use(FrameworkPlugin, {
-      adapters: { assets: assetAdapter(readFixture) },
-      queryClient: createFrameworkQueryClient({ retry: 0, staleTime: 0 }),
-    })
-    app.use(FileManagerPlugin, fileManagerOptions((asset) => {
-      const request = deferred<AssetValue>()
-      pending.set(asset.id, request)
-      return request.promise
-    }))
-    app.mount(host)
-    apps.push(app)
+      {
+        toModel: (asset) => {
+          const request = deferred<AssetValue>()
+          pending.set(asset.id, request)
+          return request.promise
+        },
+      },
+    )
     await flush()
 
-    openSourceMenu(findButton('Choose file source'))
-    await flush()
-    findMenuItem('Choose from file manager')?.click()
-    await vi.waitFor(() => expect(findButton(stored.name), document.body.textContent).toBeDefined())
-    findButton(stored.name)?.click()
-    expect([...pending.keys()]).toEqual([stored.id])
+    await openPicker(host, source)
+    await vi.waitFor(() => expect(findButton(picked.name), document.body.textContent).toBeDefined())
+    findButton(picked.name)?.click()
+    expect([...pending.keys()]).toEqual([picked.id])
 
-    model.value = [secondStored]
+    model.value = [replacement]
     await flush()
-    pending.get(stored.id)?.resolve(stored)
+    pending.get(picked.id)?.resolve(picked)
     await flush()
 
-    expect(model.value).toEqual([secondStored])
+    expect(model.value).toEqual([replacement])
     expect(updates).toEqual([])
-  })
-
-  it('preserves an external ImageInput model replacement while a selection is pending', async () => {
-    const pending = new Map<string, ReturnType<typeof deferred<AssetValue>>>()
-    const imageModel = ref<AssetValue[]>([])
-    const updates: Array<AssetValue | AssetValue[] | null> = []
-    const host = document.createElement('div')
-    document.body.append(host)
-    const app = createApp(defineComponent({
-      setup: () => () => h(ImageInput, {
-        multi: true,
-        modelValue: imageModel.value,
-        'onUpdate:modelValue': (value: AssetValue | AssetValue[] | null) => { updates.push(value); if (Array.isArray(value)) imageModel.value = value },
-      }),
-    }))
-    app.use(FrameworkPlugin, {
-      adapters: { assets: assetAdapter(readFixture) },
-      queryClient: createFrameworkQueryClient({ retry: 0, staleTime: 0 }),
-    })
-    app.use(FileManagerPlugin, fileManagerOptions((asset) => {
-      const request = deferred<AssetValue>()
-      pending.set(asset.id, request)
-      return request.promise
-    }))
-    app.mount(host)
-    apps.push(app)
-    await flush()
-
-    const source = host.querySelector<HTMLButtonElement>('[aria-label="Choose image source"]')
-    expect(source, host.textContent).not.toBeNull()
-    openSourceMenu(source ?? undefined)
-    await flush()
-    expect(findMenuItem('Choose from file manager')).toBeDefined()
-    findMenuItem('Choose from file manager')?.click()
-    await vi.waitFor(() => expect(findButton(secondStored.name)).toBeDefined())
-    findButton(secondStored.name)?.click()
-    expect([...pending.keys()]).toEqual([secondStored.id])
-
-    imageModel.value = [thirdStored]
-    await flush()
-    pending.get(secondStored.id)?.resolve(secondStored)
-    await flush()
-    expect(imageModel.value).toEqual([thirdStored])
-    expect(updates).toEqual([])
-  })
-
-  it('preserves an external FileManagerInput model replacement while a selection is pending', async () => {
-    const pending = new Map<string, ReturnType<typeof deferred<AssetValue>>>()
-    const model = ref<AssetValue[]>([])
-    const host = document.createElement('div')
-    document.body.append(host)
-    const app = createApp(defineComponent({
-      setup: () => () => h(FileManagerInput, {
-        multi: true,
-        modelValue: model.value,
-        'onUpdate:modelValue': (value: AssetValue | AssetValue[] | null) => { if (Array.isArray(value)) model.value = value },
-      }),
-    }))
-    app.use(FrameworkPlugin, {
-      adapters: { assets: assetAdapter(readFixture) },
-      queryClient: createFrameworkQueryClient({ retry: 0, staleTime: 0 }),
-    })
-    app.use(FileManagerPlugin, fileManagerOptions((asset) => {
-      const request = deferred<AssetValue>()
-      pending.set(asset.id, request)
-      return request.promise
-    }))
-    app.mount(host)
-    apps.push(app)
-    await flush()
-
-    findButton('Choose file')?.click()
-    await vi.waitFor(() => expect(findButton(stored.name)).toBeDefined())
-    findButton(stored.name)?.click()
-    expect([...pending.keys()]).toEqual([stored.id])
-
-    model.value = [secondStored]
-    await flush()
-    pending.get(stored.id)?.resolve(stored)
-    await flush()
-
-    expect(model.value).toEqual([secondStored])
   })
 })

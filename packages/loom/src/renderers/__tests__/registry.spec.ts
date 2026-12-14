@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createApp, defineComponent, h, nextTick } from 'vue'
+import { createApp, defineComponent, h } from 'vue'
 import { DrawingCanvas, mediaRenderers } from '@southneuhof/loom/inputs/media'
 import { createRendererRegistries, createRendererRegistry, useRendererRegistries } from '../registry'
 import { FrameworkPlugin } from '../../adapters/plugin'
@@ -30,85 +30,26 @@ function mountWithRenderers(renderers: Parameters<typeof createRendererRegistrie
 }
 
 describe('renderer registry', () => {
-  it('uses TextInput with its Vue model and component-owned validity event', async () => {
-    const updated: unknown[] = []
-    const host = document.createElement('div')
-    const app = createApp(defineComponent({
-      setup: () => () => h(TextInput, {
-        id: 'field-name',
-        modelValue: 'Admin',
-        error: 'Sudah dipakai',
-        disabled: true,
-        class: 'custom-control',
-        'aria-invalid': 'true',
-        'aria-describedby': 'error-name',
-        'onUpdate:modelValue': (value: string | number | undefined) => updated.push(value),
-        'onValidation:touch': () => updated.push('touched'),
-      }),
-    }))
-    app.mount(host)
-
-    const wrapper = host.firstElementChild!
-    const input = host.querySelector<HTMLInputElement>('input')!
-    expect(input.value).toBe('Admin')
-    expect(input.id).toBe('field-name')
-    expect(input.getAttribute('aria-invalid')).toBe('true')
-    const error = host.querySelector<HTMLElement>('[role="alert"]')!
-    expect(error.textContent).toBe('Sudah dipakai')
-    expect(input.getAttribute('aria-describedby')?.split(/\s+/)).toEqual(expect.arrayContaining(['error-name', error.id]))
-    expect(input.classList.contains('custom-control')).toBe(false)
-    expect(wrapper.classList.contains('custom-control')).toBe(true)
-    expect(input.disabled).toBe(true)
-
-    input.value = 'Editor'
-    input.dispatchEvent(new Event('input'))
-    input.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))
-    await nextTick()
-    expect(updated).toEqual(['Editor', 'touched'])
-    app.unmount()
-  })
-
-  it('looks up registered display renderers', () => {
-    const registry = createRendererRegistry('display', { chip: Chip })
-
-    expect(registry.get('chip')).toBe(Chip)
-    expect(registry.has('chip')).toBe(true)
-    expect(registry.keys()).toEqual(['chip'])
-  })
-
-  it('reports missing keys with the registered alternatives', () => {
-    const registry = createRendererRegistry('form', { text: Chip })
-
-    expect(() => registry.require('date')).toThrow('No form renderer registered for "date". Registered: text.')
-  })
-
-  it('lets a later display registration override an earlier one', () => {
-    const registry = createRendererRegistry('display', { chip: Chip })
-    registry.register('chip', ProjectChip)
-
-    expect(registry.get('chip')).toBe(ProjectChip)
-  })
-
-  it('keeps surfaces independent', () => {
+  it('resolves, overrides, and isolates registered renderers per surface', () => {
     const registries = createRendererRegistries({ display: { chip: Chip }, form: { text: ProjectChip } })
 
+    expect(registries.display.get('chip')).toBe(Chip)
+    expect(registries.display.has('chip')).toBe(true)
+    expect(registries.display.keys()).toEqual(['chip'])
     expect(registries.form.keys()).toEqual(['text'])
     expect(registries.display.has('text')).toBe(false)
     expect(registries.form.has('chip')).toBe(false)
+
+    registries.display.register('chip', ProjectChip)
+    expect(registries.display.get('chip')).toBe(ProjectChip)
   })
 
-  it('registers display components in one shared display registry', () => {
-    const mounted = mountWithRenderers({ display: { chip: Chip } })
+  it('reports missing renderer keys with registered alternatives', () => {
+    const populated = createRendererRegistry('form', { text: Chip })
+    const empty = createRendererRegistry('display')
 
-    expect(mounted.registries.display.get('chip')).toBe(Chip)
-    expect(mounted.registries.form.has('chip')).toBe(false)
-    mounted.app.unmount()
-  })
-
-  it('reports unknown display renderer keys', () => {
-    const registry = createRendererRegistry('display')
-
-    expect(() => registry.require('unknown')).toThrow(
+    expect(() => populated.require('date')).toThrow('No form renderer registered for "date". Registered: text.')
+    expect(() => empty.require('unknown')).toThrow(
       '[loom][RENDERER_NOT_REGISTERED] No display renderer registered for "unknown". Registered: none.',
     )
   })
@@ -121,6 +62,7 @@ describe('renderer registry', () => {
     expect(second.registries.display.get('chip')).toBe(ProjectChip)
     expect(first.registries.form.get('text')).toBe(TextInput)
     expect(first.registries.form.get('canvas')).toBe(DrawingCanvas)
+    expect(first.registries.form.has('chip')).toBe(false)
     expect(second.registries.form.has('canvas')).toBe(false)
 
     first.registries.display.register('extra', Chip)

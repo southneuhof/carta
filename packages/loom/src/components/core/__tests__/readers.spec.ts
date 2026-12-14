@@ -197,4 +197,32 @@ describe('shared resource readers', () => {
     expect(reader?.records.value).toEqual([])
     view.unmount()
   })
+
+  it('reloads the current query on refresh and restores the initial query on reset', async () => {
+    const pages: unknown[] = []
+    let reader: CollectionReader<{ name: string }> | undefined
+    const view = mountReader(() => {
+      reader = useCollection(() => ({
+        namespace: 'collection-test',
+        load: ({ query }) => {
+          pages.push(query.page)
+          return { data: [{ name: `Page ${query.page}` }] }
+        },
+      }))
+      return () => h('p', reader?.records.value[0]?.name)
+    })
+    await flush()
+    expect(view.text()).toBe('Page 1')
+
+    reader!.updateQuery({ page: 2 })
+    await flush()
+    expect(view.text()).toBe('Page 2')
+    await reader!.refresh()
+    expect(pages).toEqual([1, 2, 2])
+
+    reader!.resetQuery()
+    await flush()
+    expect(view.text()).toBe('Page 1')
+    view.unmount()
+  })
 })

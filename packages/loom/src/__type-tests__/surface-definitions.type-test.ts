@@ -7,7 +7,8 @@ import type { DetailField } from '../details/contracts'
 import type { FormDefinition, FormDraft, FormDraftSnapshot, FormFieldContext, FormFieldResolver, FormFields } from '../forms/contracts'
 import type { RawSchema, RawSchemaInput, RawSchemaOutput } from '../schemas/contracts'
 import type { TableColumn, TableColumnContext } from '../tables/contracts'
-import type { FormRendererProps } from '../renderers/formContracts'
+import type { AssetValue } from '../assets/contracts'
+import type { FormRendererModelValue, FormRendererProps } from '../renderers/formContracts'
 
 const BadgeRenderer = defineComponent({
   props: {
@@ -380,6 +381,8 @@ type FormRendererCorrelationIsPreserved = Assert<Equal<typeof readOnlyForm.field
 type TableSelectedKeysArePreserved = Assert<Equal<keyof typeof goodTable.columns, 'name' | 'displayName'>>
 type DetailSelectedKeysArePreserved = Assert<Equal<keyof typeof goodDetail.fields, 'displayName'>>
 type FormSchemaIsCompact = Assert<Equal<typeof form3.schema, RawSchema<RawSchemaInput<typeof schema3>, RawSchemaOutput<typeof schema3>>>>
+type FileManagerModel = Assert<Equal<FormRendererModelValue<'file-manager'>, AssetValue | AssetValue[] | null>>
+type FileManagerMulti = Assert<Equal<FormRendererProps<'file-manager'>['multi'], boolean | undefined>>
 
 const validTextEntry = { renderer: 'text', props: { placeholder: 'Name' } } as const
 const invalidTextEntry = { renderer: 'text', props: { options: [{ value: 'ada', label: 'Ada' }] } } as const

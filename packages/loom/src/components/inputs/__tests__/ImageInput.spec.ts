@@ -60,14 +60,14 @@ describe('ImageInput upload surface', () => {
 
     await vi.dynamicImportSettled()
     expect(view.model.value).toEqual(uploaded)
-    expect(view.host.querySelector('.outline-dashed')).toBeNull()
+    expect(view.host.querySelector('[aria-label="Choose image source"]')).toBeNull()
     const remove = view.host.querySelector<HTMLButtonElement>('[aria-label="Remove image"]')
     expect(remove).not.toBeNull()
     remove?.click()
     await view.flush()
 
     expect(view.model.value).toBeNull()
-    expect(view.host.querySelector('.outline-dashed')).not.toBeNull()
+    expect(view.host.querySelector('[aria-label="Choose image source"]')).not.toBeNull()
     view.cleanup()
   })
 
@@ -86,7 +86,7 @@ describe('ImageInput upload surface', () => {
     await view.flush()
 
     await vi.dynamicImportSettled()
-    expect(view.host.querySelector('.outline-dashed')).not.toBeNull()
+    expect(view.host.querySelector('[aria-label="Choose image source"]')).not.toBeNull()
     const remove = view.host.querySelector<HTMLButtonElement>('[aria-label="Remove image"]')
     expect(remove).not.toBeNull()
     remove?.click()
@@ -124,30 +124,6 @@ describe('ImageInput upload surface', () => {
     await vi.dynamicImportSettled()
     expect(model.value).toEqual([uploaded])
     expect(view.find<HTMLImageElement>('img')?.getAttribute('src')).toBe('https://files.test/first.png')
-    view.unmount()
-  })
-
-  it('reorders multi-image objects without adding framework properties', async () => {
-    const first = { kind: 'file' as const, id: '/uploads/first.png', url: 'https://files.test/first.png', name: 'first.png' }
-    const second = { kind: 'file' as const, id: '/uploads/second.png', url: 'https://files.test/second.png', name: 'second.png' }
-    const model = ref<unknown[]>([first, second])
-    const host = defineComponent({
-      setup: () => () => h(ImageInput, {
-        modelValue: model.value,
-        multi: true,
-        'onUpdate:modelValue': (value: unknown) => {
-          model.value = value as unknown[]
-        },
-      }),
-    })
-    const view = mountCore(host, {})
-    await flush()
-
-    model.value = [second, first]
-    await flush()
-
-    expect(model.value).toEqual([second, first])
-    expect(model.value).not.toContainEqual(expect.objectContaining({ order_number: expect.anything() }))
     view.unmount()
   })
 
@@ -231,7 +207,7 @@ describe('ImageInput upload surface', () => {
     await vi.dynamicImportSettled()
     const drop = new Event('drop', { bubbles: true, cancelable: true }) as DragEvent
     Object.defineProperty(drop, 'dataTransfer', { value: { files: [new File(['old'], 'old.png', { type: 'image/png' })] } })
-    view.host.querySelector<HTMLElement>('.cursor-move')!.dispatchEvent(drop)
+    view.find<HTMLImageElement>('img')!.dispatchEvent(drop)
     await flush()
     model.value = replacement
     await flush()

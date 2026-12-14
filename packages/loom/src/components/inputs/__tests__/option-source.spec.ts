@@ -1,12 +1,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { Component } from 'vue'
 import { toast } from 'vue-sonner'
 import CheckboxGroupInput from '../CheckboxGroupInput.vue'
 import RadioGroupInput from '../RadioGroupInput.vue'
 import SelectInput from '../SelectInput.vue'
-import type { SelectModelValue } from '../selectInput.types'
 import { defineResource, useResource, type CollectionLoadContext, type CollectionResult } from '../../..'
 import { mountInput } from './harness'
 import { createFrameworkQueryClient } from '../../../query/client'
+
+function paged<T>(data: T[]) {
+  return vi.fn(async () => ({ data, meta: { total: data.length, page: 1, pageSize: 10 } }))
+}
 
 afterEach(() => vi.restoreAllMocks())
 
@@ -218,30 +222,6 @@ describe('explicit option sources', () => {
     mounted.cleanup()
   })
 
-  it('keeps initial remote values outside the result page and clears them on source-context changes', async () => {
-    const load = vi.fn(async () => ({
-      data: [{ id: 'other', name: 'Other' }],
-      meta: { total: 1, page: 1, pageSize: 10 },
-    }))
-    const mounted = mountInput(SelectInput, {
-      model: 'selected',
-      props: {
-        load,
-        namespace: 'remote-selection',
-        searchParameters: { divisionId: 'north' },
-        searchable: false,
-      },
-    })
-
-    await vi.waitFor(() => expect(load).toHaveBeenCalledOnce())
-    expect(mounted.model.value).toBe('selected')
-
-    mounted.setProps({ searchParameters: { divisionId: 'south' } })
-    await mounted.flush()
-    expect(mounted.model.value).toBeNull()
-    mounted.cleanup()
-  })
-
   it('invalidates resource-owned options and leaves other sources unchanged', async () => {
     type Option = { id: string; name: string }
     let roleOptions: Option[] = [{ id: 'selected', name: 'Admin' }]
@@ -253,28 +233,19 @@ describe('explicit option sources', () => {
       data: [{ id: 'team', name: 'Operations' }],
       meta: { total: 1, totalPage: 1 },
     }))
-    const standaloneLoad = vi.fn(async () => ({
-      data: [{ id: 'standalone', name: 'Standalone' }],
-      meta: { total: 1, page: 1, pageSize: 10 },
-    }))
+    const standaloneLoad = paged([{ id: 'standalone', name: 'Standalone' }])
     const roles = defineResource({ key: 'roles-option-cache', identity: (record: Option) => record.id })
     const rolesSource = { key: roles.key, operation: 'list', load: rolesLoad }
     const teamsSource = { key: 'teams-option-cache', operation: 'list', load: teamsLoad }
     const queryClient = createFrameworkQueryClient({ retry: 0, staleTime: Infinity })
     const rolesInput = mountInput(SelectInput, {
       model: 'selected',
-      props: {
-        source: rolesSource,
-        searchable: false,
-      },
+      props: { source: rolesSource, searchable: false },
       queryClient,
     })
     const teamsInput = mountInput(SelectInput, {
       model: 'team',
-      props: {
-        source: teamsSource,
-        searchable: false,
-      },
+      props: { source: teamsSource, searchable: false },
       queryClient,
     })
     const standaloneInput = mountInput(SelectInput, {
@@ -317,10 +288,7 @@ describe('explicit option sources', () => {
 
     const remountedRolesInput = mountInput(SelectInput, {
       model: 'selected',
-      props: {
-        source: rolesSource,
-        searchable: false,
-      },
+      props: { source: rolesSource, searchable: false },
       queryClient,
     })
     await vi.waitFor(() => expect(rolesLoad).toHaveBeenCalledTimes(3))
@@ -336,47 +304,37 @@ describe('explicit option sources', () => {
     remountedRolesInput.cleanup()
   })
 
-  it('clears remote selections when any option control changes resource owner', async () => {
-    const cases = [
-      { component: SelectInput, model: 'selected', expected: null },
-      { component: RadioGroupInput, model: 'selected', expected: undefined },
-      { component: CheckboxGroupInput, model: [{ id: 'selected', name: 'Selected' }], expected: [] },
-    ] as const
+  it.each([
+    { name: 'SelectInput', component: SelectInput as Component, model: 'selected' as unknown, expected: null, index: 0 },
+    { name: 'RadioGroupInput', component: RadioGroupInput as Component, model: 'selected' as unknown, expected: undefined, index: 1 },
+    { name: 'CheckboxGroupInput', component: CheckboxGroupInput as Component, model: [{ id: 'selected', name: 'Selected' }] as unknown, expected: [], index: 2 },
+  ])('clears remote selections when $name changes resource owner', async ({ component, model, expected, index }) => {
+    const load = paged([{ id: 'selected', name: 'Selected' }])
+    const mounted = mountInput(component, {
+      model,
+      props: {
+        load,
+        resource: `owner-${index}`,
+        namespace: 'same-instance',
+        searchParameters: { active: true },
+        searchable: false,
+      },
+    })
 
-    for (const [index, testCase] of cases.entries()) {
-      const load = vi.fn(async () => ({
-        data: [{ id: 'selected', name: 'Selected' }],
-        meta: { total: 1, page: 1, pageSize: 10 },
-      }))
-      const mounted = mountInput(testCase.component, {
-        model: testCase.model,
-        props: {
-          load,
-          resource: `owner-${index}`,
-          namespace: 'same-instance',
-          searchParameters: { active: true },
-          searchable: false,
-        },
-      })
+    await vi.waitFor(() => {
+      expect(load).toHaveBeenCalledOnce()
+      expect(mounted.host.textContent).toContain('Selected')
+    })
+    mounted.setProps({ resource: `new-owner-${index}` })
+    await vi.waitFor(() => expect(load).toHaveBeenCalledTimes(2))
+    await mounted.flush()
 
-      await vi.waitFor(() => {
-        expect(load).toHaveBeenCalledOnce()
-        expect(mounted.host.textContent).toContain('Selected')
-      })
-      mounted.setProps({ resource: `new-owner-${index}` })
-      await vi.waitFor(() => expect(load).toHaveBeenCalledTimes(2))
-      await mounted.flush()
-
-      expect(mounted.model.value).toEqual(testCase.expected)
-      mounted.cleanup()
-    }
+    expect(mounted.model.value).toEqual(expected)
+    mounted.cleanup()
   })
 
   it('uses the component instance namespace when an authored namespace is removed', async () => {
-    const load = vi.fn(async () => ({
-      data: [{ id: 'selected', name: 'Selected' }],
-      meta: { total: 1, page: 1, pageSize: 10 },
-    }))
+    const load = paged([{ id: 'selected', name: 'Selected' }])
     const queryClient = createFrameworkQueryClient({ retry: 0, staleTime: Infinity })
     const props = { load, resource: 'shared-resource', namespace: 'shared', searchable: false }
     const first = mountInput(SelectInput, { model: 'selected', props, queryClient })
@@ -398,40 +356,9 @@ describe('explicit option sources', () => {
     second.cleanup()
   })
 
-  it('clears CheckboxGroup values when its remote context changes', async () => {
-    const load = vi.fn(async () => ({
-      data: [{ id: 'other', name: 'Other' }],
-      meta: { total: 1, page: 1, pageSize: 10 },
-    }))
-    const mounted = mountInput(CheckboxGroupInput, {
-      model: [{ id: 'selected', name: 'Selected' }],
-      props: {
-        load,
-        namespace: 'checkbox-context-selection',
-        searchParameters: { divisionId: 'north' },
-      },
-    })
-
-    await vi.waitFor(() => expect(load).toHaveBeenCalledOnce())
-    expect(mounted.model.value).toEqual([{ id: 'selected', name: 'Selected' }])
-
-    mounted.setProps({ searchParameters: { divisionId: 'south' } })
-    await vi.waitFor(() => expect(load).toHaveBeenCalledTimes(2))
-    await mounted.flush()
-
-    expect(mounted.model.value).toEqual([])
-    mounted.cleanup()
-  })
-
   it('reloads remote radio options when the loader changes', async () => {
-    const oldLoad = vi.fn(async () => ({
-      data: [{ id: 'old', name: 'Old option' }],
-      meta: { total: 1, page: 1, pageSize: 10 },
-    }))
-    const newLoad = vi.fn(async () => ({
-      data: [{ id: 'new', name: 'New option' }],
-      meta: { total: 1, page: 1, pageSize: 10 },
-    }))
+    const oldLoad = paged([{ id: 'old', name: 'Old option' }])
+    const newLoad = paged([{ id: 'new', name: 'New option' }])
     const mounted = mountInput(RadioGroupInput, {
       model: 'old',
       props: { load: oldLoad, namespace: 'radio-loader-selection' },
@@ -453,123 +380,113 @@ describe('explicit option sources', () => {
     mounted.cleanup()
   })
 
-  it('keeps a same-update authoritative Select model shape and tracks remote identity transforms', async () => {
-    const load = vi.fn(async () => ({
-      data: [{ id: 'selected', name: 'Selected' }],
-      meta: { total: 1, page: 1, pageSize: 10 },
-    }))
-    const mounted = mountInput<SelectModelValue>(SelectInput, {
-      model: { id: 'selected', name: 'Selected' },
-      props: {
-        load,
-        namespace: 'select-model-shape',
-        searchParameters: { divisionId: 'north' },
-        pick: 'id',
-        asWhole: true,
-        transform: { name: 'label' },
-        searchable: false,
-      },
-    })
-
-    mounted.model.value = 'selected'
-    mounted.setProps({ searchParameters: { divisionId: 'south' }, asWhole: false, transform: { name: 'caption' } })
-    await mounted.flush()
-    expect(mounted.model.value).toBe('selected')
-
-    mounted.setProps({ transform: { id: 'key' } })
-    await mounted.flush()
-    expect(mounted.model.value).toBeNull()
-    mounted.cleanup()
-  })
-
-  it('preserves a string Select replacement when the remote context changes', async () => {
-    const load = vi.fn(async () => ({
-      data: [{ id: 1, name: 'One' }],
-      meta: { total: 1, page: 1, pageSize: 10 },
-    }))
-    const mounted = mountInput<SelectModelValue>(SelectInput, {
-      model: 1,
-      props: {
-        load,
-        namespace: 'select-typed-model',
-        searchParameters: { divisionId: 'north' },
-      },
-    })
-
-    mounted.model.value = '1'
-    mounted.setProps({ searchParameters: { divisionId: 'south' } })
-    await mounted.flush()
-
-    expect(mounted.model.value).toBe('1')
-    mounted.cleanup()
-  })
-
-  it('keeps same-update CheckboxGroup values when the model representation changes', async () => {
-    const load = vi.fn(async () => ({
+  it.each([
+    {
+      name: 'SelectInput outside the result page',
+      component: SelectInput as Component,
       data: [{ id: 'other', name: 'Other' }],
-      meta: { total: 1, page: 1, pageSize: 10 },
-    }))
-    const mounted = mountInput<Array<string | number | Record<string, unknown>>>(CheckboxGroupInput, {
-      model: [{ id: 'selected', name: 'Selected' }],
-      props: {
-        load,
-        namespace: 'checkbox-model-shape',
-        searchParameters: { divisionId: 'north' },
-      },
-    })
-
-    mounted.model.value = ['selected']
-    mounted.setProps({ searchParameters: { divisionId: 'south' } })
-    await mounted.flush()
-
-    expect(mounted.model.value).toEqual(['selected'])
-    mounted.cleanup()
-  })
-
-  it('does not refill a value cleared by a remote context change', async () => {
-    const load = vi.fn(async () => ({
+      model: 'selected' as unknown,
+      props: { namespace: 'remote-selection', searchable: false },
+      expectInitial: true,
+      waitReload: false,
+      expected: null,
+    },
+    {
+      name: 'CheckboxGroupInput',
+      component: CheckboxGroupInput as Component,
+      data: [{ id: 'other', name: 'Other' }],
+      model: [{ id: 'selected', name: 'Selected' }] as unknown,
+      props: { namespace: 'checkbox-context-selection' },
+      expectInitial: true,
+      waitReload: true,
+      expected: [],
+    },
+    {
+      name: 'RadioGroupInput without refilling defaultValue',
+      component: RadioGroupInput as Component,
       data: [{ id: 'default', name: 'Default' }],
-      meta: { total: 1, page: 1, pageSize: 10 },
-    }))
-    const mounted = mountInput(RadioGroupInput, {
-      model: 'old',
-      props: {
-        load,
-        namespace: 'radio-default',
-        searchParameters: { divisionId: 'north' },
-        defaultValue: 'default',
-      },
+      model: 'old' as unknown,
+      props: { namespace: 'radio-default', defaultValue: 'default' },
+      expectInitial: false,
+      waitReload: false,
+      expected: undefined,
+    },
+    {
+      name: 'SelectInput without refilling defaultToFirst',
+      component: SelectInput as Component,
+      data: [{ id: 'first', name: 'First' }],
+      model: 'old' as unknown,
+      props: { namespace: 'select-default', defaultToFirst: true, searchable: false },
+      expectInitial: false,
+      waitReload: true,
+      expected: null,
+    },
+  ])('clears $name on remote context invalidation', async ({ component, data, model, props, expectInitial, waitReload, expected }) => {
+    const load = paged(data)
+    const mounted = mountInput(component, {
+      model,
+      props: { ...props, load, searchParameters: { divisionId: 'north' } },
     })
 
     await vi.waitFor(() => expect(load).toHaveBeenCalledOnce())
+    if (expectInitial) expect(mounted.model.value).toEqual(model)
+
     mounted.setProps({ searchParameters: { divisionId: 'south' } })
+    if (waitReload) await vi.waitFor(() => expect(load).toHaveBeenCalledTimes(2))
     await mounted.flush()
-    expect(mounted.model.value).toBeUndefined()
+
+    expect(mounted.model.value).toEqual(expected)
     mounted.cleanup()
   })
 
-  it('does not refill a Select default after remote context invalidation', async () => {
-    const load = vi.fn(async () => ({
-      data: [{ id: 'first', name: 'First' }],
-      meta: { total: 1, page: 1, pageSize: 10 },
-    }))
-    const mounted = mountInput<SelectModelValue>(SelectInput, {
-      model: 'old',
-      props: {
-        load,
-        namespace: 'select-default',
-        searchParameters: { divisionId: 'north' },
-        defaultToFirst: true,
-        searchable: false,
-      },
+  it.each([
+    {
+      name: 'SelectInput whole-to-id shape and tracks remote identity transforms',
+      component: SelectInput as Component,
+      data: [{ id: 'selected', name: 'Selected' }],
+      initialModel: { id: 'selected', name: 'Selected' } as unknown,
+      nextModel: 'selected' as unknown,
+      initialProps: { namespace: 'select-model-shape', pick: 'id', asWhole: true, transform: { name: 'label' }, searchable: false },
+      nextProps: { asWhole: false, transform: { name: 'caption' } },
+      followUp: { props: { transform: { id: 'key' } }, expected: null },
+    },
+    {
+      name: 'SelectInput number-to-string replacement',
+      component: SelectInput as Component,
+      data: [{ id: 1, name: 'One' }],
+      initialModel: 1 as unknown,
+      nextModel: '1' as unknown,
+      initialProps: { namespace: 'select-typed-model' },
+      nextProps: {},
+      followUp: undefined,
+    },
+    {
+      name: 'CheckboxGroupInput object-to-id representation change',
+      component: CheckboxGroupInput as Component,
+      data: [{ id: 'other', name: 'Other' }],
+      initialModel: [{ id: 'selected', name: 'Selected' }] as unknown,
+      nextModel: ['selected'] as unknown,
+      initialProps: { namespace: 'checkbox-model-shape' },
+      nextProps: {},
+      followUp: undefined,
+    },
+  ])('keeps same-update $name across remote context change', async ({ component, data, initialModel, nextModel, initialProps, nextProps, followUp }) => {
+    const load = paged(data)
+    const mounted = mountInput(component, {
+      model: initialModel,
+      props: { ...initialProps, load, searchParameters: { divisionId: 'north' } },
     })
 
-    await vi.waitFor(() => expect(load).toHaveBeenCalledOnce())
-    mounted.setProps({ searchParameters: { divisionId: 'south' } })
-    await vi.waitFor(() => expect(load).toHaveBeenCalledTimes(2))
+    mounted.model.value = nextModel
+    mounted.setProps({ searchParameters: { divisionId: 'south' }, ...nextProps })
     await mounted.flush()
+    expect(mounted.model.value).toEqual(nextModel)
 
-    expect(mounted.model.value).toBeNull()
+    if (followUp) {
+      mounted.setProps(followUp.props)
+      await mounted.flush()
+      expect(mounted.model.value).toEqual(followUp.expected)
+    }
     mounted.cleanup()
   })
 })

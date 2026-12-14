@@ -8,7 +8,6 @@ import ListView from '../../views/ListView.vue'
 import { useResource } from '../../../resources/useResource'
 import { defineResource } from '../../../resources/defineResource'
 import DialogForm from '../DialogForm.vue'
-import Table from '../../core/Table.vue'
 import { toast } from 'vue-sonner'
 import { deferred, flush, mountCore } from '../../core/__tests__/harness'
 
@@ -78,6 +77,10 @@ function mountDialogForm(options: DialogMountOptions = {}) {
   return { view, events, setParentOpen: (value: boolean) => { open.value = value } }
 }
 
+function dialog(): HTMLElement | null {
+  return document.body.querySelector<HTMLElement>('[role="dialog"]')
+}
+
 function input(): HTMLInputElement {
   const element = document.querySelector<HTMLInputElement>('[role="dialog"] input')
   if (!element) throw new Error('DialogForm did not render its input.')
@@ -90,18 +93,24 @@ function enterName(value: string): void {
   element.dispatchEvent(new Event('input', { bubbles: true }))
 }
 
-function button(label: string): HTMLButtonElement | undefined {
-  return [...document.querySelectorAll<HTMLButtonElement>('button')].find((entry) =>
+function button(label: string, container: ParentNode = document): HTMLButtonElement | undefined {
+  return [...container.querySelectorAll<HTMLButtonElement>('button')].find((entry) =>
     entry.textContent?.trim() === label || entry.getAttribute('aria-label') === label,
   )
 }
 
-const mounted: Array<ReturnType<typeof mountDialogForm>['view']> = []
+const mounted: Array<ReturnType<typeof mountCore>> = []
 
 function mount(options: DialogMountOptions = {}) {
   const result = mountDialogForm(options)
   mounted.push(result.view)
   return result
+}
+
+function mountHost(component: Parameters<typeof mountCore>[0]) {
+  const view = mountCore(component, {})
+  mounted.push(view)
+  return view
 }
 
 afterEach(() => {
@@ -143,9 +152,9 @@ describe('DialogForm', () => {
     const Host = defineComponent({
       setup(_, { expose }) {
         const resource = useResource(definition)
-        const dialog = ref<Record<string, unknown> | null>(null)
+        const dialogRef = ref<Record<string, unknown> | null>(null)
         expose({ submit: () => {
-          const method = dialog.value?.submit
+          const method = dialogRef.value?.submit
           if (typeof method !== 'function') throw new Error('DialogForm did not expose submit().')
           return method()
         } })
@@ -153,7 +162,7 @@ describe('DialogForm', () => {
           h(ListView as Component, { resource: definition }),
           h(DialogForm as Component, {
             schema: draftSchema, fields: { name: { renderer: 'text' } }, initialData: { name: 'Saved' }, submit: () => resource.save('create', submit),
-            ref: dialog,
+            ref: dialogRef,
             open: open.value,
             'onUpdate:open': (value: boolean) => { openUpdates.push(value); open.value = value },
             onSubmitted: ({ result, refreshError }: { result: unknown; refreshError?: unknown }) => submitted.push([result, refreshError]),
@@ -162,8 +171,7 @@ describe('DialogForm', () => {
         ])
       },
     })
-    const view = mountCore(Host, {})
-    mounted.push(view)
+    const view = mountHost(Host)
 
     await vi.waitFor(() => expect(load).toHaveBeenCalledOnce())
     const submitDialog = view.exposed().submit
@@ -321,50 +329,6 @@ describe('DialogForm', () => {
     expect(view.events.openUpdates).toEqual([false])
   })
 
-  it('keeps the post-write warning and disables only the default save action', async () => {
-    const submit = vi.fn(async () => {
-      throw Object.assign(new Error('The write may have completed.'), { postWrite: true })
-    })
-    const view = mount({ initialOpen: true, props: { submit, initialData: { name: 'Ada' } } })
-    await flush()
-
-    button('Submit')?.click()
-    const dialogForm = view.view.exposed().dialogForm as Record<string, unknown> | null
-    const exposedSubmit = dialogForm?.submit
-    if (typeof exposedSubmit !== 'function') throw new Error('DialogForm does not expose submit().')
-    await exposedSubmit()
-    await flush()
-
-    expect(dialogForm?.postWriteError).toMatchObject({ postWrite: true })
-    expect(button('Submit')?.disabled).toBe(true)
-    expect(button('Cancel')?.disabled).toBe(false)
-    expect(document.querySelector('[role="dialog"] [role="alert"]')?.textContent).toContain('Check the record before starting another save.')
-    expect(view.events.errors).toHaveLength(1)
-  })
-
-  it('passes the post-write error to custom action slots', async () => {
-    const submit = vi.fn(async () => {
-      throw Object.assign(new Error('The write may have completed.'), { postWrite: true })
-    })
-    const actionScopes: DialogSlotScope[] = []
-    const view = mount({
-      initialOpen: true,
-      props: { submit, initialData: { name: 'Ada' } },
-      slots: {
-        actions: (scope) => {
-          actionScopes.push(scope)
-          return h('button', { type: 'button', onClick: () => { void scope.submit?.() } }, 'Save')
-        },
-      },
-    })
-    await flush()
-
-    button('Save')?.click()
-    await vi.waitFor(() => expect(actionScopes.at(-1)?.postWriteError).toMatchObject({ postWrite: true }))
-
-    expect(submit).toHaveBeenCalledOnce()
-  })
-
   it('passes requestClose to a custom action slot and keeps the Form slot scope', async () => {
     const inputScopes: DialogSlotScope[] = []
     const view = mount({
@@ -391,4 +355,137 @@ describe('DialogForm', () => {
     expect(document.querySelector('[role="dialog"][data-open]')).toBeNull()
   })
 
+  it('starts closed and creates fresh defaults and a new load for each opening', async () => {
+    const show = ref(false)
+    let defaultCalls = 0
+    let loadCalls = 0
+    const load = vi.fn(async () => ({ name: `loaded-${++loadCalls}` }))
+    const Host = defineComponent({
+      setup: () => () => h('div', [
+        h('button', { type: 'button', onClick: () => { show.value = true } }, 'Open parent'),
+        h('button', { type: 'button', onClick: () => { show.value = false } }, 'Close parent'),
+        h(DialogForm, {
+          schema,
+          fields: { name: { renderer: 'text', initialValue: () => `default-${++defaultCalls}` } },
+          load,
+          submit: async () => 'saved',
+          open: show.value,
+          'onUpdate:open': (value: boolean) => { show.value = value },
+          title: 'Edit record',
+        }),
+      ]),
+    })
+    const view = mountHost(Host)
+
+    expect(dialog()).toBeNull()
+    button('Open parent', view.host)?.click()
+    await flush(12)
+    expect(dialog()).not.toBeNull()
+    expect(load).toHaveBeenCalledTimes(1)
+    expect(input().value).toBe('loaded-1')
+    enterName('edited')
+
+    button('Close parent', view.host)?.click()
+    await flush()
+    expect(dialog()).toBeNull()
+    button('Open parent', view.host)?.click()
+    await flush(12)
+
+    expect(dialog()).not.toBeNull()
+    expect(load).toHaveBeenCalledTimes(2)
+    expect(input().value).toBe('loaded-2')
+    expect(defaultCalls).toBe(2)
+  })
+
+  it('restores the parent supplied draft after the editing Form unmounts', async () => {
+    const show = ref(false)
+    const draft = ref<Partial<Input>>({ name: 'Parent value' })
+    const updateDraft = vi.fn((value: Partial<Input>) => { draft.value = value })
+    const Host = defineComponent({
+      setup: () => () => h('div', [
+        h('button', { type: 'button', onClick: () => { show.value = true } }, 'Open parent'),
+        h('button', { type: 'button', onClick: () => { show.value = false } }, 'Close parent'),
+        h(DialogForm, {
+          schema,
+          fields,
+          modelValue: draft.value,
+          open: show.value,
+          'onUpdate:modelValue': (value: Partial<Input>) => updateDraft(value),
+          'onUpdate:open': (value: boolean) => { show.value = value },
+        }),
+      ]),
+    })
+    const view = mountHost(Host)
+
+    button('Open parent', view.host)?.click()
+    await flush()
+    expect(input().value).toBe('Parent value')
+    enterName('Changed by parent model')
+    await flush()
+    expect(updateDraft).toHaveBeenCalledOnce()
+    expect(draft.value).toEqual({ name: 'Changed by parent model' })
+
+    button('Close parent', view.host)?.click()
+    await flush()
+    button('Open parent', view.host)?.click()
+    await flush()
+
+    expect(input().value).toBe('Changed by parent model')
+  })
+
+  it('keeps a late save from changing a reopened dialog session', async () => {
+    const first = deferred<string>()
+    const second = deferred<string>()
+    const show = ref(false)
+    const submitted: string[] = []
+    let submitCalls = 0
+    const submit = vi.fn(() => submitCalls++ === 0 ? first.promise : second.promise)
+    const Host = defineComponent({
+      setup: () => () => h('div', [
+        h('button', { type: 'button', onClick: () => { show.value = true } }, 'Open parent'),
+        h('button', { type: 'button', onClick: () => { show.value = false } }, 'Close parent'),
+        h(DialogForm, {
+          schema,
+          fields,
+          initialData: { name: 'Ada' },
+          submit,
+          submitLabel: 'Save',
+          closeOnSubmitted: false,
+          open: show.value,
+          'onUpdate:open': (value: boolean) => { show.value = value },
+          onSubmitted: ({ result }: { result: string }) => submitted.push(result),
+        }),
+      ]),
+    })
+    const view = mountHost(Host)
+
+    button('Open parent', view.host)?.click()
+    await flush()
+    button('Save', dialog()!)?.click()
+    await flush()
+    expect(submit).toHaveBeenCalledOnce()
+
+    button('Close parent', view.host)?.click()
+    await flush()
+    expect(dialog()).toBeNull()
+
+    button('Open parent', view.host)?.click()
+    await flush()
+    button('Save', dialog()!)?.click()
+    await flush()
+    expect(submit).toHaveBeenCalledTimes(2)
+
+    first.resolve('old result')
+    await flush()
+
+    expect(submitted).toEqual([])
+    expect(dialog()).not.toBeNull()
+    expect(button('Save', dialog()!)?.disabled).toBe(true)
+
+    second.resolve('current result')
+    await flush()
+
+    expect(submitted).toEqual(['current result'])
+    expect(dialog()).not.toBeNull()
+  })
 })

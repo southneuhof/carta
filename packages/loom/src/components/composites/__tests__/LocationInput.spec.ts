@@ -23,29 +23,6 @@ vi.mock('vue3-google-map', async () => {
   }
 })
 
-vi.mock('../../inputs/SearchBox.vue', async () => {
-  const { defineComponent, h } = await import('vue')
-  return {
-    default: defineComponent({
-      props: { modelValue: String, placeholder: String },
-      emits: ['update:modelValue'],
-      setup(props, { attrs, emit }) {
-        return () => h('input', {
-          ...attrs,
-          value: props.modelValue ?? '',
-          placeholder: props.placeholder,
-          onInput: (event: Event) => emit('update:modelValue', (event.target as HTMLInputElement).value),
-        })
-      },
-    }),
-  }
-})
-
-vi.mock('../../base/Icon.vue', async () => {
-  const { defineComponent, h } = await import('vue')
-  return { default: defineComponent({ render: () => h('span') }) }
-})
-
 const apps: App[] = []
 
 function mountLocation(operations: LocationOperations, initialValue?: Coordinate | null) {
@@ -79,10 +56,6 @@ function searchInput(host: HTMLElement) {
 function enter(inputElement: HTMLInputElement, value: string) {
   inputElement.value = value
   inputElement.dispatchEvent(new Event('input', { bubbles: true }))
-}
-
-function elementNamed(host: HTMLElement, value: string) {
-  return [...host.querySelectorAll<HTMLElement>('*')].find((element) => element.textContent?.trim() === value)
 }
 
 function deferred<T>() {

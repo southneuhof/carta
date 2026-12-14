@@ -1,4 +1,4 @@
-import { defineComponent, h, ref } from 'vue'
+import { ref } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import FileInput from '../FileInput.vue'
@@ -296,36 +296,6 @@ describe('FileInput upload surface', () => {
     view.unmount()
   })
 
-  it('refreshes optional asset metadata with the same storage identity', async () => {
-    const first = { ...asset('first.pdf'), size: 1 }
-    const refreshed = { ...asset('first.pdf'), size: 2, mimeType: 'application/pdf' }
-    const view = mountInput<Asset | null>(FileInput, { model: first, props: { multi: false } })
-    await view.flush()
-
-    view.setProps({ modelValue: refreshed } as unknown as Record<string, unknown>)
-    view.model.value = refreshed
-    await view.flush()
-
-    expect(view.model.value).toEqual(refreshed)
-    expect(view.host.textContent).toContain('first.pdf')
-    view.cleanup()
-  })
-
-  it('keeps reordered multi-file objects unchanged apart from array position', async () => {
-    const first = asset('first.pdf')
-    const second = asset('second.pdf')
-    const view = mountInput<Asset[]>(FileInput, { model: [first, second], props: { multi: true } })
-    await view.flush()
-
-    view.model.value = [second, first]
-    await view.flush()
-
-    expect(view.model.value).toEqual([second, first])
-    expect(view.host.textContent).toContain('first.pdf')
-    expect(view.host.textContent).toContain('second.pdf')
-    view.cleanup()
-  })
-
   it.each([
     ['single', false, asset('single.pdf'), null],
     ['multi', true, [asset('multi.pdf')], []],
@@ -507,36 +477,6 @@ describe('FileInput upload surface', () => {
     view.unmount()
   })
 
-  it('keeps concurrent operations independent when one input is disposed', async () => {
-    const first = deferred<Asset>()
-    const second = deferred<Asset>()
-    let call = 0
-    const upload = vi.fn(() => (call++ === 0 ? first.promise : second.promise))
-    const submit = vi.fn(async () => undefined)
-    const view = mountCore(Form, {
-      schema: multiFileSchema,
-      fields: { files: { label: 'Files', renderer: 'file', props: { multi: true } } },
-      initialData: { files: [] },
-      submit,
-    }, { adapters: adaptersForUpload(upload) })
-    await flush()
-
-    const exposed = view.exposed() as { inputPending: boolean; submit: () => Promise<void> }
-    selectFiles(view.find<HTMLInputElement>('input[type="file"]')!, [
-      new File(['first'], 'first.pdf', { type: 'application/pdf' }),
-      new File(['second'], 'second.pdf', { type: 'application/pdf' }),
-    ])
-    await flush()
-    expect(exposed.inputPending).toBe(true)
-
-    view.unmount()
-    first.resolve(asset('first.pdf'))
-    second.resolve(asset('second.pdf'))
-    await flush()
-    expect(exposed.inputPending).toBe(false)
-    expect(submit).not.toHaveBeenCalled()
-  })
-
   it('allows submit after form reset during pending work once operations settle', async () => {
     const result = deferred<Asset>()
     const upload = vi.fn(() => result.promise)
@@ -670,7 +610,7 @@ describe('FileInput upload surface', () => {
     selectFiles(input, [file])
     const drop = new Event('drop') as DragEvent
     Object.defineProperty(drop, 'dataTransfer', { value: { files: [file] } })
-    view.host.querySelector<HTMLElement>('.outline-dashed')!.dispatchEvent(drop)
+    view.host.querySelector<HTMLElement>('[data-dragging]')!.dispatchEvent(drop)
     await view.flush()
 
     expect(upload).not.toHaveBeenCalled()

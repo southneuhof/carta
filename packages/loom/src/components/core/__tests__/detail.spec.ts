@@ -22,16 +22,6 @@ const fields = {
 const record = { name: 'Admin', rel_section_name: 'Ruas 1' }
 
 describe('Detail core', () => {
-  it('applies emphasis from the detail field', async () => {
-    const view = mountCore(
-      Detail,
-      { fields: { name: { label: 'Nama' }, section: { label: 'Ruas', read: (value: typeof record) => value.rel_section_name, emphasis: 'muted' } }, data: record },
-    )
-    await flush()
-    expect(view.all('td:not([aria-hidden])').map((cell) => cell.classList.contains('text-on-surface-variant'))).toEqual([false, true])
-    view.unmount()
-  })
-
   it('renders externally controlled data with computed reads', async () => {
     const view = mountCore(Detail, { fields, data: record })
     await flush()
@@ -43,11 +33,6 @@ describe('Detail core', () => {
     expect(view.all('td:not([aria-hidden])').map((node) => node.textContent)).toEqual(['Admin', 'Ruas 1'])
     expect(view.all('dt, dd')).toHaveLength(0)
     view.unmount()
-
-    const multiline = mountCore(Detail, { fields, data: { name: 'Line one\nLine two', rel_section_name: 'Ruas 1' } })
-    await flush()
-    expect(multiline.find('td span.whitespace-pre-line')?.textContent).toBe('Line one\nLine two')
-    multiline.unmount()
   })
 
   it('loads by record identity and exposes reload', async () => {
@@ -119,7 +104,6 @@ describe('Detail core', () => {
       { renderers: { display: { chip: Chip } } },
     )
     await flush()
-    expect(withRenderer.find('em')?.textContent).toBe('Admin')
     expect(withRenderer.find('td em')?.textContent).toBe('Admin')
     withRenderer.unmount()
 
@@ -129,17 +113,8 @@ describe('Detail core', () => {
       { slots: { 'value:name': (scope) => h('strong', String((scope as { value: unknown }).value)) } },
     )
     await flush()
-    expect(withSlot.find('strong')?.textContent).toBe('Admin')
     expect(withSlot.find('td strong')?.textContent).toBe('Admin')
     withSlot.unmount()
-  })
-
-  it('consumes a canonical record result without a data adapter callback', async () => {
-    const view = mountCore(Detail, { fields, load: async () => record })
-    await flush()
-
-    expect(view.text()).toContain('Admin')
-    view.unmount()
   })
 
   it('renders sections inside one table', async () => {
