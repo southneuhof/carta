@@ -1,7 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { closeDb } from "../db";
 import { app as rawApp } from "../app";
-import { createSystemSession } from "../testing/session";
+import { closeTestDb, createSystemSession } from "../testing/session";
 import {
   createPresignedDownload,
   createPresignedUpload,
@@ -72,7 +71,7 @@ describe("file upload presign route", () => {
     });
   });
 
-  afterAll(() => closeDb());
+  afterAll(() => closeTestDb());
 
   it("requires an authenticated session", async () => {
     const response = await request(

@@ -21,7 +21,6 @@ const remixIconWoff2: Plugin = {
 
 const domSpecs = [
   'components/**/*.spec.ts',
-  'framework/acceptance/*.spec.ts',
   'framework/adapters/{bundle,data/normalize}.spec.ts',
   'framework/identity.spec.ts',
   'router/__tests__/{guards,navigation,nested-navigation}.spec.ts',
@@ -55,7 +54,7 @@ export default defineConfig(async ({ command, mode }) => {
       )
     )
   return {
-    envPrefix: ['VITE_', 'GOOGLE_MAP_API_KEY'],
+    envPrefix: ['VITE_'],
     server: {
       port: validPort,
       strictPort: true,
@@ -86,10 +85,7 @@ export default defineConfig(async ({ command, mode }) => {
       rolldownOptions: {
         treeshake: {
           moduleSideEffects: [
-            { test: /\/(?:packages\/loom|node_modules\/@southneuhof\/loom-m3-vue)\/src\/index\.ts$/, sideEffects: false },
-            { test: /\/packages\/loom\/src\/(?!components\/inputs\/RichTextInput\.vue$)[^?]+\.vue$/, sideEffects: false },
-            { test: /\/packages\/loom\/src\/(?:adapters\/plugin|renderers\/form)\.ts$/, sideEffects: false },
-            { test: /\/packages\/spool\/src\/vue\/(?:index|print|xlsx)\.ts$/, sideEffects: false },
+            { test: /\/node_modules\/@southneuhof\/loom-m3-vue\/src\/index\.ts$/, sideEffects: false },
             { test: /\/exceljs\/dist\/exceljs\.bare\.min\.js$/, sideEffects: false },
           ],
         },
@@ -129,12 +125,6 @@ export default defineConfig(async ({ command, mode }) => {
         },
       ],
     },
-    esbuild: isTest
-      ? undefined
-      : {
-          jsxFactory: 'h',
-          jsxFragment: 'Fragment',
-        },
     test: {
       css: false,
       experimental: { fsModuleCache: true },

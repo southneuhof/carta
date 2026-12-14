@@ -26,20 +26,22 @@ function currentRequestUrl() {
   return url
 }
 
+export const MIME_BY_EXTENSION: Readonly<Record<string, string>> = {
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  gif: 'image/gif',
+  webp: 'image/webp',
+  svg: 'image/svg+xml',
+  pdf: 'application/pdf',
+  txt: 'text/plain',
+}
+
 export function storedAsset(key: string, metadata: StoredAssetMetadata = {}): StoredAsset {
   const id = uploadKey.parse(key)
   const name = id.split('/').pop() || id
   const extension = name.split('.').pop()?.toLowerCase()
-  const mimeType = {
-    jpg: 'image/jpeg',
-    jpeg: 'image/jpeg',
-    png: 'image/png',
-    gif: 'image/gif',
-    webp: 'image/webp',
-    svg: 'image/svg+xml',
-    pdf: 'application/pdf',
-    txt: 'text/plain',
-  }[extension ?? '']
+  const mimeType = MIME_BY_EXTENSION[extension ?? '']
   const url = new URL('/files/object', currentRequestUrl())
   url.searchParams.set('key', id)
   return storedAssetSchema.parse({

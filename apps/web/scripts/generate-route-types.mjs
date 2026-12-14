@@ -23,13 +23,10 @@ async function readIfPresent(path) {
 const routes = []
 for await (const path of glob('**/*.{route,layout}.vue', { cwd: routesDir })) routes.push(path)
 routes.sort()
-const inputs = [
-  navigationPath,
-  optionsPath,
-  fileURLToPath(import.meta.url),
-  ...['layout-groups.ts', 'names.ts', 'validate-routes.ts'].map((file) => resolve(optionsDir, file)),
-  ...routes.map((path) => resolve(routesDir, path)),
-]
+const routingHelpers = []
+for await (const path of glob('*.ts', { cwd: optionsDir })) routingHelpers.push(resolve(optionsDir, path))
+routingHelpers.sort()
+const inputs = [navigationPath, fileURLToPath(import.meta.url), ...routingHelpers, ...routes.map((path) => resolve(routesDir, path))]
 const [cached, contents] = await Promise.all([readIfPresent(cache), Promise.all(inputs.map((path) => readFile(path, 'utf8')))])
 const hash = createHash('sha256')
   .update(JSON.stringify([routes, contents]))

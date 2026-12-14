@@ -9,7 +9,7 @@ const ts = require('typescript')
 const { parse } = require('vue/compiler-sfc')
 
 const web = 'apps/web'
-const webForbidden = ['@southneuhof/api', '@southneuhof/sdk', 'hono', 'drizzle-orm']
+const webForbidden = ['@southneuhof/api', 'hono', 'drizzle-orm']
 const loom = '@southneuhof/loom'
 const sprindle = '@southneuhof/sprindle'
 const apps = ['apps', '@southneuhof/api', '@southneuhof/framework-web']
@@ -22,7 +22,6 @@ const boundaries = {
 }
 const packagePaths = {
   'apps/api': '@southneuhof/api',
-  'packages/sdk': '@southneuhof/sdk',
   'packages/loom': loom,
   'packages/sprindle': sprindle,
 }
@@ -86,6 +85,7 @@ function compilerDiagnostics(root) {
     'apps/api/tsconfig.json': ['strict'],
     'packages/sprindle/tsconfig.json': ['strict'],
     'packages/spool/tsconfig.json': ['strict', 'noUncheckedIndexedAccess', 'exactOptionalPropertyTypes'],
+    'packages/utilities/tsconfig.json': ['strict'],
   }
   for (const [path, required] of Object.entries(settings)) {
     const file = join(root, path)

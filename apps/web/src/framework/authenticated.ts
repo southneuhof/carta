@@ -4,7 +4,6 @@ import { calendarPeriodRenderers } from '@southneuhof/loom/inputs/calendar-perio
 import type { App } from 'vue'
 import type { Router } from 'vue-router'
 import { createResourceAccessGuard } from '@/router/guards'
-import { dictionary } from '@/configs/dictionary'
 import { routeAccess } from './routeAccess'
 import { createFrameworkAdapters } from './adapters/bundle'
 import { fileManagerOptions } from './adapters/fileManager'
@@ -18,7 +17,7 @@ export function installAuthenticatedApp(app: App, router: Router, readiness: Ret
     readiness,
     renderers: { form: calendarPeriodRenderers, display: appDisplayRenderers },
     uiDefaults: { locale: 'en-US' },
-    display: { locale: 'en-US', currency: 'USD', dictionary },
+    display: { locale: 'en-US', currency: 'USD' },
   })
   app.use(FileManagerPlugin, fileManagerOptions)
   return guard

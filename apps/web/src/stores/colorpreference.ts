@@ -9,7 +9,8 @@ const value = ref<ColorMode>(document.documentElement.classList.contains('dark')
 watch(
   value,
   (newValue) => {
-    document.documentElement.className = newValue
+    document.documentElement.classList.toggle('dark', newValue === 'dark')
+    document.documentElement.classList.toggle('light', newValue === 'light')
   },
   { immediate: true }
 )
@@ -21,8 +22,7 @@ export const useColorPreference = defineStore('colorPreference', () => {
   }
 
   function toggle() {
-    if (value.value === 'light') set('dark')
-    else set('light')
+    set(value.value === 'light' ? 'dark' : 'light')
   }
 
   return { value, set, toggle }

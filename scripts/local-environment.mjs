@@ -1,9 +1,4 @@
 #!/usr/bin/env node
-// One owner for local setup plus read-only preflight. Setup creates missing
-// local environment files; preflight only reads configuration and checks
-// selected capabilities. It performs no install, migration, seed, reset,
-// upload, list, or delete, never probes a dev server port, and never prints
-// a secret value.
 import {
   existsSync,
   mkdirSync,
@@ -411,7 +406,7 @@ async function resolveChromiumExecutable({ tracker } = {}) {
       if (module?.chromium?.executablePath) {
         candidates.push(module.chromium.executablePath())
       }
-    } catch { /* try the next installed specifier */ }
+    } catch {}
   }
   for (const anchor of [resolve(scriptRoot(), 'apps/web/package.json'), resolve(scriptRoot(), 'package.json')]) {
     try {
@@ -420,9 +415,9 @@ async function resolveChromiumExecutable({ tracker } = {}) {
         try {
           const { chromium } = require(specifier)
           if (chromium?.executablePath) candidates.push(chromium.executablePath())
-        } catch { /* try the next installed specifier */ }
+        } catch {}
       }
-    } catch { /* try the next anchor */ }
+    } catch {}
   }
   if (!candidates.length) throw new Error('Playwright is not installed.')
   const executable = candidates[0]
@@ -484,8 +479,8 @@ export function helpText() {
     'are ready; run preflight to check them.',
     '',
     'preflight is read-only. Default scope is api,web. Each line has the form',
-    'STATUS PURPOSE CHECK CORRECTION. Checks: api (deps, API env, plan-016 port',
-    'and URL rules); web (web env, plan-016 rules);',
+    'STATUS PURPOSE CHECK CORRECTION. Checks: api (deps, API env, port',
+    'and URL rules); web (web env, port and URL rules);',
     'test (guarded .env.test target plus select current_database()); browser (E2E',
     'guard, Chromium executable exists, E2E select current_database()); storage',
     '(E2E bucket guard plus one read-only bucket head). Database results print',

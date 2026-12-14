@@ -3,7 +3,6 @@ import { computed, inject, unref } from 'vue'
 import { RouterView, useRoute, useRouter, viewDepthKey } from 'vue-router'
 import type { RouteNamedMap } from 'vue-router/auto-routes'
 import { LoadingState } from '@southneuhof/loom'
-import { keyManager } from '@/stores/keyManager'
 
 const route = useRoute()
 const router = useRouter()
@@ -25,7 +24,7 @@ const routeViewKey = computed(() => {
 
   const name = String(record.name)
   const path = router.resolve({ name: record.name as keyof RouteNamedMap }).path
-  return `${name}:${path}:${String(keyManager().value[name])}`
+  return `${name}:${path}`
 })
 </script>
 

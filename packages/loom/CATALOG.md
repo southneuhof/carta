@@ -64,10 +64,11 @@ Generated from the public package exports. Run `pnpm run catalog:generate` to up
 
 [Source exports](src/renderers/index.ts)
 
-`DisplayRendererComponents`, `DisplayRendererKey`, `DisplayRendererProps`, `DisplayRendererRegistriesInput`, `DisplayRendererRegistry`, `FormRenderer`,
-`FormRendererCapabilities`, `FormRendererComponents`, `FormRendererKey`, `FormRendererModelValue`, `FormRendererProps`, `FormRendererRegistriesInput`,
-`FormRendererRegistry`, `RendererRegistries`, `RendererRegistriesInput`, `RendererRegistry`, `RendererSurface`, `builtInFormRenderers`,
-`createRendererRegistries`, `createRendererRegistry`, `useRendererRegistries`, `useRendererRegistry`
+`ConfiguredFormModel`, `DisplayRendererComponents`, `DisplayRendererHasValue`, `DisplayRendererKey`, `DisplayRendererProps`, `DisplayRendererRegistriesInput`,
+`DisplayRendererRegistry`, `DisplayRendererValue`, `FormComponentModelInput`, `FormModelOptions`, `FormPropOptions`, `FormRenderer`,
+`FormRendererCapabilities`, `FormRendererComponents`, `FormRendererKey`, `FormRendererModelValue`, `FormRendererNeedsProps`, `FormRendererPropBag`,
+`FormRendererProps`, `FormRendererRegistriesInput`, `FormRendererRegistry`, `RendererRegistries`, `RendererRegistriesInput`, `RendererRegistry`,
+`RendererSurface`, `builtInFormRenderers`, `createRendererRegistries`, `createRendererRegistry`, `useRendererRegistries`, `useRendererRegistry`
 
 ## `@southneuhof/loom/inputs/rich-text`
 

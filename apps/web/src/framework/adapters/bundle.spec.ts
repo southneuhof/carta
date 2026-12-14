@@ -1,13 +1,21 @@
-import { createPinia, setActivePinia } from 'pinia'
-import { beforeEach, describe, expect, it } from 'vitest'
-import { permissions } from '@/stores/permissions'
+import { afterEach, describe, expect, it } from 'vitest'
+import { clearIdentity, identity } from '@/framework/identity'
 import { accessAdapter } from './bundle'
 
-beforeEach(() => setActivePinia(createPinia()))
+function setGrants(grants: string[]) {
+  identity.value = {
+    userId: 'user-1',
+    user: { id: 'user-1', name: 'User', email: 'user@example.com', statusCode: 'active' },
+    roleCodes: [],
+    permissions: grants,
+  }
+}
+
+afterEach(() => clearIdentity())
 
 describe('web access adapter', () => {
   it('uses the view grant for detail and server operations for row mutations', () => {
-    permissions().build(['view-projects', 'manage-projects'])
+    setGrants(['view-projects', 'manage-projects'])
     const record = { id: 'project-1', allowedOperations: ['update'] }
 
     expect(accessAdapter.allows({ operation: 'detail', permission: 'view-projects', record })).toBe(true)
@@ -17,7 +25,7 @@ describe('web access adapter', () => {
   })
 
   it('checks exact effective grants for collections and records without a policy', () => {
-    permissions().build(['list-projects', 'create-projects', 'detail-users'])
+    setGrants(['list-projects', 'create-projects', 'detail-users'])
     const record = { allowedOperations: ['update'] }
 
     expect(accessAdapter.allows({ operation: 'list', permission: 'list-projects', record })).toBe(true)

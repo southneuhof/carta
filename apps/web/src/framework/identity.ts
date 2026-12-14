@@ -1,6 +1,5 @@
-import { ref, shallowRef } from 'vue'
+import { computed, ref, shallowRef } from 'vue'
 import { api, ApiError } from '@/framework/api'
-import { permissions } from '@/stores/permissions'
 
 const fetchIdentity = api.record('/me')
 export type OrgIdentity = NonNullable<Awaited<ReturnType<typeof fetchIdentity>>>
@@ -10,6 +9,12 @@ export const identity = shallowRef<OrgIdentity | null>(null)
 export const identityStatus = ref<IdentityStatus>('unknown')
 export const identityError = shallowRef<unknown>()
 
+const permissionSet = computed(() => new Set(identity.value?.permissions ?? []))
+
+export function hasPermission(code: string): boolean {
+  return permissionSet.value.has(code)
+}
+
 let pending: Promise<OrgIdentity | null> | undefined
 let pendingToken: object | undefined
 let revision = 0
@@ -18,7 +23,6 @@ function setAnonymous() {
   identity.value = null
   identityStatus.value = 'anonymous'
   identityError.value = undefined
-  permissions().clear()
 }
 
 export function loadIdentity(): Promise<OrgIdentity | null> {
@@ -38,7 +42,6 @@ export function loadIdentity(): Promise<OrgIdentity | null> {
       identity.value = profile
       identityStatus.value = 'authenticated'
       identityError.value = undefined
-      permissions().build(profile.permissions)
       return profile
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
@@ -49,7 +52,6 @@ export function loadIdentity(): Promise<OrgIdentity | null> {
         identity.value = null
         identityStatus.value = 'failed'
         identityError.value = error
-        permissions().clear()
       }
       throw error
     } finally {
@@ -71,7 +73,6 @@ export function refreshIdentity(): Promise<OrgIdentity | null> {
   identity.value = null
   identityStatus.value = 'unknown'
   identityError.value = undefined
-  permissions().clear()
   return loadIdentity()
 }
 

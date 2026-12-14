@@ -14,10 +14,10 @@ const router = useRouter()
 const loading = ref(false)
 const formData = ref({ email: '', password: '' })
 
-const INVALID_CREDENTIALS_MESSAGE = 'Email atau password tidak valid'
-const CONNECTION_ERROR_MESSAGE = 'Tidak dapat terhubung ke server. Silakan coba lagi'
-const PERMISSION_ERROR_MESSAGE = 'Gagal memuat akses aplikasi. Silakan coba lagi'
-const NO_DESTINATION_MESSAGE = 'Tidak ada halaman yang dapat diakses oleh akun ini'
+const INVALID_CREDENTIALS_MESSAGE = 'Invalid email or password.'
+const CONNECTION_ERROR_MESSAGE = 'Cannot reach the server. Please try again.'
+const PERMISSION_ERROR_MESSAGE = 'Failed to load application access. Please try again.'
+const NO_DESTINATION_MESSAGE = 'This account has no accessible pages.'
 
 async function rejectLogin(message: string, sessionEstablished: boolean, clearAccess = false) {
   if (clearAccess) clearIdentity()

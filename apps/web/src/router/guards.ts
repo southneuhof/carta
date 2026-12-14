@@ -25,9 +25,7 @@ export function createAuthGuard(): NavigationGuard {
     let authenticated = false
     try {
       authenticated = Boolean(await loadIdentity())
-    } catch (_) {
-      // Keep the current route when the server is unavailable. Do not turn a
-      // valid server session into an anonymous browser state.
+    } catch {
       return true
     }
 

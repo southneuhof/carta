@@ -1,13 +1,13 @@
 import { afterAll, expect, it } from 'vitest'
 import { and, eq, inArray } from 'drizzle-orm'
 import { app } from '../../../app'
-import { closeDb, getDb } from '../../../db'
-import { cleanupSessions, createSystemSession, testId } from '../../../testing/session'
+import { getDb } from '../../../db'
+import { cleanupSessions, closeTestDb, createSystemSession, testId } from '../../../testing/session'
 import { permissions } from '../permissions/permissions.table'
 import { roleAssignments, rolePermissions, roles } from './roles.table'
 import { users } from '../users/users.table'
 
-afterAll(() => closeDb())
+afterAll(() => closeTestDb())
 
 it('paginates active permissions and protects mapping writes', async () => {
   const db = getDb()

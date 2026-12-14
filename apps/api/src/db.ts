@@ -4,7 +4,6 @@ import { invalidateIdentityCache } from './authorization/identity-cache'
 
 let pool: Pool | undefined
 let db: ReturnType<typeof drizzle> | undefined
-let onPoolClose: (() => Promise<void>) | undefined
 
 export function getDb() {
   const connectionString = process.env.DATABASE_URL
@@ -54,16 +53,7 @@ export type Db = ReturnType<typeof getDb>
 export type Tx = Parameters<Parameters<Db['transaction']>[0]>[0]
 export type DbOrTx = Db | Tx
 
-export function setPoolCloseHook(hook: () => Promise<void>) {
-  onPoolClose = hook
-}
-
 export async function closeDb() {
-  if (onPoolClose) {
-    const hook = onPoolClose
-    onPoolClose = undefined
-    await hook()
-  }
   await pool?.end()
   pool = undefined
   db = undefined

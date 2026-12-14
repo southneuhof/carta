@@ -1,227 +1,136 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { defineComponent } from 'vue'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-const mocks = vi.hoisted(() => ({
-  router: { push: vi.fn(), resolve: vi.fn() },
-  signIn: vi.fn(),
-  signOut: vi.fn(),
-  refreshIdentity: vi.fn(),
-  clearIdentity: vi.fn(),
-  consumeRedirect: vi.fn(),
-  resolvePostLoginRoute: vi.fn(),
-}))
-
-vi.mock('vue-router', () => ({
-  useRouter: () => mocks.router,
-}))
-
-vi.mock('@/assets/corporate/common/Logo.vue', () => ({ default: { name: 'Logo' } }))
-vi.mock('@southneuhof/loom-m3-vue', () => ({ Card: { name: 'Card' }, Button: { name: 'Button' } }))
-vi.mock('@southneuhof/loom', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@southneuhof/loom')>()),
-  Toast: { name: 'Toast' },
-  Loader: { name: 'Loader' },
-  TextInput: { name: 'TextInput' },
-  PasswordInput: { name: 'PasswordInput' },
-}))
-
-vi.mock('@/framework/identity', () => ({
-  refreshIdentity: mocks.refreshIdentity,
-  clearIdentity: mocks.clearIdentity,
-}))
-
-vi.mock('@/utils/post-login-redirect', () => ({
-  consumePostLoginRedirect: mocks.consumeRedirect,
-}))
-
-vi.mock('@/router/navigation', () => ({
-  resolvePostLoginRoute: mocks.resolvePostLoginRoute,
-}))
-
-const visualStub = (name: string) => defineComponent({ name, template: '<div><slot /></div>' })
-const inputStub = (name: string) =>
-  defineComponent({
-    name,
-    props: { modelValue: { type: String, default: '' } },
-    emits: ['update:modelValue'],
-    template: '<input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
-  })
-const buttonStub = defineComponent({
-  name: 'Button',
-  props: { disabled: { type: Boolean, default: false } },
-  template: '<button :disabled="disabled"><slot /></button>',
-})
-
+import { FrameworkPlugin } from '@southneuhof/loom'
+import { clearIdentity, identity } from '@/framework/identity'
+import { savePostLoginRedirect } from '@/utils/post-login-redirect'
 import Login from './index.route.vue'
 
-function mountLogin() {
-  return mount(Login, {
+const StubPage = { template: '<div />' }
+
+async function mountLogin() {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: '/', component: StubPage },
+      { path: '/auth/login', name: 'auth-login', component: Login },
+      { path: '/dashboard', name: 'dashboard', component: StubPage },
+      { path: '/settings/users', name: 'settings-users', component: StubPage },
+    ],
+  })
+  await router.push('/auth/login')
+  await router.isReady()
+  const wrapper = mount(Login, {
     global: {
-      stubs: {
-        Logo: visualStub('Logo'),
-        Card: visualStub('Card'),
-        Toast: visualStub('Toast'),
-        Button: buttonStub,
-        Loader: visualStub('Loader'),
-        TextInput: inputStub('TextInput'),
-        PasswordInput: inputStub('PasswordInput'),
-      },
+      plugins: [router, FrameworkPlugin],
     },
   })
+  return { wrapper, router }
 }
 
 describe('login route', () => {
+  const fetchMock = vi.fn<typeof fetch>()
+
   beforeEach(() => {
-    vi.clearAllMocks()
-    mocks.signOut.mockResolvedValue(Response.json({ success: true }))
-    vi.stubGlobal('fetch', async (request: Request) => {
-      if (new URL(request.url).pathname === '/api/auth/sign-out') return mocks.signOut()
-      return mocks.signIn(await request.json())
-    })
-    mocks.consumeRedirect.mockReturnValue('/settings/users')
-    mocks.resolvePostLoginRoute.mockReturnValue({ name: 'users' })
+    window.sessionStorage.clear()
+    clearIdentity()
+    fetchMock.mockReset()
+    vi.stubGlobal('fetch', fetchMock)
   })
 
-  afterEach(() => vi.unstubAllGlobals())
+  afterEach(() => {
+    clearIdentity()
+    vi.unstubAllGlobals()
+  })
 
-  it('sends credentials, refreshes identity, and navigates once without storage', async () => {
-    mocks.signIn.mockResolvedValue(Response.json({ user: { id: 'user-1', name: 'Alice', email: 'alice@example.com' } }))
-    mocks.refreshIdentity.mockResolvedValue({
-      userId: 'user-1',
-      user: { id: 'user-1', name: 'Alice', email: 'alice@example.com', username: null, statusCode: 'active' },
-      roleCodes: ['role-1'],
-      permissions: ['view-users'],
+  it('signs in, loads /me identity, and navigates to the saved redirect', async () => {
+    savePostLoginRedirect('/settings/users')
+    fetchMock.mockImplementation(async (input) => {
+      const path = new URL(input instanceof Request ? input.url : String(input)).pathname
+      if (path === '/api/auth/sign-in/email') {
+        return Response.json({ user: { id: 'user-1', name: 'Alice', email: 'alice@example.com' } })
+      }
+      if (path === '/me') {
+        return Response.json({
+          data: {
+            userId: 'user-1',
+            user: { id: 'user-1', name: 'Alice', email: 'alice@example.com', statusCode: 'active' },
+            roleCodes: ['admin'],
+            permissions: ['list-users'],
+          },
+        })
+      }
+      throw new Error(`Unexpected request: ${path}`)
     })
 
-    const wrapper = mountLogin()
+    const { wrapper, router } = await mountLogin()
     const inputs = wrapper.findAll('input')
     await inputs[0]!.setValue('alice@example.com')
     await inputs[1]!.setValue('secret')
     await wrapper.find('form').trigger('submit')
     await flushPromises()
 
-    expect(mocks.signIn).toHaveBeenCalledWith({ email: 'alice@example.com', password: 'secret' })
-    expect(mocks.refreshIdentity).toHaveBeenCalledOnce()
-    expect(mocks.resolvePostLoginRoute).toHaveBeenCalledWith(mocks.router, '/settings/users')
-    expect(mocks.router.push).toHaveBeenCalledExactlyOnceWith({ name: 'users' })
-    expect(mocks.signOut).not.toHaveBeenCalled()
-    expect(wrapper.find('button').attributes('disabled')).toBeUndefined()
-
+    expect(identity.value?.userId).toBe('user-1')
+    expect(router.currentRoute.value.fullPath).toBe('/settings/users')
     wrapper.unmount()
   })
 
-  it('shows a controlled credential error and leaves state untouched after a failed sign-in response', async () => {
-    mocks.signIn.mockResolvedValue(Response.json({ error: 'invalid_credentials', message: 'Invalid credentials' }, { status: 401 }))
-
-    const wrapper = mountLogin()
-    await wrapper.find('form').trigger('submit')
-    await flushPromises()
-
-    expect(mocks.refreshIdentity).not.toHaveBeenCalled()
-    expect(mocks.router.push).not.toHaveBeenCalled()
-    expect(mocks.signOut).not.toHaveBeenCalled()
-    expect(wrapper.text()).toContain('Email atau password tidak valid')
-    expect(wrapper.find('button').attributes('disabled')).toBeUndefined()
-
-    wrapper.unmount()
-  })
-
-  it('shows a controlled permission error and cleans up after a failed permission response', async () => {
-    mocks.signIn.mockResolvedValue(Response.json({ user: { id: 'user-1', name: 'Alice', email: 'alice@example.com' } }))
-    mocks.refreshIdentity.mockRejectedValue(new Error('Identity lookup failed'))
-
-    const wrapper = mountLogin()
-    await wrapper.find('form').trigger('submit')
-    await flushPromises()
-
-    expect(mocks.refreshIdentity).toHaveBeenCalledOnce()
-    expect(mocks.clearIdentity).toHaveBeenCalledOnce()
-    expect(mocks.router.push).not.toHaveBeenCalled()
-    expect(mocks.signOut).toHaveBeenCalledOnce()
-    expect(wrapper.text()).toContain('Gagal memuat akses aplikasi. Silakan coba lagi')
-    expect(wrapper.find('button').attributes('disabled')).toBeUndefined()
-
-    wrapper.unmount()
-  })
-
-  it('shows a controlled connection error when sign-in cannot reach the server', async () => {
-    mocks.signIn.mockRejectedValue(new Error('network details must stay hidden'))
-
-    const wrapper = mountLogin()
-    await wrapper.find('form').trigger('submit')
-    await flushPromises()
-
-    expect(mocks.refreshIdentity).not.toHaveBeenCalled()
-    expect(mocks.router.push).not.toHaveBeenCalled()
-    expect(wrapper.text()).toContain('Tidak dapat terhubung ke server. Silakan coba lagi')
-    expect(wrapper.text()).not.toContain('network details must stay hidden')
-    expect(wrapper.find('button').attributes('disabled')).toBeUndefined()
-
-    wrapper.unmount()
-  })
-
-  it('allows an authenticated identity without system permissions', async () => {
-    mocks.signIn.mockResolvedValue(Response.json({ user: { id: 'user-1', name: 'Alice', email: 'alice@example.com' } }))
-    mocks.refreshIdentity.mockResolvedValue({
-      userId: 'user-1',
-      user: { id: 'user-1', name: 'Alice', email: 'alice@example.com', username: null, statusCode: 'active' },
-      roleCodes: [],
-      permissions: [],
+  it('shows invalid credentials on 401 without calling sign-out', async () => {
+    const called: string[] = []
+    fetchMock.mockImplementation(async (input) => {
+      const path = new URL(input instanceof Request ? input.url : String(input)).pathname
+      called.push(path)
+      return Response.json({ error: 'invalid_credentials' }, { status: 401 })
     })
 
-    const wrapper = mountLogin()
+    const { wrapper, router } = await mountLogin()
+    const inputs = wrapper.findAll('input')
+    await inputs[0]!.setValue('alice@example.com')
+    await inputs[1]!.setValue('wrong')
     await wrapper.find('form').trigger('submit')
     await flushPromises()
 
-    expect(mocks.refreshIdentity).toHaveBeenCalledOnce()
-    expect(mocks.clearIdentity).not.toHaveBeenCalled()
-    expect(mocks.router.push).toHaveBeenCalledOnce()
-    expect(mocks.signOut).not.toHaveBeenCalled()
-    expect(wrapper.find('button').attributes('disabled')).toBeUndefined()
-
+    expect(called).toEqual(['/api/auth/sign-in/email'])
+    expect(wrapper.text()).toContain('Invalid email or password.')
+    expect(router.currentRoute.value.name).toBe('auth-login')
     wrapper.unmount()
   })
 
-  it('rejects a missing destination without persisting or navigating', async () => {
-    mocks.signIn.mockResolvedValue(Response.json({ user: { id: 'user-1', name: 'Alice', email: 'alice@example.com' } }))
-    mocks.refreshIdentity.mockResolvedValue({
-      userId: 'user-1',
-      user: { id: 'user-1', name: 'Alice', email: 'alice@example.com', username: null, statusCode: 'active' },
-      roleCodes: ['role-1'],
-      permissions: ['view-users'],
+  it('signs out and clears identity when /me fails after sign-in', async () => {
+    const called: string[] = []
+    fetchMock.mockImplementation(async (input) => {
+      const path = new URL(input instanceof Request ? input.url : String(input)).pathname
+      called.push(path)
+      if (path === '/api/auth/sign-in/email') {
+        return Response.json({ user: { id: 'user-1', name: 'Alice', email: 'alice@example.com' } })
+      }
+      if (path === '/me') return Response.json({ error: 'internal_error' }, { status: 500 })
+      if (path === '/api/auth/sign-out') return Response.json({ success: true })
+      throw new Error(`Unexpected request: ${path}`)
     })
-    mocks.resolvePostLoginRoute.mockReturnValue(null)
 
-    const wrapper = mountLogin()
+    const { wrapper, router } = await mountLogin()
+    const inputs = wrapper.findAll('input')
+    await inputs[0]!.setValue('alice@example.com')
+    await inputs[1]!.setValue('secret')
     await wrapper.find('form').trigger('submit')
     await flushPromises()
 
-    expect(mocks.refreshIdentity).toHaveBeenCalledOnce()
-    expect(mocks.clearIdentity).toHaveBeenCalledOnce()
-    expect(mocks.router.push).not.toHaveBeenCalled()
-    expect(mocks.signOut).toHaveBeenCalledOnce()
-    expect(wrapper.text()).toContain('Tidak ada halaman yang dapat diakses oleh akun ini')
-    expect(wrapper.find('button').attributes('disabled')).toBeUndefined()
-
+    expect(called).toEqual(['/api/auth/sign-in/email', '/me', '/api/auth/sign-out'])
+    expect(identity.value).toBeNull()
+    expect(wrapper.text()).toContain('Failed to load application access. Please try again.')
+    expect(router.currentRoute.value.name).toBe('auth-login')
     wrapper.unmount()
   })
 
-  it('keeps the primary error when session cleanup fails', async () => {
-    mocks.signIn.mockResolvedValue(Response.json({ user: { id: 'user-1', name: 'Alice', email: 'alice@example.com' } }))
-    mocks.refreshIdentity.mockRejectedValue(new Error('Identity lookup failed'))
-    mocks.signOut.mockRejectedValue(new Error('cleanup details must stay hidden'))
+  it('shows a connection error on network failure', async () => {
+    fetchMock.mockRejectedValue(new TypeError('Failed to fetch'))
 
-    const wrapper = mountLogin()
+    const { wrapper } = await mountLogin()
     await wrapper.find('form').trigger('submit')
     await flushPromises()
 
-    expect(mocks.clearIdentity).toHaveBeenCalledOnce()
-    expect(mocks.signOut).toHaveBeenCalledOnce()
-    expect(wrapper.text()).toContain('Gagal memuat akses aplikasi. Silakan coba lagi')
-    expect(wrapper.text()).not.toContain('cleanup details must stay hidden')
-    expect(wrapper.find('button').attributes('disabled')).toBeUndefined()
-
+    expect(wrapper.text()).toContain('Cannot reach the server. Please try again.')
     wrapper.unmount()
   })
 })

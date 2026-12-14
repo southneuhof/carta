@@ -1,9 +1,9 @@
 import type { RouteLocationRaw, Router } from 'vue-router'
 import { visibleNavigation } from '@/manifest'
-import { permissions } from '@/stores/permissions'
+import { hasPermission } from '@/framework/identity'
 
 export function getFirstAccessibleRouteName(): string | null {
-  for (const module of visibleNavigation(permissions().can)) {
+  for (const module of visibleNavigation(hasPermission)) {
     const route = module.routes.find((entry) => !('separator' in entry))
     if (route && !('separator' in route)) return route.name
   }

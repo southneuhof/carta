@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm'
 import { hashPassword } from 'better-auth/crypto'
-import { getDb, setPoolCloseHook } from '../db'
+import { closeDb, getDb } from '../db'
 import { getAuth } from '../routes/auth/auth'
 import { accounts, sessions } from '../routes/auth/auth.table'
 import { permissions } from '../routes/(authenticated)/permissions/permissions.table'
@@ -14,13 +14,11 @@ import { users } from '../routes/(authenticated)/users/users.table'
 export type TestSession = {
   userId: string
   roleId: string
-  /** First cookie pair from better-auth's sign-in response headers. */
   cookie: string
 }
 
 const PASSWORD = 'test-password'
 
-/** Collision-free identifier namespaced per test family. */
 export function testId(prefix: string): string {
   return `${prefix}-${crypto.randomUUID()}`
 }
@@ -32,11 +30,6 @@ async function insertPermission(db: ReturnType<typeof getDb>, code: string) {
   return row.id
 }
 
-/**
- * Signs in a fresh user holding exactly `permissionCodes` as global-scope
- * grants, registers teardown, and returns the session. Business rows the spec
- * creates stay the spec's responsibility.
- */
 export async function createSystemSession(permissionCodes: readonly string[], label = 'test'): Promise<TestSession> {
   const db = getDb()
   const userId = testId(`${label}-user`)
@@ -71,11 +64,11 @@ function registerTeardown(ids: { userId: string; roleId: string }) {
   })
 }
 
-/** Runs and clears every registered session teardown (use in afterEach/afterAll). */
 export async function cleanupSessions(): Promise<void> {
   while (teardowns.length) await teardowns.pop()!()
 }
 
-// Session teardown must precede the pool close, so it hooks into closeDb
-// instead of relying on spec-level hook ordering.
-setPoolCloseHook(cleanupSessions)
+export async function closeTestDb(): Promise<void> {
+  await cleanupSessions()
+  await closeDb()
+}

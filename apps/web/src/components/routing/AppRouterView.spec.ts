@@ -3,7 +3,6 @@ import { createApp, defineComponent, h, nextTick, onMounted, onUnmounted } from 
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import AppRouterView from './AppRouterView.vue'
-import { keyManager } from '@/stores/keyManager'
 
 type Counter = { mounts: number; unmounts: number }
 type Counters = Record<string, Counter>
@@ -110,7 +109,6 @@ async function mountRoutes(initialPath: string) {
   })
   const pinia = createPinia()
   setActivePinia(pinia)
-  keyManager().destroyAll()
   await router.push(initialPath)
   await router.isReady()
   const host = document.createElement('div')
@@ -226,19 +224,6 @@ describe('AppRouterView', () => {
     expect(counters.detail.mounts).toBe(1)
     expect(counters.permissions.unmounts).toBe(1)
     expect(host.querySelector('[data-route="grouped"]')).not.toBeNull()
-  })
-
-  it('refreshes only outlet whose record key changed', async () => {
-    const { counters } = await mountRoutes('/roles/7/permissions')
-    keyManager().triggerChange('roles-permissions')
-    await settle()
-    expect(counters.detail.mounts).toBe(1)
-    expect(counters.permissions.mounts).toBe(2)
-
-    keyManager().triggerChange('roles-detail')
-    await settle()
-    expect(counters.detail.mounts).toBe(2)
-    expect(counters.permissions.mounts).toBe(3)
   })
 
   it('does not throw before any record matches', () => {

@@ -15,8 +15,6 @@ export function applyFileRouteConventions(root: EditableTreeNode, isRoutesRoot =
     const group = layout.component?.split('/').at(-2)
     root.components.set('default', layout.component!)
     root.meta = { ...layout.meta, ...(group === '(authenticated)' ? { requiresAuth: true } : {}) }
-    // Keep children when a layout file shares its path segment with a route
-    // group. Empty layout nodes can be deleted as before.
     for (const duplicate of layouts) {
       if (duplicate.children.length) duplicate.components.clear()
       else duplicate.delete()

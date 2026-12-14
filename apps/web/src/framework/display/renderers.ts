@@ -1,5 +1,6 @@
 import { defineComponent, h, type PropType, type VNode } from 'vue'
-import { FileComponent, ImagePreviewMulti, StatusChip, type AssetValue, type DisplayRendererRegistriesInput } from '@southneuhof/loom'
+import { FileComponent, ImagePreviewMulti, StatusChip, type AssetValue } from '@southneuhof/loom'
+import type { DisplayRendererRegistriesInput } from '@southneuhof/loom/renderers'
 
 type ChipColor = 'primary' | 'secondary' | 'tertiary' | 'warning' | 'error' | 'info' | 'success' | 'neutral'
 type ChipOption = {

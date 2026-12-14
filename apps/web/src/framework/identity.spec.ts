@@ -1,9 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createPinia, setActivePinia } from 'pinia'
 import { computed } from 'vue'
-import { permissions } from '@/stores/permissions'
-
-import { clearIdentity, identity, identityStatus, loadIdentity, refreshIdentity } from './identity'
+import { clearIdentity, hasPermission, identity, identityStatus, loadIdentity, refreshIdentity } from './identity'
 
 const meGet = vi.fn<typeof fetch>()
 
@@ -13,7 +10,6 @@ function profile(userId: string, grants: string[]) {
 
 describe('browser identity', () => {
   beforeEach(() => {
-    setActivePinia(createPinia())
     meGet.mockReset()
     vi.stubGlobal('fetch', meGet)
   })
@@ -23,7 +19,7 @@ describe('browser identity', () => {
     vi.unstubAllGlobals()
   })
 
-  it('shares one in-flight /me request and builds memory permissions', async () => {
+  it('shares one in-flight /me request and exposes reactive permissions', async () => {
     let resolve: (response: Response) => void = () => undefined
     meGet.mockReturnValue(
       new Promise<Response>((accept) => {
@@ -39,14 +35,14 @@ describe('browser identity', () => {
     await expect(first).resolves.toMatchObject({ userId: 'user-1' })
     await expect(second).resolves.toMatchObject({ userId: 'user-1' })
     expect(identityStatus.value).toBe('authenticated')
-    expect(permissions().can('view-users')).toBe(true)
-    expect(permissions().can('create-rtm')).toBe(true)
-    expect(permissions().can('update-users')).toBe(false)
+    expect(hasPermission('view-users')).toBe(true)
+    expect(hasPermission('create-rtm')).toBe(true)
+    expect(hasPermission('update-users')).toBe(false)
   })
 
   it('refreshes identity and replaces the permission set', async () => {
     meGet.mockResolvedValueOnce(profile('user-1', ['create-users'])).mockResolvedValueOnce(profile('user-2', []))
-    const canCreate = computed(() => permissions().can('create-users'))
+    const canCreate = computed(() => hasPermission('create-users'))
 
     expect(canCreate.value).toBe(false)
     await refreshIdentity()
@@ -60,7 +56,7 @@ describe('browser identity', () => {
   it('clears identity and permissions on logout', async () => {
     meGet.mockResolvedValue(profile('user-1', ['view-users']))
     await refreshIdentity()
-    const canView = computed(() => permissions().can('view-users'))
+    const canView = computed(() => hasPermission('view-users'))
     expect(canView.value).toBe(true)
 
     clearIdentity()

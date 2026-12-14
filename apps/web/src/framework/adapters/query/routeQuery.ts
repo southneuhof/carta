@@ -2,17 +2,6 @@ import { watch } from 'vue'
 import type { LocationQuery, Router } from 'vue-router'
 import type { QueryLocationAdapter, QueryNamespace, QueryValues } from '@southneuhof/loom'
 
-/**
- * Router-backed query location adapter.
- *
- * Table query state lives in the URL under dotted namespaces (`roles.page`),
- * so sibling tables never collide and a shared link restores every table.
- *
- * Writes use `replace`: paging or searching a table is a refinement of the
- * current screen, not a navigation step, so the back button keeps meaning
- * "previous screen". Unrelated query parameters are always preserved.
- */
-
 function prefixOf(namespace: QueryNamespace) {
   return `${namespace}.`
 }
@@ -21,6 +10,21 @@ function stringify(value: unknown): string | undefined {
   if (value === undefined || value === null || value === '') return undefined
   if (Array.isArray(value)) return value.length ? value.join(',') : undefined
   return String(value)
+}
+
+function equalQuery(left: Record<string, unknown>, right: Record<string, unknown>): boolean {
+  const leftKeys = Object.keys(left)
+  const rightKeys = Object.keys(right)
+  if (leftKeys.length !== rightKeys.length) return false
+  return leftKeys.every((key) => {
+    if (!Object.hasOwn(right, key)) return false
+    const a = left[key]
+    const b = right[key]
+    if (Array.isArray(a) && Array.isArray(b)) {
+      return a.length === b.length && a.every((item, index) => item === b[index])
+    }
+    return a === b
+  })
 }
 
 export function readNamespace(query: Record<string, unknown>, namespace: QueryNamespace): QueryValues {
@@ -57,7 +61,7 @@ export function createRouteQueryAdapter(router: Router): QueryLocationAdapter {
     write: (namespace, values) => {
       const current = router.currentRoute.value.query
       const next = mergeNamespace(current, namespace, values)
-      if (JSON.stringify(next) === JSON.stringify(current)) return
+      if (equalQuery(next, current)) return
       void router.replace({ query: next })
     },
 
@@ -65,7 +69,7 @@ export function createRouteQueryAdapter(router: Router): QueryLocationAdapter {
       watch(
         () => readNamespace(router.currentRoute.value.query, namespace),
         (values, previous) => {
-          if (JSON.stringify(values) === JSON.stringify(previous)) return
+          if (equalQuery(values, previous)) return
           onChange(values)
         },
         { deep: true }

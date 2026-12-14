@@ -25,6 +25,7 @@ function fixture(t) {
   write('packages/spool/tsconfig.json', {
     compilerOptions: { strict: true, noUncheckedIndexedAccess: true, exactOptionalPropertyTypes: true },
   })
+  write('packages/utilities/tsconfig.json', { compilerOptions: { strict: true } })
   write('packages/utilities/package.json', {})
   return { root, write }
 }
@@ -57,7 +58,7 @@ test('reports disabled strict template and TypeScript settings', (t) => {
 test('reports server dependencies in web code and manifests', (t) => {
   const { root, write } = fixture(t)
   write('apps/web/src/View.vue', '<template><div /></template>\n<script setup lang="ts">\nimport type { Hono } from "hono";\nimport("drizzle-orm/pg-core")\n</script>')
-  write('apps/web/src/bridge.ts', 'export * from "../../api/src/app";\ntype Old = import("@southneuhof/sdk").Client')
+  write('apps/web/src/bridge.ts', 'export * from "../../api/src/app"')
   write('apps/web/package.json', {
     devDependencies: { '@southneuhof/api': 'workspace:*' },
     optionalDependencies: { orm: 'npm:drizzle-orm@latest' },
@@ -68,7 +69,6 @@ test('reports server dependencies in web code and manifests', (t) => {
     'apps/web/src/View.vue:3: apps/web must not import hono',
     'apps/web/src/View.vue:4: apps/web must not import drizzle-orm/pg-core',
     'apps/web/src/bridge.ts:1: apps/web must not import ../../api/src/app',
-    'apps/web/src/bridge.ts:2: apps/web must not import @southneuhof/sdk',
   ])
 })
 

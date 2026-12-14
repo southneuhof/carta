@@ -2,8 +2,8 @@ import { afterAll, describe, expect, it } from 'vitest'
 import { hashPassword } from 'better-auth/crypto'
 import { eq, inArray } from 'drizzle-orm'
 import { app } from '../../../app'
-import { closeDb, getDb } from '../../../db'
-import { createSystemSession } from '../../../testing/session'
+import { getDb } from '../../../db'
+import { closeTestDb, createSystemSession } from '../../../testing/session'
 import { accounts, sessions } from '../../auth/auth.table'
 import { getAuth } from '../../auth/auth'
 import { permissions } from '../permissions/permissions.table'
@@ -50,7 +50,7 @@ function request(body: unknown, cookie = '') {
 }
 
 describe('user credential creation route', () => {
-  afterAll(() => closeDb())
+  afterAll(() => closeTestDb())
 
   it('creates a user with a valid credential payload', async () => {
     const sessionState = await session(true)

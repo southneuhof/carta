@@ -4,7 +4,7 @@ import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { visibleNavigation } from '@/manifest'
-import { permissions } from '@/stores/permissions'
+import { clearIdentity, hasPermission, identity } from '@/framework/identity'
 import CommandPalette from './CommandPalette.vue'
 
 const IconStub = defineComponent({ name: 'Icon', template: '<span aria-hidden="true" />' })
@@ -12,13 +12,20 @@ const RouteStub = defineComponent({ render: () => null })
 
 let wrapper: VueWrapper<InstanceType<typeof CommandPalette>>
 
-afterEach(() => wrapper?.unmount())
+afterEach(() => {
+  wrapper?.unmount()
+  clearIdentity()
+})
 
 async function mountPalette() {
   const pinia = createPinia()
-  const store = permissions(pinia)
-  store.build(['list-users'])
-  const routes = visibleNavigation(store.can).flatMap(({ routes }) => routes.flatMap((entry) => ('separator' in entry ? [] : [{ path: `/${entry.name}`, name: entry.name, component: RouteStub }])))
+  identity.value = {
+    userId: 'user-1',
+    user: { id: 'user-1', name: 'User', email: 'user@example.com', statusCode: 'active' },
+    roleCodes: [],
+    permissions: ['list-users'],
+  }
+  const routes = visibleNavigation(hasPermission).flatMap(({ routes }) => routes.flatMap((entry) => ('separator' in entry ? [] : [{ path: `/${entry.name}`, name: entry.name, component: RouteStub }])))
   const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: RouteStub }, ...routes] })
   await router.push('/')
   wrapper = mount(CommandPalette, {

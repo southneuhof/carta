@@ -1,4 +1,4 @@
-import { forbidden, notFound, unauthorized } from '@southneuhof/sprindle'
+import { forbidden, unauthorized } from '@southneuhof/sprindle'
 import type { RequestArgs } from '@southneuhof/sprindle'
 import type { PermissionCode } from './authorization/catalog'
 import { resolveIdentity, type OrgIdentity } from './authorization'
@@ -29,12 +29,6 @@ export async function requireOrgIdentity(args: IdentityArgs): Promise<OrgIdentit
   const identity = await orgIdentity(args)
   if (!identity) throw unauthorized()
   return identity
-}
-
-export function requirePathParam(args: IdentityArgs, name: string): string {
-  const id = args.c.req.param(name)
-  if (!id) throw notFound()
-  return id
 }
 
 export function requirePermission(code: PermissionCode) {

@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { RouterView, useRouter } from 'vue-router'
-import { useScreenStore } from '@/stores/screen'
-import { debounce } from '@southneuhof/utilities/object'
-import { computed, onMounted, onBeforeUnmount, onErrorCaptured, ref, watch } from 'vue'
+import { computed, onMounted, onErrorCaptured, ref, watch } from 'vue'
 import { useColorPreference } from './stores/colorpreference'
 import { Toaster } from 'vue-sonner'
 import config from './config'
@@ -45,16 +43,8 @@ onErrorCaptured((err, instance, info) => {
   return false
 })
 
-const handleResize = debounce(useScreenStore().handleResize, 300)
-
 onMounted(() => {
-  window.addEventListener('resize', handleResize)
-  useScreenStore().handleResize()
   document.title = config.name
-})
-
-onBeforeUnmount(() => {
-  window.removeEventListener('resize', handleResize)
 })
 </script>
 

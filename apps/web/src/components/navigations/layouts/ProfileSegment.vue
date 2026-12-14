@@ -55,12 +55,12 @@ async function signOut() {
       </div>
       <MenuSeparator />
       <MenuItem @select="colorPreference.toggle()">
-        Mode Tampilan
+        Appearance
         <template #leading><Icon :name="colorPreference.value === 'dark' ? 'sun' : 'moon'" /></template>
       </MenuItem>
       <MenuItem :disabled="signingOut" class="text-error" @select="signOut">
         <template #leading><Icon name="logout-box" /></template>
-        {{ signingOut ? 'Keluar…' : 'Keluar' }}
+        {{ signingOut ? 'Signing out…' : 'Sign out' }}
       </MenuItem>
     </MenuContent>
   </Menu>
