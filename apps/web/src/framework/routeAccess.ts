@@ -1,38 +1,36 @@
-import type { ResourceOperation, ResourceRouteRequirement } from '@southneuhof/loom'
-import type { RouteMap } from 'vue-router'
-import { permission } from './api/permissions'
+import type { ResourceOperation, ResourceRoute, ResourceRouteRequirement } from '@southneuhof/loom'
+import { permission, type PermissionMethod, type PermissionPath } from './api/permissions'
 
-const route = <N extends keyof RouteMap>(name: N, permission: string) => ({ route: { name }, permission })
-
-const recordRoute = <N extends keyof RouteMap, P extends RouteMap[N]['paramsRaw']>(name: N, permission: string, params: (id: string) => P) => ({
-  route: { name, params },
-  permission,
-})
+function routeOperation<M extends PermissionMethod, P extends string, const R extends ResourceRoute<string>>(method: M, path: PermissionPath<M, P>, route: R) {
+  return { method, path, access: { route, permission: permission<M, P>(method, path) } }
+}
 
 export const userRoutes = {
-  list: route('settings-users', permission('GET', '/users/list')),
-  create: route('settings-users-create', permission('POST', '/users/create')),
-  detail: recordRoute('settings-users-detail', permission('GET', '/users/detail/{id}'), (id) => ({ userId: id })),
-  update: recordRoute('settings-users-edit', permission('PATCH', '/users/update/{id}'), (id) => ({ userId: id })),
-} as const
+  list: routeOperation('GET', '/users/list', { name: 'settings-users' }),
+  create: routeOperation('POST', '/users/create', { name: 'settings-users-create' }),
+  detail: routeOperation('GET', '/users/detail/{id}', { name: 'settings-users-detail', params: (id) => ({ userId: id }) }),
+  update: routeOperation('PATCH', '/users/update/{id}', { name: 'settings-users-edit', params: (id) => ({ userId: id }) }),
+}
 
 export const roleRoutes = {
-  list: route('settings-roles', permission('GET', '/roles/list')),
-  create: route('settings-roles-create', permission('POST', '/roles/create')),
-  detail: recordRoute('settings-roles-detail', permission('GET', '/roles/detail/{id}'), (id) => ({ roleId: id })),
-  update: recordRoute('settings-roles-edit', permission('PATCH', '/roles/update/{id}'), (id) => ({ roleId: id })),
-} as const
+  list: routeOperation('GET', '/roles/list', { name: 'settings-roles' }),
+  create: routeOperation('POST', '/roles/create', { name: 'settings-roles-create' }),
+  detail: routeOperation('GET', '/roles/detail/{id}', { name: 'settings-roles-detail', params: (id) => ({ roleId: id }) }),
+  update: routeOperation('PATCH', '/roles/update/{id}', { name: 'settings-roles-edit', params: (id) => ({ roleId: id }) }),
+}
 
 export const permissionRoutes = {
-  list: route('settings-permissions', permission('GET', '/permissions/list')),
-  detail: recordRoute('settings-permissions-detail', permission('GET', '/permissions/detail/{id}'), (id) => ({ permissionId: id })),
-} as const
+  list: routeOperation('GET', '/permissions/list', { name: 'settings-permissions' }),
+  detail: routeOperation('GET', '/permissions/detail/{id}', { name: 'settings-permissions-detail', params: (id) => ({ permissionId: id }) }),
+}
 
-export const listRolePermissions = permission('GET', '/roles/{roleId}/permissions')
-export const listRoleAssignments = permission('GET', '/users/{userId}/role-assignments')
+export const rolePermissionPath = '/roles/{roleId}/permissions'
+export const roleAssignmentPath = '/users/{userId}/role-assignments'
+export const listRolePermissions = permission('GET', rolePermissionPath)
+export const listRoleAssignments = permission('GET', roleAssignmentPath)
 
-type RoutePolicies = Partial<Record<ResourceOperation, { route: { name: string }; permission: string }>>
+type RoutePolicies = Partial<Record<ResourceOperation, { access: { route: { name: string }; permission: string } }>>
 const resources: Record<string, RoutePolicies> = { users: userRoutes, roles: roleRoutes, permissions: permissionRoutes }
 export const routeAccess: ResourceRouteRequirement[] = Object.entries(resources).flatMap(([resourceKey, operations]) =>
-  Object.entries(operations).map(([operation, { route, permission }]) => ({ name: route.name, resourceKey, operation, permissions: [permission] }))
+  Object.entries(operations).map(([operation, { access }]) => ({ name: access.route.name, resourceKey, operation, permissions: [access.permission] }))
 )

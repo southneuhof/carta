@@ -1,20 +1,10 @@
 #!/usr/bin/env node
-// One owner for local setup plus read-only preflight. Setup creates missing
-// local environment files; preflight only reads configuration and checks
-// selected capabilities. It performs no install, migration, seed, reset,
-// upload, list, or delete, never probes a dev server port, and never prints
-// a secret value.
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  statSync,
-  writeFileSync,
-} from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { randomBytes } from 'node:crypto'
 import { dirname, isAbsolute, resolve } from 'node:path'
 import { createRequire } from 'node:module'
 import { parseEnv } from 'node:util'
+import { checkAppUrls, requiredPort } from './app-ports.mts'
 import { fileURLToPath } from 'node:url'
 
 export const PROBE_TIMEOUT_MS = 2000
@@ -27,18 +17,10 @@ const SECRET_NAMES = new Set([
   'DATABASE_URL',
 ])
 const API_SECRET_PLACEHOLDER = 'replace-with-at-least-32-random-characters'
+const setupFiles = ['apps/api/.env', 'apps/web/.env', 'apps/api/.env.test', 'apps/api/.env.e2e']
 
 export function scriptRoot() {
   return resolve(dirname(fileURLToPath(import.meta.url)), '..')
-}
-
-export function setupPairs() {
-  return [
-    ['apps/api/.env.example', 'apps/api/.env'],
-    ['apps/web/.env.example', 'apps/web/.env'],
-    ['apps/api/.env.test.example', 'apps/api/.env.test'],
-    ['apps/api/.env.e2e.example', 'apps/api/.env.e2e'],
-  ]
 }
 
 export function stripInlineSecrets(line) {
@@ -107,37 +89,12 @@ export function parseNeeds(argv) {
 export function checkPortAndUrls(apiEnvPath, apiConfiguration, webEnvPath, webConfiguration) {
   const apiPort = requiredField(apiConfiguration, 'API_PORT', 'apps/api/.env')
   const webPort = requiredField(webConfiguration, 'WEB_PORT', 'apps/web/.env')
-  for (const [name, value, owner] of [
-    ['API_PORT', apiPort, 'apps/api/.env'],
-    ['WEB_PORT', webPort, 'apps/web/.env'],
-  ]) {
-    const port = Number(value)
-    if (!Number.isInteger(port) || port < 1 || port > 65535) {
-      throw new Error(`${name} is invalid in ${owner}. Set ${name} to a port 1-65535.`)
-    }
-  }
-  const urlPort = (value, name, owner) => {
-    try {
-      const port = new URL(value).port
-      if (!port) throw new Error('missing port')
-      return port
-    } catch {
-      throw new Error(`${name} is invalid in ${owner}. Set ${name} to a URL with an explicit port.`)
-    }
-  }
+  requiredPort(apiPort, 'API_PORT', 'apps/api/.env')
+  requiredPort(webPort, 'WEB_PORT', 'apps/web/.env')
   const betterAuthUrl = requiredField(apiConfiguration, 'BETTER_AUTH_URL', 'apps/api/.env')
   const appOrigin = requiredField(apiConfiguration, 'APP_ORIGIN', 'apps/api/.env')
   const viteApiUrl = requiredField(webConfiguration, 'VITE_API_URL', 'apps/web/.env')
-  if (urlPort(betterAuthUrl, 'BETTER_AUTH_URL', apiEnvPath) !== String(apiPort)) {
-    throw new Error(`BETTER_AUTH_URL port must equal API_PORT in ${apiEnvPath}.`)
-  }
-  if (urlPort(viteApiUrl, 'VITE_API_URL', webEnvPath) !== String(apiPort)) {
-    throw new Error(`VITE_API_URL port must equal API_PORT in ${apiEnvPath}.`)
-  }
-  if (urlPort(appOrigin, 'APP_ORIGIN', apiEnvPath) !== String(webPort)) {
-    throw new Error(`APP_ORIGIN port must equal WEB_PORT in ${webEnvPath}.`)
-  }
-  return { apiPort: String(apiPort), webPort: String(webPort), betterAuthUrl, appOrigin, viteApiUrl }
+  return checkAppUrls({ apiPort, webPort, betterAuthUrl, appOrigin, viteApiUrl }, apiEnvPath, webEnvPath)
 }
 
 export function readEnvFile(path, label) {
@@ -181,263 +138,138 @@ export function checkTestTarget({ apiRoot, env = process.env }) {
   return { target, configuration }
 }
 
-function createProbeTracker(probes) {
-  const opened = []
-  const closed = []
-  const track = (kind, resource) => {
-    opened.push(kind)
-    return resource
+function checkApplication(need, apiRoot, webRoot) {
+  const apiPath = resolve(apiRoot, '.env')
+  const webPath = resolve(webRoot, '.env')
+  const api = need === 'api'
+  if (api && !existsSync(resolve(apiRoot, 'node_modules'))) return [fail(need, 'dependencies', 'pnpm install')]
+  let config
+  try {
+    config = api ? readEnvFile(apiPath, 'apps/api/.env') : readEnvFile(webPath, 'apps/web/.env')
+  } catch (error) {
+    return [fail(need, `${need} configuration`, 'pnpm setup:local'), fail(need, `${need} configuration detail`, redactSecrets(error.message))]
   }
-  const noteClosed = (kind) => {
-    closed.push(kind)
+  if (api && ['API_PORT', 'DATABASE_URL', 'BETTER_AUTH_URL', 'APP_ORIGIN'].some(name => !config[name]?.trim())) {
+    return [fail(need, 'required API values', 'edit apps/api/.env')]
   }
-  return { opened, closed, track, noteClosed, probes }
+  try {
+    checkPortAndUrls(apiPath, api ? config : readEnvFile(apiPath, 'apps/api/.env'), webPath, api ? readEnvFile(webPath, 'apps/web/.env') : config)
+    return [pass(need, api ? 'dependencies and configuration' : 'web configuration')]
+  } catch (error) {
+    return [fail(need, 'port and URL rules', redactSecrets(error.message))]
+  }
 }
 
-export async function preflight(needs, { root = scriptRoot(), env = process.env, probes = {} } = {}) {
-  const tracker = createProbeTracker(probes)
-  const results = []
-  const apiRoot = resolve(root, 'apps/api')
-  const webRoot = resolve(root, 'apps/web')
-  let e2eConfiguration = null
-
-  const coreCheck = async (need) => {
-    if (need === 'api') {
-      const apiModules = resolve(apiRoot, 'node_modules')
-      if (!existsSync(apiModules)) {
-        results.push(fail('api', 'dependencies', 'pnpm install'))
-        return
-      }
-      let apiConfiguration
-      try {
-        apiConfiguration = readEnvFile(resolve(apiRoot, '.env'), 'apps/api/.env')
-      } catch (error) {
-        results.push(fail('api', 'api configuration', 'pnpm setup:local'))
-        results.push(fail('api', 'api configuration detail', redactSecrets(error.message)))
-        return
-      }
-      for (const name of ['API_PORT', 'DATABASE_URL', 'BETTER_AUTH_URL', 'APP_ORIGIN']) {
-        if (!apiConfiguration[name]?.trim()) {
-          results.push(fail('api', 'required API values', 'edit apps/api/.env'))
-          return
-        }
-      }
-      let webConfiguration
-      try {
-        webConfiguration = readEnvFile(resolve(webRoot, '.env'), 'apps/web/.env')
-        checkPortAndUrls(resolve(apiRoot, '.env'), apiConfiguration, resolve(webRoot, '.env'), webConfiguration)
-      } catch (error) {
-        results.push(fail('api', 'port and URL rules', redactSecrets(error.message)))
-        return
-      }
-      results.push(pass('api', 'dependencies and configuration'))
-    }
-
-    if (need === 'web') {
-      let webConfiguration
-      try {
-        webConfiguration = readEnvFile(resolve(webRoot, '.env'), 'apps/web/.env')
-      } catch (error) {
-        results.push(fail('web', 'web configuration', 'pnpm setup:local'))
-        results.push(fail('web', 'web configuration detail', redactSecrets(error.message)))
-        return
-      }
-      try {
-        const apiConfiguration = readEnvFile(resolve(apiRoot, '.env'), 'apps/api/.env')
-        checkPortAndUrls(resolve(apiRoot, '.env'), apiConfiguration, resolve(webRoot, '.env'), webConfiguration)
-      } catch (error) {
-        results.push(fail('web', 'port and URL rules', redactSecrets(error.message)))
-        return
-      }
-      results.push(pass('web', 'web configuration'))
-    }
-
-    if (need === 'test') {
-      let checked
-      try {
-        checked = checkTestTarget({ apiRoot, env })
-      } catch (error) {
-        results.push(fail('test', 'test target', redactSecrets(error.message)))
-        return
-      }
-      const { target, configuration } = checked
-      results.push(pass('test', `test target ${identityLine(target)}`))
-      let connected
-      try {
-        const query = probes.queryDatabase
-          ? () => probes.queryDatabase({ connectionString: configuration.DATABASE_URL, ...target, tracker, kind: 'pg-test' })
-          : () => realDatabaseName({ connectionString: configuration.DATABASE_URL, ...target }, { tracker })
-        connected = await query()
-      } catch (error) {
-        results.push(fail('test', `test database ${identityLine(target)}`, `create the ${target.database} database; pnpm --filter @southneuhof/api db:migrate:test`))
-        return
-      } finally {
-        tracker.noteClosed('pg-test')
-      }
-      if (connected === target.database) {
-        results.push(pass('test', `connected database ${target.database}`))
-      } else {
-        results.push(fail('test', `connected database ${connected}`, `point apps/api/.env.test at ${target.database}`))
-      }
-    }
-
-    if (need === 'browser') {
-      let e2e
-      try {
-        e2e = checkE2eTarget({ apiRoot, env })
-        e2eConfiguration = e2e
-      } catch (error) {
-        results.push(fail('browser', 'e2e target', redactSecrets(error.message)))
-        return
-      }
-      results.push(pass('browser', `e2e target ${identityLine(e2e.target)}`))
-      let executable
-      try {
-        executable = probes.chromiumExecutable
-          ? await probes.chromiumExecutable({ tracker, kind: 'chromium' })
-          : await resolveChromiumExecutable({ tracker })
-      } catch (error) {
-        results.push(fail('browser', 'chromium executable', 'pnpm exec playwright install chromium'))
-        return
-      } finally {
-        tracker.noteClosed('chromium')
-      }
-      if (!executable || !existsSync(executable)) {
-        results.push(fail('browser', 'chromium executable', 'pnpm exec playwright install chromium'))
-        return
-      }
-      results.push(pass('browser', 'chromium executable present'))
-      let connected
-      try {
-        const query = probes.queryE2eDatabase
-          ? () => probes.queryE2eDatabase({ connectionString: e2e.configuration.DATABASE_URL, ...e2e.target, tracker, kind: 'pg-e2e' })
-          : () => realDatabaseName({ connectionString: e2e.configuration.DATABASE_URL, ...e2e.target }, { tracker })
-        connected = await query()
-      } catch (error) {
-        results.push(fail('browser', `e2e database ${identityLine(e2e.target)}`, `create the ${e2e.target.database} database; pnpm --filter @southneuhof/api e2e:migrate`))
-        return
-      } finally {
-        tracker.noteClosed('pg-e2e')
-      }
-      if (connected === e2e.target.database) {
-        results.push(pass('browser', `connected e2e database ${e2e.target.database}`))
-      } else {
-        results.push(fail('browser', `connected e2e database ${connected}`, `point apps/api/.env.e2e at ${e2e.target.database}`))
-      }
-    }
-
-    if (need === 'storage') {
-      const e2e = e2eConfiguration ?? (() => { try { return checkE2eTarget({ apiRoot, env }) } catch { return null } })()
-      if (!e2e) {
-        results.push(fail('storage', 'e2e storage target', 'declare S3_BUCKET in apps/api/.env.e2e'))
-        return
-      }
-      e2eConfiguration ??= e2e
-      const configuration = e2e.configuration
-      for (const name of ['S3_ENDPOINT', 'S3_ACCESS_KEY', 'S3_SECRET_KEY']) {
-        if (!configuration[name]?.trim()) {
-          results.push(fail('storage', 'e2e storage variables', 'configure S3_ENDPOINT, S3_ACCESS_KEY and S3_SECRET_KEY in apps/api/.env'))
-          return
-        }
-      }
-      let endpoint
-      try {
-        endpoint = new URL(configuration.S3_ENDPOINT)
-        if (!['http:', 'https:'].includes(endpoint.protocol)) throw new Error('protocol')
-      } catch {
-        results.push(fail('storage', 'e2e storage endpoint', 'set S3_ENDPOINT to an http(s) URL in apps/api/.env'))
-        return
-      }
-      results.push(pass('storage', `e2e storage target ${e2e.bucket}`))
-      try {
-        const head = probes.headBucket
-          ? () => probes.headBucket({ bucket: e2e.bucket, endpoint: configuration.S3_ENDPOINT, tracker, kind: 's3' })
-          : () => headBucket({
-            bucket: e2e.bucket,
-            endpoint,
-            accessKey: configuration.S3_ACCESS_KEY.trim(),
-            secretKey: configuration.S3_SECRET_KEY.trim(),
-          }, AbortSignal.timeout(PROBE_TIMEOUT_MS))
-        await head()
-        results.push(pass('storage', `e2e bucket ${e2e.bucket}`))
-      } catch (error) {
-        results.push(fail('storage', `e2e bucket ${e2e.bucket}`, `create the ${e2e.bucket} bucket in the S3 service`))
-      } finally {
-        tracker.noteClosed('s3')
-      }
-    }
-  }
-
-  for (const need of needs) {
-    await coreCheck(need)
-  }
-  return { needs, results, opened: tracker.opened, closed: tracker.closed }
-}
-
-async function realDatabaseName(target, { tracker } = {}) {
-  const { connectionString } = target
-  let Pool = null
+async function realDatabaseName({ connectionString, tracker }) {
+  const { Pool } = createRequire(resolve(scriptRoot(), 'apps/api/package.json'))('pg')
+  const pool = tracker.track('pg', new Pool({ connectionString, connectionTimeoutMillis: PROBE_TIMEOUT_MS }))
   try {
-    ;({ Pool } = await import('pg'))
-  } catch {
-    try {
-      const require = createRequire(resolve(scriptRoot(), 'apps/api/package.json'))
-      ;({ Pool } = require('pg'))
-    } catch {
-      Pool = null
-    }
-  }
-  if (!Pool) throw new Error('The pg dependency is missing. Run pnpm install.')
-  const pool = new Pool({ connectionString, connectionTimeoutMillis: PROBE_TIMEOUT_MS })
-  tracker?.track?.('pg', pool)
-  try {
-    const client = await pool.connect()
-    try {
-      const result = await client.query('select current_database()')
-      return result.rows[0]?.current_database
-    } finally {
-      client.release()
-    }
+    const result = await pool.query('select current_database()')
+    return result.rows[0]?.current_database
   } finally {
     await pool.end()
   }
 }
 
-async function resolveChromiumExecutable({ tracker } = {}) {
-  const candidates = []
-  for (const specifier of ['@playwright/test', 'playwright-core']) {
+function chromiumExecutable({ tracker }) {
+  const { chromium } = createRequire(resolve(scriptRoot(), 'apps/web/package.json'))('@playwright/test')
+  return tracker.track('chromium', chromium.executablePath())
+}
+
+async function checkDatabase(need, { target, configuration }, tracker) {
+  const { probes } = tracker
+  const browser = need === 'browser'
+  const purpose = browser ? 'e2e' : 'test'
+  const results = [pass(need, `${purpose} target ${identityLine(target)}`)]
+  if (browser) {
     try {
-      const module = await import(specifier)
-      if (module?.chromium?.executablePath) {
-        candidates.push(module.chromium.executablePath())
-      }
-    } catch { /* try the next installed specifier */ }
+      const executable = await (probes.chromiumExecutable ?? chromiumExecutable)({ tracker, kind: 'chromium' })
+      if (!executable || !existsSync(executable)) throw new Error('Missing Chromium')
+      results.push(pass(need, 'chromium executable present'))
+    } catch {
+      return [...results, fail(need, 'chromium executable', 'pnpm exec playwright install chromium')]
+    } finally {
+      tracker.noteClosed('chromium')
+    }
   }
-  for (const anchor of [resolve(scriptRoot(), 'apps/web/package.json'), resolve(scriptRoot(), 'package.json')]) {
+  const kind = browser ? 'pg-e2e' : 'pg-test'
+  const query = (browser ? probes.queryE2eDatabase : probes.queryDatabase) ?? realDatabaseName
+  try {
+    const connected = await query({ connectionString: configuration.DATABASE_URL, ...target, tracker, kind })
+    const check = `connected ${browser ? 'e2e ' : ''}database ${connected}`
+    results.push(connected === target.database ? pass(need, check) : fail(need, check, `point apps/api/.env.${purpose} at ${target.database}`))
+  } catch {
+    const migrate = browser ? 'e2e:migrate' : 'db:migrate:test'
+    results.push(fail(need, `${purpose} database ${identityLine(target)}`, `create the ${target.database} database; pnpm --filter @southneuhof/api ${migrate}`))
+  } finally {
+    tracker.noteClosed(kind)
+  }
+  return results
+}
+
+async function checkStorage({ bucket, configuration }, tracker) {
+  const probe = tracker.probes.headBucket
+  const { S3_ENDPOINT, S3_ACCESS_KEY, S3_SECRET_KEY } = configuration
+  if (!S3_ENDPOINT?.trim() || !S3_ACCESS_KEY?.trim() || !S3_SECRET_KEY?.trim()) {
+    return [fail('storage', 'e2e storage variables', 'configure S3_ENDPOINT, S3_ACCESS_KEY and S3_SECRET_KEY in apps/api/.env')]
+  }
+  const endpoint = URL.parse(S3_ENDPOINT)
+  if (!endpoint || !['http:', 'https:'].includes(endpoint.protocol)) {
+    return [fail('storage', 'e2e storage endpoint', 'set S3_ENDPOINT to an http(s) URL in apps/api/.env')]
+  }
+  const results = [pass('storage', `e2e storage target ${bucket}`)]
+  try {
+    if (probe) await probe({ bucket, endpoint: S3_ENDPOINT, tracker, kind: 's3' })
+    else await headBucket({ bucket, endpoint, accessKey: S3_ACCESS_KEY.trim(), secretKey: S3_SECRET_KEY.trim() }, AbortSignal.timeout(PROBE_TIMEOUT_MS))
+    results.push(pass('storage', `e2e bucket ${bucket}`))
+  } catch {
+    results.push(fail('storage', `e2e bucket ${bucket}`, `create the ${bucket} bucket in the S3 service`))
+  } finally {
+    tracker.noteClosed('s3')
+  }
+  return results
+}
+
+export async function preflight(needs, { root = scriptRoot(), env = process.env, probes = {} } = {}) {
+  const opened = []
+  const closed = []
+  const tracker = {
+    probes, opened, closed,
+    track(kind, resource) {
+      opened.push(kind)
+      return resource
+    },
+    noteClosed(kind) { closed.push(kind) },
+  }
+  const results = []
+  const apiRoot = resolve(root, 'apps/api')
+  let e2e
+  for (const need of needs) {
+    if (need === 'api' || need === 'web') {
+      results.push(...checkApplication(need, apiRoot, resolve(root, 'apps/web')))
+      continue
+    }
+    let checked
     try {
-      const require = createRequire(anchor)
-      for (const specifier of ['@playwright/test', 'playwright-core']) {
-        try {
-          const { chromium } = require(specifier)
-          if (chromium?.executablePath) candidates.push(chromium.executablePath())
-        } catch { /* try the next installed specifier */ }
-      }
-    } catch { /* try the next anchor */ }
+      checked = need === 'test' ? checkTestTarget({ apiRoot, env }) : (e2e ??= checkE2eTarget({ apiRoot, env }))
+    } catch (error) {
+      results.push(need === 'storage'
+        ? fail(need, 'e2e storage target', 'declare S3_BUCKET in apps/api/.env.e2e')
+        : fail(need, need === 'test' ? 'test target' : 'e2e target', redactSecrets(error.message)))
+      continue
+    }
+    const checks = need === 'storage' ? await checkStorage(checked, tracker) : await checkDatabase(need, checked, tracker)
+    results.push(...checks)
   }
-  if (!candidates.length) throw new Error('Playwright is not installed.')
-  const executable = candidates[0]
-  tracker?.track?.('chromium', executable)
-  statSync(executable)
-  return executable
+  return { needs, results, opened, closed }
 }
 
 export function formatResults({ needs, results }) {
-  const lines = [`SCOPE ${needs.join(',')}`]
-  for (const result of results) {
-    lines.push(`${result.status} ${result.purpose} ${result.check} :: ${result.correction}`)
+  const lines = results.map(({ status, purpose, check, correction }) => `${status} ${purpose} ${check} :: ${correction}`)
+  return {
+    text: redactSecrets([`SCOPE ${needs.join(',')}`, ...lines].join('\n')),
+    failed: results.filter(({ status }) => status === 'FAIL').length,
   }
-  const failed = results.filter((result) => result.status === 'FAIL')
-  return { text: redactSecrets(lines.join('\n')), failed: failed.length }
 }
 
 export function setupLocal({ root = scriptRoot(), createSecret = () => randomBytes(32).toString('hex') } = {}) {
@@ -446,7 +278,8 @@ export function setupLocal({ root = scriptRoot(), createSecret = () => randomByt
   }
   const created = []
   const kept = []
-  for (const [template, destination] of setupPairs()) {
+  for (const destination of setupFiles) {
+    const template = `${destination}.example`
     const templatePath = resolve(root, template)
     const destinationPath = resolve(root, destination)
     if (!existsSync(templatePath)) throw new Error(`Template is missing: ${template}.`)
@@ -496,12 +329,11 @@ export function helpText() {
 }
 
 async function main(argv) {
-  const [operation, ...rest] = argv
+  const [operation, ...options] = argv
   if (!operation || operation === '--help' || operation === '-h') {
     console.log(helpText())
     return
   }
-  const options = rest.filter((argument) => argument !== '--')
   if (operation === 'setup') {
     if (options.length) throw new Error('setup takes no options. Use preflight --needs ... for checks.')
     let outcome
@@ -515,30 +347,17 @@ async function main(argv) {
     for (const file of outcome.created) console.log(`CREATED setup ${file}`)
     for (const file of outcome.kept) console.log(`KEPT setup ${file} :: edit it directly, setup never overwrites`)
     console.log('setup does NOT claim PostgreSQL, Chromium, or S3 are ready. Run pnpm module:preflight -- --needs api,web,test,browser,storage.')
-    const { needs } = parseNeeds([])
-    const { results } = await preflight(needs, {})
-    const { text, failed } = formatResults({ needs, results })
-    console.log(text)
-    if (failed) {
-      console.log('Next: fix each FAIL correction above, then rerun pnpm setup:local.')
-      process.exitCode = 1
-      return
-    }
-    return
+  } else if (operation !== 'preflight') {
+    throw new Error(`Unknown operation: ${operation}. Use setup, preflight, or --help.`)
   }
-  if (operation === 'preflight') {
-    const { needs, help } = parseNeeds(options)
-    if (help) {
-      console.log(helpText())
-      return
-    }
-    const { results } = await preflight(needs, {})
-    const { text, failed } = formatResults({ needs, results })
-    console.log(text)
-    if (failed) process.exitCode = 1
-    return
+  const { needs, help } = parseNeeds(options)
+  if (help) return console.log(helpText())
+  const { text, failed } = formatResults(await preflight(needs))
+  console.log(text)
+  if (failed) {
+    if (operation === 'setup') console.log('Next: fix each FAIL correction above, then rerun pnpm setup:local.')
+    process.exitCode = 1
   }
-  throw new Error(`Unknown operation: ${operation}. Use setup, preflight, or --help.`)
 }
 
 const invoked = process.argv[1] && isAbsolute(process.argv[1]) && resolve(process.argv[1]) === fileURLToPath(import.meta.url)

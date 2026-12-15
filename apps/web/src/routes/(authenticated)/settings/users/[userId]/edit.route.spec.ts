@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { mount } from '@vue/test-utils'
 import { h, type Component } from 'vue'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import { createFrameworkQueryClient, DetailView, FrameworkPlugin } from '@southneuhof/loom'
@@ -9,7 +9,6 @@ import EditRoute from './edit.route.vue'
 
 const fetch = vi.fn<typeof globalThis.fetch>()
 
-enableAutoUnmount(afterEach)
 afterEach(() => vi.unstubAllGlobals())
 
 async function openEditor(allowDisable: boolean) {

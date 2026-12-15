@@ -7,6 +7,7 @@ import tailwindcss from '@tailwindcss/vite'
 import VueRouter from 'vue-router/vite'
 import { viteApiSync } from './scripts/vite-api-sync.mjs'
 import { fileRouteOptions } from './src/router/file-routing/options'
+import { appPort } from '../../scripts/app-ports.mts'
 
 const remixIconWoff2: Plugin = {
   name: 'carta:remix-icon-woff2',
@@ -24,7 +25,7 @@ const domSpecs = [
   'framework/acceptance/*.spec.ts',
   'framework/adapters/{bundle,data/normalize}.spec.ts',
   'framework/identity.spec.ts',
-  'router/__tests__/{guards,navigation,nested-navigation}.spec.ts',
+  'router/__tests__/{guards,nested-navigation}.spec.ts',
   'routes/**/*.spec.ts',
 ]
 
@@ -37,14 +38,10 @@ const domEnvironment = {
 export default defineConfig(async ({ command, mode }) => {
   const isTest = Boolean(process.env.VITEST)
   const env = loadEnv(mode, process.cwd(), '')
-  const rawPort = env.WEB_PORT
-  const port = rawPort === undefined || rawPort === '' ? Number.NaN : Number(rawPort)
-  if (command === 'serve' && !isTest) {
-    if (!Number.isInteger(port) || port < 1 || port > 65535) {
-      throw new Error('WEB_PORT is missing or invalid in apps/web/.env. Set WEB_PORT to a port 1-65535.')
-    }
+  const port = appPort(env.WEB_PORT)
+  if (command === 'serve' && !isTest && port === undefined) {
+    throw new Error('WEB_PORT is missing or invalid in apps/web/.env. Set WEB_PORT to a port 1-65535.')
   }
-  const validPort = Number.isInteger(port) && port >= 1 && port <= 65535 ? port : undefined
   const apiSync = viteApiSync()
   if (!isTest) await apiSync.start()
   const routePlugin =
@@ -57,14 +54,14 @@ export default defineConfig(async ({ command, mode }) => {
   return {
     envPrefix: ['VITE_', 'GOOGLE_MAP_API_KEY'],
     server: {
-      port: validPort,
+      port,
       strictPort: true,
       headers: {
         'Cache-Control': 'no-store',
       },
     },
     preview: {
-      port: validPort,
+      port,
       strictPort: true,
     },
     plugins: [

@@ -1,16 +1,12 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { visibleNavigation, type NavigationIcon } from '@/manifest'
-import { allowsPermission } from '@/framework/adapters/bundle'
+import { visibleNavigation, type VisibleNavigationRoute } from '@/manifest'
+import { allowsPermission } from '@/framework/identity'
 import { Icon } from '@southneuhof/loom'
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger, IconButton } from '@southneuhof/loom-m3-vue'
 
-type PaletteRoute = {
-  name: string
-  to: unknown
-  title: string
-  icon: NavigationIcon
+type PaletteRoute = VisibleNavigationRoute & {
   moduleTitle: string
   aliases: readonly string[]
 }
@@ -20,14 +16,8 @@ const open = ref(false)
 const query = ref('')
 const selectedIndex = ref(0)
 
-function routeCode(to: unknown, fallback: string) {
-  return (
-    router
-      .resolve(to as never)
-      .path.split('/')
-      .filter(Boolean)
-      .at(-1) ?? fallback
-  )
+function routeCode(to: VisibleNavigationRoute['to'], fallback: string) {
+  return router.resolve(to).path.split('/').filter(Boolean).at(-1) ?? fallback
 }
 
 const routes = computed<PaletteRoute[]>(() => {
@@ -65,7 +55,7 @@ function setSelectedIndex(index: number) {
 
 function selectRoute(entry: PaletteRoute) {
   open.value = false
-  void router.push(entry.to as never)
+  void router.push(entry.to)
 }
 
 function onInputKeydown(event: KeyboardEvent) {

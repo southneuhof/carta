@@ -1,88 +1,43 @@
 const routeFactoryNames = new Set(['defineRoute', 'list', 'detail', 'create', 'update', 'deleteRoute'])
-const permissionGuardNames = new Set(['requirePermission'])
-const isSprindle = (source) => source === '@southneuhof/sprindle'
-
-function normalizedFilename(filename) {
-  return String(filename).replaceAll('\\', '/')
-}
-
-function isRouteFile(filename) {
-  const path = normalizedFilename(filename)
-  return path.startsWith('src/routes/') || path.includes('/src/routes/')
-}
-
-function isPublicRouteFile(filename) {
-  const path = normalizedFilename(filename)
-  return /\/routes\/(?:health|openapi\.json|api\/auth\/.+)\/\+server\.ts$/.test(path)
-}
 
 function propertyName(node) {
-  if (!node || node.computed) return undefined
-  if (node.key.type === 'Identifier') return node.key.name
-  if (node.key.type === 'Literal' && typeof node.key.value === 'string') return node.key.value
-  return undefined
+  if (node.type === 'Property' && !node.computed) return node.key.name ?? node.key.value
 }
 
-function calledName(node) {
-  return node?.type === 'CallExpression' && node.callee.type === 'Identifier' ? node.callee.name : undefined
-}
-
-function importedName(node) {
-  if (node.type === 'Identifier') return node.name
-  return typeof node.value === 'string' ? node.value : undefined
-}
-
-function collectImportedNames(node, sourceMatches, importedNames, target) {
-  if (!sourceMatches(node.source.value)) return
-  for (const specifier of node.specifiers) {
-    if (specifier.type !== 'ImportSpecifier') continue
-    const imported = importedName(specifier.imported)
-    if (imported && importedNames.has(imported)) target.add(specifier.local.name)
+function routeBindings() {
+  const bindings = new Map()
+  function called(node) {
+    if (node?.type === 'CallExpression' && node.callee.type === 'Identifier') return bindings.get(node.callee.name)
   }
-}
-
-function collectScopedNames(node, scopeNames, factoryNames, target) {
-  if (node.id.type !== 'ObjectPattern' || !isCallTo(node.init, scopeNames)) return
-  for (const property of node.id.properties) {
-    if (property.type === 'Property' && factoryNames.has(propertyName(property)) && property.value.type === 'Identifier') {
-      target.add(property.value.name)
+  function ImportDeclaration({ source, specifiers }) {
+    for (const specifier of specifiers) {
+      if (specifier.type !== 'ImportSpecifier') continue
+      const name = specifier.imported.name ?? specifier.imported.value
+      const applies = name === 'requirePermission' ? source.value.endsWith('/identity') : source.value === '@southneuhof/sprindle'
+      if (applies) bindings.set(specifier.local.name, name)
     }
   }
-}
-
-function firstObjectArgument(node) {
-  const first = node.arguments[0]
-  return first?.type === 'ObjectExpression' ? first : undefined
-}
-
-function findProperty(object, name) {
-  return object?.properties.find((property) => property.type === 'Property' && propertyName(property) === name)
-}
-
-function isCallTo(node, names) {
-  const name = calledName(node)
-  return name !== undefined && names.has(name)
-}
-
-function isInsideListOption(node, optionName, listNames) {
-  let current = node.parent
-  while (current) {
-    if (current.type === 'Property' && propertyName(current) === optionName) {
-      const object = current.parent
-      const call = object?.type === 'ObjectExpression' ? object.parent : undefined
-      if (object && call?.type === 'CallExpression' && call.arguments[0] === object && isCallTo(call, listNames)) return true
+  function VariableDeclarator({ id, init }) {
+    if (id.type !== 'ObjectPattern' || called(init) !== 'forScope') return
+    for (const property of id.properties) {
+      const name = propertyName(property)
+      if (routeFactoryNames.has(name) && property.value.type === 'Identifier') bindings.set(property.value.name, name)
     }
-    current = current.parent
+  }
+  return { called, visitors: { ImportDeclaration, VariableDeclarator } }
+}
+
+function insideList(node, option, called) {
+  for (let current = node.parent; current; current = current.parent) {
+    if (propertyName(current) !== option) continue
+    const object = current.parent
+    if (object.type === 'ObjectExpression' && called(object.parent) === 'list' && object.parent.arguments[0] === object) return true
   }
   return false
 }
 
-function isMemberCall(node, innerName, outerName) {
-  if (node.type !== 'CallExpression' || node.callee.type !== 'MemberExpression' || node.callee.computed) return false
-  const outer = node.callee
-  if (outer.property.type !== 'Identifier' || outer.property.name !== innerName) return false
-  const inner = outer.object
-  return inner.type === 'MemberExpression' && !inner.computed && inner.property.type === 'Identifier' && inner.property.name === outerName
+function member(node) {
+  if (node.type === 'MemberExpression' && !node.computed && node.property.type === 'Identifier') return node.property.name
 }
 
 export const routeAuthorization = {
@@ -95,41 +50,25 @@ export const routeAuthorization = {
     },
   },
   create(context) {
-    const routeNames = new Set()
-    const customNames = new Set()
-    const scopeNames = new Set()
-    const authenticatedNames = new Set()
-    const permissionNames = new Set()
-
+    const path = context.getFilename().replaceAll('\\', '/')
+    if (path.endsWith('.spec.ts') || /\/routes\/(?:health|openapi\.json|api\/auth\/.+)\/\+server\.ts$/.test(path)) return {}
+    const { called, visitors } = routeBindings()
     return {
-      ImportDeclaration(node) {
-        collectImportedNames(node, isSprindle, routeFactoryNames, routeNames)
-        collectImportedNames(node, isSprindle, new Set(['defineRoute']), customNames)
-        collectImportedNames(node, isSprindle, new Set(['forScope']), scopeNames)
-        collectImportedNames(node, isSprindle, new Set(['authenticated']), authenticatedNames)
-        collectImportedNames(node, (source) => source.endsWith('/identity'), permissionGuardNames, permissionNames)
-      },
-      VariableDeclarator(node) {
-        collectScopedNames(node, scopeNames, routeFactoryNames, routeNames)
-        collectScopedNames(node, scopeNames, new Set(['defineRoute']), customNames)
-      },
+      ...visitors,
       CallExpression(node) {
-        const path = normalizedFilename(context.getFilename())
-        if (path.endsWith('.spec.ts') || isPublicRouteFile(path) || !isCallTo(node, routeNames)) return
-        const options = firstObjectArgument(node)
-        const authorize = findProperty(options, 'authorize')
-        const permission = options?.properties.some((property) =>
-          property.type === 'SpreadElement' && isCallTo(property.argument, permissionNames),
-        )
+        const factory = called(node)
+        if (!routeFactoryNames.has(factory)) return
+        const [options] = node.arguments
+        const properties = options?.type === 'ObjectExpression' ? options.properties : []
+        const authorize = properties.find(property => propertyName(property) === 'authorize')
+        const permission = properties.some(property => property.type === 'SpreadElement' && called(property.argument) === 'requirePermission')
         if (!authorize) {
-          if (permission) return
-          if (isCallTo(node, customNames) && path.includes('/routes/(authenticated)/')) return
+          if (permission || (factory === 'defineRoute' && path.includes('/routes/(authenticated)/'))) return
           context.report({ node, messageId: 'missingAuthorize' })
-          return
+        } else if (permission && authorize.value.type === 'ArrayExpression') {
+          const guard = authorize.value.elements.find(element => called(element) === 'authenticated')
+          if (guard) context.report({ node: guard, messageId: 'redundantAuthenticated' })
         }
-        if (authorize.value.type !== 'ArrayExpression') return
-        const authenticatedCall = authorize.value.elements.find((element) => isCallTo(element, authenticatedNames))
-        if (authenticatedCall && permission) context.report({ node: authenticatedCall, messageId: 'redundantAuthenticated' })
       },
     }
   },
@@ -146,27 +85,20 @@ export const routePrimitives = {
     },
   },
   create(context) {
-    const listNames = new Set()
-    const scopeNames = new Set()
-
+    if (!/(^|\/)src\/routes\//.test(context.getFilename().replaceAll('\\', '/'))) return {}
+    const { called, visitors } = routeBindings()
     return {
-      ImportDeclaration(node) {
-        collectImportedNames(node, isSprindle, new Set(['list']), listNames)
-        collectImportedNames(node, isSprindle, new Set(['forScope']), scopeNames)
-      },
-      VariableDeclarator(node) {
-        collectScopedNames(node, scopeNames, new Set(['list']), listNames)
-      },
+      ...visitors,
       CallExpression(node) {
-        if (!isRouteFile(context.getFilename())) return
-        if (isMemberCall(node, 'json', 'req')) context.report({ node, messageId: 'requestJson' })
-        if (isMemberCall(node, 'json', 'response') && isInsideListOption(node, 'after', listNames)) context.report({ node, messageId: 'listResponseJson' })
+        if (member(node.callee) !== 'json') return
+        const object = member(node.callee.object)
+        if (object === 'req') context.report({ node, messageId: 'requestJson' })
+        if (object === 'response' && insideList(node, 'after', called)) context.report({ node, messageId: 'listResponseJson' })
       },
       AssignmentExpression(node) {
-        if (!isRouteFile(context.getFilename()) || node.operator !== '??=') return
-        const left = node.left
-        if (left.type !== 'MemberExpression' || left.computed || left.object.type !== 'Identifier' || left.object.name !== 'query' || left.property.type !== 'Identifier' || left.property.name !== 'sort') return
-        if (isInsideListOption(node, 'before', listNames)) context.report({ node, messageId: 'imperativeDefaultSort' })
+        const { left, operator } = node
+        if (operator !== '??=' || member(left) !== 'sort' || left.object.type !== 'Identifier' || left.object.name !== 'query') return
+        if (insideList(node, 'before', called)) context.report({ node, messageId: 'imperativeDefaultSort' })
       },
     }
   },

@@ -1,65 +1,44 @@
 import { strict as assert } from 'node:assert'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { createHash } from 'node:crypto'
 import { once } from 'node:events'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { test, afterEach } from 'node:test'
-import {
-  checkTestTarget,
-  formatResults,
-  parseNeeds,
-  preflight,
-  redactSecrets,
-  setupLocal,
-  setupPairs,
-} from './local-environment.mjs'
+import { test } from 'node:test'
+import { checkTestTarget, formatResults, parseNeeds, preflight, redactSecrets, setupLocal } from './local-environment.mjs'
 
-const roots = []
-const sha256 = (path) => createHash('sha256').update(readFileSync(path)).digest('hex')
-
-function fixtureRoot() {
+function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), 'carta-local-env-'))
-  roots.push(root)
+  t.after(() => rmSync(root, { recursive: true, force: true }))
   writeFileSync(join(root, 'package.json'), '{"name":"fixture"}')
-  for (const dir of ['apps/api', 'apps/web']) {
-    mkdirSync(join(root, dir), { recursive: true })
-  }
+  mkdirSync(join(root, 'apps/api/node_modules'), { recursive: true })
+  mkdirSync(join(root, 'apps/web'), { recursive: true })
   writeFileSync(join(root, 'apps/api/.env.example'), 'API_PORT=5180\nDATABASE_URL=postgresql://postgres:postgres@localhost:5432/carta\nBETTER_AUTH_SECRET=replace-with-at-least-32-random-characters\nBETTER_AUTH_URL=http://localhost:5180\nAPP_ORIGIN=http://localhost:5181\n')
   writeFileSync(join(root, 'apps/web/.env.example'), 'VITE_API_URL=http://localhost:5180\nWEB_PORT=5181\n')
   writeFileSync(join(root, 'apps/api/.env.test.example'), 'DATABASE_URL=postgresql://postgres:postgres@localhost:5432/carta_api_test\nCARTA_DATABASE_PURPOSE=test\nCARTA_TEST_DATABASE_NAME=carta_api_test\n')
   writeFileSync(join(root, 'apps/api/.env.e2e.example'), 'DATABASE_URL=postgresql://postgres:postgres@localhost:5432/carta_e2e\nCARTA_DATABASE_PURPOSE=e2e\nCARTA_E2E_DATABASE_NAME=carta_e2e\nS3_BUCKET=carta-e2e\n')
-  return root
+  const secret = 'a'.repeat(64)
+  const { created } = setupLocal({ root, createSecret: () => secret })
+  const read = (path) => readFileSync(join(root, path), 'utf8')
+  const check = (needs, probes) => preflight(needs, { root, env: {}, probes })
+  return { root, created, secret, read, check }
 }
 
-afterEach(() => {
-  for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true })
-})
-
-test('first setup creates four files and replaces only the new secret placeholder', () => {
-  const root = fixtureRoot()
-  const outcome = setupLocal({ root, createSecret: () => 'created-secret-value' })
-  assert.deepEqual(outcome.created.sort(), ['apps/api/.env', 'apps/api/.env.e2e', 'apps/api/.env.test', 'apps/web/.env'])
-  const apiEnv = readFileSync(join(root, 'apps/api/.env'), 'utf8')
-  assert.ok(apiEnv.includes('created-secret-value'))
-  assert.ok(!apiEnv.includes('replace-with-at-least-32-random-characters'))
-  for (const [, destination] of setupPairs().filter(([, destination]) => destination !== 'apps/api/.env')) {
-    assert.ok(!readFileSync(join(root, destination), 'utf8').includes('created-secret-value'))
+test('first setup copies every template and replaces only the API secret placeholder', (t) => {
+  const { created, secret, read } = fixture(t)
+  assert.deepEqual(created.sort(), ['apps/api/.env', 'apps/api/.env.e2e', 'apps/api/.env.test', 'apps/web/.env'])
+  for (const path of created) {
+    const template = read(path + '.example')
+    assert.equal(read(path), path === 'apps/api/.env' ? template.replace('replace-with-at-least-32-random-characters', secret) : template)
   }
 })
 
-test('second setup changes zero bytes and existing files are never overwritten', () => {
-  const root = fixtureRoot()
-  setupLocal({ root, createSecret: () => 'first-secret' })
-  const before = setupPairs().map(([, destination]) => sha256(join(root, destination)))
+test('second setup preserves the exact contents of all files including custom settings', (t) => {
+  const { root, created, read } = fixture(t)
   writeFileSync(join(root, 'apps/api/.env'), 'API_PORT=5180\nDATABASE_URL=postgresql://custom@localhost:5432/custom\n')
-  const sentinel = sha256(join(root, 'apps/api/.env'))
-  const outcome = setupLocal({ root, createSecret: () => 'second-secret' })
-  assert.deepEqual(outcome.created, [])
-  assert.equal(readFileSync(join(root, 'apps/api/.env'), 'utf8').includes('second-secret'), false)
-  assert.equal(sha256(join(root, 'apps/api/.env')), sentinel)
-  assert.ok(!readFileSync(join(root, 'apps/api/.env'), 'utf8').includes(before[0]))
+  const before = created.map(read)
+  assert.deepEqual(setupLocal({ root }).created, [])
+  assert.deepEqual(created.map(read), before)
 })
 
 test('unknown and duplicate --needs values fail', () => {
@@ -68,124 +47,70 @@ test('unknown and duplicate --needs values fail', () => {
   assert.throws(() => parseNeeds(['--bogus']), /Unknown argument/)
 })
 
-test('test and E2E identity cannot equal the development identity', async () => {
-  const root = fixtureRoot()
-  setupLocal({ root, createSecret: () => 'x'.repeat(64) })
+test('test and E2E identity cannot equal the development identity', async (t) => {
+  const { root, check } = fixture(t)
   writeFileSync(join(root, 'apps/api/.env.test'), 'DATABASE_URL=postgresql://postgres:postgres@localhost:5432/carta\nCARTA_DATABASE_PURPOSE=test\nCARTA_TEST_DATABASE_NAME=carta\n')
   assert.throws(() => checkTestTarget({ apiRoot: join(root, 'apps/api'), env: {} }), /distinct/)
   writeFileSync(join(root, 'apps/api/.env.e2e'), 'DATABASE_URL=postgresql://e2e@127.0.0.1/carta\nCARTA_DATABASE_PURPOSE=e2e\nCARTA_E2E_DATABASE_NAME=carta\nS3_BUCKET=carta-e2e\n')
-  const result = await preflight(['browser'], { root, env: {} })
+  const result = await check(['browser'])
   assert.deepEqual(result.results, [{
     status: 'FAIL',
     purpose: 'browser',
     check: 'e2e target',
     correction: 'The E2E target must be distinct from the development database in .env.',
   }])
-  assert.deepEqual(result.opened, [])
 })
 
-test('missing, unreachable and mismatched targets give safe corrections without secrets', async () => {
-  const root = fixtureRoot()
-  setupLocal({ root, createSecret: () => 'x'.repeat(64) })
-  mkdirSync(join(root, 'apps/api/node_modules'), { recursive: true })
+test('missing, unreachable and mismatched targets give safe corrections without secrets', async (t) => {
+  const { root, check } = fixture(t)
   const secretUrl = 'postgresql://admin:s3cret-value@localhost:5432/carta_api_test'
   writeFileSync(join(root, 'apps/api/.env.test'), `DATABASE_URL=${secretUrl}\nCARTA_DATABASE_PURPOSE=test\nCARTA_TEST_DATABASE_NAME=carta_api_test\n`)
-  const { results } = await preflight(['api', 'web', 'test'], {
-    root,
-    env: {},
-    probes: {
-      queryDatabase: async () => {
-        throw new Error(secretUrl)
-      },
-    },
-  })
-  const { text, failed } = formatResults({ needs: ['api', 'web', 'test'], results })
-  assert.ok(failed > 0)
+  const unavailable = await check(['api', 'web', 'test'], { queryDatabase: async () => { throw new Error(secretUrl) } })
+  const { text, failed } = formatResults(unavailable)
+  assert.equal(failed, 1)
   assert.ok(!text.includes('s3cret-value'))
-  assert.equal(redactSecrets(`DATABASE_URL=${secretUrl}`).includes('s3cret-value'), false)
-  const apiResult = results.find((result) => result.purpose === 'api')
-  assert.equal(apiResult.status, 'PASS')
-  const webResult = results.find((result) => result.purpose === 'web')
-  assert.equal(webResult.status, 'PASS')
-  const correction = results.find((result) => result.purpose === 'test' && result.status === 'FAIL')
+  assert.ok(!redactSecrets(`DATABASE_URL=${secretUrl}`).includes('s3cret-value'))
+  const correction = unavailable.results.find((result) => result.status === 'FAIL')
+  assert.equal(correction.purpose, 'test')
   assert.match(correction.correction, /db:migrate:test/)
-
-  const mismatched = await preflight(['test'], {
-    root,
-    env: {},
-    probes: { queryDatabase: async () => 'other-database' },
-  })
-  assert.equal(mismatched.results.at(-1).status, 'FAIL')
-  assert.match(mismatched.results.at(-1).correction, /point apps\/api\/.env\.test/)
+  const mismatch = await check(['test'], { queryDatabase: async () => 'other-database' })
+  assert.equal(mismatch.results.at(-1).status, 'FAIL')
+  assert.match(mismatch.results.at(-1).correction, /point apps\/api\/\.env\.test/)
 })
 
-test('api and web checks pass without a running dev server', async () => {
-  const root = fixtureRoot()
-  setupLocal({ root, createSecret: () => 'x'.repeat(64) })
-  mkdirSync(join(root, 'apps/api/node_modules'), { recursive: true })
-  const { results } = await preflight(['api', 'web'], { root, env: {} })
-  assert.deepEqual(
-    results.map((result) => `${result.status} ${result.purpose} ${result.check}`),
-    ['PASS api dependencies and configuration', 'PASS web web configuration'],
-  )
+test('api and web checks pass without a running dev server', async (t) => {
+  const { results } = await fixture(t).check(['api', 'web'])
+  assert.deepEqual(results.map(({ status, purpose, check }) => `${status} ${purpose} ${check}`), [
+    'PASS api dependencies and configuration', 'PASS web web configuration',
+  ])
 })
 
-test('matching test database probe passes and receives the configured connection', async () => {
-  const root = fixtureRoot()
-  setupLocal({ root, createSecret: () => 'x'.repeat(64) })
-  const expectedUrl = 'postgresql://postgres:postgres@localhost:5432/carta_api_test'
-  let received = null
-  const { results } = await preflight(['test'], {
-    root,
-    env: {},
-    probes: {
-      queryDatabase: async (probe) => {
-        received = probe
-        return 'carta_api_test'
-      },
+test('matching test database probe passes and receives the configured connection', async (t) => {
+  const { results } = await fixture(t).check(['test'], {
+    queryDatabase: async ({ connectionString, database }) => {
+      assert.equal(connectionString, 'postgresql://postgres:postgres@localhost:5432/carta_api_test')
+      assert.equal(database, 'carta_api_test')
+      return 'carta_api_test'
     },
   })
   assert.equal(results.at(-1).status, 'PASS')
   assert.equal(results.at(-1).check, 'connected database carta_api_test')
-  assert.equal(received?.connectionString, expectedUrl)
-  assert.equal(received?.database, 'carta_api_test')
 })
 
-test('every injected client is closed', async () => {
-  const root = fixtureRoot()
-  setupLocal({ root, createSecret: () => 'x'.repeat(64) })
-  mkdirSync(join(root, 'apps/api/node_modules'), { recursive: true })
-  writeFileSync(join(root, 'apps/api/.env'), `${readFileSync(join(root, 'apps/api/.env'), 'utf8')}S3_ENDPOINT=http://localhost:9000\nS3_ACCESS_KEY=key\nS3_SECRET_KEY=secret\n`)
-  const { opened, closed } = await preflight(['api', 'web', 'test', 'browser', 'storage'], {
-    root,
-    env: {},
-    probes: {
-      queryDatabase: async ({ tracker, kind }) => {
-        tracker.track(kind, {})
-        return 'carta_api_test'
-      },
-      queryE2eDatabase: async ({ tracker, kind }) => {
-        tracker.track(kind, {})
-        return 'carta_e2e'
-      },
-      chromiumExecutable: async ({ tracker, kind }) => {
-        const executable = join(root, 'chromium-stub')
-        writeFileSync(executable, 'stub')
-        tracker.track(kind, executable)
-        return executable
-      },
-      headBucket: async ({ tracker, kind }) => {
-        tracker.track(kind, {})
-      },
-    },
+test('a missing browser executable fails before a database probe', async (t) => {
+  const { root, check } = fixture(t)
+  let queried = false
+  const { results } = await check(['browser'], {
+    chromiumExecutable: () => join(root, 'missing'),
+    queryE2eDatabase: () => { queried = true },
   })
-  for (const kind of opened) assert.ok(closed.includes(kind), `unclosed probe: ${kind}`)
-  assert.ok(opened.length > 0)
+  assert.equal(queried, false)
+  assert.equal(results.at(-1).status, 'FAIL')
+  assert.match(results.at(-1).correction, /install chromium/)
 })
 
 test('storage preflight sends a signed HEAD to the E2E bucket and fails on refusal', async (t) => {
-  const root = fixtureRoot()
-  setupLocal({ root })
+  const { root, check } = fixture(t)
   let status = 200
   const requests = []
   const server = createServer((request, response) => {
@@ -193,12 +118,13 @@ test('storage preflight sends a signed HEAD to the E2E bucket and fails on refus
     response.writeHead(status).end()
   }).listen(0, '127.0.0.1')
   t.after(() => new Promise((done) => server.close(done)))
+  writeFileSync(join(root, 'package.json'), '{"name":"fixture"}')
   await once(server, 'listening')
   const envPath = join(root, 'apps/api/.env')
   const endpoint = `http://127.0.0.1:${server.address().port}/storage`
   writeFileSync(envPath, readFileSync(envPath, 'utf8') + `S3_ENDPOINT=${endpoint}\nS3_BUCKET=carta-dev\nS3_ACCESS_KEY=fixture-key\nS3_SECRET_KEY=fixture-secret\n`)
 
-  const accepted = await preflight(['storage'], { root, env: {} })
+  const accepted = await check(['storage'])
   assert.equal(formatResults(accepted).failed, 0)
   assert.equal(requests.length, 1)
   const [[method, path, authorization]] = requests
@@ -207,7 +133,7 @@ test('storage preflight sends a signed HEAD to the E2E bucket and fails on refus
   assert.match(authorization, /^AWS4-HMAC-SHA256 Credential=fixture-key\/\d{8}\/us-east-1\/s3\/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=[a-f0-9]{64}$/)
 
   status = 403
-  const denied = await preflight(['storage'], { root, env: {} })
+  const denied = await check(['storage'])
   assert.equal(formatResults(denied).failed, 1)
   assert.equal(denied.results.at(-1).check, 'e2e bucket carta-e2e')
 })

@@ -1,16 +1,11 @@
+import { createSelectSchema } from 'drizzle-orm/zod'
 import { z } from 'zod/v4'
+import { roles } from './roles.table'
 import { permissionSelectSchema } from '../permissions/schema'
 
-export const roleSelectSchema = z.object({
-  id: z.string(),
-  roleCode: z.string(),
-  name: z.string(),
-  description: z.string().nullable(),
-  active: z.boolean(),
-  createdByUserId: z.string().nullable(),
-  updatedByUserId: z.string().nullable(),
-  createdAt: z.string(),
-  updatedAt: z.string(),
+export const roleSelectSchema = createSelectSchema(roles).pick({
+  id: true, roleCode: true, name: true, description: true, active: true,
+  createdByUserId: true, updatedByUserId: true, createdAt: true, updatedAt: true,
 })
 
 export const roleCreateSchema = roleSelectSchema.pick({ roleCode: true, name: true, description: true, active: true }).partial({ description: true, active: true })

@@ -11,57 +11,39 @@ import type { Scope, RouteArgs } from './$types'
 
 const { defineRoute } = forScope<Scope>()
 
-function now() {
-  return new Date().toISOString()
-}
-
-async function rolePermissionState(roleId: string, permissionId: string) {
-  const row = (await getDb()
-    .select({
+const change = (active: boolean) => async (args: RouteArgs) => {
+  const { roleId, permissionId } = args.params
+  const { userId: actor } = await requireOrgIdentity(args)
+  const data = await getDb().transaction(async (tx) => {
+    const [permission] = await tx.select({
       id: permissions.id,
       permissionCode: permissions.permissionCode,
       name: permissions.name,
       description: permissions.description,
-      assigned: rolePermissions.active,
-    })
-    .from(permissions)
-    .leftJoin(rolePermissions, and(
-      eq(rolePermissions.permissionId, permissions.id),
-      eq(rolePermissions.roleId, roleId),
-    ))
-    .where(eq(permissions.id, permissionId))
-    .limit(1))[0]
-  if (!row) throw notFound()
-  return { ...row, assigned: row.assigned === true }
-}
+      active: permissions.active,
+    }).from(permissions).innerJoin(roles, eq(roles.id, roleId)).where(eq(permissions.id, permissionId))
+    if (!permission) throw notFound()
+    if (active && !permission.active) throw new HttpError(422, 'permission_inactive')
 
-async function setRolePermission(actorUserId: string, roleId: string, permissionId: string, active: boolean) {
-  await getDb().transaction(async (tx) => {
-    const foundRole = (await tx.select().from(roles).where(eq(roles.id, roleId)).limit(1))[0]
-    const foundPermission = (await tx.select().from(permissions).where(eq(permissions.id, permissionId)).limit(1))[0]
-    if (!foundRole || !foundPermission) throw notFound()
-    if (active && !foundPermission.active) throw new HttpError(422, 'permission_inactive')
-    const existing = (await tx.select().from(rolePermissions).where(and(
-      eq(rolePermissions.roleId, roleId),
-      eq(rolePermissions.permissionId, permissionId),
-    )).limit(1))[0]
-    if (existing?.active === active || (!existing && !active)) return
-    if (existing) {
-      await tx.update(rolePermissions).set({ active, updatedAt: now(), updatedByUserId: actorUserId }).where(and(
-        eq(rolePermissions.roleId, roleId),
-        eq(rolePermissions.permissionId, permissionId),
-      ))
+    const update = { active, updatedAt: new Date().toISOString(), updatedByUserId: actor }
+    if (active) {
+      await tx.insert(rolePermissions).values({ roleId, permissionId, active, createdByUserId: actor, updatedByUserId: actor })
+        .onConflictDoUpdate({
+          target: [rolePermissions.roleId, rolePermissions.permissionId],
+          set: update,
+          setWhere: eq(rolePermissions.active, false),
+        })
     } else {
-      await tx.insert(rolePermissions).values({ roleId, permissionId, active, createdByUserId: actorUserId, updatedByUserId: actorUserId })
+      await tx.update(rolePermissions).set(update).where(and(
+        eq(rolePermissions.roleId, roleId), eq(rolePermissions.permissionId, permissionId), eq(rolePermissions.active, true),
+      ))
     }
+    const { id, permissionCode, name, description } = permission
+    return { id, permissionCode, name, description, assigned: active }
   })
   invalidateIdentityCache()
-  return rolePermissionState(roleId, permissionId)
+  return { data }
 }
-
-const change = (active: boolean) => async (args: RouteArgs) => ({
-  data: await setRolePermission((await requireOrgIdentity(args)).userId, args.params.roleId, args.params.permissionId, active),
-})
 
 const response = z.object({ data: rolePermissionSchema })
 

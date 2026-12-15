@@ -10,12 +10,12 @@ function source(node: EditableTreeNode): string {
 function hasOutlet(component: string): boolean {
   const template = parse(readFileSync(component, 'utf8'), { filename: component }).descriptor.template?.ast
   if (!template) return false
-  const pending: any[] = [template]
+  const pending = [...template.children]
   while (pending.length) {
-    const node = pending.pop()
-    if (node.type === 1 && (node.tag === 'AppRouterView' || node.tag === 'RouterView' || node.tag === 'router-view')) return true
-    if (node.children) pending.push(...node.children)
-    if (node.branches) pending.push(...node.branches)
+    const node = pending.pop()!
+    if (!('tag' in node)) continue
+    if (node.tag === 'AppRouterView' || node.tag === 'RouterView' || node.tag === 'router-view') return true
+    pending.push(...node.children)
   }
   return false
 }
@@ -56,9 +56,6 @@ export function validateNavigationRoutes(root: EditableTreeNode, navigation: rea
   const names = new Map([...root].filter((node) => node.name).map((node) => [node.name, node]))
 
   for (const module of navigation) {
-    const moduleName = module.name
-    if (module.kind !== 'module' && module.kind !== 'standalone') throw new Error(`Navigation "${moduleName}" must declare kind "module" or "standalone".`)
-    if (module.kind === 'standalone' && module.routes.length !== 1) throw new Error(`Standalone navigation "${module.name}" must have one page.`)
     const prefix = module.kind === 'module' ? (module.pathPrefix ?? module.name) : module.name
 
     for (const entry of module.routes) {

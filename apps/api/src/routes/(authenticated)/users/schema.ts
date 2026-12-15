@@ -26,5 +26,3 @@ export const createUserSchema = z.object({
     if (new Set(ids).size !== ids.length) context.addIssue({ code: z.ZodIssueCode.custom, message: 'Roles must be unique.' })
   }),
 })
-
-export type CreateUserInput = z.input<typeof createUserSchema>

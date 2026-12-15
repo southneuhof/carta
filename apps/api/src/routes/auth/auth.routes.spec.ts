@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { afterAll, describe, expect, it } from 'vitest'
 import { hashPassword } from 'better-auth/crypto'
-import { eq } from 'drizzle-orm'
+import { eq, inArray } from 'drizzle-orm'
 import { app } from '../../app'
 import { closeDb, getDb } from '../../db'
 import { users } from '../(authenticated)/users/users.table'
@@ -13,9 +13,12 @@ function id(prefix: string) {
   return `auth-route-test-${prefix}-${crypto.randomUUID()}`
 }
 
+const credentialIds: string[] = []
+
 async function credentialUser(statusCode: 'active' | 'non_active') {
   const db = getDb()
   const userId = id(statusCode)
+  credentialIds.push(userId)
   const email = `${userId}@example.invalid`
   await db.insert(users).values({ id: userId, name: 'Auth Test User', email, statusCode })
   await db.insert(accounts).values({
@@ -29,7 +32,10 @@ async function credentialUser(statusCode: 'active' | 'non_active') {
 }
 
 describe('authentication session admission', () => {
-  afterAll(() => closeDb())
+  afterAll(async () => {
+    if (credentialIds.length) await getDb().delete(users).where(inArray(users.id, credentialIds))
+    await closeDb()
+  })
 
   it('loads the generated source manifest before the application', () => {
     const script = `

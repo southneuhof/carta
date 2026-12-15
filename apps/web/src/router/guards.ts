@@ -13,7 +13,7 @@ export function createResourceAccessGuard({ adapters: { access } }: ResourceRunt
   return (to) => {
     const routeAccess = typeof to.name === 'string' ? evaluateRoute(to.name, access) : undefined
     const allowed = routeAccess ?? allowsExtraordinaryRoute(to.meta, access)
-    return allowed ? true : ((getDefaultAuthenticatedRouteLocation() ?? { path: '/' }) as never)
+    return allowed ? true : (getDefaultAuthenticatedRouteLocation() ?? { path: '/' })
   }
 }
 
@@ -25,14 +25,12 @@ export function createAuthGuard(): NavigationGuard {
     let authenticated = false
     try {
       authenticated = Boolean(await loadIdentity())
-    } catch (_) {
-      // Keep the current route when the server is unavailable. Do not turn a
-      // valid server session into an anonymous browser state.
+    } catch {
       return true
     }
 
     if (to.path === '/') {
-      if (!authenticated) return { name: 'auth-login' } as never
+      if (!authenticated) return { name: 'auth-login' }
       return getDefaultAuthenticatedRouteLocation() ?? true
     }
 
@@ -42,7 +40,7 @@ export function createAuthGuard(): NavigationGuard {
 
     if (to.meta.requiresAuth && !authenticated) {
       savePostLoginRedirect(to.fullPath)
-      return { name: 'auth-login' } as never
+      return { name: 'auth-login' }
     }
 
     return true

@@ -1,13 +1,12 @@
 import { defineResource } from '@southneuhof/loom'
 import { api, collectionQueryFields } from '@/framework/api'
-import { listRolePermissions } from '@/framework/routeAccess'
+import { listRolePermissions, rolePermissionPath } from '@/framework/routeAccess'
 import { z } from 'zod/v4'
 
-const path = '/roles/{roleId}/permissions'
 const changePath = '/roles/{roleId}/permissions/{permissionId}'
-const rolePermissionRecordSchema = api.recordSchema(path)
+const rolePermissionRecordSchema = api.recordSchema(rolePermissionPath)
 const querySchema = z.object({ ...collectionQueryFields, sort: z.enum(['permissionCode', 'name', 'description', 'assigned']).optional() })
-const loadList = api.collection(path)
+const loadList = api.collection(rolePermissionPath)
 const assign = api.mutate('PUT', changePath)
 const unassign = api.mutate('DELETE', changePath)
 

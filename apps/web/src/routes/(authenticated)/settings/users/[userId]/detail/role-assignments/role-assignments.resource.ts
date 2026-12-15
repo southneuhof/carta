@@ -2,14 +2,13 @@ import { defineResource } from '@southneuhof/loom'
 import { appDisplayPresets } from '@/configs/display-presets'
 import { appLabels } from '@/configs/labels'
 import { api } from '@/framework/api'
-import { listRoleAssignments } from '@/framework/routeAccess'
+import { listRoleAssignments, roleAssignmentPath } from '@/framework/routeAccess'
 import { z } from 'zod/v4'
 
-const path = '/users/{userId}/role-assignments'
 const changePath = '/users/{userId}/role-assignments/{roleId}'
-const roleAssignmentRecordSchema = api.recordSchema(path)
+const roleAssignmentRecordSchema = api.recordSchema(roleAssignmentPath)
 const querySchema = z.object({ search: z.string().optional() })
-const loadList = api.collection(path)
+const loadList = api.collection(roleAssignmentPath)
 const assign = api.mutate('PUT', changePath)
 const unassign = api.mutate('DELETE', changePath)
 

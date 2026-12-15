@@ -1,18 +1,14 @@
 import type { RouteLocationRaw, Router } from 'vue-router'
 import { visibleNavigation } from '@/manifest'
-import { permissions } from '@/stores/permissions'
-
-export function getFirstAccessibleRouteName(): string | null {
-  for (const module of visibleNavigation(permissions().can)) {
-    const route = module.routes.find((entry) => !('separator' in entry))
-    if (route && !('separator' in route)) return route.name
-  }
-  return null
-}
+import { allowsPermission } from '@/framework/identity'
 
 export function getDefaultAuthenticatedRouteLocation(): RouteLocationRaw | null {
-  const routeName = getFirstAccessibleRouteName()
-  return routeName ? ({ name: routeName } as never) : null
+  for (const module of visibleNavigation(allowsPermission)) {
+    for (const entry of module.routes) {
+      if ('to' in entry) return entry.to
+    }
+  }
+  return null
 }
 
 export function resolvePostLoginRoute(router: Router, redirect: string | null): RouteLocationRaw | null {

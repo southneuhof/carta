@@ -1,71 +1,56 @@
+import type { Page } from '@playwright/test'
 import { test, expect } from './fixtures'
 
 test.use({ fastAuth: true })
 
-test('A-1 A-3 permission paging and optimistic updates', async ({ authenticatedPage: page }) => {
+async function openPermissions(page: Page) {
   await page.goto('/settings/roles')
-  await expect(page.getByRole('table')).toBeVisible()
-
-  const administrator = page.getByRole('row', { name: /administrator/ }).first()
-  await administrator
-    .getByRole('link', { name: /view|detail|lihat/i })
-    .first()
-    .click()
-    .catch(async () => {
-      await administrator.click()
-    })
+  const admin = page.getByRole('row', { name: /administrator/i }).first()
+  await admin.locator('a[href*="/detail"]').first().click()
   await expect(page).toHaveURL(/\/settings\/roles\/.+\/detail/)
-
   const permissions = page.locator('section.is-list-view', { hasText: 'Permissions' }).last()
   await expect(permissions.getByRole('table')).toBeVisible()
-  await expect(permissions.locator('nav[aria-label="Pagination"]')).toBeVisible()
-  await expect(permissions.getByText(/Showing data \d+–\d+ out of \d+/)).toBeVisible()
+  return permissions
+}
 
-  const switchChecked = (value: boolean) => permissions.locator(`[data-permission] button[aria-checked="${value}"]`).first()
-
-  await expect(switchChecked(true).first()).toBeVisible()
-  await expect(permissions.locator('nav[aria-label="Pagination"]')).toContainText('1 / 2')
-  await permissions.getByRole('button', { name: 'Next page' }).click()
-  await expect(permissions.locator('nav[aria-label="Pagination"]')).toContainText('2 / 2')
-  await expect(permissions.getByText(/Showing data 11–20 out of 20/)).toBeVisible()
-  await permissions.getByRole('button', { name: 'Previous page' }).click()
-  await expect(permissions.locator('nav[aria-label="Pagination"]')).toContainText('1 / 2')
-
-  const target = switchChecked(true).first()
-  await expect(target).toBeEnabled()
+test('keeps the current page when a permission changes', async ({ authenticatedPage: page }) => {
+  const permissions = await openPermissions(page)
+  const pages = permissions.getByRole('navigation', { name: 'Pagination' })
+  await expect(pages).toContainText('1 / 2')
+  await expect(pages).toContainText('Showing data 1–10 out of 20')
+  await pages.getByRole('button', { name: 'Next page' }).click()
+  await expect(pages).toContainText('2 / 2')
+  await expect(pages).toContainText('Showing data 11–20 out of 20')
+  await pages.getByRole('button', { name: 'Previous page' }).click()
+  await expect(pages).toContainText('1 / 2')
+  const target = permissions.getByRole('switch').first()
+  await expect(target).toBeChecked()
   await target.click()
-  await expect(permissions.locator('nav[aria-label="Pagination"]')).toContainText('1 / 2')
+  await expect(target).not.toBeChecked()
+  await expect(target).toBeEnabled()
+  await expect(pages).toContainText('1 / 2')
+  await target.click()
+  await expect(target).toBeChecked()
+  await expect(target).toBeEnabled()
 })
 
-test('A-3 failed permission update', async ({ authenticatedPage: page }) => {
-  await page.goto('/settings/roles')
-  await expect(page.getByRole('table')).toBeVisible()
-
-  const administrator = page.getByRole('row', { name: /administrator/ }).first()
-  await administrator
-    .getByRole('link', { name: /view|detail|lihat/i })
-    .first()
-    .click()
-    .catch(async () => {
-      await administrator.click()
-    })
-  await expect(page).toHaveURL(/\/settings\/roles\/.+\/detail/)
-
-  const permissions = page.locator('section.is-list-view', { hasText: 'Permissions' }).last()
-  await expect(permissions.getByRole('table')).toBeVisible()
-
+test('shows a pending permission change and rolls back a refused update', async ({ authenticatedPage: page }) => {
+  const permissions = await openPermissions(page)
+  const pending = Promise.withResolvers<void>()
   await page.route('**/roles/*/permissions/*', async (route) => {
-    if (route.request().method() === 'PUT' || route.request().method() === 'DELETE') {
-      await route.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({ message: 'Denied' }) })
-      return
-    }
-    await route.continue()
+    await pending.promise
+    await route.fulfill({ status: 403, json: { error: 'forbidden', message: 'Denied' } })
   })
-
-  const target = permissions.locator('[data-permission] button').first()
-  const before = await target.getAttribute('aria-checked')
-  await expect(target).toBeEnabled()
+  const target = permissions.getByRole('switch').first()
+  const before = await target.isChecked()
   await target.click()
-  await expect(page.getByText('Denied')).toBeVisible({ timeout: 10_000 })
-  await expect(target).toHaveAttribute('aria-checked', before ?? 'false')
+  try {
+    await expect(target).toBeDisabled()
+    await expect(target).toBeChecked({ checked: !before })
+  } finally {
+    pending.resolve()
+  }
+  await expect(page.getByText('Denied')).toBeVisible()
+  await expect(target).toBeChecked({ checked: before })
+  await expect(target).toBeEnabled()
 })

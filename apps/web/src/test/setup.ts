@@ -1,5 +1,6 @@
 import { setActivePinia } from 'pinia'
-import { afterEach } from 'vitest'
+import { afterAll, afterEach } from 'vitest'
+import { disableAutoUnmount, enableAutoUnmount } from '@vue/test-utils'
 import type {} from 'vitest/jsdom'
 import { transformVNodeArgs } from 'vue'
 
@@ -15,6 +16,9 @@ jsdom.virtualConsole.on('jsdomError', (error: Error & { type?: string; detail?: 
 if (!Element.prototype.getAnimations) {
   Object.defineProperty(Element.prototype, 'getAnimations', { configurable: true, value: () => [] })
 }
+
+enableAutoUnmount(afterEach)
+afterAll(disableAutoUnmount)
 
 afterEach(() => {
   transformVNodeArgs()

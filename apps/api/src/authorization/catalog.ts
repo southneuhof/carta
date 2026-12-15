@@ -75,19 +75,4 @@ export const authorizationModules = [
   },
 ] as const satisfies readonly ModuleDefinition[];
 
-export type AuthorizationModuleCode = (typeof authorizationModules)[number]["code"];
 export type PermissionCode = (typeof authorizationModules)[number]["permissions"][number]["code"];
-
-export const permissionByCode = Object.freeze(
-  Object.fromEntries(
-    authorizationModules.flatMap((module) =>
-      module.permissions.map((permission) => [permission.code, { module, permission }]),
-    ),
-  ) as Record<
-    PermissionCode,
-    {
-      module: (typeof authorizationModules)[number];
-      permission: (typeof authorizationModules)[number]["permissions"][number];
-    }
-  >,
-);

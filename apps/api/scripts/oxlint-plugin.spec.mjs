@@ -4,205 +4,56 @@ import { routeAuthorization, routePrimitives } from './oxlint-plugin.mjs'
 
 RuleTester.describe = describe
 RuleTester.it = it
+const tester = new RuleTester({ languageOptions: { ecmaVersion: 'latest', sourceType: 'module' } })
 
-const ruleTester = new RuleTester({
-  languageOptions: { ecmaVersion: 'latest', sourceType: 'module' },
-})
+const filename = 'src/routes/example/example.ts'
+const factories = ['defineRoute', 'list', 'detail', 'create', 'update', 'deleteRoute']
+const sprindle = (names) => `import { ${names} } from '@southneuhof/sprindle'`
+const factoryCalls = (options) => [sprindle(factories.join(', ')), ...factories.map(name => `${name}(${options})`)].join('\n')
+const permission = "import { requirePermission } from '../../identity'"
+const missing = (line) => ({ messageId: 'missingAuthorize', line })
 
-ruleTester.run('route-authorization', routeAuthorization, {
+tester.run('route-authorization', routeAuthorization, {
   valid: [
-    {
-      name: 'guarded canonical factories and defineRoute',
-      code: `
-        import { defineRoute, list, detail, create, update, deleteRoute } from '@southneuhof/sprindle'
-        defineRoute({ authorize: [] })
-        list({ authorize: [] })
-        detail({ authorize: [] })
-        create({ authorize: [] })
-        update({ authorize: [] })
-        deleteRoute({ authorize: [] })
-      `,
-      filename: 'src/routes/example/example.ts',
-    },
-    {
-      name: 'aliased Sprindle factory',
-      code: `
-        import { list as makeList } from '@southneuhof/sprindle'
-        makeList({ authorize: [] })
-      `,
-      filename: 'src/routes/example/example.ts',
-    },
-    {
-      name: 'authenticated alone',
-      code: `
-        import { defineRoute, authenticated } from '@southneuhof/sprindle'
-        defineRoute({ authorize: [authenticated()] })
-      `,
-      filename: 'src/routes/example/example.ts',
-    },
-    {
-      name: 'permission guard alone',
-      code: `
-        import { list } from '@southneuhof/sprindle'
-        import { requirePermission } from '../../identity'
-        list({ ...requirePermission('list-example') })
-      `,
-      filename: 'src/routes/example/example.ts',
-    },
-    {
-      name: 'public health route',
-      code: `
-        import { defineRoute } from '@southneuhof/sprindle'
-        defineRoute({})
-      `,
-      filename: 'src/routes/health/+server.ts',
-    },
-    {
-      name: 'public auth route',
-      code: `
-        import { defineRoute } from '@southneuhof/sprindle'
-        defineRoute({})
-      `,
-      filename: 'src/routes/api/auth/sign-in/email/+server.ts',
-    },
-    {
-      name: 'custom route inherits authentication',
-      code: `
-        import { defineRoute } from '@southneuhof/sprindle'
-        defineRoute({ action: () => ({ ok: true }) })
-      `,
-      filename: 'src/routes/(authenticated)/me/+server.ts',
-    },
+    { filename, code: factoryCalls('{ authorize: [] }') },
+    { filename, code: `${sprindle('list as makeList')}\nmakeList({ authorize: [] })` },
+    { filename, code: `${sprindle('defineRoute, authenticated')}\ndefineRoute({ authorize: [authenticated()] })` },
+    { filename, code: `${sprindle('list')}\n${permission}\nlist({ ...requirePermission('list-example') })` },
+    ...['health', 'api/auth/sign-in/email', '(authenticated)/me'].map(path => ({
+      filename: `src/routes/${path}/+server.ts`,
+      code: `${sprindle('defineRoute')}\ndefineRoute({ action: () => ({ ok: true }) })`,
+    })),
   ],
   invalid: [
+    { filename, code: factoryCalls('{}'), errors: factories.map((_, i) => missing(i + 2)) },
     {
-      name: 'all guarded factories require authorize',
-      code: `
-        import { defineRoute, list, detail, create, update, deleteRoute } from '@southneuhof/sprindle'
-        defineRoute({})
-        list({})
-        detail({})
-        create({})
-        update({})
-        deleteRoute({})
-      `,
-      filename: 'src/routes/example/example.ts',
-      errors: [
-        { messageId: 'missingAuthorize', line: 3 },
-        { messageId: 'missingAuthorize', line: 4 },
-        { messageId: 'missingAuthorize', line: 5 },
-        { messageId: 'missingAuthorize', line: 6 },
-        { messageId: 'missingAuthorize', line: 7 },
-        { messageId: 'missingAuthorize', line: 8 },
-      ],
-    },
-    {
-      name: 'authenticated and permission guard are redundant',
-      code: `
-        import { list, authenticated } from '@southneuhof/sprindle'
-        import { requirePermission } from '../../identity'
-        list({ authorize: [authenticated()], ...requirePermission('list-example') })
-      `,
-      filename: 'src/routes/example/example.ts',
-      errors: [{ messageId: 'redundantAuthenticated', line: 4 }],
-    },
-    {
-      name: 'scoped resource factory still requires authorize',
-      code: `
-        import { forScope } from '@southneuhof/sprindle'
-        const { list: makeList } = forScope()
-        makeList({})
-      `,
       filename: 'src/routes/(authenticated)/users/list/+server.ts',
-      errors: [{ messageId: 'missingAuthorize', line: 4 }],
+      code: `${sprindle('forScope')}\nconst { list: makeList } = forScope()\nmakeList({})`,
+      errors: [missing(3)],
     },
-    {
-      name: 'permission guard before authenticated is also redundant',
-      code: `
-        import { list, authenticated } from '@southneuhof/sprindle'
-        import { requirePermission } from '../../identity'
-        list({ ...requirePermission('list-example'), authorize: [authenticated()] })
-      `,
-      filename: 'src/routes/example/example.ts',
-      errors: [{ messageId: 'redundantAuthenticated', line: 4 }],
-    },
+    ...['authorize: [authenticated()], ...requirePermission("list-example")', '...requirePermission("list-example"), authorize: [authenticated()]'].map(options => ({
+      filename,
+      code: `${sprindle('list, authenticated')}\n${permission}\nlist({ ${options} })`,
+      errors: [{ messageId: 'redundantAuthenticated', line: 3 }],
+    })),
   ],
 })
 
-ruleTester.run('route-primitives', routePrimitives, {
+const request = 'async function action(c) { return c.req.json() }'
+const sort = "list({ before: () => { query.sort ??= 'name' } })"
+const parse = 'makeList({ after: async (args) => args.response.json() })'
+
+tester.run('route-primitives', routePrimitives, {
   valid: [
-    {
-      name: 'declarative default sort',
-      code: `
-        import { defineScope, list } from '@southneuhof/sprindle'
-        import { users } from './users.table'
-        defineScope({ read: { defaultSort: { column: users.name, order: 'asc' } } })
-        list({ before: () => ({}) })
-      `,
-      filename: 'src/routes/example/example.ts',
-    },
-    {
-      name: 'list enrich and detail response parsing',
-      code: `
-        import { detail, list } from '@southneuhof/sprindle'
-        list({ enrich: (rows) => rows })
-        detail({ authorize: [], after: async (args) => args.response.json() })
-      `,
-      filename: 'src/routes/example/example.ts',
-    },
-    {
-      name: 'typed custom response',
-      code: `
-        function action(c) { return c.json({ data: [] }) }
-      `,
-      filename: 'src/routes/example/example.ts',
-    },
-    {
-      name: 'unrelated list and create functions',
-      code: `
-        function list(options) { return options }
-        function create(options) { return options }
-        list({ before: () => { query.sort ??= 'name' } })
-        create({})
-      `,
-      filename: 'src/routes/example/example.ts',
-    },
-    {
-      name: 'route-looking code outside route files',
-      code: `
-        import { list } from '@southneuhof/sprindle'
-        list({ before: () => { query.sort ??= 'name' }, after: (args) => args.response.json() })
-        async function action(c) { return c.req.json() }
-      `,
-      filename: 'scripts/example.mjs',
-    },
+    { filename, code: `${sprindle('defineScope, list')}\ndefineScope({ read: { defaultSort: { column: users.name, order: 'asc' } } })\nlist({ before: () => ({}) })` },
+    { filename, code: `${sprindle('detail, list')}\nlist({ enrich: rows => rows })\ndetail({ authorize: [], after: args => args.response.json() })` },
+    { filename, code: 'function action(c) { return c.json({ data: [] }) }' },
+    { filename, code: `function list(options) { return options }\n${sort}` },
+    { filename: 'scripts/example.mjs', code: `${sprindle('list, list as makeList')}\n${sort}\n${parse}\n${request}` },
   ],
   invalid: [
-    {
-      name: 'direct request JSON parsing',
-      code: `
-        async function action(c) { return c.req.json() }
-      `,
-      filename: 'src/routes/example/example.ts',
-      errors: [{ messageId: 'requestJson', line: 2 }],
-    },
-    {
-      name: 'imperative default sort in list before',
-      code: `
-        import { list } from '@southneuhof/sprindle'
-        list({ before: () => { query.sort ??= 'name' } })
-      `,
-      filename: 'src/routes/example/example.ts',
-      errors: [{ messageId: 'imperativeDefaultSort', line: 3 }],
-    },
-    {
-      name: 'list after response parsing',
-      code: `
-        import { list as makeList } from '@southneuhof/sprindle'
-        makeList({ after: async (args) => args.response.json() })
-      `,
-      filename: 'src/routes/example/example.ts',
-      errors: [{ messageId: 'listResponseJson', line: 3 }],
-    },
+    { filename, code: request, errors: [{ messageId: 'requestJson', line: 1 }] },
+    { filename, code: `${sprindle('list')}\n${sort}`, errors: [{ messageId: 'imperativeDefaultSort', line: 2 }] },
+    { filename, code: `${sprindle('list as makeList')}\n${parse}`, errors: [{ messageId: 'listResponseJson', line: 2 }] },
   ],
 })

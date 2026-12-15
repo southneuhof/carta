@@ -52,12 +52,12 @@ function gate() {
 const identity = {
   data: {
     userId: 'performance-user',
-    user: { id: 'performance-user', name: 'Performance Check' },
+    user: { id: 'performance-user', name: 'Performance Check', email: 'user@example.com', statusCode: 'active' },
     roleCodes: [],
-    permissions: ['view-users', 'create-users', 'view-roles', 'create-roles', 'view-permissions'],
+    permissions: ['list-users', 'create-users', 'list-roles', 'create-roles', 'list-permissions'],
   },
 }
-const collection = { data: [], meta: { total: 0, totalPage: 1 } }
+const collection = { data: [], meta: { page: 1, pageSize: 10, total: 0 } }
 
 async function configureContext(context, origin, options = {}) {
   const { identityGate, identityStatus = 200, fontGate, counters } = options

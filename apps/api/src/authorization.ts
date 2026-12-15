@@ -1,6 +1,6 @@
 import { and, eq, sql } from 'drizzle-orm'
 import type { PermissionCode } from './authorization/catalog'
-import { identityCache } from './authorization/identity-cache'
+import { cachedIdentity } from './authorization/identity-cache'
 import { getDb } from './db'
 import { permissions } from './routes/(authenticated)/permissions/permissions.table'
 import {
@@ -40,20 +40,6 @@ async function loadIdentity(userId: string): Promise<OrgIdentity | null> {
   return row ? { ...row, userId, permissions: new Set(row.permissions) } : null
 }
 
-export function resolveIdentity(userId: string): Promise<OrgIdentity | null> {
-  const now = Date.now()
-  const cached = identityCache.get(userId)
-  if (cached && cached.expiresAt > now) return cached.value
-
-  identityCache.delete(userId)
-  if (identityCache.size >= 500) {
-    const oldest = identityCache.keys().next()
-    if (!oldest.done) identityCache.delete(oldest.value)
-  }
-  const value = loadIdentity(userId).catch((error) => {
-    if (identityCache.get(userId)?.value === value) identityCache.delete(userId)
-    throw error
-  })
-  identityCache.set(userId, { expiresAt: now + 30_000, value })
-  return value
+export function resolveIdentity(userId: string) {
+  return cachedIdentity(userId, loadIdentity)
 }

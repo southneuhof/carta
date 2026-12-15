@@ -1,7 +1,7 @@
 import { defineRoute, errorEnvelopeSchema, HttpError, isHttpError } from '@southneuhof/sprindle'
-import { eq, inArray } from 'drizzle-orm'
+import { and, eq, inArray } from 'drizzle-orm'
 import { z } from 'zod/v4'
-import { getDb } from '../../../../db'
+import { getDb, type DbOrTx } from '../../../../db'
 import { requireOrgIdentity, requirePermission } from '../../../../identity'
 import { getSignUpAuth } from '../../../auth/auth'
 import { projectImage } from '../../../../storage/assets'
@@ -9,25 +9,16 @@ import { roleAssignments, roles } from '../../roles/roles.table'
 import { createUserSchema, userSelectSchema } from '../schema'
 import { users } from '../users.table'
 
-function initialRoleIds(roleIds: string[]) {
-  const uniqueRoleIds = [...new Set(roleIds)]
-  if (!uniqueRoleIds.length || uniqueRoleIds.length !== roleIds.length) throw new HttpError(422, 'roles_required')
-  return uniqueRoleIds
-}
-
-async function validateInitialRoles(roleIds: string[]) {
-  const uniqueRoleIds = initialRoleIds(roleIds)
-  const foundRoles = await getDb().select({ id: roles.id, active: roles.active }).from(roles).where(inArray(roles.id, uniqueRoleIds))
-  if (foundRoles.length !== uniqueRoleIds.length || foundRoles.some((row) => !row.active)) throw new HttpError(422, 'roles_required')
-  return uniqueRoleIds
+async function requireActiveRoles(db: DbOrTx, roleIds: string[]) {
+  const active = await db.select({ id: roles.id }).from(roles)
+    .where(and(inArray(roles.id, roleIds), eq(roles.active, true)))
+  if (active.length !== roleIds.length) throw new HttpError(422, 'roles_required')
 }
 
 async function assignInitialRoles(actorUserId: string, userId: string, roleIds: string[]) {
-  const uniqueRoleIds = initialRoleIds(roleIds)
   await getDb().transaction(async (tx) => {
-    const foundRoles = await tx.select({ id: roles.id, active: roles.active }).from(roles).where(inArray(roles.id, uniqueRoleIds))
-    if (foundRoles.length !== uniqueRoleIds.length || foundRoles.some((row) => !row.active)) throw new HttpError(422, 'roles_required')
-    await tx.insert(roleAssignments).values(uniqueRoleIds.map((roleId) => ({
+    await requireActiveRoles(tx, roleIds)
+    await tx.insert(roleAssignments).values(roleIds.map((roleId) => ({
       userId,
       roleId,
       active: true,
@@ -53,7 +44,7 @@ export const POST = defineRoute({
 
     let userId: string | undefined
     try {
-      await validateInitialRoles(input.roleIds)
+      await requireActiveRoles(getDb(), input.roleIds)
       const result = await getSignUpAuth().api.signUpEmail({
         body: { name: input.name, email: input.email, password: input.password },
       })

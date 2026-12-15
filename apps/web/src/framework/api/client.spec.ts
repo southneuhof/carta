@@ -4,8 +4,7 @@ import { createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { z } from 'zod/v4'
 import { normalizeError } from '../adapters/data/normalize'
-import { ApiError } from './client'
-import { api } from './index'
+import { api, ApiError } from './index'
 
 const deleteRole = api.mutate('DELETE', '/roles/delete/{id}')
 const role = { params: { path: { id: 'role-1' } } }

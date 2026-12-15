@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { parse } from 'dotenv'
 import { isE2eIteration } from './e2e/state'
+import { checkAppUrls, requiredPort } from '../../scripts/app-ports.mts'
 
 const webRoot = __dirname
 const repoRoot = resolve(webRoot, '../..')
@@ -25,24 +26,6 @@ function requiredValue(env: Record<string, string>, name: string, filePath: stri
   return value
 }
 
-function requiredPort(value: string, name: string, filePath: string): string {
-  const port = Number(value)
-  if (!Number.isInteger(port) || port < 1 || port > 65535) {
-    throw new Error(`${name} is invalid in ${filePath}. Set ${name} to a port 1-65535.`)
-  }
-  return String(port)
-}
-
-function urlPort(value: string, name: string, filePath: string): string {
-  try {
-    const port = new URL(value).port
-    if (!port) throw new Error('missing port')
-    return port
-  } catch {
-    throw new Error(`${name} is invalid in ${filePath}. Set ${name} to a URL with an explicit port.`)
-  }
-}
-
 const rejectedPortAliases = ['CARTA_E2E_API_PORT', 'CARTA_E2E_FRONTEND_PORT', 'BACKEND_PORT', 'FRONTEND_PORT'] as const
 for (const alias of rejectedPortAliases) {
   if (process.env[alias] !== undefined) {
@@ -59,15 +42,7 @@ const betterAuthUrl = requiredValue(apiEnv, 'BETTER_AUTH_URL', apiEnvPath)
 const appOrigin = requiredValue(apiEnv, 'APP_ORIGIN', apiEnvPath)
 const viteApiUrl = requiredValue(webEnv, 'VITE_API_URL', webEnvPath)
 
-if (urlPort(betterAuthUrl, 'BETTER_AUTH_URL', apiEnvPath) !== apiPort) {
-  throw new Error(`BETTER_AUTH_URL port must equal API_PORT in ${apiEnvPath}.`)
-}
-if (urlPort(viteApiUrl, 'VITE_API_URL', webEnvPath) !== apiPort) {
-  throw new Error(`VITE_API_URL port must equal API_PORT in ${apiEnvPath}.`)
-}
-if (urlPort(appOrigin, 'APP_ORIGIN', apiEnvPath) !== webPort) {
-  throw new Error(`APP_ORIGIN port must equal WEB_PORT in ${webEnvPath}.`)
-}
+checkAppUrls({ apiPort, webPort, betterAuthUrl, appOrigin, viteApiUrl }, apiEnvPath, webEnvPath)
 
 const apiUrl = betterAuthUrl
 const webUrl = appOrigin

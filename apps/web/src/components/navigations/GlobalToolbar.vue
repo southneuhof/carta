@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { visibleNavigation } from '@/manifest'
-import { allowsPermission } from '@/framework/adapters/bundle'
+import { allowsPermission } from '@/framework/identity'
 import Logo from '@/assets/corporate/common/Logo.vue'
 import CommandPalette from './CommandPalette.vue'
 import { routeBreadcrumbs } from './breadcrumbs'

@@ -26,41 +26,22 @@ vi.mock('../../auth/auth', async () => {
   }
 })
 
-import { hashPassword } from 'better-auth/crypto'
+import { closeTestDb, createSystemSession, testId as id } from '../../../testing/session'
 import { eq } from 'drizzle-orm'
 import { app } from '../../../app'
-import { closeDb, getDb } from '../../../db'
-import { permissions } from '../permissions/permissions.table'
-import { rolePermissions, roles, roleAssignments } from '../roles/roles.table'
+import { getDb } from '../../../db'
+import { roles, roleAssignments } from '../roles/roles.table'
 import { accounts, sessions } from '../../auth/auth.table'
-import { getAuth } from '../../auth/auth'
 import { users } from './users.table'
 
-function id(prefix: string) {
-  return `user-compensation-test-${prefix}-${crypto.randomUUID()}`
-}
-
-async function adminSession() {
-  const db = getDb()
-  const userId = id('admin')
-  const email = `${userId}@example.invalid`
-  const roleId = id('role')
-  await db.insert(users).values({ id: userId, name: 'Compensation Admin', email })
-  await db.insert(accounts).values({ id: id('account'), accountId: userId, providerId: 'credential', userId, password: await hashPassword('test-password') })
-  await db.insert(permissions).values({ id: id('permission'), permissionCode: 'create-users', name: 'Create Users' }).onConflictDoNothing()
-  await db.insert(roles).values({ id: roleId, roleCode: id('role-code'), name: 'Compensation Admin Role' })
-  const permission = (await db.select({ id: permissions.id }).from(permissions).where(eq(permissions.permissionCode, 'create-users')).limit(1))[0]!
-  await db.insert(roleAssignments).values({ userId, roleId })
-  await db.insert(rolePermissions).values({ roleId, permissionId: permission.id })
-  const signedIn = await getAuth().api.signInEmail({ body: { email, password: 'test-password' }, returnHeaders: true })
-  return { cookie: signedIn.headers.get('set-cookie')?.split(';')[0] ?? '' }
-}
-
 describe('user creation compensation', () => {
-  afterAll(() => closeDb())
+  afterAll(async () => {
+    if (testState.roleId) await getDb().delete(roles).where(eq(roles.id, testState.roleId))
+    await closeTestDb()
+  })
 
   it('removes all Better Auth and assignment rows after a post-create role failure', async () => {
-    const session = await adminSession()
+    const session = await createSystemSession(['create-users'])
     const db = getDb()
     const roleId = id('target-role')
     testState.roleId = roleId

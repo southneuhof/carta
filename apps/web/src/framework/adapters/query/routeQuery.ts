@@ -2,17 +2,6 @@ import { watch } from 'vue'
 import type { LocationQuery, Router } from 'vue-router'
 import type { QueryLocationAdapter, QueryNamespace, QueryValues } from '@southneuhof/loom'
 
-/**
- * Router-backed query location adapter.
- *
- * Table query state lives in the URL under dotted namespaces (`roles.page`),
- * so sibling tables never collide and a shared link restores every table.
- *
- * Writes use `replace`: paging or searching a table is a refinement of the
- * current screen, not a navigation step, so the back button keeps meaning
- * "previous screen". Unrelated query parameters are always preserved.
- */
-
 function prefixOf(namespace: QueryNamespace) {
   return `${namespace}.`
 }

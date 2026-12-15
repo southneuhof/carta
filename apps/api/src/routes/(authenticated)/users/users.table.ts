@@ -20,3 +20,10 @@ export const users = pgTable("users", {
   createdAt: timestamp("created_at", { mode: "string" }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { mode: "string" }).notNull().defaultNow(),
 }, (table) => [check('users_status_code_check', sql`${table.statusCode} in ('active', 'non_active', 'expired', 'expiring_soon')`)]);
+
+export const auditFields = {
+  createdByUserId: text('created_by_user_id').references(() => users.id),
+  updatedByUserId: text('updated_by_user_id').references(() => users.id),
+  createdAt: timestamp('created_at', { mode: 'string' }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { mode: 'string' }).notNull().defaultNow(),
+}

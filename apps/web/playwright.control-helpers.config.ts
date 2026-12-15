@@ -1,10 +1,5 @@
 import { defineConfig } from '@playwright/test'
 
-/**
- * Isolated test-only config for the shared control helper regression.
- * No app webServer. No setup dependency. No API or database access.
- * Local page fixture only.
- */
 export default defineConfig({
   testDir: './e2e',
   testMatch: /form-controls\.spec\.ts$/,

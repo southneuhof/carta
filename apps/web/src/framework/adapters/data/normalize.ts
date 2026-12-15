@@ -1,4 +1,4 @@
-import { defaultDataAdapter, WriteRefreshError, type CollectionResult, type DataAdapter, type RecordResult, type SubmitError } from '@southneuhof/loom'
+import { defaultDataAdapter, WriteRefreshError, type CollectionResult, type DataAdapter, type SubmitError } from '@southneuhof/loom'
 import { z } from 'zod/v4'
 
 export interface CartaSubmitError extends SubmitError {
@@ -15,9 +15,9 @@ const pageMetadata = z.object({
   total: z.int().nonnegative(),
 })
 
-export function normalizeCollection<TRecord extends object>(payload: unknown): CollectionResult<TRecord> {
+export function normalizeCollection<TRecord extends object>(payload: unknown, schema: z.ZodType<TRecord>): CollectionResult<TRecord> {
   if (!isRecord(payload) || !Array.isArray(payload.data)) throw new Error('The server returned an invalid collection envelope.')
-  const result: CollectionResult<TRecord> = { data: payload.data as TRecord[] }
+  const result: CollectionResult<TRecord> = { data: schema.array().parse(payload.data) }
   if ('context' in payload) result.context = payload.context
   if (payload.meta !== undefined) {
     const parsed = pageMetadata.safeParse(payload.meta)
@@ -30,10 +30,6 @@ export function normalizeCollection<TRecord extends object>(payload: unknown): C
 
 export function unwrapData(payload: unknown): unknown {
   return isRecord(payload) && 'data' in payload ? payload.data : payload
-}
-
-export function normalizeRecord<TRecord extends object>(payload: unknown): RecordResult<TRecord> {
-  return isRecord(payload) && isRecord(payload.data) ? (payload.data as TRecord) : undefined
 }
 
 export function normalizeError(error: unknown): CartaSubmitError {

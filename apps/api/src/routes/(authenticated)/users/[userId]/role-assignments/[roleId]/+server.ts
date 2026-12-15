@@ -11,46 +11,31 @@ import type { Scope, RouteArgs } from './$types'
 
 const { defineRoute } = forScope<Scope>()
 
-function now() {
-  return new Date().toISOString()
-}
-
-async function setRoleAssignment(actorUserId: string, userId: string, roleId: string, active: boolean) {
+const change = (active: boolean) => async (args: RouteArgs) => {
+  const { userId, roleId } = args.params
+  const { userId: actor } = await requireOrgIdentity(args)
   await getDb().transaction(async (tx) => {
-    const foundRole = (await tx.select().from(roles).where(eq(roles.id, roleId)).limit(1))[0]
-    if (!foundRole) throw notFound()
-    if (active && !foundRole.active) throw new HttpError(422, 'role_inactive')
-    const existing = (await tx.select().from(roleAssignments).where(and(
-      eq(roleAssignments.userId, userId),
-      eq(roleAssignments.roleId, roleId),
-    )).limit(1))[0]
+    const [role] = await tx.select({ active: roles.active }).from(roles)
+      .innerJoin(users, eq(users.id, userId)).where(eq(roles.id, roleId))
+    if (!role) throw notFound()
+    if (active && !role.active) throw new HttpError(422, 'role_inactive')
+
+    const update = { active, updatedAt: new Date().toISOString(), updatedByUserId: actor }
     if (active) {
-      if (existing?.active) return
-      if (existing) {
-        await tx.update(roleAssignments).set({ active: true, updatedAt: now(), updatedByUserId: actorUserId }).where(eq(roleAssignments.id, existing.id))
-        return
-      }
-      await tx.insert(roleAssignments).values({
-        userId,
-        roleId,
-        active: true,
-        createdByUserId: actorUserId,
-        updatedByUserId: actorUserId,
-      })
-      return
-    }
-    if (existing?.active) {
-      await tx.update(roleAssignments).set({ active: false, updatedAt: now(), updatedByUserId: actorUserId }).where(eq(roleAssignments.id, existing.id))
+      await tx.insert(roleAssignments).values({ userId, roleId, active, createdByUserId: actor, updatedByUserId: actor })
+        .onConflictDoUpdate({
+          target: [roleAssignments.userId, roleAssignments.roleId],
+          set: update,
+          setWhere: eq(roleAssignments.active, false),
+        })
+    } else {
+      await tx.update(roleAssignments).set(update).where(and(
+        eq(roleAssignments.userId, userId), eq(roleAssignments.roleId, roleId), eq(roleAssignments.active, true),
+      ))
     }
   })
   invalidateIdentityCache(userId)
-  return listRoleAssignments(userId)
-}
-
-const change = (active: boolean) => async (args: RouteArgs) => {
-  const found = (await getDb().select({ id: users.id }).from(users).where(eq(users.id, args.params.userId)).limit(1))[0]
-  if (!found) throw notFound()
-  return { data: await setRoleAssignment((await requireOrgIdentity(args)).userId, args.params.userId, args.params.roleId, active) }
+  return { data: await listRoleAssignments(userId) }
 }
 
 export const PUT = defineRoute({

@@ -3,14 +3,14 @@ import { appDisplayPresets } from '@/configs/display-presets'
 import { appInputPresets } from '@/configs/input-presets'
 import { appLabels } from '@/configs/labels'
 import { api, collectionQueryFields } from '@/framework/api'
-import { userRoutes } from '@/framework/routeAccess'
+import { roleRoutes, userRoutes } from '@/framework/routeAccess'
 import { z } from 'zod/v4'
 import { createUserFormSchema, userUpdateFormSchema } from './users.schema'
 
-const recordSchema = api.recordSchema('/users/detail/{id}')
-const loadDetail = api.record('/users/detail/{id}')
+const recordSchema = api.recordSchema(userRoutes.detail.path)
+const loadDetail = api.record(userRoutes.detail.path)
 const querySchema = z.object({ ...collectionQueryFields, sort: z.enum(['name', 'email']).optional() })
-const loadRoleOptions = api.collection('/roles/list')
+const loadRoleOptions = api.collection(roleRoutes.list.path)
 
 export const users = defineResource({
   key: 'users',
@@ -35,9 +35,9 @@ export const users = defineResource({
     },
   },
   list: {
-    ...userRoutes.list,
+    ...userRoutes.list.access,
     querySchema,
-    load: api.collection('/users/list'),
+    load: api.collection(userRoutes.list.path),
     columns: {
       name: { sortable: true },
       email: { sortable: true },
@@ -46,23 +46,23 @@ export const users = defineResource({
     },
   },
   create: {
-    ...userRoutes.create,
+    ...userRoutes.create.access,
     schema: createUserFormSchema,
     fields: ['name', 'email', 'password', 'roleIds'],
-    submit: (body: z.output<typeof createUserFormSchema>) => api.call('POST', '/users/create', { body }),
+    submit: (body: z.output<typeof createUserFormSchema>) => api.call(userRoutes.create.method, userRoutes.create.path, { body }),
   },
   detail: {
-    ...userRoutes.detail,
+    ...userRoutes.detail.access,
     title: 'User Detail',
     load: loadDetail,
     fields: ['name', 'email', 'statusCode', 'createdAt', 'updatedAt'],
   },
   update: {
-    ...userRoutes.update,
+    ...userRoutes.update.access,
     schema: userUpdateFormSchema,
     fields: ['name', 'statusCode'],
     load: loadDetail,
     toDraft: ({ name, statusCode }) => ({ name, statusCode }),
-    submit: (body: z.output<typeof userUpdateFormSchema>, { id }) => api.call('PATCH', '/users/update/{id}', { params: { path: { id } }, body }),
+    submit: (body: z.output<typeof userUpdateFormSchema>, { id }) => api.call(userRoutes.update.method, userRoutes.update.path, { params: { path: { id } }, body }),
   },
 })

@@ -1,7 +1,11 @@
-import * as api from '../framework/api/permissions'
-import { defineNavigation, type NavigationDirect, type NavigationEntry, type NavigationIcon, type NavigationModule } from './contract'
+import { userRoutes, roleRoutes, permissionRoutes } from '../framework/routeAccess'
+import type { NavigationDirect, NavigationEntry, NavigationIcon, NavigationModule } from './contract'
 
-export const navigation = defineNavigation([
+function settingsLink<N extends NavigationDirect['to']>({ route, permission }: { route: N; permission: string }, title: string) {
+  return { to: route, permission, title, icon: 'folder' } as const
+}
+
+export const navigation = [
   { kind: 'standalone', name: 'dashboard', title: 'Dashboard', icon: 'home', description: 'Dashboard', routes: [{ to: { name: 'dashboard' }, permission: null, title: 'Dashboard', icon: 'home' }] },
   {
     kind: 'module',
@@ -9,13 +13,9 @@ export const navigation = defineNavigation([
     title: 'Settings',
     icon: 'settings',
     description: 'Settings',
-    routes: [
-      { to: { name: 'settings-users' }, permission: api.permission('GET', '/users/list'), title: 'Users', icon: 'folder' },
-      { to: { name: 'settings-roles' }, permission: api.permission('GET', '/roles/list'), title: 'Roles', icon: 'folder' },
-      { to: { name: 'settings-permissions' }, permission: api.permission('GET', '/permissions/list'), title: 'Permissions', icon: 'folder' },
-    ],
+    routes: [settingsLink(userRoutes.list.access, 'Users'), settingsLink(roleRoutes.list.access, 'Roles'), settingsLink(permissionRoutes.list.access, 'Permissions')],
   },
-] as const satisfies readonly NavigationModule[])
+] as const satisfies readonly NavigationModule[]
 
 export type VisibleNavigationRoute = { name: string; to: NavigationDirect['to']; title: string; icon: NavigationIcon; aliases?: readonly string[] }
 export type VisibleNavigationEntry = { separator: true; name: string } | VisibleNavigationRoute
@@ -31,10 +31,8 @@ export function visibleNavigation(allows: (permission: string) => boolean): Visi
         continue
       }
       if (!('to' in entry)) continue
-      const permission: string | null = entry.permission
+      const { permission, to, aliases } = entry
       if (permission !== null && !allows(permission)) continue
-      const to = entry.to
-      const aliases = entry.aliases
       routes.push({ name: to.name, to, title: entry.title, icon: entry.icon, ...(aliases ? { aliases } : {}) })
     }
     if (routes.at(-1) && 'separator' in routes.at(-1)!) routes.pop()
@@ -42,7 +40,7 @@ export function visibleNavigation(allows: (permission: string) => boolean): Visi
   })
 }
 
-export function matchesNavigationPath(path: string, entryPath: string) {
+function matchesNavigationPath(path: string, entryPath: string) {
   return path === entryPath || path.startsWith(`${entryPath}/`)
 }
 
@@ -62,8 +60,4 @@ export function activeNavigationEntry(
     }
   }
   return match ? { module: match.module, entry: match.entry } : undefined
-}
-
-export function activeNavigationModule(path: string, resolve: (to: VisibleNavigationRoute['to']) => { path: string }, allows: (permission: string) => boolean): string | undefined {
-  return activeNavigationEntry(path, resolve, visibleNavigation(allows))?.module.name
 }

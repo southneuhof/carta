@@ -9,7 +9,7 @@ import { Button, Card } from '@southneuhof/loom-m3-vue'
 import { Toast, Loader, TextInput, PasswordInput } from '@southneuhof/loom'
 import { api, ApiError } from '@/framework/api'
 
-const loginMessage = ref<{ message: string; type: 'error' | 'warning' | 'info' | 'success' | undefined }>({ message: '', type: undefined })
+const loginMessage = ref('')
 const router = useRouter()
 const loading = ref(false)
 const formData = ref({ email: '', password: '' })
@@ -19,50 +19,38 @@ const CONNECTION_ERROR_MESSAGE = 'Tidak dapat terhubung ke server. Silakan coba 
 const PERMISSION_ERROR_MESSAGE = 'Gagal memuat akses aplikasi. Silakan coba lagi'
 const NO_DESTINATION_MESSAGE = 'Tidak ada halaman yang dapat diakses oleh akun ini'
 
-async function rejectLogin(message: string, sessionEstablished: boolean, clearAccess = false) {
-  if (clearAccess) clearIdentity()
-  if (sessionEstablished) {
-    try {
-      await api.call('POST', '/api/auth/sign-out')
-    } catch (_) {}
-  }
-  loginMessage.value = { message, type: 'error' }
-}
-
 async function login() {
   loading.value = true
-  loginMessage.value = { message: '', type: undefined }
-  let sessionEstablished = false
-  let failureStage: 'sign-in' | 'identity' = 'sign-in'
+  loginMessage.value = ''
+  let errorMessage = ''
+  let signedIn = false
   try {
-    const loginData = await api.call('POST', '/api/auth/sign-in/email', { body: formData.value })
-    if (!loginData?.user) {
-      await rejectLogin(INVALID_CREDENTIALS_MESSAGE, false)
+    const result = await api.call('POST', '/api/auth/sign-in/email', { body: formData.value })
+    if (!result?.user) {
+      errorMessage = INVALID_CREDENTIALS_MESSAGE
       return
     }
-
-    sessionEstablished = true
-    failureStage = 'identity'
-    const identity = await refreshIdentity()
-    if (!identity) {
-      await rejectLogin(PERMISSION_ERROR_MESSAGE, sessionEstablished, true)
+    signedIn = true
+    if (!(await refreshIdentity())) {
+      errorMessage = PERMISSION_ERROR_MESSAGE
       return
     }
-
     const destination = resolvePostLoginRoute(router, consumePostLoginRedirect())
     if (!destination) {
-      await rejectLogin(NO_DESTINATION_MESSAGE, sessionEstablished, true)
+      errorMessage = NO_DESTINATION_MESSAGE
       return
     }
-
     await router.push(destination)
   } catch (error) {
-    if (failureStage === 'sign-in' && error instanceof ApiError && error.status && error.status >= 400 && error.status < 500 && !error.postWrite) {
-      await rejectLogin(INVALID_CREDENTIALS_MESSAGE, false)
-      return
-    }
-    await rejectLogin(failureStage === 'identity' ? PERMISSION_ERROR_MESSAGE : CONNECTION_ERROR_MESSAGE, sessionEstablished, failureStage === 'identity')
+    if (signedIn) errorMessage = PERMISSION_ERROR_MESSAGE
+    else if (error instanceof ApiError && error.status && error.status >= 400 && error.status < 500 && !error.postWrite) errorMessage = INVALID_CREDENTIALS_MESSAGE
+    else errorMessage = CONNECTION_ERROR_MESSAGE
   } finally {
+    if (signedIn && errorMessage) {
+      clearIdentity()
+      await api.call('POST', '/api/auth/sign-out').catch(() => undefined)
+    }
+    loginMessage.value = errorMessage
     loading.value = false
   }
 }
@@ -84,7 +72,7 @@ async function login() {
       <Button v-else disabled variant="tonal" class="mt-6 w-full"><Loader size="sm" class="size-5" /></Button>
     </form>
     <div class="flex w-full items-center justify-center">
-      <Toast v-if="loginMessage.message" :type="loginMessage.type">{{ loginMessage.message }}</Toast>
+      <Toast v-if="loginMessage" type="error">{{ loginMessage }}</Toast>
     </div>
     <div class="text-center text-muted">Company Ltd.</div>
   </Card>

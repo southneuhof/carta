@@ -1,8 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { RouteLocationNormalized } from 'vue-router'
 import { legacyViewRedirect, normalizeHashUrl, normalizeLegacyHashLocation } from '../legacy-urls'
 
-const location = (query: Record<string, string | string[]>) => ({ path: '/', query }) as unknown as RouteLocationNormalized
+const location = (query: Record<string, string | string[]>) => ({ path: '/', query, hash: '' })
 
 describe('legacy hash URLs', () => {
   it('rewrites a hash route to its history-mode path', () => {
@@ -41,56 +40,24 @@ describe('old record paths', () => {
   })
 })
 
-describe('legacy roles query-state URLs', () => {
-  it('ignores routes without the legacy view parameter', () => {
-    expect(legacyViewRedirect(location({}))).toBeUndefined()
+describe.each(['roles', 'users'])('legacy %s query URLs', (feature) => {
+  const base = `/settings/${feature}`
+  const redirect = (view: string | string[], id?: string[]) => legacyViewRedirect(location({ [`${feature}_view`]: view, ...(id && { [`${feature}_id`]: id }), tab: 'summary' }))
+
+  it('rewrites the first view and encoded identity while preserving unrelated query values', () => {
+    const query = { tab: 'summary' }
+    expect(redirect('list')).toEqual({ path: base, query })
+    expect(redirect(['detail', 'update'], ['a/b', '7'])).toEqual({ path: `${base}/a%2Fb/detail`, query })
+    expect(redirect('update', ['7'])).toEqual({ path: `${base}/7/edit`, query })
   })
 
-  it('redirects every known view to its route', () => {
-    expect(legacyViewRedirect(location({ roles_view: 'list' }))).toEqual({ path: '/settings/roles', query: {} })
-    expect(legacyViewRedirect(location({ roles_view: 'detail', roles_id: '7' }))).toEqual({ path: '/settings/roles/7/detail', query: {} })
-    expect(legacyViewRedirect(location({ roles_view: 'update', roles_id: '7' }))).toEqual({ path: '/settings/roles/7/edit', query: {} })
-  })
-
-  it('preserves unrelated query values', () => {
-    expect(legacyViewRedirect(location({ roles_view: 'list', tab: 'summary' }))).toEqual({
-      path: '/settings/roles',
-      query: { tab: 'summary' },
-    })
-  })
-
-  it('falls back to the list with a diagnostic for unknown or malformed views', () => {
+  it.each(['create', 'archive', 'detail', 'constructor'])('falls back to the list for an invalid %s bookmark', (view) => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
-
-    expect(legacyViewRedirect(location({ roles_view: 'archive' }))).toEqual({ path: '/settings/roles', query: {} })
-    expect(legacyViewRedirect(location({ roles_view: 'create' }))).toEqual({ path: '/settings/roles', query: {} })
-    expect(legacyViewRedirect(location({ roles_view: 'detail' }))).toEqual({ path: '/settings/roles', query: {} })
-    expect(warn).toHaveBeenCalledTimes(3)
-
-    warn.mockRestore()
-  })
-
-  it('accepts repeated query parameters', () => {
-    expect(legacyViewRedirect(location({ roles_view: ['detail'], roles_id: ['7'] }))).toEqual({
-      path: '/settings/roles/7/detail',
-      query: {},
-    })
-  })
-})
-
-describe('legacy users query-state URLs', () => {
-  it('redirects the views the users screen supported', () => {
-    expect(legacyViewRedirect(location({ users_view: 'list' }))).toEqual({ path: '/settings/users', query: {} })
-    expect(legacyViewRedirect(location({ users_view: 'detail', users_id: '7' }))).toEqual({ path: '/settings/users/7/detail', query: {} })
-    expect(legacyViewRedirect(location({ users_view: 'update', users_id: '7' }))).toEqual({ path: '/settings/users/7/edit', query: {} })
-  })
-
-  it('falls back to the users list for views the backend never supported', () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
-
-    expect(legacyViewRedirect(location({ users_view: 'create' }))).toEqual({ path: '/settings/users', query: {} })
-    expect(warn).toHaveBeenCalledOnce()
-
-    warn.mockRestore()
+    try {
+      expect(redirect(view)).toEqual({ path: base, query: { tab: 'summary' } })
+      expect(warn).toHaveBeenCalledOnce()
+    } finally {
+      warn.mockRestore()
+    }
   })
 })

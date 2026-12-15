@@ -1,13 +1,13 @@
 import { afterAll, expect, it } from 'vitest'
 import { and, eq, inArray } from 'drizzle-orm'
 import { app } from '../../../app'
-import { closeDb, getDb } from '../../../db'
-import { cleanupSessions, createSystemSession, testId } from '../../../testing/session'
+import { getDb } from '../../../db'
+import { closeTestDb, createSystemSession, testId } from '../../../testing/session'
 import { permissions } from '../permissions/permissions.table'
 import { roleAssignments, rolePermissions, roles } from './roles.table'
 import { users } from '../users/users.table'
 
-afterAll(() => closeDb())
+afterAll(closeTestDb)
 
 it('paginates active permissions and protects mapping writes', async () => {
   const db = getDb()
@@ -24,7 +24,7 @@ it('paginates active permissions and protects mapping writes', async () => {
   }))
   const request = (query = '', cookie = admin.cookie) => app.request(`/roles/${roleId}/permissions${query}`, { headers: { Cookie: cookie } })
   const write = (method: string, cookie = admin.cookie) => app.request(`/roles/${roleId}/permissions/${fixtures[0]!.id}`, { method, headers: { Cookie: cookie } })
-  const stored = () => db.select({ active: rolePermissions.active }).from(rolePermissions).where(and(eq(rolePermissions.roleId, roleId), eq(rolePermissions.permissionId, fixtures[0]!.id)))
+  const stored = () => db.select().from(rolePermissions).where(and(eq(rolePermissions.roleId, roleId), eq(rolePermissions.permissionId, fixtures[0]!.id)))
   try {
     await db.insert(roles).values({ id: roleId, roleCode: roleId, name: 'Mapping role' })
     await db.insert(permissions).values(fixtures)
@@ -48,19 +48,28 @@ it('paginates active permissions and protects mapping writes', async () => {
     expect((await request('', '')).status).toBe(401)
     expect((await write('PUT', reader.cookie)).status).toBe(403)
     expect(await stored()).toEqual([])
-    expect((await write('PUT')).status).toBe(200)
-    expect(await stored()).toEqual([{ active: true }])
-    expect((await (await request(`?search=${fixtures[0]!.permissionCode}`)).json()).data[0].assigned).toBe(true)
-    expect((await write('DELETE', reader.cookie)).status).toBe(403)
-    expect(await stored()).toEqual([{ active: true }])
     expect((await write('DELETE')).status).toBe(200)
-    expect(await stored()).toEqual([{ active: false }])
+    expect(await stored()).toEqual([])
+    const grant = await write('PUT')
+    expect(grant.status).toBe(200)
+    expect(await grant.json()).toMatchObject({ data: { id: fixtures[0]!.id, assigned: true } })
+    const original = await stored()
+    expect(original).toMatchObject([{ active: true, createdByUserId: admin.userId }])
+    expect((await write('PUT')).status).toBe(200)
+    expect((await write('DELETE', reader.cookie)).status).toBe(403)
+    expect(await stored()).toEqual(original)
+    expect((await (await request(`?search=${fixtures[0]!.permissionCode}`)).json()).data[0].assigned).toBe(true)
+    const revoke = await write('DELETE')
+    expect(revoke.status).toBe(200)
+    expect(await revoke.json()).toMatchObject({ data: { id: fixtures[0]!.id, assigned: false } })
+    expect(await stored()).toMatchObject([{ active: false }])
     expect((await (await request(`?search=${fixtures[0]!.permissionCode}`)).json()).data[0].assigned).toBe(false)
+    expect((await write('PUT')).status).toBe(200)
+    expect(await stored()).toMatchObject([{ active: true, createdAt: original[0]!.createdAt, createdByUserId: admin.userId }])
   } finally {
     await db.delete(rolePermissions).where(eq(rolePermissions.roleId, roleId))
     await db.delete(roles).where(eq(roles.id, roleId))
     await db.delete(permissions).where(inArray(permissions.id, fixtures.map(({ id }) => id)))
-    await cleanupSessions()
   }
 }, 60_000)
 
@@ -77,7 +86,7 @@ it('changes role assignments only for the user in the route', async () => {
     const base = `/users/${userId}/role-assignments`
     return app.request(method === 'GET' ? base : `${base}/${roleId}`, { method, headers: { Cookie: cookie } })
   }
-  const stored = () => db.select({ userId: roleAssignments.userId, active: roleAssignments.active })
+  const stored = () => db.select()
     .from(roleAssignments).where(eq(roleAssignments.roleId, roleId)).orderBy(roleAssignments.userId)
   const listUsers = () => app.request('/users/list', { headers: { Cookie: targetSession.cookie } })
 
@@ -96,29 +105,33 @@ it('changes role assignments only for the user in the route', async () => {
       expect.objectContaining({ id: roleId, assigned: false }),
     ]) })
     expect((await request(target, 'PUT', reader.cookie)).status).toBe(403)
-    expect(await stored()).toEqual([{ userId: other, active: true }])
+    expect(await stored()).toMatchObject([{ userId: other, active: true }])
 
     const grant = await request(target, 'PUT')
     expect(grant.status).toBe(200)
     expect((await grant.json()).data).toContainEqual(expect.objectContaining({ id: roleId, assigned: true }))
-    expect(await stored()).toEqual([{ userId: target, active: true }, { userId: other, active: true }])
+    expect(await stored()).toMatchObject([{ userId: target, active: true }, { userId: other, active: true }])
     expect((await listUsers()).status).toBe(200)
 
+    const original = await stored()
+    expect((await request(target, 'PUT')).status).toBe(200)
     expect((await request(target, 'DELETE', reader.cookie)).status).toBe(403)
-    expect(await stored()).toEqual([{ userId: target, active: true }, { userId: other, active: true }])
+    expect(await stored()).toEqual(original)
 
     const revoke = await request(target, 'DELETE')
     expect(revoke.status).toBe(200)
     expect((await revoke.json()).data).toContainEqual(expect.objectContaining({ id: roleId, assigned: false }))
-    expect(await stored()).toEqual([{ userId: target, active: false }, { userId: other, active: true }])
+    expect(await stored()).toMatchObject([{ userId: target, active: false }, { userId: other, active: true }])
     expect((await listUsers()).status).toBe(403)
+    expect((await request(target, 'PUT')).status).toBe(200)
+    expect(await stored()).toMatchObject([{ id: original[0]!.id, active: true, createdAt: original[0]!.createdAt, createdByUserId: editor.userId }, original[1]])
+    expect((await listUsers()).status).toBe(200)
   } finally {
     await db.delete(roleAssignments).where(eq(roleAssignments.roleId, roleId))
     await db.delete(rolePermissions).where(eq(rolePermissions.roleId, roleId))
     await db.delete(roles).where(eq(roles.id, roleId))
     await db.delete(permissions).where(eq(permissions.id, permissionId))
     await db.delete(users).where(eq(users.id, other))
-    await cleanupSessions()
   }
 })
 
@@ -146,6 +159,5 @@ it('keeps a role with active assignments and reports their count', async () => {
   } finally {
     await db.delete(roleAssignments).where(eq(roleAssignments.roleId, roleId))
     await db.delete(roles).where(eq(roles.id, roleId))
-    await cleanupSessions()
   }
 })

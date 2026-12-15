@@ -1,232 +1,97 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { closeDb } from "../db";
-import { app as rawApp } from "../app";
-import { createSystemSession } from "../testing/session";
-import {
-  createPresignedDownload,
-  createPresignedUpload,
-  deleteObject,
-  listObjects,
-} from "../storage/s3";
+import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest'
+import { app } from '../app'
+import { closeTestDb, createSystemSession } from '../testing/session'
+import { createPresignedDownload, createPresignedUpload, deleteObject, listObjects } from '../storage/s3'
 
-vi.mock("../storage/s3", () => ({
-  createPresignedDownload: vi.fn(),
-  createPresignedUpload: vi.fn(),
-  deleteObject: vi.fn(),
-  listObjects: vi.fn(),
-}));
-const signer = vi.mocked(createPresignedUpload);
-const downloader = vi.mocked(createPresignedDownload);
-const remover = vi.mocked(deleteObject);
-const lister = vi.mocked(listObjects);
+vi.mock('../storage/s3')
+const upload = vi.mocked(createPresignedUpload)
+const download = vi.mocked(createPresignedDownload)
+const file = { filename: 'report.txt', contentType: 'text/plain', size: 12 }
+const key = 'uploads/report.txt'
+let session: string
 
-let sessionCookie = "";
+beforeAll(async () => {
+  session = (await createSystemSession([], 'files')).cookie
+})
+afterAll(closeTestDb)
 
-function routeRequest(
-  path: string,
-  method: string,
-  body?: unknown,
-  cookie = sessionCookie,
-) {
-  const headers = new Headers({ "Content-Type": "application/json" });
-  if (cookie) headers.set("Cookie", cookie);
-  return rawApp.request(path, {
+beforeEach(() => {
+  vi.resetAllMocks()
+  upload.mockResolvedValue({ url: 'https://storage.test/upload', expiresIn: 900 })
+  download.mockResolvedValue({ url: 'https://storage.test/download', expiresIn: 900 })
+})
+
+function request(path: string, method = 'GET', body?: unknown, cookie = session) {
+  return app.request('/files' + path, {
     method,
-    headers,
-    body:
-      body === undefined
-        ? undefined
-        : typeof body === "string"
-          ? body
-          : JSON.stringify(body),
-  });
+    headers: { 'Content-Type': 'application/json', Cookie: cookie },
+    body: typeof body === 'string' ? body : JSON.stringify(body),
+  })
 }
 
-function request(body: unknown, cookie = sessionCookie) {
-  return routeRequest("/files/presigned-url", "POST", body, cookie);
-}
+it('requires authentication before signing', async () => {
+  expect((await request('/presigned-url', 'POST', file, '')).status).toBe(401)
+  expect(upload).not.toHaveBeenCalled()
+})
 
-describe("file upload presign route", () => {
-  beforeAll(async () => {
-    sessionCookie = (await createSystemSession([], "files")).cookie;
-  });
+it('signs a server-generated key and binds the upload content type', async () => {
+  const response = await request('/presigned-url', 'POST', { ...file, filename: '../../secret.txt' })
+  expect(response.status).toBe(200)
+  const { data } = await response.json()
+  expect(data).toMatchObject({
+    uploadUrl: 'https://storage.test/upload', method: 'PUT', expiresIn: 900,
+    headers: { 'Content-Type': 'text/plain' },
+    asset: { kind: 'file', name: expect.stringMatching(/\.txt$/), mimeType: 'text/plain', size: 12 },
+  })
+  expect(data.asset.id).toMatch(/^uploads\/[0-9a-f-]+\.txt$/)
+  expect(upload).toHaveBeenCalledWith({ key: data.asset.id, contentType: file.contentType })
+})
 
-  beforeEach(() => {
-    signer.mockReset();
-    signer.mockResolvedValue({
-      url: "https://storage.test/upload",
-      expiresIn: 900,
-    });
-    downloader.mockReset();
-    downloader.mockResolvedValue({
-      url: "https://storage.test/download",
-      expiresIn: 900,
-    });
-    remover.mockReset();
-    remover.mockResolvedValue(undefined);
-    lister.mockReset();
-    lister.mockResolvedValue({
-      $metadata: {},
-      CommonPrefixes: [],
-      Contents: [],
-    });
-  });
+it('rejects malformed and oversized uploads before signing', async () => {
+  for (const input of ['{not-json', {}, { ...file, contentType: 'textplain' }, { ...file, size: 0 }, { ...file, size: 25 * 1024 * 1024 + 1 }]) {
+    expect((await request('/presigned-url', 'POST', input)).status).toBe(400)
+  }
+  expect(upload).not.toHaveBeenCalled()
+})
 
-  afterAll(() => closeDb());
+it('hides signer failures', async () => {
+  upload.mockRejectedValueOnce(new Error('storage secret'))
+  const response = await request('/presigned-url', 'POST', file)
+  expect(response.status).toBe(500)
+  expect(await response.json()).toEqual({ error: 'internal_error' })
+})
 
-  it("requires an authenticated session", async () => {
-    const response = await request(
-      { filename: "report.txt", contentType: "text/plain", size: 12 },
-      "",
-    );
+it('paginates across storage pages and counts files and folders', async () => {
+  vi.mocked(listObjects)
+    .mockResolvedValueOnce({ $metadata: {}, CommonPrefixes: [{ Prefix: 'uploads/images/' }], NextContinuationToken: 'next' })
+    .mockResolvedValueOnce({ $metadata: {}, Contents: [{ Key: key, Size: 12 }] })
+  const response = await request('?prefix=uploads/&page=2&pageSize=1')
+  expect(response.status).toBe(200)
+  expect(listObjects).toHaveBeenLastCalledWith('uploads/', 'next')
+  expect(await response.json()).toMatchObject({
+    data: [{ id: key, kind: 'file', name: file.filename, mimeType: file.contentType, size: file.size, url: 'http://localhost/files/object?key=uploads%2Freport.txt' }],
+    meta: { page: 2, pageSize: 1, total: 2 },
+  })
+})
 
-    expect(response.status).toBe(401);
-    expect(signer).not.toHaveBeenCalled();
-  });
+it('redirects authenticated display requests to a privately cached signed URL', async () => {
+  const response = await request('/object?key=uploads%2Freport.txt')
+  expect(response.status).toBe(302)
+  expect(response.headers.get('Cache-Control')).toBe('private, max-age=600')
+  expect(response.headers.get('Location')).toBe('https://storage.test/download')
+  expect(download).toHaveBeenCalledWith(key)
+})
 
-  it("returns a server-generated direct upload URL", async () => {
-    const response = await request({
-      filename: "../../secret.txt",
-      contentType: "text/plain",
-      size: 12,
-    });
-
-    expect(response.status).toBe(200);
-    const body = await response.json();
-    expect(body).toMatchObject({
-      data: {
-        uploadUrl: "https://storage.test/upload",
-        method: "PUT",
-        headers: { "Content-Type": "text/plain" },
-        expiresIn: 900,
-        asset: {
-          kind: 'file',
-          name: expect.stringMatching(/\.txt$/),
-          mimeType: 'text/plain',
-          size: 12,
-        },
-      },
-    });
-
-    const call = signer.mock.calls[0]?.[0];
-    expect(call?.key).toMatch(/^uploads\/[0-9a-f-]+\.txt$/);
-    expect(call?.key).not.toContain("secret");
-    expect(call?.contentType).toBe("text/plain");
-  });
-
-  it("rejects invalid upload metadata before signing", async () => {
-    const invalidBodies: unknown[] = [
-      "{not-json",
-      {},
-      { filename: "report.txt", contentType: "textplain", size: 12 },
-      { filename: "report.txt", contentType: "text/plain", size: 0 },
-      {
-        filename: "report.txt",
-        contentType: "text/plain",
-        size: 25 * 1024 * 1024 + 1,
-      },
-    ];
-
-    for (const body of invalidBodies) {
-      signer.mockClear();
-      const response = await request(body);
-      expect(response.status).toBe(400);
-      expect(signer).not.toHaveBeenCalled();
-    }
-  });
-
-  it("hides signer failures behind the internal error contract", async () => {
-    signer.mockRejectedValueOnce(new Error("storage secret should not leak"));
-    const log = vi.spyOn(console, "error").mockImplementation(() => {});
-
-    try {
-      const response = await request({
-        filename: "report.txt",
-        contentType: "text/plain",
-        size: 12,
-      });
-
-      expect(response.status).toBe(500);
-      const body = await response.json();
-      expect(body).toEqual({ error: "internal_error" });
-      expect(JSON.stringify(body)).not.toContain("storage secret");
-    } finally {
-      log.mockRestore();
-    }
-  });
-
-  it("paginates across storage pages and counts files and folders", async () => {
-    lister.mockResolvedValueOnce({
-      $metadata: {},
-      CommonPrefixes: [{ Prefix: "uploads/images/" }],
-      NextContinuationToken: "next",
-    });
-    lister.mockResolvedValueOnce({
-      $metadata: {},
-      Contents: [
-        {
-          Key: "uploads/report.txt",
-          Size: 12,
-          LastModified: new Date("2026-08-10T00:00:00.000Z"),
-        },
-      ],
-    });
-
-    const response = await routeRequest("/files?prefix=uploads/&page=2&pageSize=1", "GET");
-
-    expect(response.status).toBe(200);
-    expect(await response.json()).toMatchObject({
-      data: [
-        {
-          id: "uploads/report.txt",
-          kind: "file",
-          name: "report.txt",
-          mimeType: "text/plain",
-          size: 12,
-          url: "http://localhost/files/object?key=uploads%2Freport.txt",
-        },
-      ],
-      meta: { page: 2, pageSize: 1, total: 2 },
-    });
-    expect(lister).toHaveBeenLastCalledWith("uploads/", "next");
-  });
-
-  it("redirects authenticated display requests to a signed GET URL", async () => {
-    const response = await routeRequest(
-      "/files/object?key=uploads%2Freport.txt",
-      "GET",
-    );
-
-    expect(response.status).toBe(302);
-    expect(response.headers.get("Cache-Control")).toBe("private, max-age=600");
-    expect(response.headers.get("Location")).toBe(
-      "https://storage.test/download",
-    );
-    expect(downloader).toHaveBeenCalledWith("uploads/report.txt");
-  });
-
-  it("deletes an authenticated object after validating its key", async () => {
-    const response = await routeRequest("/files/object", "DELETE", {
-      key: "uploads/report.txt",
-    });
-
-    expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ ok: true });
-    expect(remover).toHaveBeenCalledTimes(1);
-    expect(remover).toHaveBeenCalledWith("uploads/report.txt");
-
-    for (const key of [
-      "https://files.test/report.txt",
-      "report.txt",
-      "uploads/nested/report.txt",
-      "uploads/../report.txt",
-    ]) {
-      const invalidDownload = await routeRequest(`/files/object?key=${encodeURIComponent(key)}`, "GET");
-      expect(invalidDownload.status).toBe(400);
-      const invalidDelete = await routeRequest("/files/object", "DELETE", { key });
-      expect(invalidDelete.status).toBe(400);
-    }
-    expect(downloader).toHaveBeenCalledTimes(0);
-    expect(remover).toHaveBeenCalledTimes(1);
-  });
-});
+it('validates keys before display or deletion', async () => {
+  for (const invalid of ['https://files.test/report.txt', 'report.txt', 'uploads/nested/report.txt', 'uploads/../report.txt']) {
+    expect((await request('/object?key=' + encodeURIComponent(invalid))).status).toBe(400)
+    expect((await request('/object', 'DELETE', { key: invalid })).status).toBe(400)
+  }
+  expect(download).not.toHaveBeenCalled()
+  expect(deleteObject).not.toHaveBeenCalled()
+  const response = await request('/object', 'DELETE', { key })
+  expect(response.status).toBe(200)
+  expect(await response.json()).toEqual({ ok: true })
+  expect(deleteObject).toHaveBeenCalledOnce()
+  expect(deleteObject).toHaveBeenCalledWith(key)
+})

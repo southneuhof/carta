@@ -65,6 +65,17 @@ function outputText(value) {
   return String(value?.text ?? "");
 }
 
+function appendTextBlock(lines, text) {
+  lines.push("```text", text.slice(0, 10_000), "```", "");
+}
+
+function appendErrors(lines, errors, heading) {
+  for (const error of errors) {
+    if (heading) lines.push(heading, "");
+    appendTextBlock(lines, String(error.message ?? error.value ?? error));
+  }
+}
+
 function failedStep(steps = []) {
   for (const step of steps) {
     const child = failedStep(step.steps);
@@ -160,27 +171,15 @@ export function collectFailureBundle(destination, options = {}) {
       `Failed step: ${failedStep(failure.result.steps) ?? "unavailable"}`,
       "",
     );
-    for (const error of failure.result.errors ?? [])
-      lines.push(
-        "```text",
-        String(error.message ?? error.value ?? error).slice(0, 10_000),
-        "```",
-        "",
-      );
-    const stdout = (failure.result.stdout ?? []).map(outputText).join("");
-    const stderr = (failure.result.stderr ?? []).map(outputText).join("");
-    if (stdout) lines.push("### stdout", "", "```text", stdout.slice(0, 10_000), "```", "");
-    if (stderr) lines.push("### stderr", "", "```text", stderr.slice(0, 10_000), "```", "");
+    appendErrors(lines, failure.result.errors ?? []);
+    for (const stream of ["stdout", "stderr"]) {
+      const text = (failure.result[stream] ?? []).map(outputText).join("");
+      if (!text) continue;
+      lines.push(`### ${stream}`, "");
+      appendTextBlock(lines, text);
+    }
   }
-  for (const error of runErrors)
-    lines.push(
-      "## Run error",
-      "",
-      "```text",
-      String(error.message ?? error.value ?? error).slice(0, 10_000),
-      "```",
-      "",
-    );
+  appendErrors(lines, runErrors, "## Run error");
   lines.push("## Artifacts", "");
   for (const item of artifacts) lines.push(`- [${item.name}](${encodeURIComponent(item.path)})`);
   for (const path of missing) lines.push(`- Missing referenced file: ${path}`);

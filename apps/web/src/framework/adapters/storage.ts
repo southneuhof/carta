@@ -20,44 +20,27 @@ async function presign(file: File, signal?: AbortSignal): Promise<SignedUpload> 
   )
 }
 
-function uploadWithFetch(file: File, signed: SignedUpload, signal?: AbortSignal) {
-  return fetch(signed.uploadUrl, {
-    method: signed.method,
-    headers: signed.headers,
-    body: file,
-    signal,
+async function uploadWithFetch(file: File, signed: SignedUpload, signal?: AbortSignal) {
+  const response = await fetch(signed.uploadUrl, { method: signed.method, headers: signed.headers, body: file, signal }).catch((error) => {
+    if (error instanceof Error && error.name === 'AbortError') throw error
+    throw new Error('Direct file upload failed due to a network error.')
   })
-    .then((response) => {
-      if (!response.ok) throw new Error(`Direct file upload failed (status ${response.status}).`)
-    })
-    .catch((error) => {
-      if (error instanceof Error && (error.message.startsWith('Direct file upload failed') || error.name === 'AbortError')) throw error
-      throw new Error('Direct file upload failed due to a network error.')
-    })
+  if (!response.ok) throw new Error(`Direct file upload failed (status ${response.status}).`)
 }
 
 function uploadWithProgress(file: File, signed: SignedUpload, signal: AbortSignal | undefined, onProgress: (progress: UploadProgress) => void) {
   return new Promise<void>((resolve, reject) => {
     const xhr = new XMLHttpRequest()
-    let settled = false
-    const cleanup = () => signal?.removeEventListener('abort', abort)
-    const fail = (error: Error) => {
-      if (settled) return
-      settled = true
-      cleanup()
-      reject(error)
-    }
-    const succeed = () => {
-      if (settled) return
-      settled = true
-      cleanup()
+    const abort = () => xhr.abort()
+    function finish(error?: Error) {
+      signal?.removeEventListener('abort', abort)
+      if (error) return reject(error)
       onProgress({ loaded: file.size, total: file.size })
       resolve()
     }
-    const abort = () => xhr.abort()
 
     if (signal?.aborted) {
-      fail(new Error('Direct file upload was aborted.'))
+      finish(new Error('Direct file upload was aborted.'))
       return
     }
     signal?.addEventListener('abort', abort, { once: true })
@@ -66,19 +49,19 @@ function uploadWithProgress(file: File, signed: SignedUpload, signal: AbortSigna
       onProgress({ loaded: Math.min(event.loaded, total), total })
     })
     xhr.addEventListener('load', () => {
-      if (xhr.status >= 200 && xhr.status < 300) succeed()
-      else fail(new Error(`Direct file upload failed (status ${xhr.status}).`))
+      if (xhr.status >= 200 && xhr.status < 300) finish()
+      else finish(new Error(`Direct file upload failed (status ${xhr.status}).`))
     })
-    xhr.addEventListener('error', () => fail(new Error('Direct file upload failed due to a network error.')))
-    xhr.addEventListener('abort', () => fail(new Error('Direct file upload was aborted.')))
-    xhr.addEventListener('timeout', () => fail(new Error('Direct file upload timed out.')))
+    xhr.addEventListener('error', () => finish(new Error('Direct file upload failed due to a network error.')))
+    xhr.addEventListener('abort', () => finish(new Error('Direct file upload was aborted.')))
+    xhr.addEventListener('timeout', () => finish(new Error('Direct file upload timed out.')))
 
     try {
       xhr.open(signed.method, signed.uploadUrl)
       for (const [name, value] of Object.entries(signed.headers)) xhr.setRequestHeader(name, value)
       xhr.send(file)
     } catch {
-      fail(new Error('Direct file upload could not be started.'))
+      finish(new Error('Direct file upload could not be started.'))
     }
   })
 }

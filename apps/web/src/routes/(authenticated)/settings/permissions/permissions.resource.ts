@@ -5,7 +5,7 @@ import { api, collectionQueryFields } from '@/framework/api'
 import { permissionRoutes } from '@/framework/routeAccess'
 import { z } from 'zod/v4'
 
-const recordSchema = api.recordSchema('/permissions/detail/{id}')
+const recordSchema = api.recordSchema(permissionRoutes.detail.path)
 const querySchema = z.object({ ...collectionQueryFields, sort: z.enum(['permissionCode', 'name']).optional() })
 
 export const permissionResource = defineResource({
@@ -18,9 +18,9 @@ export const permissionResource = defineResource({
     active: { label: appLabels.active, display: appDisplayPresets.active },
   },
   list: {
-    ...permissionRoutes.list,
+    ...permissionRoutes.list.access,
     querySchema,
-    load: api.collection('/permissions/list'),
+    load: api.collection(permissionRoutes.list.path),
     columns: {
       permissionCode: { sortable: true },
       name: { sortable: true },
@@ -29,9 +29,9 @@ export const permissionResource = defineResource({
     },
   },
   detail: {
-    ...permissionRoutes.detail,
+    ...permissionRoutes.detail.access,
     title: 'Permission',
-    load: api.record('/permissions/detail/{id}'),
+    load: api.record(permissionRoutes.detail.path),
     fields: ['permissionCode', 'name', 'description', 'active'],
   },
 })

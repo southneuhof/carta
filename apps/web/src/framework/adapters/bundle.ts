@@ -3,37 +3,20 @@ import type { AccessAdapter, FrameworkAdaptersInput, UiAdapter } from '@southneu
 import { dataAdapter } from './data/normalize'
 import { createRouteQueryAdapter } from './query/routeQuery'
 import { useColorPreference } from '@/stores/colorpreference'
-import { permissions } from '@/stores/permissions'
-import { identity } from '@/framework/identity'
+import { allowsPermission, identity } from '@/framework/identity'
 import { assetAdapter } from './assets'
 
-/** True when the server-declared record operations include the operation. */
-export function recordAllows(record: unknown, operation: string): boolean {
-  const operations = (record as { allowedOperations?: unknown } | undefined)?.allowedOperations
-  return Array.isArray(operations) && operations.every((name: unknown) => typeof name === 'string' && name.length > 0) && operations.includes(operation)
-}
-
-function hasOperationDeclaration(record: unknown): record is Record<string, unknown> {
-  return typeof record === 'object' && record !== null && !Array.isArray(record) && Object.hasOwn(record, 'allowedOperations')
-}
-
 export const accessAdapter: AccessAdapter = {
-  allows: ({ operation, permission, record }) => {
-    if ((operation === 'update' || operation === 'delete') && hasOperationDeclaration(record)) {
-      return recordAllows(record, operation)
+  allows({ operation, permission, record }) {
+    if ((operation === 'update' || operation === 'delete') && record && Object.hasOwn(record, 'allowedOperations')) {
+      const operations = Reflect.get(record, 'allowedOperations')
+      return Array.isArray(operations) && operations.every((name) => typeof name === 'string' && name.length > 0) && operations.includes(operation)
     }
     return allowsPermission(permission)
   },
 }
 
-/** Reads the exact permission code returned by the server. */
-export function allowsPermission(permission: string | null | undefined): boolean {
-  if (!permission) return true
-  return permissions().can(permission)
-}
-
-/** Theme lives in the app Pinia store; date pickers read it through this adapter. */
-export const uiAdapter: UiAdapter = {
+const uiAdapter: UiAdapter = {
   colorPreference: () => ({ value: useColorPreference().value }),
 }
 

@@ -5,7 +5,7 @@ import { pgAdapter } from '@southneuhof/sprindle/pg'
 import { getDb } from './db'
 import { onError } from './unique-violation'
 import { auditStamp } from './audit'
-import { assetRequestContext } from './storage/assets'
+import { runWithAssetRequestUrl } from './storage/assets'
 
 export function createApp(manifest: FileRouteManifest) {
   return installSprindle(
@@ -13,7 +13,7 @@ export function createApp(manifest: FileRouteManifest) {
       .onError(onError)
       .notFound(sprindleNotFound)
       .use('*', requestContext())
-      .use('*', assetRequestContext())
+      .use('*', async (c, next) => { await runWithAssetRequestUrl(c.req.url, next) })
       .use('*', cors({
         origin: (origin) => origin,
         allowHeaders: ['Content-Type', 'Authorization'],
@@ -23,6 +23,6 @@ export function createApp(manifest: FileRouteManifest) {
         maxAge: 86400,
       })),
     manifest,
-    { adapter: pgAdapter(getDb), context: { manifest }, logger: consoleLogger, dataWrite: auditStamp() },
+    { adapter: pgAdapter(getDb), context: { manifest }, logger: consoleLogger, dataWrite: auditStamp },
   )
 }

@@ -1,4 +1,6 @@
-import type { AppRouteName } from '@/router/route-names'
+import type { RouteNamedMap } from 'vue-router/auto-routes'
+
+type AppRouteName = keyof RouteNamedMap & string
 
 export type NavigationIcon = 'home' | 'inbox' | 'folder' | 'settings'
 export type NavigationSeparator = { separator: string }
@@ -17,6 +19,3 @@ export type NavigationModule = {
   icon: NavigationIcon
   description: string
 } & ({ kind: 'module'; pathPrefix?: string; routes: readonly NavigationEntry[] } | { kind: 'standalone'; routes: readonly [NavigationDirect] })
-export function defineNavigation<const TNavigation extends readonly NavigationModule[]>(navigation: TNavigation): TNavigation {
-  return navigation
-}

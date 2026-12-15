@@ -29,17 +29,16 @@ export const GET = defineRoute({
       ilike(permissions.name, search),
       ilike(permissions.description, search),
     ) : undefined)
-    const sortColumn = query.sort === 'assigned'
-      ? sql`coalesce(${rolePermissions.active}, false)`
-      : permissions[query.sort]
+    const assigned = sql<boolean>`coalesce(${rolePermissions.active}, false)`
+    const sortColumn = query.sort === 'assigned' ? assigned : permissions[query.sort]
     const offset = (query.page - 1) * query.pageSize
-    const rows = await getDb()
+    const data = await getDb()
       .select({
         id: permissions.id,
         permissionCode: permissions.permissionCode,
         name: permissions.name,
         description: permissions.description,
-        assigned: rolePermissions.active,
+        assigned,
       })
       .from(permissions)
       .leftJoin(rolePermissions, and(
@@ -50,10 +49,9 @@ export const GET = defineRoute({
       .orderBy(query.order === 'desc' ? desc(sortColumn) : asc(sortColumn), asc(permissions.id))
       .limit(query.pageSize)
       .offset(offset)
-    const total = rows.length < query.pageSize && (offset === 0 || rows.length > 0)
-      ? offset + rows.length
+    const total = data.length < query.pageSize && (offset === 0 || data.length > 0)
+      ? offset + data.length
       : (await getDb().select({ value: count() }).from(permissions).where(where))[0]!.value
-    const data = rows.map((row) => ({ ...row, assigned: row.assigned === true }))
     return { data, meta: { page: query.page, pageSize: query.pageSize, total } }
   },
 })

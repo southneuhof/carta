@@ -3,7 +3,6 @@ import { routes } from 'vue-router/auto-routes'
 import { createAuthGuard } from './guards'
 import { legacyViewRedirect, normalizeLegacyHashLocation } from './legacy-urls'
 
-// Legacy hash URLs are rewritten before the router reads the location.
 normalizeLegacyHashLocation()
 
 const router = createRouter({

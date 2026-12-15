@@ -13,6 +13,12 @@ import { isApiBuildFresh } from './verify-ui-servers.mjs'
 
 const exec = promisify(execFile)
 
+function workspace(t) {
+  const cwd = mkdtempSync(join(tmpdir(), 'verify-ui-'))
+  t.after(() => rmSync(cwd, { recursive: true, force: true }))
+  return cwd
+}
+
 test('defaults to desktop light and accepts an explicit mobile viewport', () => {
   const args = ['--routes', 'login=/auth/login']
   const config = readConfig(args)
@@ -23,8 +29,7 @@ test('defaults to desktop light and accepts an explicit mobile viewport', () => 
 })
 
 test('accepts a theme name or list and a click selector or ordered list', (t) => {
-  const cwd = mkdtempSync(join(tmpdir(), 'verify-ui-config-'))
-  t.after(() => rmSync(cwd, { recursive: true, force: true }))
+  const cwd = workspace(t)
   writeFileSync(join(cwd, 'config.json'), JSON.stringify({ routes: [
     { name: 'single', path: '/', themes: 'dark', click: '#open' },
     { name: 'multiple', path: '/', themes: ['light', 'dark'], click: ['#open', '#details'] },
@@ -35,8 +40,7 @@ test('accepts a theme name or list and a click selector or ordered list', (t) =>
 })
 
 test('requires a workflow script to skip captures even when the config has routes', (t) => {
-  const cwd = mkdtempSync(join(tmpdir(), 'verify-ui-config-'))
-  t.after(() => rmSync(cwd, { recursive: true, force: true }))
+  const cwd = workspace(t)
   const args = ['--config', 'config.json', '--skip-captures']
   writeFileSync(join(cwd, 'config.json'), JSON.stringify({ routes: [{ name: 'plain', path: '/' }] }))
   assert.throws(() => readConfig(args, cwd), { message: 'Use --skip-captures only with a workflow script.' })
@@ -60,30 +64,32 @@ async function listen(server, port = 0) {
 }
 
 async function runUi(t, config, serve) {
-  const cwd = mkdtempSync(join(tmpdir(), 'verify-ui-'))
+  const cwd = workspace(t)
   const server = createServer(serve)
-  t.after(() => { server.close(); rmSync(cwd, { recursive: true, force: true }) })
+  t.after(() => server.close())
   const webUrl = `http://127.0.0.1:${await listen(server)}`
   const configPath = join(cwd, 'config.json')
-  writeFileSync(configPath, JSON.stringify({ webUrl, apiUrl: webUrl, outDir: 'out', ...config }))
+  if (config) writeFileSync(configPath, JSON.stringify({ webUrl, apiUrl: webUrl, outDir: 'out', ...config }))
+  const source = config ? ['--config', configPath] : ['--web-url', webUrl, '--out', join(cwd, 'out')]
   const run = async (...args) => {
-    const { stdout } = await exec(process.execPath, [
-      fileURLToPath(new URL('./verify-ui.mjs', import.meta.url)), '--config', configPath, ...args,
+    const { stdout, code } = await exec(process.execPath, [
+      fileURLToPath(new URL('./verify-ui.mjs', import.meta.url)), ...source, ...args,
     ], { timeout: 15_000 }).catch((error) => { if (error.code !== 1 || !error.stdout) throw error; return error })
     const summary = JSON.parse(stdout)
     if (summary.errors.some((error) => error.includes("Executable doesn't exist at"))) {
       t.skip('Playwright Chromium is not installed.')
       return
     }
+    assert.equal(code ?? 0, summary.ok ? 0 : 1)
     return summary
   }
   return { cwd, webUrl, run }
 }
 
-test('reports fatal errors during navigation and locator waits within five seconds', async (t) => {
+test('reports fatal errors during navigation and interrupts pending locator waits', async (t) => {
   const { webUrl, run } = await runUi(t, { timeout: 10_000, routes: [
     { name: 'load', path: '/load', waitFor: 'Ready' },
-    { name: 'mount', path: '/mount', waitFor: 'Ready' },
+    { name: 'mount', path: '/mount', waitFor: 'Ready', waitTimeout: 30_000 },
   ] }, (request, response) => {
     response.setHeader('Content-Type', 'text/html')
     if (request.url === '/load') response.end('<script src="/broken.js"></script>')
@@ -91,10 +97,8 @@ test('reports fatal errors during navigation and locator waits within five secon
     else if (request.url === '/mount') response.end('<script>setTimeout(() => { throw new Error("Mount failed") }, 700)</script>')
     else response.end('Ready')
   })
-  const start = performance.now()
   const summary = await run()
   if (!summary) return
-  assert.ok(performance.now() - start < 5_000)
   assert.equal(summary.failures, 2)
   assert.ok(summary.failedCaptures[0].error.includes(`HTTP 500: ${webUrl}/broken.js`))
   assert.equal(summary.failedCaptures[1].error, 'pageerror: Mount failed')
@@ -143,8 +147,7 @@ test('reports HTTP 4xx diagnostics for failed captures and workflows', async (t)
 })
 
 test('rebuilds the API when a build input is newer than the server', (t) => {
-  const cwd = mkdtempSync(join(tmpdir(), 'verify-ui-build-'))
-  t.after(() => rmSync(cwd, { recursive: true, force: true }))
+  const cwd = workspace(t)
   for (const file of [
     'apps/api/src/routes/route.ts', 'apps/api/package.json', 'apps/api/scripts/build-production.ts',
     'packages/sprindle/src/index.ts', 'packages/sprindle/dist/index.mjs', 'packages/sprindle/package.json',
@@ -163,9 +166,12 @@ test('rebuilds the API when a build input is newer than the server', (t) => {
 })
 
 test('captures the settled click result and makes a contact sheet from clean pages', async (t) => {
-  const cwd = mkdtempSync(join(tmpdir(), 'verify-ui-capture-'))
   const brokenImage = 'data:image/png;base64,AAAA'
-  const server = createServer((request, response) => {
+  const { cwd, run } = await runUi(t, { routes: [
+    { name: 'interactive', path: '/interactive', selector: '#open', click: ['#open', '#load'] },
+    { name: 'plain', path: '/plain' },
+    { name: 'broken', path: '/broken' },
+  ] }, (request, response) => {
     if (request.url === '/changed') {
       setTimeout(() => response.end('Loaded'), 450)
       return
@@ -178,22 +184,9 @@ test('captures the settled click result and makes a contact sheet from clean pag
     `)
     else response.end(`<img src="${brokenImage}" ${request.url === '/broken' ? '' : 'hidden'}><img src="${brokenImage}" width="0" height="0">`)
   })
-  t.after(() => { server.close(); rmSync(cwd, { recursive: true, force: true }) })
-  const webUrl = `http://127.0.0.1:${await listen(server)}`
-  const configPath = join(cwd, 'config.json')
-  writeFileSync(configPath, JSON.stringify({ webUrl, outDir: 'out', routes: [
-    { name: 'interactive', path: '/interactive', selector: '#open', click: ['#open', '#load'] },
-    { name: 'plain', path: '/plain' },
-    { name: 'broken', path: '/broken' },
-  ] }))
-  const { stdout } = await exec(process.execPath, [fileURLToPath(new URL('./verify-ui.mjs', import.meta.url)), '--config', configPath], { timeout: 20_000 })
-    .catch((error) => { assert.equal(error.code, 1); return error })
-  const summary = JSON.parse(stdout)
+  const summary = await run()
+  if (!summary) return
   const report = JSON.parse(readFileSync(summary.report, 'utf8'))
-  if (report.errors.some((error) => error.includes("Executable doesn't exist at"))) {
-    t.skip('Playwright Chromium is not installed.')
-    return
-  }
   assert.deepEqual(report.errors, [])
   assert.equal(summary.failures, 1)
   assert.deepEqual(report.captures.map(({ theme, ok }) => [theme, ok]), [['light', true], ['light', true], ['light', false]])
@@ -215,19 +208,12 @@ test('captures the settled click result and makes a contact sheet from clean pag
 })
 
 test('runs the workflow with reduced motion and skips the configured captures', async (t) => {
-  const cwd = mkdtempSync(join(tmpdir(), 'verify-ui-workflow-'))
   const requests = []
-  const server = createServer((request, response) => {
+  const { cwd, run } = await runUi(t, { routes: [{ name: 'capture', path: '/capture', viewports: ['desktop', 'mobile'] }] }, (request, response) => {
     requests.push(request.url)
     response.end('Ready')
   })
-  t.after(() => { server.close(); rmSync(cwd, { recursive: true, force: true }) })
-  const webUrl = `http://127.0.0.1:${await listen(server)}`
-  const configPath = join(cwd, 'config.json')
   const scriptPath = join(cwd, 'workflow.mjs')
-  writeFileSync(configPath, JSON.stringify({ webUrl, outDir: 'out', routes: [
-    { name: 'capture', path: '/capture', viewports: ['desktop', 'mobile'] },
-  ] }))
   writeFileSync(scriptPath, `
     import assert from 'node:assert/strict'
     export default async ({ newContext }) => {
@@ -236,14 +222,8 @@ test('runs the workflow with reduced motion and skips the configured captures', 
       assert.equal(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches), true)
     }
   `)
-  const { stdout } = await exec(process.execPath, [
-    fileURLToPath(new URL('./verify-ui.mjs', import.meta.url)), '--config', configPath, '--skip-captures', '--script', scriptPath,
-  ], { timeout: 20_000 }).catch((error) => { assert.equal(error.code, 1); if (!error.stdout) throw error; return error })
-  const summary = JSON.parse(stdout)
-  if (summary.errors.some((error) => error.includes("Executable doesn't exist at"))) {
-    t.skip('Playwright Chromium is not installed.')
-    return
-  }
+  const summary = await run('--skip-captures', '--script', scriptPath)
+  if (!summary) return
   assert.deepEqual(summary.errors, [])
   assert.equal(summary.workflow, true)
   assert.equal(summary.captures, 0)
@@ -253,10 +233,7 @@ test('runs the workflow with reduced motion and skips the configured captures', 
 })
 
 test('reports browser errors from closed pages when a workflow fails', async (t) => {
-  const cwd = mkdtempSync(join(tmpdir(), 'verify-ui-workflow-errors-'))
-  const server = createServer((_, response) => response.end('Ready'))
-  t.after(() => { server.close(); rmSync(cwd, { recursive: true, force: true }) })
-  const webUrl = `http://127.0.0.1:${await listen(server)}`
+  const { cwd, run } = await runUi(t, null, (_, response) => response.end('Ready'))
   const scriptPath = join(cwd, 'workflow.mjs')
   writeFileSync(scriptPath, `
     export default async ({ browser, newContext }) => {
@@ -270,15 +247,8 @@ test('reports browser errors from closed pages when a workflow fails', async (t)
       throw new Error('Workflow failed')
     }
   `)
-  const { stdout } = await exec(process.execPath, [
-    fileURLToPath(new URL('./verify-ui.mjs', import.meta.url)), '--web-url', webUrl,
-    '--skip-captures', '--script', scriptPath, '--out', join(cwd, 'out'),
-  ], { timeout: 20_000 }).catch((error) => { assert.equal(error.code, 1); if (!error.stdout) throw error; return error })
-  const summary = JSON.parse(stdout)
-  if (summary.errors.some((error) => error.includes("Executable doesn't exist at"))) {
-    t.skip('Playwright Chromium is not installed.')
-    return
-  }
+  const summary = await run('--skip-captures', '--script', scriptPath)
+  if (!summary) return
   assert.equal(summary.ok, false)
   assert.equal(summary.workflow, false)
   assert.deepEqual(summary.errors, ['Workflow failed'])
@@ -286,7 +256,7 @@ test('reports browser errors from closed pages when a workflow fails', async (t)
 })
 
 test('reuses the healthy API and releases the owned web port after an unhandled rejection', async (t) => {
-  const cwd = mkdtempSync(join(tmpdir(), 'verify-ui-'))
+  const cwd = workspace(t)
   const put = (name, contents) => {
     const path = join(cwd, name)
     mkdirSync(dirname(path), { recursive: true })
@@ -294,7 +264,7 @@ test('reuses the healthy API and releases the owned web port after an unhandled 
   }
   const api = createServer((_, response) => response.end('existing API'))
   const probe = createServer()
-  t.after(() => { api.close(); probe.close(); rmSync(cwd, { recursive: true, force: true }) })
+  t.after(() => { api.close(); probe.close() })
   const apiPort = await listen(api)
   const webPort = await listen(probe)
   await new Promise((done) => probe.close(done))

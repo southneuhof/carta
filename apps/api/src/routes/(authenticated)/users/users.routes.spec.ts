@@ -1,45 +1,12 @@
-import { afterAll, describe, expect, it } from 'vitest'
-import { hashPassword } from 'better-auth/crypto'
+import { afterAll, afterEach, describe, expect, it } from 'vitest'
 import { eq, inArray } from 'drizzle-orm'
 import { app } from '../../../app'
 import { closeDb, getDb } from '../../../db'
-import { createSystemSession } from '../../../testing/session'
-import { accounts, sessions } from '../../auth/auth.table'
+import { cleanupSessions, createSystemSession, testId as id } from '../../../testing/session'
+import { sessions } from '../../auth/auth.table'
 import { getAuth } from '../../auth/auth'
-import { permissions } from '../permissions/permissions.table'
-import { rolePermissions, roles, roleAssignments } from '../roles/roles.table'
+import { roles, roleAssignments } from '../roles/roles.table'
 import { users } from './users.table'
-
-function id(prefix: string) {
-  return `user-create-test-${prefix}-${crypto.randomUUID()}`
-}
-
-async function session(withPermission: boolean, permissionCodes = ['create-users']) {
-  const db = getDb()
-  const userId = id(withPermission ? 'admin' : 'limited')
-  const email = `${userId}@example.invalid`
-  await db.insert(users).values({ id: userId, name: 'Test User', email })
-  await db.insert(accounts).values({
-    id: id('account'),
-    accountId: userId,
-    providerId: 'credential',
-    userId,
-    password: await hashPassword('test-password'),
-  })
-  let roleId: string | undefined
-  if (withPermission) {
-    roleId = id('role')
-    await db.insert(roles).values({ id: roleId, roleCode: id('role-code'), name: 'Test Role' })
-    for (const permissionCode of permissionCodes) {
-      await db.insert(permissions).values({ id: `permission-${permissionCode}-${crypto.randomUUID()}`, permissionCode, name: permissionCode }).onConflictDoNothing()
-      const permission = await db.select({ id: permissions.id }).from(permissions).where(eq(permissions.permissionCode, permissionCode)).limit(1)
-      await db.insert(rolePermissions).values({ roleId, permissionId: permission[0]!.id })
-    }
-    await db.insert(roleAssignments).values({ userId, roleId })
-  }
-  const signedIn = await getAuth().api.signInEmail({ body: { email, password: 'test-password' }, returnHeaders: true })
-  return { cookie: signedIn.headers.get('set-cookie')?.split(';')[0] ?? '', email, roleId, userId }
-}
 
 function request(body: unknown, cookie = '') {
   return app.request('/users/create', {
@@ -50,13 +17,24 @@ function request(body: unknown, cookie = '') {
 }
 
 describe('user credential creation route', () => {
-  afterAll(() => closeDb())
+  const createdEmails: string[] = []
+  const extraRoles: string[] = []
+
+  afterEach(async () => {
+    if (createdEmails.length) await getDb().delete(users).where(inArray(users.email, createdEmails.splice(0)))
+    if (extraRoles.length) await getDb().delete(roles).where(inArray(roles.id, extraRoles.splice(0)))
+    await cleanupSessions()
+  })
+  afterAll(closeDb)
 
   it('creates a user with a valid credential payload', async () => {
-    const sessionState = await session(true)
+    const sessionState = await createSystemSession(['create-users'])
     const secondRoleId = id('second-role')
+    extraRoles.push(secondRoleId)
+    const email = `${id('created')}@example.invalid`
+    createdEmails.push(email)
     await getDb().insert(roles).values({ id: secondRoleId, roleCode: id('second-role-code'), name: 'Second Role' })
-    const response = await request({ name: 'Created User', email: `${id('created')}@example.invalid`, password: 'password-123', roleIds: [sessionState.roleId!, secondRoleId] }, sessionState.cookie)
+    const response = await request({ name: 'Created User', email, password: 'password-123', roleIds: [sessionState.roleId, secondRoleId] }, sessionState.cookie)
 
     expect(response.status).toBe(201)
     const user = (await response.json()).data
@@ -65,9 +43,10 @@ describe('user credential creation route', () => {
   })
 
   it('rejects duplicate emails', async () => {
-    const sessionState = await session(true)
+    const sessionState = await createSystemSession(['create-users'])
     const email = `${id('duplicate')}@example.invalid`
-    const first = { name: 'First User', email, password: 'password-123', roleIds: [sessionState.roleId!] }
+    createdEmails.push(email)
+    const first = { name: 'First User', email, password: 'password-123', roleIds: [sessionState.roleId] }
     expect((await request(first, sessionState.cookie)).status).toBe(201)
 
     const second = await request({ ...first, name: 'Second User' }, sessionState.cookie)
@@ -75,23 +54,30 @@ describe('user credential creation route', () => {
   })
 
   it('requires create-users permission', async () => {
-    expect((await request({})).status).toBe(401)
-    expect((await request({}, (await session(false)).cookie)).status).toBe(403)
+    const actor = await createSystemSession([])
+    const email = `${id('denied')}@example.invalid`
+    createdEmails.push(email)
+    const input = { name: 'Denied', email, password: 'password-123', roleIds: [actor.roleId] }
+    expect((await request(input)).status).toBe(401)
+    expect((await request(input, actor.cookie)).status).toBe(403)
+    expect(await getDb().select().from(users).where(eq(users.email, email))).toHaveLength(0)
   })
 
   it('rejects duplicate, missing, and inactive initial roles before account creation', async () => {
-    const sessionState = await session(true)
+    const sessionState = await createSystemSession(['create-users'])
     const inactiveRoleId = id('inactive-role')
+    extraRoles.push(inactiveRoleId)
     await getDb().insert(roles).values([
       { id: inactiveRoleId, roleCode: id('inactive-role-code'), name: 'Inactive Role', active: false },
     ])
     const cases = [
-      { roleIds: [sessionState.roleId!, sessionState.roleId!], status: 400 },
+      { roleIds: [sessionState.roleId, sessionState.roleId], status: 400 },
       { roleIds: [id('missing-role')], status: 422 },
       { roleIds: [inactiveRoleId], status: 422 },
     ]
     for (const testCase of cases) {
       const email = `${id('rejected')}@example.invalid`
+      createdEmails.push(email)
       const response = await request({ name: 'Rejected User', email, password: 'password-123', roleIds: testCase.roleIds }, sessionState.cookie)
       expect(response.status).toBe(testCase.status)
       expect(await getDb().select({ id: users.id }).from(users).where(eq(users.email, email))).toHaveLength(0)
@@ -99,7 +85,7 @@ describe('user credential creation route', () => {
   })
 
   it('deletes sessions when an active user is disabled', async () => {
-    const sessionState = await session(true, ['create-users', 'update-users'])
+    const sessionState = await createSystemSession(['update-users'])
     const second = await getAuth().api.signInEmail({
       body: { email: sessionState.email, password: 'test-password' },
       returnHeaders: true,

@@ -1,47 +1,41 @@
 import { WriteRefreshError } from '@southneuhof/loom'
-import { describe, expect, it, vi } from 'vitest'
-import { normalizeCollection, normalizeError, normalizeRecord } from './normalize'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { api } from '../../api'
+import { normalizeError } from './normalize'
+
+describe('collection and record responses', () => {
+  const load = api.collection('/roles/list')
+
+  afterEach(() => vi.unstubAllGlobals())
+
+  it.each([null, {}, { data: null }, { data: {} }])('rejects malformed collections: %j', async (payload) => {
+    vi.stubGlobal('fetch', async () => Response.json(payload))
+    await expect(load()).rejects.toThrow('invalid collection envelope')
+  })
+
+  it.each([null, { total: -1 }, { page: 0 }, { pageSize: 1.5 }, { total: Number.MAX_SAFE_INTEGER + 1 }, { page: '1' }])('rejects invalid metadata: %j', async (invalid) => {
+    const meta = invalid && { page: 1, pageSize: 10, total: 12, ...invalid }
+    vi.stubGlobal('fetch', async () => Response.json({ data: [], meta }))
+    await expect(load()).rejects.toThrow('invalid collection metadata')
+  })
+
+  it('keeps unpaged lists and the context of empty pages', async () => {
+    vi.stubGlobal('fetch', async () => Response.json({ data: [] }))
+    await expect(load()).resolves.toEqual({ data: [] })
+    const page = { data: [], context: { team: 'sales' }, meta: { page: 1, pageSize: 10, total: 0 } }
+    vi.stubGlobal('fetch', async () => Response.json(page))
+    await expect(load()).resolves.toEqual({ ...page, meta: { ...page.meta, totalPage: 1 } })
+  })
+
+  it('rejects malformed rows and missing record envelopes', async () => {
+    vi.stubGlobal('fetch', async () => Response.json({ data: [{ id: 'partial' }] }))
+    await expect(load()).rejects.toMatchObject({ name: 'ZodError' })
+    vi.stubGlobal('fetch', async () => Response.json({ id: 'unwrapped' }))
+    await expect(api.record('/roles/detail/{id}')({ id: '1' })).rejects.toMatchObject({ name: 'ZodError' })
+  })
+})
 
 describe('web data adapter', () => {
-  it.each([null, {}, { data: null }, { data: {} }])('rejects malformed collection envelopes instead of showing an empty result: %j', (payload) => {
-    expect(() => normalizeCollection(payload)).toThrow('invalid collection envelope')
-  })
-
-  it.each([{ total: -1 }, { page: 0 }, { pageSize: 1.5 }, { total: Number.MAX_SAFE_INTEGER + 1 }, { page: '1' }])('rejects invalid supplied collection metadata: %j', (meta) => {
-    expect(() => normalizeCollection({ data: [], meta: { page: 1, pageSize: 10, total: 12, ...meta } })).toThrow('invalid collection metadata')
-  })
-
-  it('rejects a malformed metadata envelope', () => {
-    expect(() => normalizeCollection({ data: [], meta: null })).toThrow('invalid collection metadata')
-  })
-
-  it('retains empty collections and optional metadata without requiring pagination', () => {
-    expect(normalizeCollection({ data: [] })).toEqual({ data: [] })
-    expect(normalizeCollection({ data: [], meta: { total: 0, page: 1, pageSize: 10 } })).toEqual({
-      data: [],
-      meta: { total: 0, page: 1, pageSize: 10, totalPage: 1 },
-    })
-  })
-
-  it('preserves canonical nested metadata', () => {
-    expect(
-      normalizeCollection({
-        data: [{ id: '1' }],
-        meta: { page: 2, pageSize: 10, total: 21 },
-        context: { team: 'sales' },
-      })
-    ).toEqual({
-      data: [{ id: '1' }],
-      meta: { page: 2, pageSize: 10, total: 21, totalPage: 3 },
-      context: { team: 'sales' },
-    })
-  })
-
-  it('unwraps record envelopes using the configured adapter function shape', () => {
-    expect(normalizeRecord({ data: { id: '1' } })).toEqual({ id: '1' })
-    expect(normalizeRecord({ id: '1' })).toBeUndefined()
-  })
-
   it('keeps post-write error details when it normalizes the message', () => {
     const error = Object.assign(new Error('The write may have completed.'), {
       code: 'RESOURCE_RESULT_INVALID',

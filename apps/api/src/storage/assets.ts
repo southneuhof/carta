@@ -1,5 +1,4 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
-import type { Context, MiddlewareHandler } from 'hono'
 import { uploadKey, uploadKeyPattern, storedAssetSchema, type StoredAsset } from '../schema'
 
 export type StoredAssetMetadata = {
@@ -10,20 +9,8 @@ export type StoredAssetMetadata = {
 
 const requestUrlStorage = new AsyncLocalStorage<string>()
 
-export function assetRequestContext(): MiddlewareHandler {
-  return async (c: Context, next: () => Promise<void>) => {
-    await requestUrlStorage.run(c.req.url, next)
-  }
-}
-
 export function runWithAssetRequestUrl<T>(url: string, callback: () => T | Promise<T>) {
   return requestUrlStorage.run(url, callback)
-}
-
-function currentRequestUrl() {
-  const url = requestUrlStorage.getStore()
-  if (!url) throw new Error('Stored asset projection requires an active request URL.')
-  return url
 }
 
 export function storedAsset(key: string, metadata: StoredAssetMetadata = {}): StoredAsset {
@@ -40,7 +27,9 @@ export function storedAsset(key: string, metadata: StoredAssetMetadata = {}): St
     pdf: 'application/pdf',
     txt: 'text/plain',
   }[extension ?? '']
-  const url = new URL('/files/object', currentRequestUrl())
+  const requestUrl = requestUrlStorage.getStore()
+  if (!requestUrl) throw new Error('Stored asset projection requires an active request URL.')
+  const url = new URL('/files/object', requestUrl)
   url.searchParams.set('key', id)
   return storedAssetSchema.parse({
     kind: 'file',

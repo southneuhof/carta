@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { activeNavigationEntry, visibleNavigation } from '@/manifest'
-import { allowsPermission } from '@/framework/adapters/bundle'
-import { Button, Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger, IconButton } from '@southneuhof/loom-m3-vue'
+import { allowsPermission } from '@/framework/identity'
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger, IconButton } from '@southneuhof/loom-m3-vue'
 import { Icon } from '@southneuhof/loom'
 import ProfileSegment from './layouts/ProfileSegment.vue'
+import NavigationLink from './NavigationLink.vue'
 import Wordmark from '@/assets/corporate/common/Wordmark.vue'
 import { routeBreadcrumbs } from './breadcrumbs'
 
@@ -66,25 +67,7 @@ onBeforeUnmount(async () => {
                     </h3>
                     <template v-for="entry in module.routes" :key="entry.name">
                       <p v-if="'separator' in entry" class="px-3 pb-1 pt-3 text-xs text-on-surface-variant">{{ entry.name }}</p>
-                      <RouterLink v-else v-slot="{ href, navigate }" :to="entry.to" custom>
-                        <Button
-                          :href="href"
-                          :variant="current?.entry.name === entry.name ? 'tonal' : 'text'"
-                          v-bind="{ 'aria-current': current?.entry.name === entry.name ? (route.name === entry.name ? 'page' : 'location') : undefined }"
-                          size="md"
-                          class="w-full justify-start"
-                          @click="
-                            (event) => {
-                              void navigate(event)
-                              open = false
-                            }
-                          "
-                        >
-                          <template #leading><Icon :name="entry.icon" /></template>
-                          <span class="min-w-0 flex-1 truncate text-left">{{ entry.title }}</span>
-                          <template v-if="current?.entry.name === entry.name" #trailing><Icon name="check" /></template>
-                        </Button>
-                      </RouterLink>
+                      <NavigationLink v-else mobile :entry="entry" :active="current?.entry.name === entry.name" class="w-full" @activate="open = false" />
                     </template>
                   </section>
                 </nav>

@@ -3,12 +3,7 @@ import { computed, ref } from 'vue'
 import { defineForm, defineResource, defineTable, Form, ListView, Table } from '@southneuhof/loom'
 import { z } from 'zod/v4'
 
-type Row = {
-  id: string
-  name: string
-  owner: string
-  rel_owner_name: string
-}
+type Row = z.output<typeof rowSchema>
 
 const rows: Row[] = [
   { id: '1', name: 'Pertama', owner: '', rel_owner_name: 'Budi' },
@@ -25,28 +20,17 @@ const table = defineTable({
   },
 })
 
-const alpha = defineResource({
-  key: 'alpha',
-  identity: (record: Row) => record.id,
-  list: { permission: null, ...table, load: async () => ({ data: rows, meta: { total: 40, pageSize: 10, totalPage: 4 } }) },
-})
+const localLoad = () => ({ data: rows, meta: { total: 40, pageSize: 10, totalPage: 4 } })
+function resource(key: string, load: () => ReturnType<typeof localLoad> | Promise<ReturnType<typeof localLoad>>) {
+  return defineResource({ key, identity: (record: Row) => record.id, list: { permission: null, ...table, load } })
+}
 
-const beta = defineResource({
-  key: 'beta',
-  identity: (record: Row) => record.id,
-  list: { permission: null, ...table, load: async () => ({ data: rows, meta: { total: 40, pageSize: 10, totalPage: 4 } }) },
-})
-
-const offline = defineResource({
-  key: 'offline',
-  identity: (record: Row) => record.id,
-  list: { permission: null, ...table, load: () => ({ data: rows, meta: { total: 40, pageSize: 10, totalPage: 4 } }) },
-})
+const alpha = resource('alpha', async () => localLoad())
+const beta = resource('beta', async () => localLoad())
+const offline = resource('offline', localLoad)
 
 const localQuery = ref<Record<string, unknown>>({ page: 1, pageSize: 10 })
 const localFooter = computed(() => [{ key: 'page', cells: { name: { text: 'Halaman' }, owner: { text: Number(localQuery.value.page) } } }])
-const localLoad = () => ({ data: rows, meta: { total: 40, pageSize: 10, totalPage: 4 } })
-
 const draftSchema = z.object({ kind: z.string().optional(), reason: z.string().optional() })
 const draftForm = defineForm({
   schema: draftSchema,
@@ -56,7 +40,6 @@ const draftForm = defineForm({
   },
   submit: (draft) => draft,
 })
-const submitted = ref<z.output<typeof draftSchema>>()
 </script>
 
 <template>
@@ -80,7 +63,7 @@ const submitted = ref<z.output<typeof draftSchema>>()
     </section>
 
     <section id="fixture-draft">
-      <Form v-bind="draftForm" :initial-data="{ kind: 'biasa' }" @submitted="submitted = $event.result" />
+      <Form v-bind="draftForm" :initial-data="{ kind: 'biasa' }" />
     </section>
   </div>
 </template>
