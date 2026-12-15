@@ -1,179 +1,84 @@
 import { execFileSync } from 'node:child_process'
-import fs from 'node:fs'
-import path from 'node:path'
+import { existsSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const desiredBranch = 'main'
-
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const defaultBranch = 'main'
 const packages = [
-  {
-    name: '@southneuhof/spool',
-    dir: 'packages/spool',
-    remote: 'https://github.com/southneuhof/spool.git',
-    remoteName: 'pkg-spool',
-    branch: 'carta',
-  },
-  {
-    name: '@southneuhof/loom',
-    dir: 'packages/loom',
-    remote: 'https://github.com/southneuhof/loom.git',
-    remoteName: 'pkg-loom',
-  },
-  {
-    name: '@southneuhof/sprindle',
-    dir: 'packages/sprindle',
-    remote: 'https://github.com/southneuhof/sprindle.git',
-    remoteName: 'pkg-sprindle',
-  },
+  { dir: 'packages/spool', remote: 'https://github.com/southneuhof/spool.git', remoteName: 'pkg-spool', branch: 'carta' },
+  { dir: 'packages/loom', remote: 'https://github.com/southneuhof/loom.git', remoteName: 'pkg-loom' },
+  { dir: 'packages/sprindle', remote: 'https://github.com/southneuhof/sprindle.git', remoteName: 'pkg-sprindle' },
 ]
 
-const command = process.argv[2]
-
-function runGit(args, options = {}) {
-  const output = execFileSync('git', args, {
-    cwd: repoRoot,
-    encoding: 'utf8',
-    stdio: options.capture === false ? 'inherit' : ['ignore', 'pipe', 'pipe'],
-  })
+function runGit(args, inherit = false) {
+  const output = execFileSync('git', args, { cwd: repoRoot, encoding: 'utf8', stdio: inherit ? 'inherit' : ['ignore', 'pipe', 'pipe'] })
   return typeof output === 'string' ? output.trim() : ''
 }
 
-function ensureCleanWorkingTree() {
-  const status = runGit(['status', '--short'])
-  if (status) {
-    throw new Error('Working tree must be clean before syncing package branches.')
-  }
+function ensureClean() {
+  if (runGit(['status', '--short'])) throw new Error('Working tree must be clean before syncing package branches.')
 }
 
-function ensureRemote(pkg) {
-  if (!runGit(['remote']).split('\n').includes(pkg.remoteName)) {
-    runGit(['remote', 'add', pkg.remoteName, pkg.remote], { capture: false })
-    return
-  }
-
-  if (runGit(['remote', 'get-url', pkg.remoteName]) !== pkg.remote) {
-    runGit(['remote', 'set-url', pkg.remoteName, pkg.remote], { capture: false })
-  }
+function ensureRemote({ remoteName, remote }) {
+  if (!runGit(['remote']).split('\n').includes(remoteName)) runGit(['remote', 'add', remoteName, remote], true)
+  else if (runGit(['remote', 'get-url', remoteName]) !== remote) runGit(['remote', 'set-url', remoteName, remote], true)
 }
 
 function remoteRefs(...args) {
-  try {
-    return runGit(['ls-remote', '--exit-code', ...args])
-  } catch (error) {
-    if (error.status === 2) return ''
-    throw error
-  }
+  try { return runGit(['ls-remote', '--exit-code', ...args]) } catch (error) { if (error.status === 2) return ''; throw error }
 }
 
-function selectSourceBranch(pkg) {
-  const preferred = pkg.branch ?? desiredBranch
+function sourceBranch(pkg) {
+  const preferred = pkg.branch ?? defaultBranch
   if (remoteRefs('--heads', pkg.remote, `refs/heads/${preferred}`)) return preferred
-  if (pkg.branch) return
-  return remoteRefs('--symref', pkg.remote, 'HEAD').match(/^ref: refs\/heads\/([^\s]+)\s+HEAD$/m)?.[1]
+  return pkg.branch ? undefined : remoteRefs('--symref', pkg.remote, 'HEAD').match(/^ref: refs\/heads\/([^\s]+)\s+HEAD$/m)?.[1]
 }
 
-function packageExists(pkg) {
-  return fs.existsSync(path.join(repoRoot, pkg.dir, 'package.json'))
-}
-
-function bootstrap() {
-  ensureCleanWorkingTree()
-
+function syncSubtrees(mode) {
+  ensureClean()
   for (const pkg of packages) {
     ensureRemote(pkg)
-
-    if (packageExists(pkg)) {
-      console.log(`ok ${pkg.dir} already present`)
-      continue
-    }
-
-    const branch = selectSourceBranch(pkg)
-    if (!branch) {
-      console.log(`skip ${pkg.dir} because no source branch exists`)
-      continue
-    }
-
-    console.log(`add ${pkg.dir} from ${pkg.remoteName}#${branch}`)
-    runGit(
-      ['subtree', 'add', `--prefix=${pkg.dir}`, pkg.remoteName, branch, '--squash'],
-      { capture: false },
-    )
-  }
-}
-
-function pull() {
-  ensureCleanWorkingTree()
-
-  for (const pkg of packages) {
-    ensureRemote(pkg)
-    const branch = selectSourceBranch(pkg)
-    if (!branch) {
-      console.log(`skip ${pkg.dir} because no source branch exists`)
-      continue
-    }
-
-    console.log(`pull ${pkg.dir} from ${pkg.remoteName}#${branch}`)
-    runGit(
-      ['subtree', 'pull', `--prefix=${pkg.dir}`, pkg.remoteName, branch, '--squash'],
-      { capture: false },
-    )
+    if (mode === 'add' && existsSync(join(repoRoot, pkg.dir, 'package.json'))) { console.log(`ok ${pkg.dir} already present`); continue }
+    const branch = sourceBranch(pkg)
+    if (!branch) { console.log(`skip ${pkg.dir} because no source branch exists`); continue }
+    console.log(`${mode} ${pkg.dir} from ${pkg.remoteName}#${branch}`)
+    runGit(['subtree', mode, `--prefix=${pkg.dir}`, pkg.remoteName, branch, '--squash'], true)
   }
 }
 
 function pushPackages() {
-  ensureCleanWorkingTree()
-
+  ensureClean()
   for (const pkg of packages) {
     ensureRemote(pkg)
-    const branch = pkg.branch ?? desiredBranch
+    const branch = pkg.branch ?? defaultBranch
     console.log(`split ${pkg.dir}`)
     const splitSha = runGit(['subtree', 'split', `--prefix=${pkg.dir}`])
     console.log(`push ${pkg.dir} to ${pkg.remoteName}#${branch}`)
-    runGit(['push', pkg.remoteName, `${splitSha}:refs/heads/${branch}`], { capture: false })
+    runGit(['push', pkg.remoteName, `${splitSha}:refs/heads/${branch}`], true)
   }
-}
-
-function status() {
-  for (const pkg of packages) {
-    const branch = selectSourceBranch(pkg)
-    const changed = runGit(['--no-optional-locks', 'status', '--short', '--', pkg.dir])
-      .split('\n')
-      .filter(Boolean)
-      .length
-    const lastCommit = runGit(['log', '-1', '--format=%h %s', '--', pkg.dir]) || 'untracked in history'
-    console.log(
-      [
-        pkg.dir,
-        `branch=${branch ?? 'missing'}`,
-        `changes=${changed}`,
-        `last=${lastCommit}`,
-      ].join(' | '),
-    )
-  }
-}
-
-function pushAll() {
-  pushPackages()
-  const branch = runGit(['branch', '--show-current'])
-  if (!branch) {
-    throw new Error('Cannot push the mirror repo from a detached HEAD.')
-  }
-
-  console.log(`push repo branch ${branch}`)
-  runGit(['push', 'origin', branch], { capture: false })
 }
 
 const actions = {
-  bootstrap,
-  pull,
+  bootstrap: () => syncSubtrees('add'),
+  pull: () => syncSubtrees('pull'),
   push: pushPackages,
-  status,
-  'push-all': pushAll,
+  status() {
+    for (const pkg of packages) {
+      const changed = runGit(['--no-optional-locks', 'status', '--short', '--', pkg.dir]).split('\n').filter(Boolean).length
+      const last = runGit(['log', '-1', '--format=%h %s', '--', pkg.dir]) || 'untracked in history'
+      console.log(`${pkg.dir} | branch=${sourceBranch(pkg) ?? 'missing'} | changes=${changed} | last=${last}`)
+    }
+  },
+  'push-all'() {
+    pushPackages()
+    const branch = runGit(['branch', '--show-current'])
+    if (!branch) throw new Error('Cannot push the mirror repo from a detached HEAD.')
+    console.log(`push repo branch ${branch}`)
+    runGit(['push', 'origin', branch], true)
+  },
 }
 
-if (!command || !actions[command]) {
-  throw new Error(`Usage: node scripts/package-repos.mjs <${Object.keys(actions).join('|')}>`)
-}
-
+const command = process.argv[2]
+if (!command || !actions[command]) throw new Error(`Usage: node scripts/package-repos.mjs <${Object.keys(actions).join('|')}>`)
 actions[command]()
