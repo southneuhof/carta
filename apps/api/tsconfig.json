@@ -4,6 +4,7 @@
     "strict": true,
     "types": ["node"],
     "module": "esnext",
+    "paths": {},
     "rootDirs": [".", "./.sprindle/types"]
   },
   "include": [

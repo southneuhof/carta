@@ -14,7 +14,7 @@ Carta API uses Hono, Sprindle, and Drizzle. Use the [wire protocol](../../../doc
 - Keep each module's `pgTable`, `pgEnum`, Zod schemas, and `defineEntity` together in `src/routes/**/schema.ts` (discovered by Drizzle Kit). Import foreign-key tables from their owning modules.
 - Reuse a related entity's `schemas.select` for Drizzle relations; define a separate response schema for derived nested objects.
 - Prefer declarative scope `read` and `list({ query: { enumFilters, ... } })` over custom persistence. Use `detail({ run })` for joins or child records, and `create`, `update`, or `deleteRoute` for standard writes.
-- Use `defineRoute({ input, query, params, response, meta: { permission } })` for custom contracts, setting `response.contentType` for non-JSON responses.
+- Use `defineRoute({ input, query, params, response, meta: { permission }, action })` for custom contracts (`action`, not `run`), setting `response.contentType` for non-JSON responses. Every route factory under `(authenticated)/` must declare `meta: { permission }` or explicit `access` / `authorize` to pass `oxlint`.
 - In custom `run` handlers, apply `state.where` to reads, writes, and list totals, and apply `state.values` after client input. Batch list enrichment because scope `enrich` runs per record.
 
 ## Writes, locks, and storage

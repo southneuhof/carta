@@ -81,7 +81,7 @@ function validateRoutes(root: EditableTreeNode): void {
 function validateNavigationRoutes(root: EditableTreeNode, navigation: readonly NavigationModule[]): void {
   const names = new Map([...root].filter((node) => node.name).map((node) => [node.name, node]))
   for (const module of navigation) {
-    const prefix = module.kind === 'module' ? (module.pathPrefix ?? module.name) : module.name
+    const prefix = (module.kind === 'module' ? (module.pathPrefix ?? module.name) : module.name).replace(/^\/+|\/+$/g, '')
     for (const { to } of module.routes) {
       const node = names.get(to.name)
       if (!node) throw new Error(`Unknown navigation route "${to.name}" in "${module.name}".`)

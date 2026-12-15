@@ -7,17 +7,18 @@ description: Build or review Carta web pages, Loom resources and views, filters,
 
 Read [DESIGN.md](../../../DESIGN.md) for layout and visual rules. Use the [users resource](../../../apps/web/src/routes/%28authenticated%29/settings/users/users.resource.ts) as the standard template, [web architecture](../../../docs/architecture/web-application-architecture.md) for API transport, and [file routing](../../../docs/architecture/file-routing.md) for routes and access.
 
-- Import M3 controls from `@southneuhof/loom-m3-vue` ([catalog](../../../apps/web/node_modules/@southneuhof/loom-m3-vue/CATALOG.md)) and views, inputs, and surfaces from `@southneuhof/loom` ([catalog](../../../packages/loom/CATALOG.md)).
+- Import M3 controls (`Button`, `Card`, `Chip`, `ChipGroup`, `Dialog`, `IconButton`, `ListItem`, `Menu`, `Popover`, `Sheet`, `Tooltip`) from `@southneuhof/loom-m3-vue` ([catalog](../../../apps/web/node_modules/@southneuhof/loom-m3-vue/CATALOG.md)). Import views, inputs, `Icon`, `StatusChip`, `Loader`, `SearchBox`, `DialogForm`, `ConfirmationDialog`, `ViewTabs`, `TreeTable`, and `TableInput` from `@southneuhof/loom` ([catalog](../../../packages/loom/CATALOG.md)).
 
 ## Surfaces and collections
 
 - Define one `defineResource` with shared fields, loaders, and writes, and pass it to `ListView`, `DetailView`, or `FormView`. Standard views own loading, error, and empty states.
 - Use `DialogForm` for contextual edits, `ConfirmationDialog` for yes/no actions, `Dialog` for previews, and `Sheet` for side inspection. Use `ViewTabs` with parent `v-model` for local view switches or `RoutedTabItem` for child routes.
 - Import `LocationInput` from `@southneuhof/loom/inputs/location` (`map-provider="openstreetmap"` when needed). Install `chart.js` on demand when a module adds charts inside M3 `Card`s.
-- Keep `defineTable.columns` and `defineDetail.fields` independent and share field configs by spread. `read` receives `(record, context)`, not `{ record }`.
+- Keep `defineTable.columns` and `defineDetail.fields` independent and share field configs by spread. `read` receives `(record, context)`, not `{ record }`. In `footerRows` / `subtreeFooterRows`, column cells use `{ text }` (not `{ value }`) or `{ fullWidth: true, text }`.
 - `#collection` receives ready, non-empty `records` and `rowActions` (`<component :is="rowActions" :record="record" />`); `body-variant="plain"` drops the outer card.
 - `TreeTable` takes pre-nested root rows (`children`); set a column renderer on `treeColumn` to preserve indentation and expansion, using `#tree-cell` only for full cell replacement.
-- For custom tables or non-CRUD workspaces, use `Table` with an explicit `source`, `useCollection`, or `useRecord`.
+- For custom tables or non-CRUD workspaces, use `Table` (passing `:data` directly without a `loading` prop for in-memory child tables) or `useCollection(() => ({ source }))` (exposes `.records`, `.loading`, `.error`, `.empty`, `.refresh`, `.updateQuery` — not `.data`).
+- In `apps/web/src/manifest/index.ts`, set `pathPrefix` on a navigation module when its route URLs share a prefix different from `name`.
 
 ## Filters and query state
 

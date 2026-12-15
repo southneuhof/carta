@@ -29,7 +29,10 @@ export function isExpectedAnonymousMeConsoleError(text, url, anonymousMe401) {
 }
 
 export function readConfig(args, cwd = process.cwd()) {
-  const { values } = parseArgs({ args, options })
+  let values
+  try { ({ values } = parseArgs({ args, options })) } catch (error) {
+    throw new Error(`${msg(error)}. Usage: pnpm verify:ui [--config <path>] [--routes name=/path,...] [--script <path>] [--out <dir>] [--login email:password] [--viewports desktop,mobile] [--start-servers] [--preview] [--timeout <ms>] [--concurrency <n>]`)
+  }
   if (values.help) return { help: true }
   const cfgPath = values.config && resolve(cwd, values.config)
   const file = cfgPath ? JSON.parse(readFileSync(cfgPath, 'utf8')) : {}
@@ -38,13 +41,21 @@ export function readConfig(args, cwd = process.cwd()) {
   const webUrl = new URL(webAddress ?? `http://127.0.0.1:${process.env.WEB_PORT ?? webEnv.WEB_PORT ?? 5181}`)
   const apiUrl = new URL(values['api-url'] ?? file.apiUrl ?? process.env.VITE_API_URL ?? webEnv.VITE_API_URL ?? `http://127.0.0.1:${apiEnv.API_PORT ?? 5180}`)
   req([webUrl, apiUrl].every((u) => ['http:', 'https:'].includes(u.protocol) && !u.username && !u.password), 'Use HTTP URLs without credentials.')
-  const timeout = Number(values.timeout ?? file.timeout ?? 30_000)
-  const concurrency = Number(values.concurrency ?? file.concurrency ?? 4)
+  const start = values['start-servers'] ?? file.startServers ?? !webAddress
+  const preview = values.preview ?? file.preview
+  const timeout = Number(values.timeout ?? file.timeout ?? (start && !preview ? 45_000 : 30_000))
+  const concurrency = Number(values.concurrency ?? file.concurrency ?? (start && !preview ? 2 : 4))
   req(isPosInt(timeout, 2_147_483_647) && isPosInt(concurrency), 'Use positive integers for --timeout and --concurrency.')
   const [, email, password] = values.login?.match(/^([^:]+):(.*)$/s) ?? []
   const login = values.login === undefined ? file.login : { email, password }
   const configured = file.routes ?? []
-  const input = values.routes?.split(',').map((e) => { const [, name, path] = e.match(/^([^=]+)=(.+)$/) ?? []; return { ...configured.find((r) => r.name === name), name, path } }) ?? configured
+  const input = values.routes?.split(',').map((raw) => {
+    const e = raw.trim()
+    const match = e.match(/^([^=]+)=(.+)$/)
+    const path = match ? match[2] : e
+    const name = match ? match[1] : path.replace(/^\/+|\/+$/g, '').replace(/[^a-z\d_-]+/gi, '-') || 'home'
+    return { ...configured.find((r) => r.name === name || r.path === path), name, path }
+  }) ?? configured
   const viewportList = Array.isArray(file.viewports)
   const defaultViewports = values.viewports?.split(',') ?? (viewportList ? file.viewports : ['desktop'])
   const viewportSizes = viewportList ? sizes : { ...sizes, ...file.viewports }
@@ -66,7 +77,7 @@ export function readConfig(args, cwd = process.cwd()) {
   const outDir = values.out ? resolve(cwd, values.out) : file.outDir ? resolve(base, file.outDir) : resolve(cwd, '.local/verification/verify-ui')
   req(!skipCaptures || script, 'Use --skip-captures only with a workflow script.')
   req(routes.length || script, 'Give at least one route or a workflow script.')
-  return { webUrl, apiUrl, routes, script, skipCaptures, timeout, concurrency, viewportSizes, login, outDir, start: values['start-servers'] ?? file.startServers ?? !webAddress, preview: values.preview ?? file.preview }
+  return { webUrl, apiUrl, routes, script, skipCaptures, timeout, concurrency, viewportSizes, login, outDir, start, preview }
 }
 
 function ownServers(outDir, signal) {
@@ -220,11 +231,14 @@ async function captureRoutes(config, helpers, captures, signal) {
     finally { await page.close() }
   }
   try {
+    const runItem = async ({ route, result }) => {
+      try { await capture(route, result); result.ok = true } catch (e) { Object.assign(result, { ok: false, error: msg(e) }) }
+    }
+    if (config.start && !config.preview && queue.length > 1 && !signal.aborted) {
+      await runItem(queue.shift())
+    }
     await Promise.all(Array.from({ length: Math.min(config.concurrency, queue.length) }, async () => {
-      while (queue.length && !signal.aborted) {
-        const { route, result } = queue.shift()
-        try { await capture(route, result); result.ok = true } catch (e) { Object.assign(result, { ok: false, error: msg(e) }) }
-      }
+      while (queue.length && !signal.aborted) await runItem(queue.shift())
     }))
   } finally { await Promise.all([...contexts.values()].map((p) => p.then((c) => c.close(), () => {}))) }
 }
