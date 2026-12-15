@@ -30,4 +30,14 @@ describe('createDisplayFormatters', () => {
     expect(id.has('custom')).toBe(false)
     expect(id.format('number', 1234)).toBe('1.234')
   })
+
+  it('returns fallback dashes for nullish built-in formatter inputs', () => {
+    const en = createDisplayFormatters({ locale: 'en-US', currency: 'USD' })
+    for (const key of ['number', 'largeNumber', 'currency', 'date', 'month', 'time', 'datetime', 'hour']) {
+      expect(en.format(key, null)).toBe('-')
+      expect(en.format(key, undefined)).toBe('-')
+    }
+    expect(en.format('delta', null)).toBe('0.00%')
+    expect(en.format('delta', undefined)).toBe('0.00%')
+  })
 })

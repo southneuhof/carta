@@ -17,12 +17,7 @@ type HttpErrorOptions = Omit<z.output<typeof errorEnvelopeSchema>, 'error'>
 export class HttpError extends Error {
   readonly issues?: ErrorIssue[]
   readonly details?: Record<string, unknown>
-
-  constructor(
-    readonly status: number,
-    readonly code: string,
-    { message, issues, details }: HttpErrorOptions = {},
-  ) {
+  constructor(readonly status: number, readonly code: string, { message, issues, details }: HttpErrorOptions = {}) {
     super(message)
     this.name = 'HttpError'
     this.issues = issues
@@ -30,45 +25,24 @@ export class HttpError extends Error {
   }
 }
 
-export function isHttpError(value: unknown): value is HttpError {
-  return value instanceof HttpError
-}
+export const isHttpError = (value: unknown): value is HttpError => value instanceof HttpError
+export const isZodError = (error: unknown): error is z.core.$ZodError => error instanceof z.core.$ZodError
+export const unauthorized = (message?: string) => new HttpError(401, 'unauthorized', { message })
+export const forbidden = (message?: string) => new HttpError(403, 'forbidden', { message })
+export const notFound = (message?: string) => new HttpError(404, 'not_found', { message })
+export const validationError = (messageOrIssues: string | ErrorIssue[]) =>
+  new HttpError(400, 'validation_error', typeof messageOrIssues === 'string' ? { message: messageOrIssues } : { issues: messageOrIssues })
 
-export function validationError(messageOrIssues: string | ErrorIssue[]) {
-  return new HttpError(400, 'validation_error', typeof messageOrIssues === 'string'
-    ? { message: messageOrIssues }
-    : { issues: messageOrIssues })
-}
-
-export function unauthorized(message?: string) {
-  return new HttpError(401, 'unauthorized', { message })
-}
-
-export function forbidden(message?: string) {
-  return new HttpError(403, 'forbidden', { message })
-}
-
-export function notFound(message?: string) {
-  return new HttpError(404, 'not_found', { message })
-}
-
-export function isZodError(error: unknown): error is z.core.$ZodError {
-  return error instanceof z.core.$ZodError
-}
-
-export function zodErrorIssues(error: z.core.$ZodError): ErrorIssue[] {
-  return error.issues.map((issue) => ({
-    path: issue.path.filter((part): part is string | number => typeof part === 'string' || typeof part === 'number'),
-    message: issue.message,
-    code: issue.code,
+export const zodErrorIssues = (error: z.core.$ZodError): ErrorIssue[] =>
+  error.issues.map(({ path, message, code }) => ({
+    path: path.filter((part): part is string | number => typeof part === 'string' || typeof part === 'number'),
+    message,
+    code,
   }))
-}
 
-export function toErrorEnvelope(error: HttpError) {
-  return {
-    error: error.code,
-    ...(error.message ? { message: error.message } : {}),
-    ...(error.issues?.length ? { issues: error.issues } : {}),
-    ...(error.details ? { details: error.details } : {}),
-  }
-}
+export const toErrorEnvelope = ({ code, message, issues, details }: HttpError) => ({
+  error: code,
+  ...(message ? { message } : {}),
+  ...(issues?.length ? { issues } : {}),
+  ...(details ? { details } : {}),
+})

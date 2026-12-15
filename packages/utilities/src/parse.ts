@@ -1,7 +1,6 @@
 import { formatCurrency, formatDate, formatDateTime, formatDelta, formatHour, formatLargeNumber, formatMonth, formatNumber, formatTime } from './format'
 
 export type DisplayFormatter = (value: unknown) => unknown
-
 export interface DisplayFormatterOptions {
   locale?: string
   currency?: string
@@ -9,21 +8,22 @@ export interface DisplayFormatterOptions {
   formatters?: Readonly<Record<string, DisplayFormatter>>
 }
 
-const asDateString = (value: unknown) => value instanceof Date ? value.toISOString() : String(value)
+const asNumber = (v: unknown) => (v == null ? undefined : Number(v))
+const asDate = (v: unknown) => (v == null ? undefined : v instanceof Date ? v.toISOString() : String(v))
 
 export function createDisplayFormatters({ locale = 'en-US', currency = 'USD', dictionary = {}, formatters }: DisplayFormatterOptions = {}) {
-  const builtIn: Record<string, DisplayFormatter> = {
-    number: (value) => formatNumber(Number(value), locale),
-    largeNumber: (value) => formatLargeNumber(Number(value), locale),
-    currency: (value) => formatCurrency(Number(value), locale, currency),
-    month: (value) => formatMonth(asDateString(value), undefined, locale),
-    date: (value) => formatDate(asDateString(value), undefined, locale),
-    time: (value) => formatTime(asDateString(value), undefined, locale),
-    datetime: (value) => formatDateTime(asDateString(value), undefined, locale),
-    hour: (value) => formatHour(String(value)),
-    delta: (value) => formatDelta(Number(value)),
+  const entries: Record<string, DisplayFormatter> = {
+    number: (v) => formatNumber(asNumber(v), locale),
+    largeNumber: (v) => formatLargeNumber(asNumber(v), locale),
+    currency: (v) => formatCurrency(asNumber(v), locale, currency),
+    month: (v) => formatMonth(asDate(v), undefined, locale),
+    date: (v) => formatDate(asDate(v), undefined, locale),
+    time: (v) => formatTime(asDate(v), undefined, locale),
+    datetime: (v) => formatDateTime(asDate(v), undefined, locale),
+    hour: (v) => (v == null ? '-' : formatHour(String(v))),
+    delta: (v) => formatDelta(asNumber(v) ?? 0),
+    ...formatters,
   }
-  const entries = { ...builtIn, ...formatters }
   return {
     has: (key: string) => Object.hasOwn(entries, key) || Object.hasOwn(dictionary, key),
     format(key: string, value: unknown) {

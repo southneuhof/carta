@@ -1,13 +1,13 @@
+const cookieEntries = () =>
+  document.cookie.split(';').map((e) => e.trim()).filter(Boolean).map((e) => {
+    const i = e.indexOf('=')
+    return i < 0 ? ([e, ''] as const) : ([e.slice(0, i), e.slice(i + 1)] as const)
+  })
+
 export const storage = {
   localStorage: {
     get: (key: string): unknown => {
-      const item = localStorage.getItem(key)
-      if (item === null) return undefined
-      try {
-        return JSON.parse(item)
-      } catch {
-        return undefined
-      }
+      try { return JSON.parse(localStorage.getItem(key) ?? '') } catch { return undefined }
     },
     set: (key: string, value: unknown) => localStorage.setItem(key, JSON.stringify(value)),
     delete: (key: string) => localStorage.removeItem(key),
@@ -15,26 +15,10 @@ export const storage = {
   },
   cookie: {
     get: (key: string) => {
-      for (const entry of document.cookie.split(';')) {
-        const trimmed = entry.trim()
-        if (!trimmed) continue
-        const eq = trimmed.indexOf('=')
-        const name = eq === -1 ? trimmed : trimmed.slice(0, eq)
-        if (name === key) return eq === -1 ? '' : decodeURIComponent(trimmed.slice(eq + 1))
-      }
-      return undefined
+      const found = cookieEntries().find(([name]) => name === key)
+      return found ? decodeURIComponent(found[1]) : undefined
     },
-    set: (key: string, value: string) => {
-      document.cookie = `${key}=${encodeURIComponent(value)};path=/`
-    },
-    clear: () => {
-      for (const entry of document.cookie.split(';')) {
-        const trimmed = entry.trim()
-        if (!trimmed) continue
-        const eq = trimmed.indexOf('=')
-        const name = eq === -1 ? trimmed : trimmed.slice(0, eq)
-        document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`
-      }
-    },
+    set: (key: string, value: string) => { document.cookie = `${key}=${encodeURIComponent(value)};path=/` },
+    clear: () => cookieEntries().forEach(([name]) => { document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/` }),
   },
 }
