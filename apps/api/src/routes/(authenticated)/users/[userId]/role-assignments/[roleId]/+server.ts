@@ -1,12 +1,10 @@
-import { errorEnvelopeSchema, forScope, HttpError, notFound } from '@southneuhof/sprindle'
-import { and, eq } from 'drizzle-orm'
+import { errorEnvelopeSchema, forScope } from '@southneuhof/sprindle'
+import { eq } from 'drizzle-orm'
 import { z } from 'zod/v4'
-import { invalidateIdentityCache } from '../../../../../../authorization/identity-cache'
-import { getDb } from '../../../../../../db'
 import { requireOrgIdentity, requirePermission } from '../../../../../../identity'
-import { roleAssignments, roles } from '../../../../roles/roles.table'
-import { listRoleAssignments, roleAssignmentsResponse } from '../role-assignments'
-import { users } from '../../../users.table'
+import { listRoleAssignments, roleAssignmentsResponse, toggleMapping } from '../../../../roles/mapping'
+import { roles } from '../../../../roles/schema'
+import { users } from '../../../schema'
 import type { Scope, RouteArgs } from './$types'
 
 const { defineRoute } = forScope<Scope>()
@@ -14,27 +12,15 @@ const { defineRoute } = forScope<Scope>()
 const change = (active: boolean) => async (args: RouteArgs) => {
   const { userId, roleId } = args.params
   const { userId: actor } = await requireOrgIdentity(args)
-  await getDb().transaction(async (tx) => {
-    const [role] = await tx.select({ active: roles.active }).from(roles)
-      .innerJoin(users, eq(users.id, userId)).where(eq(roles.id, roleId))
-    if (!role) throw notFound()
-    if (active && !role.active) throw new HttpError(422, 'role_inactive')
-
-    const update = { active, updatedAt: new Date().toISOString(), updatedByUserId: actor }
-    if (active) {
-      await tx.insert(roleAssignments).values({ userId, roleId, active, createdByUserId: actor, updatedByUserId: actor })
-        .onConflictDoUpdate({
-          target: [roleAssignments.userId, roleAssignments.roleId],
-          set: update,
-          setWhere: eq(roleAssignments.active, false),
-        })
-    } else {
-      await tx.update(roleAssignments).set(update).where(and(
-        eq(roleAssignments.userId, userId), eq(roleAssignments.roleId, roleId), eq(roleAssignments.active, true),
-      ))
-    }
+  await toggleMapping({
+    active,
+    actor,
+    inactiveError: 'role_inactive',
+    cacheUserId: userId,
+    target: { kind: 'assignment', userId, roleId },
+    load: async (tx) => (await tx.select({ active: roles.active }).from(roles)
+      .innerJoin(users, eq(users.id, userId)).where(eq(roles.id, roleId)))[0],
   })
-  invalidateIdentityCache(userId)
   return { data: await listRoleAssignments(userId) }
 }
 

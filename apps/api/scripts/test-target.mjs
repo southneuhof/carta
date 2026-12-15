@@ -23,7 +23,6 @@ export function assertTestTarget({ cwd = process.cwd(), env = process.env } = {}
   const configuration = parseEnv(readFileSync(path, 'utf8'))
   for (const key of ['DATABASE_URL', 'CARTA_DATABASE_PURPOSE', 'CARTA_TEST_DATABASE_NAME']) {
     if (!configuration[key]?.trim()) throw new Error(`.env.test must explicitly declare ${key}.`)
-    // Node gives inherited environment precedence over --env-file values.
     if (env[key] !== configuration[key]) throw new Error(`The effective ${key} differs from .env.test. Remove the inherited override or set it to the intended test value.`)
   }
   if (configuration.CARTA_DATABASE_PURPOSE !== 'test') throw new Error('CARTA_DATABASE_PURPOSE must be test.')

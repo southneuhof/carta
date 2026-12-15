@@ -1,7 +1,7 @@
 import { defineRoute } from '@southneuhof/sprindle'
 import { z } from 'zod/v4'
 import { createPresignedDownload, deleteObject } from '../../../../storage/s3'
-import { uploadKey } from '../../../../schema'
+import { uploadKey } from '../../../../storage/assets'
 
 const deleteObjectSchema = z.object({ key: uploadKey })
 

@@ -2,35 +2,17 @@ import { eq } from 'drizzle-orm'
 import { hashPassword } from 'better-auth/crypto'
 import { closeDb, getDb } from '../db'
 import { getAuth } from '../routes/auth/auth'
-import { accounts } from '../routes/auth/auth.table'
-import { permissions } from '../routes/(authenticated)/permissions/permissions.table'
-import {
-  rolePermissions,
-  roleAssignments,
-  roles,
-} from '../routes/(authenticated)/roles/roles.table'
-import { users } from '../routes/(authenticated)/users/users.table'
+import { accounts } from '../routes/auth/schema'
+import { permissions } from '../routes/(authenticated)/permissions/schema'
+import { roleAssignments, rolePermissions, roles } from '../routes/(authenticated)/roles/schema'
+import { users } from '../routes/(authenticated)/users/schema'
 
-export type TestSession = {
-  userId: string
-  roleId: string
-  email: string
-  cookie: string
-}
+export type TestSession = { userId: string; roleId: string; email: string; cookie: string }
 
 const fixtures: Array<{ userId: string; roleId: string }> = []
 const PASSWORD = 'test-password'
 
-export function testId(prefix: string): string {
-  return `${prefix}-${crypto.randomUUID()}`
-}
-
-async function insertPermission(db: ReturnType<typeof getDb>, code: string) {
-  await db.insert(permissions).values({ id: testId('permission'), permissionCode: code, name: code }).onConflictDoNothing()
-  const row = (await db.select({ id: permissions.id }).from(permissions).where(eq(permissions.permissionCode, code)).limit(1))[0]
-  if (!row) throw new Error(`Permission fixture is missing: ${code}`)
-  return row.id
-}
+export const testId = (prefix: string) => `${prefix}-${crypto.randomUUID()}`
 
 export async function createSystemSession(permissionCodes: readonly string[], label = 'test'): Promise<TestSession> {
   const db = getDb()
@@ -43,8 +25,10 @@ export async function createSystemSession(permissionCodes: readonly string[], la
   await db.insert(accounts).values({ id: testId(`${label}-account`), accountId: userId, providerId: 'credential', userId, password: await hashPassword(PASSWORD) })
   await db.insert(roles).values({ id: roleId, roleCode: testId(`${label}-role-code`), name: `${label} Test Role` })
   for (const code of permissionCodes) {
-    const permissionId = await insertPermission(db, code)
-    await db.insert(rolePermissions).values({ roleId, permissionId })
+    await db.insert(permissions).values({ id: testId('permission'), permissionCode: code, name: code }).onConflictDoNothing()
+    const [row] = await db.select({ id: permissions.id }).from(permissions).where(eq(permissions.permissionCode, code)).limit(1)
+    if (!row) throw new Error(`Permission fixture is missing: ${code}`)
+    await db.insert(rolePermissions).values({ roleId, permissionId: row.id })
   }
   await db.insert(roleAssignments).values({ userId, roleId })
 
@@ -54,17 +38,12 @@ export async function createSystemSession(permissionCodes: readonly string[], la
 
 export async function cleanupSessions() {
   while (fixtures.length) {
-    const { userId, roleId } = fixtures.at(-1)!
+    const { userId, roleId } = fixtures.pop()!
     await getDb().delete(users).where(eq(users.id, userId))
     await getDb().delete(roles).where(eq(roles.id, roleId))
-    fixtures.pop()
   }
 }
 
 export async function closeTestDb() {
-  try {
-    await cleanupSessions()
-  } finally {
-    await closeDb()
-  }
+  try { await cleanupSessions() } finally { await closeDb() }
 }

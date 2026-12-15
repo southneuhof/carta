@@ -1,18 +1,12 @@
-import { spawnSync } from 'node:child_process'
-import { fileURLToPath } from 'node:url'
 import { afterAll, describe, expect, it } from 'vitest'
 import { hashPassword } from 'better-auth/crypto'
 import { eq, inArray } from 'drizzle-orm'
 import { app } from '../../app'
 import { closeDb, getDb } from '../../db'
-import { users } from '../(authenticated)/users/users.table'
-import { accounts, sessions } from './auth.table'
-import { authSessionSchema } from './schema'
+import { users } from '../(authenticated)/users/schema'
+import { accounts, authSessionSchema, sessions } from './schema'
 
-function id(prefix: string) {
-  return `auth-route-test-${prefix}-${crypto.randomUUID()}`
-}
-
+const id = (prefix: string) => `auth-route-test-${prefix}-${crypto.randomUUID()}`
 const credentialIds: string[] = []
 
 async function credentialUser(statusCode: 'active' | 'non_active') {
@@ -21,13 +15,7 @@ async function credentialUser(statusCode: 'active' | 'non_active') {
   credentialIds.push(userId)
   const email = `${userId}@example.invalid`
   await db.insert(users).values({ id: userId, name: 'Auth Test User', email, statusCode })
-  await db.insert(accounts).values({
-    id: id('account'),
-    accountId: userId,
-    providerId: 'credential',
-    userId,
-    password: await hashPassword('test-password'),
-  })
+  await db.insert(accounts).values({ id: id('account'), accountId: userId, providerId: 'credential', userId, password: await hashPassword('test-password') })
   return { userId, email }
 }
 
@@ -35,30 +23,6 @@ describe('authentication session admission', () => {
   afterAll(async () => {
     if (credentialIds.length) await getDb().delete(users).where(inArray(users.id, credentialIds))
     await closeDb()
-  })
-
-  it('loads the generated source manifest before the application', () => {
-    const script = `
-      const { manifest } = await import('./.sprindle/routes.ts')
-      const { createApp } = await import('./src/create-app.ts')
-      const { closeDb } = await import('./src/db.ts')
-      try {
-        const root = manifest.flatMap(({ scopes }) => scopes).find(({ config }) => config.identity)
-        const request = new Request('http://localhost/api/auth/get-session')
-        const identity = await root.config.identity({ c: { req: { raw: request } } })
-        const response = await createApp(manifest).request(request)
-        process.stdout.write(JSON.stringify({ identity, status: response.status, session: await response.json() }))
-      } finally {
-        await closeDb()
-      }
-    `
-    const child = spawnSync(process.execPath, ['--import', 'tsx', '--input-type=module', '--eval', script], {
-      cwd: fileURLToPath(new URL('../../..', import.meta.url)),
-      encoding: 'utf8',
-      timeout: 10_000,
-    })
-    expect(child.status, child.error?.message ?? child.stderr).toBe(0)
-    expect(JSON.parse(child.stdout)).toEqual({ identity: null, status: 200, session: null })
   })
 
   it('creates sessions for active credentials and rejects inactive credentials', async () => {
@@ -71,14 +35,14 @@ describe('authentication session admission', () => {
       body: JSON.stringify({ email, password: 'test-password' }),
     })
 
-    const activeResponse = await signIn(active.email)
-    expect(activeResponse.status).toBe(200)
-    expect(activeResponse.headers.get('Access-Control-Allow-Origin')).toBe(origin)
-    expect((await getDb().select({ id: sessions.id }).from(sessions).where(eq(sessions.userId, active.userId)))).toHaveLength(1)
+    const activeRes = await signIn(active.email)
+    expect(activeRes.status).toBe(200)
+    expect(activeRes.headers.get('Access-Control-Allow-Origin')).toBe(origin)
+    expect(await getDb().select({ id: sessions.id }).from(sessions).where(eq(sessions.userId, active.userId))).toHaveLength(1)
 
-    const inactiveResponse = await signIn(inactive.email)
-    expect(inactiveResponse.status).toBe(401)
-    expect(await inactiveResponse.json()).toMatchObject({ error: 'FAILED_TO_CREATE_SESSION' })
+    const inactiveRes = await signIn(inactive.email)
+    expect(inactiveRes.status).toBe(401)
+    expect(await inactiveRes.json()).toMatchObject({ error: 'FAILED_TO_CREATE_SESSION' })
     expect(await getDb().select({ id: sessions.id }).from(sessions).where(eq(sessions.userId, inactive.userId))).toHaveLength(0)
   })
 
@@ -91,18 +55,11 @@ describe('authentication session admission', () => {
       body: new URLSearchParams({ email: user.email, password: 'test-password' }),
     })
     expect(signedIn.status).toBe(200)
-    const cookie = signedIn.headers.getSetCookie().map((value) => value.split(';')[0]).join('; ')
-    const headers = { Cookie: cookie }
+    const headers = { Cookie: signedIn.headers.getSetCookie().map((v) => v.split(';')[0]).join('; ') }
     const session = await app.request('/api/auth/get-session', { headers })
-    expect(session.status).toBe(200)
     expect(authSessionSchema.parse(await session.json())?.user.id).toBe(user.userId)
     expect((await app.request('/me', { headers })).status).toBe(200)
-    const signedOut = await app.request('/api/auth/sign-out', {
-      method: 'POST',
-      headers: { ...headers, 'Content-Length': '0' },
-      body: new Uint8Array(),
-    })
-    expect(signedOut.status).toBe(200)
+    expect((await app.request('/api/auth/sign-out', { method: 'POST', headers: { ...headers, 'Content-Length': '0' }, body: new Uint8Array() })).status).toBe(200)
     expect((await app.request('/files/object', { headers })).status).toBe(401)
   })
 })

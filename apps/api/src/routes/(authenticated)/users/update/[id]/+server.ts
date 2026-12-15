@@ -1,10 +1,9 @@
 import { update } from '@southneuhof/sprindle'
 import { and, eq, type SQL } from 'drizzle-orm'
-import { invalidateIdentityCache } from '../../../../../authorization/identity-cache'
 import { getDb } from '../../../../../db'
-import { requirePermission } from '../../../../../identity'
-import { sessions } from '../../../../auth/auth.table'
-import { users } from '../../users.table'
+import { invalidateIdentityCache, requirePermission } from '../../../../../identity'
+import { sessions } from '../../../../auth/schema'
+import { users } from '../../schema'
 import type { Scope } from './$types'
 
 export const PATCH = update<Scope>({

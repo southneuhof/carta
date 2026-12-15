@@ -1,10 +1,6 @@
 import { configDefaults, defineWorkspace } from 'vitest/config'
 
-const mockedSpecs = [
-  'src/__tests__/files.spec.ts',
-  'src/storage/uploads.spec.ts',
-  'src/routes/[(]authenticated[)]/users/users.compensation.spec.ts',
-]
+const mockedSpecs = ['src/__tests__/files.spec.ts']
 
 export default defineWorkspace([
   {

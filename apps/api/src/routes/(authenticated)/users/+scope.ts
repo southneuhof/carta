@@ -1,8 +1,6 @@
 import { defineScope } from '@southneuhof/sprindle'
 import { projectImage } from '../../../storage/assets'
-import { user } from './users.entity'
-import { userSelectSchema } from './schema'
-import { users } from './users.table'
+import { user, users, userSelectSchema } from './schema'
 
 export default defineScope({
   entity: user,

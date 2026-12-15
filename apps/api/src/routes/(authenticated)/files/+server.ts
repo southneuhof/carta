@@ -1,8 +1,7 @@
 import { defineRoute, listMetaSchema, listQuery } from '@southneuhof/sprindle'
 import { z } from 'zod/v4'
 import { listObjects } from '../../../storage/s3'
-import { storedAsset } from '../../../storage/assets'
-import { storedAssetSchema, type StoredAsset } from '../../../schema'
+import { storedAsset, storedAssetSchema, type StoredAsset } from '../../../storage/assets'
 
 const folderSchema = z.object({
   id: z.string(),

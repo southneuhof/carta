@@ -3,7 +3,7 @@ import { subtle } from 'node:crypto'
 const PRESIGNED_URL_EXPIRES_IN = 15 * 60
 const ALGORITHM = 'AWS4-HMAC-SHA256'
 const SCOPE = 'us-east-1/s3/aws4_request'
-const UNSIGNED_PAYLOAD = 'UNSIGNED-PAYLOAD'
+const EMPTY_SHA256 = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
 const encoder = new TextEncoder()
 const hmac = { name: 'HMAC', hash: 'SHA-256' }
 
@@ -15,32 +15,11 @@ interface Storage {
   signingKey?: { date: string; key: ReturnType<typeof deriveSigningKey> }
 }
 
-interface PresignedUploadInput {
-  key: string
-  contentType: string
-}
-
-interface ListedObject {
-  Key?: string
-  LastModified?: Date
-  ETag?: string
-  Size?: number
-  StorageClass?: string
-}
-
 interface ListObjectsResult {
-  Contents?: ListedObject[]
+  Contents?: { Key?: string; LastModified?: Date; Size?: number }[]
   CommonPrefixes?: { Prefix?: string }[]
-  Name?: string
-  Prefix?: string
-  Delimiter?: string
-  MaxKeys?: number
-  KeyCount?: number
-  StartAfter?: string
-  ContinuationToken?: string
   NextContinuationToken?: string
   IsTruncated?: boolean
-  $metadata: { httpStatusCode?: number; requestId?: string; extendedRequestId?: string }
 }
 
 let storage: Storage | undefined
@@ -55,64 +34,45 @@ function getStorage(): Storage {
   if (storage) return storage
   const endpoint = new URL(requiredEnv('S3_ENDPOINT'))
   if (!['http:', 'https:'].includes(endpoint.protocol)) throw new Error('S3_ENDPOINT must use http or https.')
-  storage = {
-    endpoint,
-    bucket: requiredEnv('S3_BUCKET'),
-    accessKey: requiredEnv('S3_ACCESS_KEY'),
-    secretKey: requiredEnv('S3_SECRET_KEY'),
-  }
-  return storage
+  return (storage = { endpoint, bucket: requiredEnv('S3_BUCKET'), accessKey: requiredEnv('S3_ACCESS_KEY'), secretKey: requiredEnv('S3_SECRET_KEY') })
 }
 
-function encode(value: string) {
-  return encodeURIComponent(value).replace(/[!'()*]/g, (char) => '%' + char.charCodeAt(0).toString(16).toUpperCase())
-}
+const encode = (value: string) =>
+  encodeURIComponent(value).replace(/[!'()*]/g, (char) => '%' + char.charCodeAt(0).toString(16).toUpperCase())
 
 function canonicalQuery(query: URLSearchParams) {
   const ordered = new Map<string, string[]>()
   for (const [key, value] of query) {
     const name = encode(key)
-    const values = ordered.get(name) ?? []
-    values.push(encode(value))
-    ordered.set(name, values)
+    ordered.set(name, [...(ordered.get(name) ?? []), encode(value)])
   }
-  return [...ordered.keys()].sort().flatMap((key) =>
-    ordered.get(key)!.sort().map((value) => `${key}=${value}`),
-  ).join('&')
-}
-
-async function sha256(value: BufferSource) {
-  return Buffer.from(await subtle.digest('SHA-256', value)).toString('hex')
-}
-
-async function importSigningKey(key: BufferSource) {
-  return subtle.importKey('raw', key, hmac, false, ['sign'])
+  return [...ordered.keys()].sort().flatMap((k) => ordered.get(k)!.sort().map((v) => `${k}=${v}`)).join('&')
 }
 
 async function deriveSigningKey(secret: string, date: string) {
-  let key = await importSigningKey(encoder.encode(`AWS4${secret}`))
+  let key = await subtle.importKey('raw', encoder.encode(`AWS4${secret}`), hmac, false, ['sign'])
   for (const part of [date, ...SCOPE.split('/')]) {
-    key = await importSigningKey(await subtle.sign('HMAC', key, encoder.encode(part)))
+    key = await subtle.importKey('raw', await subtle.sign('HMAC', key, encoder.encode(part)), hmac, false, ['sign'])
   }
   return key
 }
 
 async function signRequest(
   method: 'GET' | 'PUT' | 'DELETE' | 'HEAD',
-  options: { key?: string; query?: Record<string, string>; contentType?: string; body?: Uint8Array<ArrayBuffer>; presign?: boolean },
+  options: { key?: string; query?: Record<string, string>; contentType?: string; presign?: boolean },
   config = getStorage(),
 ) {
-  const { key, query = {}, contentType, body, presign = false } = options
+  const { key, query = {}, contentType, presign = false } = options
   const { endpoint, bucket, accessKey, secretKey } = config
   const segments = key?.split('/') ?? []
-  if (segments.some((segment) => segment === '.' || segment === '..')) throw new Error('S3 object key contains a relative path segment.')
-  const basePath = endpoint.pathname.replace(/\/$/, '').split('/').map((part) => encode(decodeURIComponent(part))).join('/')
+  if (segments.some((s) => s === '.' || s === '..')) throw new Error('S3 object key contains a relative path segment.')
+  const basePath = endpoint.pathname.replace(/\/$/, '').split('/').map((p) => encode(decodeURIComponent(p))).join('/')
   const path = `${basePath}/${[bucket, ...segments].map(encode).join('/')}`
   const timestamp = new Date().toISOString().replace(/[:-]|\.\d{3}/g, '')
   const date = timestamp.slice(0, 8)
   const scope = `${date}/${SCOPE}`
   const credential = `${accessKey}/${scope}`
-  const payloadHash = presign ? UNSIGNED_PAYLOAD : await sha256(body ?? encoder.encode(''))
+  const payloadHash = presign ? 'UNSIGNED-PAYLOAD' : EMPTY_SHA256
   const headers = new Headers({ host: endpoint.host })
   if (contentType !== undefined) headers.set('content-type', contentType)
   if (!presign) {
@@ -120,22 +80,20 @@ async function signRequest(
     headers.set('x-amz-date', timestamp)
   }
   const headerNames = [...headers.keys()].join(';')
-  const canonicalHeaders = [...headers].map(([name, value]) => `${name}:${value.replace(/\s+/g, ' ')}\n`).join('')
+  const canonicalHeaders = [...headers].map(([n, v]) => `${n}:${v.replace(/\s+/g, ' ')}\n`).join('')
   const params = new URLSearchParams(endpoint.searchParams)
-  for (const [name, value] of Object.entries(query)) params.set(name, value)
+  for (const [n, v] of Object.entries(query)) params.set(n, v)
   if (presign) {
-    const signingParams = {
-      'X-Amz-Algorithm': ALGORITHM,
-      'X-Amz-Credential': credential,
-      'X-Amz-Date': timestamp,
-      'X-Amz-Expires': String(PRESIGNED_URL_EXPIRES_IN),
-      'X-Amz-SignedHeaders': headerNames,
-    }
-    for (const [name, value] of Object.entries(signingParams)) params.set(name, value)
+    params.set('X-Amz-Algorithm', ALGORITHM)
+    params.set('X-Amz-Credential', credential)
+    params.set('X-Amz-Date', timestamp)
+    params.set('X-Amz-Expires', String(PRESIGNED_URL_EXPIRES_IN))
+    params.set('X-Amz-SignedHeaders', headerNames)
   }
   const search = canonicalQuery(params)
   const canonicalRequest = [method, path, search, canonicalHeaders, headerNames, payloadHash].join('\n')
-  const stringToSign = [ALGORITHM, timestamp, scope, await sha256(encoder.encode(canonicalRequest))].join('\n')
+  const digest = Buffer.from(await subtle.digest('SHA-256', encoder.encode(canonicalRequest))).toString('hex')
+  const stringToSign = [ALGORITHM, timestamp, scope, digest].join('\n')
   if (config.signingKey?.date !== date) config.signingKey = { date, key: deriveSigningKey(secretKey, date) }
   const signature = Buffer.from(await subtle.sign('HMAC', await config.signingKey.key, encoder.encode(stringToSign))).toString('hex')
   const url = endpoint.origin + path
@@ -151,12 +109,10 @@ async function request(
   signal = AbortSignal.timeout(15_000),
 ) {
   const { url, headers } = await signRequest(method, options, config)
-  const response = await fetch(url, { method, headers, body: options.body, redirect: 'error', signal })
+  const response = await fetch(url, { method, headers, redirect: 'error', signal })
   if (!response.ok) {
     await response.body?.cancel()
-    throw Object.assign(new Error(`S3 ${method} failed with HTTP ${response.status}.`), {
-      $metadata: { httpStatusCode: response.status },
-    })
+    throw Object.assign(new Error(`S3 ${method} failed with HTTP ${response.status}.`), { $metadata: { httpStatusCode: response.status } })
   }
   return response
 }
@@ -171,34 +127,21 @@ function xmlField(xml: string, name: string) {
   if (new RegExp(`<${name}\\s*/>`).test(xml)) return ''
   return new RegExp(`<${name}>([^<]*)</${name}>`).exec(xml)?.[1]?.replace(
     /&(amp|lt|gt|quot|apos|#x[\da-fA-F]+|#\d+);/g,
-    (_, entity: string) => xmlEntities[entity] ?? String.fromCodePoint(entity.startsWith('#x')
-      ? Number.parseInt(entity.slice(2), 16)
-      : Number(entity.slice(1))),
+    (_, entity: string) => xmlEntities[entity] ?? String.fromCodePoint(entity.startsWith('#x') ? Number.parseInt(entity.slice(2), 16) : Number(entity.slice(1))),
   )
 }
 
-function xmlNumber(xml: string, name: string) {
-  const value = xmlField(xml, name)
-  if (value === undefined) return
-  const number = Number(value)
-  if (!/^\d+$/.test(value) || !Number.isSafeInteger(number)) throw new Error(`Invalid S3 ${name}.`)
-  return number
-}
-
-function parseListObjects(xml: string): Omit<ListObjectsResult, '$metadata'> {
+function parseListObjects(xml: string): ListObjectsResult {
   const result = /^\s*(?:<\?xml[^?]*\?>\s*)?<ListBucketResult(?:\s[^>]*)?>([\s\S]*)<\/ListBucketResult>\s*$/.exec(xml)?.[1]
   if (result === undefined) throw new Error('Invalid S3 ListObjectsV2 response.')
   const contents = [...result.matchAll(/<Contents>([\s\S]*?)<\/Contents>/g)].map(([, item = '']) => {
     const modified = xmlField(item, 'LastModified')
     const lastModified = modified === undefined ? undefined : new Date(modified)
     if (lastModified && !Number.isFinite(lastModified.getTime())) throw new Error('Invalid S3 LastModified.')
-    return {
-      Key: xmlField(item, 'Key'),
-      LastModified: lastModified,
-      ETag: xmlField(item, 'ETag'),
-      Size: xmlNumber(item, 'Size'),
-      StorageClass: xmlField(item, 'StorageClass'),
-    }
+    const sizeText = xmlField(item, 'Size')
+    const size = sizeText === undefined ? undefined : Number(sizeText)
+    if (sizeText !== undefined && (!/^\d+$/.test(sizeText) || !Number.isSafeInteger(size))) throw new Error('Invalid S3 Size.')
+    return { Key: xmlField(item, 'Key'), LastModified: lastModified, Size: size }
   })
   const commonPrefixes = [...result.matchAll(/<CommonPrefixes>([\s\S]*?)<\/CommonPrefixes>/g)]
     .map(([, item = '']) => ({ Prefix: xmlField(item, 'Prefix') }))
@@ -207,56 +150,24 @@ function parseListObjects(xml: string): Omit<ListObjectsResult, '$metadata'> {
   return {
     Contents: contents.length ? contents : undefined,
     CommonPrefixes: commonPrefixes.length ? commonPrefixes : undefined,
-    Name: xmlField(fields, 'Name'),
-    Prefix: xmlField(fields, 'Prefix'),
-    Delimiter: xmlField(fields, 'Delimiter'),
-    MaxKeys: xmlNumber(fields, 'MaxKeys'),
-    KeyCount: xmlNumber(fields, 'KeyCount'),
-    StartAfter: xmlField(fields, 'StartAfter'),
-    ContinuationToken: xmlField(fields, 'ContinuationToken'),
     NextContinuationToken: xmlField(fields, 'NextContinuationToken'),
     IsTruncated: truncated === undefined ? undefined : truncated === 'true',
   }
 }
 
-export async function createPresignedUpload({ key, contentType }: PresignedUploadInput) {
-  const { url } = await signRequest('PUT', { key, contentType, presign: true })
-  return { url, expiresIn: PRESIGNED_URL_EXPIRES_IN }
+export async function createPresignedUpload({ key, contentType }: { key: string; contentType: string }) {
+  return { url: (await signRequest('PUT', { key, contentType, presign: true })).url, expiresIn: PRESIGNED_URL_EXPIRES_IN }
 }
 
 export async function createPresignedDownload(key: string) {
-  const { url } = await signRequest('GET', { key, presign: true })
-  return { url, expiresIn: PRESIGNED_URL_EXPIRES_IN }
-}
-
-export async function putObject(key: string, body: Uint8Array, contentType: string): Promise<void> {
-  const bytes = body.buffer instanceof ArrayBuffer
-    ? new Uint8Array(body.buffer, body.byteOffset, body.byteLength)
-    : Uint8Array.from(body)
-  const response = await request('PUT', { key, body: bytes, contentType })
-  await response.body?.cancel()
-}
-
-export async function getObjectBytes(key: string): Promise<Uint8Array> {
-  const response = await request('GET', { key })
-  if (!response.body) throw new Error('Stored object has no body.')
-  return new Uint8Array(await response.arrayBuffer())
+  return { url: (await signRequest('GET', { key, presign: true })).url, expiresIn: PRESIGNED_URL_EXPIRES_IN }
 }
 
 export async function listObjects(prefix: string, continuationToken?: string): Promise<ListObjectsResult> {
   const query = { 'list-type': '2', prefix, delimiter: '/', ...(continuationToken ? { 'continuation-token': continuationToken } : {}) }
-  const response = await request('GET', { query })
-  return {
-    ...parseListObjects(await response.text()),
-    $metadata: {
-      httpStatusCode: response.status,
-      requestId: response.headers.get('x-amz-request-id') ?? undefined,
-      extendedRequestId: response.headers.get('x-amz-id-2') ?? undefined,
-    },
-  }
+  return parseListObjects(await (await request('GET', { query })).text())
 }
 
 export async function deleteObject(key: string) {
-  const response = await request('DELETE', { key })
-  await response.body?.cancel()
+  await (await request('DELETE', { key })).body?.cancel()
 }

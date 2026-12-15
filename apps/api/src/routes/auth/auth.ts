@@ -3,8 +3,8 @@ import { betterAuth } from 'better-auth/minimal'
 import { and, eq } from 'drizzle-orm'
 import { z } from 'zod/v4'
 import { getDb, type Db } from '../../db'
-import { users } from '../(authenticated)/users/users.table'
-import { accounts, sessions, verifications } from './auth.table'
+import { users } from '../(authenticated)/users/schema'
+import { accounts, sessions, verifications } from './schema'
 
 const schema = { users, sessions, accounts, verifications }
 
@@ -31,15 +31,7 @@ function createAuth(db: Db, allowSignUp: boolean) {
 
         const [row] = await db.select({
           session: sessions,
-          user: {
-            id: users.id,
-            name: users.name,
-            email: users.email,
-            emailVerified: users.emailVerified,
-            image: users.image,
-            createdAt: users.createdAt,
-            updatedAt: users.updatedAt,
-          },
+          user: { id: users.id, name: users.name, email: users.email, emailVerified: users.emailVerified, image: users.image, createdAt: users.createdAt, updatedAt: users.updatedAt },
         }).from(sessions)
           .innerJoin(users, and(eq(users.id, sessions.userId), eq(users.statusCode, 'active')))
           .where(eq(sessions.token, filter.value))
@@ -52,7 +44,7 @@ function createAuth(db: Db, allowSignUp: boolean) {
       session: {
         create: {
           before: async (session) => {
-            const user = (await db.select({ statusCode: users.statusCode }).from(users).where(eq(users.id, session.userId)).limit(1))[0]
+            const [user] = await db.select({ statusCode: users.statusCode }).from(users).where(eq(users.id, session.userId)).limit(1)
             return user?.statusCode === 'active'
           },
         },
@@ -61,30 +53,25 @@ function createAuth(db: Db, allowSignUp: boolean) {
   })
 }
 
-const auth = new WeakMap<Db, ReturnType<typeof createAuth>>()
-const signUpAuth = new WeakMap<Db, ReturnType<typeof createAuth>>()
+type AuthInstance = ReturnType<typeof createAuth>
+const instances = { standard: new WeakMap<Db, AuthInstance>(), signUp: new WeakMap<Db, AuthInstance>() }
 
-export function getAuth() {
+function resolveAuth(allowSignUp: boolean) {
   const db = getDb()
-  const current = auth.get(db) ?? createAuth(db, false)
-  auth.set(db, current)
+  const cache = allowSignUp ? instances.signUp : instances.standard
+  const current = cache.get(db) ?? createAuth(db, allowSignUp)
+  cache.set(db, current)
   return current
 }
 
-export function getSignUpAuth() {
-  const db = getDb()
-  const current = signUpAuth.get(db) ?? createAuth(db, true)
-  signUpAuth.set(db, current)
-  return current
-}
-
+export const getAuth = () => resolveAuth(false)
+export const getSignUpAuth = () => resolveAuth(true)
 
 const providerErrorSchema = z.object({ code: z.string().optional(), message: z.string().optional() })
 
 export async function authResponse(request: Request) {
   const response = await getAuth().handler(request)
   if (response.status < 400) return response
-
   const headers = new Headers(response.headers)
   headers.delete('Content-Length')
   headers.delete('Content-Type')

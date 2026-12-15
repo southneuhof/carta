@@ -4,13 +4,12 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
-const tooling = import.meta.resolve('@southneuhof/sprindle/tooling')
-if (!existsSync(fileURLToPath(tooling))) {
+if (!existsSync(fileURLToPath(import.meta.resolve('@southneuhof/sprindle/tooling')))) {
   execFileSync('pnpm', ['--filter', '@southneuhof/sprindle', 'build'], { cwd: root, stdio: 'inherit' })
 }
 
+const { compileOpenApi } = await import('@southneuhof/sprindle')
 const { generateRoutes, writeOpenApiFile } = await import('@southneuhof/sprindle/tooling')
-const { compileApiContract } = await import('../src/openapi')
 await generateRoutes({ root, routesDir: 'src/routes' })
-const { manifest: routeManifest } = await import('../.sprindle/routes.js')
-await writeOpenApiFile(join(root, '.carta/openapi.json'), compileApiContract(routeManifest))
+const { manifest } = await import('../.sprindle/routes.js')
+await writeOpenApiFile(join(root, '.carta/openapi.json'), compileOpenApi(manifest, { title: 'Carta API', version: '0.0.0' }))

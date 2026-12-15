@@ -1,9 +1,11 @@
 import { pathToFileURL } from 'node:url'
 import { sql } from 'drizzle-orm'
 import { closeDb, getDb } from '../src/db'
+import { assertConnectedE2eTarget } from './e2e-target'
 
-export async function resetDatabase() {
+export async function resetDatabase(e2e = false) {
   try {
+    if (e2e) await assertConnectedE2eTarget()
     await getDb().execute(sql.raw(`
       do $$
       declare
@@ -25,5 +27,5 @@ export async function resetDatabase() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  await resetDatabase()
+  await resetDatabase(process.argv.includes('--e2e'))
 }

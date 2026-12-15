@@ -1,6 +1,6 @@
 import { drizzle } from 'drizzle-orm/node-postgres'
 import { Pool } from 'pg'
-import { invalidateIdentityCache } from './authorization/identity-cache'
+import { invalidateIdentityCache } from './identity'
 
 let pool: Pool | undefined
 let db: ReturnType<typeof drizzle> | undefined

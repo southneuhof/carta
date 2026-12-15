@@ -1,11 +1,10 @@
-import { createHash } from 'node:crypto'
-import { forScope, type ScopeView } from '@southneuhof/sprindle'
+import { compileOpenApi, forScope, type ScopeView } from '@southneuhof/sprindle'
 import type { FileRouteManifest } from '@southneuhof/sprindle/hono'
+import { etag } from 'hono/etag'
 import { z } from 'zod/v4'
-import { compileApiContract } from '../../openapi'
 
 const { defineRoute } = forScope<ScopeView<{ manifest: FileRouteManifest }>>()
-const documents = new WeakMap<FileRouteManifest, { body: string; etag: string }>()
+const documents = new WeakMap<FileRouteManifest, string>()
 
 export const GET = defineRoute({
   response: {
@@ -18,23 +17,18 @@ export const GET = defineRoute({
     headers: { ETag: z.string(), 'Cache-Control': z.string() },
   },
   errors: { 304: z.void() },
-  action: ({ c, context: { manifest } }): Response => {
-    let document = documents.get(manifest)
-    if (!document) {
-      const body = JSON.stringify(compileApiContract(manifest))
-      document = { body, etag: `"${createHash('sha256').update(body).digest('hex')}"` }
-      documents.set(manifest, document)
+  middleware: [etag()],
+  action: ({ context: { manifest } }): Response => {
+    let body = documents.get(manifest)
+    if (!body) {
+      body = JSON.stringify(compileOpenApi(manifest, { title: 'Carta API', version: '0.0.0' }))
+      documents.set(manifest, body)
     }
-    const headers = {
-      'Cache-Control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400',
-      'Content-Type': 'application/json; charset=utf-8',
-      ETag: document.etag,
-    }
-    const validators = c.req.header('If-None-Match')?.split(',')
-    if (validators?.some((value) => {
-      const tag = value.trim()
-      return tag === '*' || tag.replace(/^W\//, '') === document.etag
-    })) return new Response(null, { status: 304, headers })
-    return new Response(document.body, { headers })
+    return new Response(body, {
+      headers: {
+        'Cache-Control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400',
+        'Content-Type': 'application/json; charset=utf-8',
+      },
+    })
   },
 })

@@ -3,9 +3,8 @@ import { and, asc, count, desc, eq, ilike, or, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { getDb } from '../../../../../db'
 import { requirePermission } from '../../../../../identity'
-import { permissions } from '../../../permissions/permissions.table'
-import { rolePermissionSchema } from '../../schema'
-import { rolePermissions, roles } from '../../roles.table'
+import { permissions } from '../../../permissions/schema'
+import { rolePermissions, rolePermissionSchema, roles } from '../../schema'
 import type { Scope } from './$types'
 
 const { defineRoute } = forScope<Scope>()

@@ -1,10 +1,9 @@
 import { deleteRoute, errorEnvelopeSchema, HttpError, notFound } from '@southneuhof/sprindle'
 import { and, count, eq, type SQL } from 'drizzle-orm'
 import { z } from 'zod/v4'
-import { invalidateIdentityCache } from '../../../../../authorization/identity-cache'
 import { getDb } from '../../../../../db'
-import { requirePermission } from '../../../../../identity'
-import { roleAssignments, roles } from '../../roles.table'
+import { invalidateIdentityCache, requirePermission } from '../../../../../identity'
+import { roleAssignments, roles } from '../../schema'
 
 export const DELETE = deleteRoute({
   ...requirePermission('delete-roles'),

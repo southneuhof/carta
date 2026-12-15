@@ -5,7 +5,7 @@ if (!process.env.DATABASE_URL) {
 }
 
 export default defineConfig({
-  schema: './src/routes/**/*.table.ts',
+  schema: './src/routes/**/schema.ts',
   out: './drizzle',
   dialect: 'postgresql',
   dbCredentials: {
