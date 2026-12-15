@@ -10,11 +10,11 @@ For each row, record verdict, exact evidence, and corrective action. Use PASS, F
 | CAR-FS-CMP-02 | Ownership and extension boundaries are stated for material standard/app-level concerns; no major framework-owned responsibility is undocumented. |
 | CAR-FS-COR-01 | All required tests pass; method/path/status/envelope/not-found/pipeline/server-owned state behavior matches documentation. |
 | CAR-FS-COR-02 | No material type/runtime/schema contradiction in sampled public contracts. |
-| CAR-FS-COR-03 | All framework sources satisfy the public ModelSource contract; custom-source obligations are testable/documented. |
+| CAR-FS-COR-03 | All framework sources satisfy the public `Source` contract; custom-source obligations are testable/documented. |
 | CAR-FS-COR-04 | Behavior and ordering match Loom documentation and no contradictory execution path exists. |
 | CAR-FS-APP-01 | One canonical path exists per standard responsibility, or parallel paths have distinct documented purposes. |
 | CAR-FS-APP-02 | Escape hatches are explicit; transferred responsibilities and retained guarantees are documented/testable. |
-| CAR-PE-TIM-01 | Observed metrics meet BUD-API-CANON. |
+| CAR-PE-TIM-01 | Observed metrics meet ratified Sprindle latency budgets. |
 | CAR-PE-TIM-02 | Query counts match documented contract and no framework N+1 regression is observed. |
 | CAR-PE-TIM-03 | Observed metrics meet ratified Loom browser budgets. |
 | CAR-PE-RES-01 | Peak memory meets BUD-TSC-* budgets. |
@@ -62,7 +62,7 @@ For each row, record verdict, exact evidence, and corrective action. Use PASS, F
 | CAR-MA-ANA-02 | No known material public-doc/source contradiction; audit trail links contract changes to docs/tests. |
 | CAR-MA-ANA-03 | 0 unexcepted required errors; suppressions are justified/time-bounded where material. |
 | CAR-MA-MODIF-01 | 0 unapproved breaking changes. |
-| CAR-MA-MODIF-02 | All intentional breaks follow PUBLIC-API-POLICY or documented emergency exception. |
+| CAR-MA-MODIF-02 | All intentional breaks follow the documented release policy or an approved exception. |
 | CAR-MA-MODIF-03 | No unjustified broad blast radius; finding raised for cross-cutting type/module propagation without contract reason. |
 | CAR-MA-TEST-01 | All automatable GATE invariants have reproducible executable evidence; review-only gates have prescribed evidence. |
 | CAR-MA-TEST-02 | Required type assertions compile/fail as intended. |

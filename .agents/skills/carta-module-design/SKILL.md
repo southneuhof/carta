@@ -1,6 +1,6 @@
 ---
 name: carta-module-design
-description: Survey modules and prepare initial designs or material contract revisions for approval.
+description: Survey modules, prepare initial designs or material contract revisions for approval, define domain terms in CONTEXT.md, or record an ADR.
 ---
 
 # Carta module design
@@ -13,6 +13,7 @@ description: Survey modules and prepare initial designs or material contract rev
 | New module or independent workflow | Write an initial design for approval. |
 | Material change to behavior, data, permissions, or API | Revise affected design decisions for approval. |
 | Maintenance within the current contract | Deliver within current authorization using existing decisions. |
+| Shared domain term or costly trade-off | Update `CONTEXT.md` or add an ADR under `docs/adr/`. |
 
 ## Discover
 
@@ -29,3 +30,8 @@ description: Survey modules and prepare initial designs or material contract rev
 - Check technical feasibility and write authority before proposing a design. Read [DESIGN.md](../../../DESIGN.md) and [$web-ui-surfaces](../web-ui-surfaces/SKILL.md) before designing web surfaces.
 - Status rules: a design starts `Design: Draft` and becomes `Design: Approved` only on explicit user approval. `Implementation` is `Not started`, `In progress`, `Current`, or `Needs update`. Material changes revert `Design` to `Draft` and existing delivery to `Needs update`; wording edits preserve status.
 - After explicit approval, follow [$carta-module-development](../carta-module-development/SKILL.md) for delivery.
+
+## Glossary and ADRs
+
+- Add confirmed domain terms to `CONTEXT.md` as a term and concise definition, noting ambiguous synonyms to avoid. Link multiple bounded contexts in `CONTEXT-MAP.md` only when needed.
+- Record agreed trade-offs that are costly to reverse or surprising without context in `docs/adr/NNNN-slug.md` (title, context, decision, reason). Keep module business rules in `plans/<module>/design.md` and ordinary implementation choices with their owning code.

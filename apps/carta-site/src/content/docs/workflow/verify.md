@@ -23,7 +23,7 @@ Use isolated local data. Keep credentials out of the report.
 | Can a viewer change a product through the API? | A rejected write with otherwise valid data. A fresh read must show no change. |
 | Can the client read the new field? | The generated OpenAPI contract, synchronized web types, and the affected page. |
 
-Reuse checks that cover the rule. Ask the agent to use `$test-audit` before changing tests. For a bug fix, ask which failure it reproduced.
+Reuse checks that cover the rule. Ask the agent to use `$verify-carta-module` before changing tests. For a bug fix, ask which failure it reproduced.
 
 ## Module report
 

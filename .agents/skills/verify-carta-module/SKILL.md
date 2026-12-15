@@ -1,9 +1,9 @@
 ---
 name: verify-carta-module
-description: Exclude low-value application tests and verify selected business outcomes and critical failures.
+description: Select module proof, run module and browser checks, and gate or audit tests across apps and packages.
 ---
 
-# Module verification
+# Module verification and test value
 
 ## Exclude module tests
 
@@ -28,24 +28,23 @@ Classify by purpose even when code is custom. Preserve tests for business securi
 | Custom visual state or client journey | Rendered browser proof when lower layers cannot establish it |
 | External integration | Current provider evidence or authorized bounded live proof |
 
-- Reuse existing owner tests and shared policy proof; add cases only for distinct risks.
-- Apply [$test-audit](../test-audit/SKILL.md) to all test changes. Use production entry points, mock only external systems at existing boundaries, and verify persistence with a fresh read.
-- Record selected outcomes, failures, and gaps in the delivery report. Keep selected assertions when a prerequisite is missing rather than weakening them.
+## Test authoring gate and audit
 
-## Execute
+Apply exclusions above first for application tests. Every new or changed test must identify an observable rule, a plausible failure it catches, an existing proof gap at the cheapest reliable boundary, and a production entry point with no test-only hooks.
 
-- Preflight: `pnpm module:preflight -- --needs api,web,test` (add `,storage` only for S3 storage checks).
-- Inner loop: `pnpm verify:module --scope api --fast` or `pnpm verify:module --scope web --fast`. Narrow tests with `--api-test <path>` or `--web-test <path>`, or skip unrelated suites with `--skip-api-test` / `--skip-web-unit`.
-- Format web files with `pnpm format`.
-- Recover an out-of-sync disposable test database with `pnpm --filter @southneuhof/api db:refresh:test` (guards target, drops tables, migrates, and seeds).
-- Final gate: run `pnpm verify:module` once after edits finish. Inspect step logs under `.local/verification/verify-module/`.
-- Run database-sharing and browser commands serially. Repeat affected checks after fixes.
+- Keep one primary test owner per contract; mock only external systems at existing boundaries.
+- Derive expected values independently, run the real action against distinguishing fixtures, and verify persisted writes with a fresh read.
+- For rejection tests, satisfy all other prerequisites, verify state stayed unchanged, and include a valid control when another error could explain rejection.
+- Reject tautologies, copied inventories, assertion-free probes, mock-echo assertions, implementation call-shape checks, duplicate coverage, and `as any` or `as never` casts used solely to test input TypeScript already rejects.
+- Keep source or byte assertions only for independent external contracts. New regression tests must fail before the fix and pass after it.
+- When auditing existing tests: classify by production owner (retain, repair, consolidate, delete), move distinct assertions before deleting duplicates, verify doubtful proof with a temporary fault if needed, and report retained proof, removals, and gaps.
 
-## Browser proof
+## Execute and browser proof
 
-- Run `pnpm verify:ui --config <path.json>` with local configs under `.local/`. Set `startServers: true` to manage owned servers, or pass `webUrl` and `apiUrl`. Owned API servers use `apps/api/.env`; use an isolated target for writes (including with `--preview`).
-- Configure `login: { email, password }` and `routes: [{ name, path, auth?, waitFor?, selector?, click? }]`. Set `auth: false` for public routes or pass per-route credentials. `click` accepts one selector or an ordered array. Default capture is desktop light (`1440px`); set `themes` for dark proof and `timeout >= 30000` for cold Vite loads.
-- Add a 20-30 line `--script <path.mjs>` only for client interactions that types, API tests, and route clicks cannot prove. Export `default async function ({ browser, newContext, loginContext, webUrl, apiUrl, outDir, assertPageClean })`, navigate to the web origin before touching storage, and call `await assertPageClean(page)`.
-- Use `--skip-captures` during workflow debugging to rerun only `--script`. `verify:ui` sets `reducedMotion: 'reduce'` on contexts by default; override with `reducedMotion: 'no-preference'` when verifying motion behavior.
-- Inspect `report.json` and `contact-sheet.png` (or the single PNG for one capture). Re-capture only changed routes with `--routes`.
-- Run maintained E2E specs only against an authorized isolated target because their fixtures reset the database and clear the storage bucket. Keep evidence under `.local/verification/` without secrets and clean up owned processes and fixtures.
+- Preflight with `pnpm module:preflight -- --needs api,web,test` (add `,storage` for S3). Recover an out-of-sync test database with `pnpm --filter @southneuhof/api db:refresh:test`.
+- Use `pnpm verify:module --scope <api|web> --fast` during edits (see `--help` for focused filters), format web with `pnpm format`, and run `pnpm verify:module` once after edits finish. Inspect failures in `.local/verification/verify-module/`.
+- Run `pnpm verify:ui --config <path.json>` for browser captures (see `--help` for options). Owned API servers use `apps/api/.env` even in preview mode; use an isolated target for writes.
+- Use `--script <path.mjs>` only for interactions that types, API tests, and route clicks cannot prove. Export `default async function ({ browser, newContext, loginContext, webUrl, apiUrl, outDir, assertPageClean })`, navigate to `webUrl` before touching storage, and call `await assertPageClean(page)`.
+- `verify:ui` sets `reducedMotion: 'reduce'` by default; override with `reducedMotion: 'no-preference'` when testing motion. Inspect `report.json` and `contact-sheet.png`.
+- Run database-sharing and browser commands serially. Run maintained E2E specs only against an authorized isolated target because fixtures reset the database and clear storage.
+- Record selected outcomes, failures, and gaps in the delivery report; keep selected assertions when a prerequisite is missing rather than weakening them.
