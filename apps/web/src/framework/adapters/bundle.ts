@@ -4,7 +4,7 @@ import { dataAdapter } from './data/normalize'
 import { createRouteQueryAdapter } from './query/routeQuery'
 import { useColorPreference } from '@/stores/colorpreference'
 import { allowsPermission, identity } from '@/framework/identity'
-import { assetAdapter } from './assets'
+import { assetAdapter } from './storage'
 
 export const accessAdapter: AccessAdapter = {
   allows({ operation, permission, record }) {

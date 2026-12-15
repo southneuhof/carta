@@ -1,4 +1,5 @@
-import type { UploadContext, UploadProgress } from '@southneuhof/loom'
+import type { AssetAdapter, AssetValue, UploadContext, UploadProgress } from '@southneuhof/loom'
+import type { FileManagerPluginOptions, ManagedAsset } from '@southneuhof/loom/file-manager'
 import { api } from '../api'
 
 const signedUploadSchema = api.recordSchema('/files/presigned-url', 'POST')
@@ -10,11 +11,7 @@ const loadFiles = api.collection('/files')
 async function presign(file: File, signal?: AbortSignal): Promise<SignedUpload> {
   return signedUploadSchema.parse(
     await api.call('POST', '/files/presigned-url', {
-      body: {
-        filename: file.name,
-        contentType: file.type || 'application/octet-stream',
-        size: file.size,
-      },
+      body: { filename: file.name, contentType: file.type || 'application/octet-stream', size: file.size },
       signal,
     })
   )
@@ -39,19 +36,13 @@ function uploadWithProgress(file: File, signed: SignedUpload, signal: AbortSigna
       resolve()
     }
 
-    if (signal?.aborted) {
-      finish(new Error('Direct file upload was aborted.'))
-      return
-    }
+    if (signal?.aborted) return finish(new Error('Direct file upload was aborted.'))
     signal?.addEventListener('abort', abort, { once: true })
     xhr.upload.addEventListener('progress', (event) => {
       const total = event.lengthComputable && event.total > 0 ? event.total : file.size
       onProgress({ loaded: Math.min(event.loaded, total), total })
     })
-    xhr.addEventListener('load', () => {
-      if (xhr.status >= 200 && xhr.status < 300) finish()
-      else finish(new Error(`Direct file upload failed (status ${xhr.status}).`))
-    })
+    xhr.addEventListener('load', () => finish(xhr.status >= 200 && xhr.status < 300 ? undefined : new Error(`Direct file upload failed (status ${xhr.status}).`)))
     xhr.addEventListener('error', () => finish(new Error('Direct file upload failed due to a network error.')))
     xhr.addEventListener('abort', () => finish(new Error('Direct file upload was aborted.')))
     xhr.addEventListener('timeout', () => finish(new Error('Direct file upload timed out.')))
@@ -79,4 +70,41 @@ export async function listFiles(prefix: string, signal?: AbortSignal) {
 
 export async function deleteFile(key: string, signal?: AbortSignal) {
   await api.call('DELETE', '/files/object', { body: { key }, signal })
+}
+
+export const assetAdapter: AssetAdapter = {
+  read: (value) => (storedAssetSchema.safeParse(value).success ? (value as AssetValue) : null),
+  preview: ({ url }) => ({ imageURL: url, thumbnailURL: url }),
+  async upload(blob, context) {
+    if (!(blob instanceof File)) throw new Error('Input upload requires a File.')
+    return uploadFile(blob, context)
+  },
+}
+
+function toManagedAsset(asset: Awaited<ReturnType<typeof listFiles>>[number], parentId: string | null = null): ManagedAsset {
+  return asset.kind === 'folder' ? asset : { ...asset, parentId, previewUrl: asset.url }
+}
+
+export const fileManagerOptions: FileManagerPluginOptions = {
+  root: 'uploads/',
+  operations: {
+    async list({ parentId, signal }) {
+      const data = (await listFiles(parentId ?? 'uploads/', signal)).map((asset) => toManagedAsset(asset, parentId))
+      return { data, meta: { total: data.length, totalPage: 1 } }
+    },
+    async upload(file, { parentId, onProgress, signal }) {
+      return toManagedAsset(await uploadFile(file, { signal, onProgress }), parentId)
+    },
+    async remove({ id, signal }) {
+      await deleteFile(id, signal)
+    },
+  },
+  values: {
+    fromModel: async (value) => toManagedAsset(storedAssetSchema.parse(value)),
+    async toModel(asset) {
+      if (asset.kind !== 'file') throw new Error('Folders cannot be persisted as input asset values.')
+      const { id, previewUrl: url, name, mimeType, size, updatedAt, metadata } = asset
+      return storedAssetSchema.parse({ kind: 'file', id, url, name, mimeType, size, updatedAt, metadata })
+    },
+  },
 }

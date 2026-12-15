@@ -1,14 +1,12 @@
-const POST_LOGIN_REDIRECT_KEY = 'aiso_post_login_redirect'
+const POST_LOGIN_REDIRECT_KEY = 'carta_post_login_redirect'
 
 function normalizeInternalRoute(path: string): string | null {
-  const trimmedPath = path.trim()
-  if (!trimmedPath.startsWith('/')) return null
-  if (trimmedPath.startsWith('//')) return null
-  if (trimmedPath.startsWith('/unauthenticated/login')) return null
-  return trimmedPath
+  const trimmed = path.trim()
+  if (!trimmed.startsWith('/') || trimmed.startsWith('//') || trimmed.startsWith('/auth/login')) return null
+  return trimmed
 }
 
-function safeGetSessionStorage(): Storage | null {
+function sessionStore(): Storage | null {
   try {
     return window.sessionStorage
   } catch {
@@ -17,20 +15,14 @@ function safeGetSessionStorage(): Storage | null {
 }
 
 export function savePostLoginRedirect(path: string): void {
-  const normalizedPath = normalizeInternalRoute(path)
-  if (!normalizedPath) return
-
-  const storage = safeGetSessionStorage()
-  if (!storage) return
-  storage.setItem(POST_LOGIN_REDIRECT_KEY, normalizedPath)
+  const normalized = normalizeInternalRoute(path)
+  if (normalized) sessionStore()?.setItem(POST_LOGIN_REDIRECT_KEY, normalized)
 }
 
 export function consumePostLoginRedirect(): string | null {
-  const storage = safeGetSessionStorage()
-  if (!storage) return null
-
-  const storedPath = storage.getItem(POST_LOGIN_REDIRECT_KEY)
-  if (!storedPath) return null
-  storage.removeItem(POST_LOGIN_REDIRECT_KEY)
-  return normalizeInternalRoute(storedPath)
+  const storage = sessionStore()
+  const stored = storage?.getItem(POST_LOGIN_REDIRECT_KEY)
+  if (!stored) return null
+  storage!.removeItem(POST_LOGIN_REDIRECT_KEY)
+  return normalizeInternalRoute(stored)
 }

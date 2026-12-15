@@ -1,5 +1,4 @@
-import { test, expect } from './fixtures'
-import { requiredE2eValue } from './state'
+import { test, expect, requiredE2eValue } from './fixtures'
 
 test('session lifecycle: login, dashboard, reload, logout', async ({ authenticatedPage: page }) => {
   await page.goto('/dashboard')

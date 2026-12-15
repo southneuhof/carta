@@ -65,10 +65,7 @@ onBeforeUnmount(async () => {
                     <h3 class="mb-2 flex items-center gap-2 px-3 text-xs font-medium text-on-surface-variant">
                       <span aria-hidden="true" class="inline-flex"><Icon :name="module.icon" size="sm" /></span>{{ module.title }}
                     </h3>
-                    <template v-for="entry in module.routes" :key="entry.name">
-                      <p v-if="'separator' in entry" class="px-3 pb-1 pt-3 text-xs text-on-surface-variant">{{ entry.name }}</p>
-                      <NavigationLink v-else mobile :entry="entry" :active="current?.entry.name === entry.name" class="w-full" @activate="open = false" />
-                    </template>
+                    <NavigationLink v-for="entry in module.routes" :key="entry.name" mobile :entry="entry" :active="current?.entry.name === entry.name" class="w-full" @activate="open = false" />
                   </section>
                 </nav>
                 <div class="mx-3 mb-4 mt-auto border-t border-outline-variant pt-3"><ProfileSegment /></div>

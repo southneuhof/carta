@@ -5,11 +5,10 @@ import type { Component } from 'vue'
 import { createMemoryHistory, createRouter, type RouteRecordRaw } from 'vue-router'
 import { createRoutesContext, resolveOptions, type EditableTreeNode } from 'vue-router/unplugin'
 import { afterEach } from 'vitest'
-import type { NavigationModule } from '@/manifest/contract'
-import { fileRouteOptions } from '../file-routing/options'
+import type { NavigationModule } from '@/manifest'
+import { fileRouteOptions } from '../file-routing'
 
 const fixtures: string[] = []
-
 afterEach(async () => Promise.all(fixtures.splice(0).map((fixture) => rm(fixture, { recursive: true, force: true }))))
 
 export async function scan(files: Record<string, string>, entries: readonly NavigationModule[] = [], components?: Record<string, Component>) {

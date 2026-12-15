@@ -1,5 +1,13 @@
 import type { ResourceOperation, ResourceRoute, ResourceRouteRequirement } from '@southneuhof/loom'
-import { permission, type PermissionMethod, type PermissionPath } from './api/permissions'
+import { operationPermissions } from '../api/meta'
+
+type PermissionKey = keyof typeof operationPermissions
+export type PermissionMethod = PermissionKey extends `${infer Method} ${string}` ? Method : never
+export type PermissionPath<M extends PermissionMethod, P extends string> = P & (`${M} ${P}` extends PermissionKey ? P : never)
+
+export function permission<M extends PermissionMethod, P extends string>(method: M, path: PermissionPath<M, P>): (typeof operationPermissions)[`${M} ${P}` & PermissionKey] {
+  return operationPermissions[`${method} ${path}` as `${M} ${P}` & PermissionKey]
+}
 
 function routeOperation<M extends PermissionMethod, P extends string, const R extends ResourceRoute<string>>(method: M, path: PermissionPath<M, P>, route: R) {
   return { method, path, access: { route, permission: permission<M, P>(method, path) } }

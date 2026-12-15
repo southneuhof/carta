@@ -1,7 +1,5 @@
 import { defineResource } from '@southneuhof/loom'
-import { appDisplayPresets } from '@/configs/display-presets'
-import { appInputPresets } from '@/configs/input-presets'
-import { appLabels } from '@/configs/labels'
+import { appDisplayPresets, appInputPresets, appLabels } from '@/configs/fields'
 import { api, collectionQueryFields } from '@/framework/api'
 import { roleRoutes, userRoutes } from '@/framework/routeAccess'
 import { z } from 'zod/v4'

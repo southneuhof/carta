@@ -17,9 +17,7 @@ afterEach(() => {
 
 async function mountPalette() {
   await signInWith('list-users')
-  const routes = visibleNavigation(allowsPermission).flatMap(({ routes }) =>
-    routes.flatMap((entry) => ('separator' in entry ? [] : [{ path: `/${entry.name}`, name: entry.name, component: RouteStub }]))
-  )
+  const routes = visibleNavigation(allowsPermission).flatMap(({ routes }) => routes.map((entry) => ({ path: `/${entry.name}`, name: entry.name, component: RouteStub })))
   const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: RouteStub }, ...routes] })
   await router.push('/')
   const view = mount(CommandPalette, {

@@ -3,7 +3,6 @@ import { createMemoryHistory, createRouter, type Router } from 'vue-router'
 import { defineComponent, effectScope, h } from 'vue'
 import { createRouteQueryAdapter, mergeNamespace, readNamespace } from './routeQuery'
 
-/** Router navigation resolves on a macrotask, so nextTick alone is not enough. */
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
 
 const Blank = defineComponent(() => () => h('div'))

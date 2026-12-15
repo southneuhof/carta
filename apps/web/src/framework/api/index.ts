@@ -1,9 +1,9 @@
 import createClient, { type ClientPathsWithMethod, type ParamsOption, type MethodResponse } from 'openapi-fetch'
 import type { CollectionLoadContext, CollectionResult, RecordLoadContext, SchemaIssue } from '@southneuhof/loom'
 import { z } from 'zod/v4'
-import { permission } from './permissions'
 import { operationBodySchemas, operationRecordSchemas } from '../../api/meta'
 import type { paths } from '../../api/schema'
+import { permission } from '../routeAccess'
 import { normalizeCollection, normalizeError, unwrapData, type CartaSubmitError } from '../adapters/data/normalize'
 
 const configuredUrl = import.meta.env.VITE_API_URL ?? ''

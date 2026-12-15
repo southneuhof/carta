@@ -69,12 +69,12 @@ it.each([
 })
 
 it.each([
-  ['credentials', 'Email atau password tidak valid', false],
-  ['network', 'Tidak dapat terhubung ke server. Silakan coba lagi', false],
-  ['anonymous', 'Gagal memuat akses aplikasi. Silakan coba lagi', true],
-  ['identity', 'Gagal memuat akses aplikasi. Silakan coba lagi', true],
-  ['navigation', 'Gagal memuat akses aplikasi. Silakan coba lagi', true],
-  ['cleanup', 'Gagal memuat akses aplikasi. Silakan coba lagi', true],
+  ['credentials', 'Invalid email or password.', false],
+  ['network', 'Unable to connect to the server. Please try again.', false],
+  ['anonymous', 'Failed to load application access. Please try again.', true],
+  ['identity', 'Failed to load application access. Please try again.', true],
+  ['navigation', 'Failed to load application access. Please try again.', true],
+  ['cleanup', 'Failed to load application access. Please try again.', true],
 ] as const)('handles %s failure without leaving a session', async (failure, message, signedIn) => {
   const { path, text, requests } = await submit(failure)
   expect(path).toBe('/auth/login')

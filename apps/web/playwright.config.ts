@@ -2,7 +2,6 @@ import { defineConfig } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { parse } from 'dotenv'
-import { isE2eIteration } from './e2e/state'
 import { checkAppUrls, requiredPort } from '../../scripts/app-ports.mts'
 
 const webRoot = __dirname
@@ -46,7 +45,7 @@ checkAppUrls({ apiPort, webPort, betterAuthUrl, appOrigin, viteApiUrl }, apiEnvP
 
 const apiUrl = betterAuthUrl
 const webUrl = appOrigin
-const reuseExistingServer = isE2eIteration()
+const reuseExistingServer = !process.env.CI
 
 for (const [name, value, owner] of [
   ['E2E_API_URL', apiUrl, `BETTER_AUTH_URL in ${apiEnvPath}`],

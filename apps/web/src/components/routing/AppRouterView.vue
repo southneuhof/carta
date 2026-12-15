@@ -3,29 +3,22 @@ import { computed, inject, unref } from 'vue'
 import { RouterView, useRoute, useRouter, viewDepthKey } from 'vue-router'
 import type { RouteNamedMap } from 'vue-router/auto-routes'
 import { LoadingState } from '@southneuhof/loom'
-import { keyManager } from '@/stores/keyManager'
 
 const route = useRoute()
 const router = useRouter()
 const viewDepth = inject(viewDepthKey, 0)
 
-const renderedRecord = computed(() => {
+const routeViewKey = computed(() => {
   let depth = unref(viewDepth)
   while (route.matched[depth] && !route.matched[depth].components) depth++
-  return route.matched[depth]
-})
-
-const routeViewKey = computed(() => {
-  const record = renderedRecord.value
+  const record = route.matched[depth]
   if (!record) return 'unmatched'
   if (record.name == null) {
     const params = [...record.path.matchAll(/:([A-Za-z0-9_]+)/g)].map(([, name]) => route.params[name])
     return `${record.path}:${JSON.stringify(params)}`
   }
-
   const name = String(record.name)
-  const path = router.resolve({ name: record.name as keyof RouteNamedMap }).path
-  return `${name}:${path}:${String(keyManager().value[name])}`
+  return `${name}:${router.resolve({ name: record.name as keyof RouteNamedMap }).path}`
 })
 </script>
 

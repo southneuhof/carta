@@ -1,19 +1,18 @@
 <script setup lang="ts">
 import { RouterView, useRouter } from 'vue-router'
-import { computed, onMounted, onErrorCaptured, ref, watch } from 'vue'
-import { useColorPreference } from './stores/colorpreference'
+import { computed, onErrorCaptured, ref, watch } from 'vue'
 import { Toaster } from 'vue-sonner'
-import config from './config'
 import { Button } from '@southneuhof/loom-m3-vue'
-import { errorMessage as getErrorMessage } from './utils/error-message'
-import { identityError, identityStatus } from './framework/identity'
 import { Icon, LoadingState, type createPageReadiness } from '@southneuhof/loom'
+import { useColorPreference } from './stores/colorpreference'
+import { errorMessage } from './utils/error-message'
+import { identityError, identityStatus } from './framework/identity'
 
 const { readiness } = defineProps<{ readiness: ReturnType<typeof createPageReadiness> }>()
 
 const error = ref<Error | null>(null)
 const identityFailed = computed(() => identityStatus.value === 'failed')
-const displayedError = computed(() => getErrorMessage(error.value ?? identityError.value, 'Please reload the page and try again.'))
+const displayedError = computed(() => errorMessage(error.value ?? identityError.value, 'Please reload the page and try again.'))
 const router = useRouter()
 
 watch(
@@ -25,8 +24,8 @@ watch(
 )
 
 function goBack() {
-  const removeAfterEach = router.afterEach((_to, _from, failure) => {
-    removeAfterEach()
+  const stop = router.afterEach((_to, _from, failure) => {
+    stop()
     if (!failure) error.value = null
   })
   router.back()
@@ -42,10 +41,6 @@ onErrorCaptured((err, instance, info) => {
   readiness.fail(err)
   return false
 })
-
-onMounted(() => {
-  document.title = config.name
-})
 </script>
 
 <template>
@@ -59,15 +54,11 @@ onMounted(() => {
           <div class="flex flex-row items-center gap-2">
             <Button type="button" @click="goBack" variant="text">
               Go Back
-              <template #leading>
-                <Icon name="arrow-left" class="ml-2" />
-              </template>
+              <template #leading><Icon name="arrow-left" class="ml-2" /></template>
             </Button>
             <Button type="button" @click="reloadPage">
               Reload
-              <template #leading>
-                <Icon name="refresh" class="ml-2" />
-              </template>
+              <template #leading><Icon name="refresh" class="ml-2" /></template>
             </Button>
           </div>
         </div>

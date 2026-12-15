@@ -1,5 +1,6 @@
 import { defineComponent, h, type PropType, type VNode } from 'vue'
-import { FileComponent, ImagePreviewMulti, StatusChip, type AssetValue, type DisplayRendererRegistriesInput } from '@southneuhof/loom'
+import { FileComponent, ImagePreviewMulti, StatusChip, type AssetValue } from '@southneuhof/loom'
+import type { DisplayRendererRegistriesInput } from '@southneuhof/loom/renderers'
 
 type ChipColor = 'primary' | 'secondary' | 'tertiary' | 'warning' | 'error' | 'info' | 'success' | 'neutral'
 type ChipOption = {
@@ -12,10 +13,7 @@ const chipRenderer = defineComponent({
   name: 'AppDisplayChipRenderer',
   props: {
     value: { type: null, default: undefined },
-    options: {
-      type: Object as PropType<Record<string, ChipOption>>,
-      default: () => ({}),
-    },
+    options: { type: Object as PropType<Record<string, ChipOption>>, default: () => ({}) },
   },
   setup(props): () => VNode {
     return () => {
@@ -30,7 +28,7 @@ const imageRenderer = defineComponent({
   props: { value: { type: null, default: undefined } },
   setup(props) {
     return () => {
-      if (props.value === undefined || props.value === null || (Array.isArray(props.value) && props.value.length === 0)) return h('span', '-')
+      if (props.value == null || (Array.isArray(props.value) && props.value.length === 0)) return h('span', '-')
       const values = Array.isArray(props.value) ? props.value : [props.value]
       return h(ImagePreviewMulti, { assets: values as AssetValue[], disableControls: true })
     }
@@ -42,7 +40,7 @@ const fileRenderer = defineComponent({
   props: { value: { type: null, default: undefined } },
   setup(props) {
     return () => {
-      if (props.value === undefined || props.value === null || (Array.isArray(props.value) && props.value.length === 0)) return h('span', '-')
+      if (props.value == null || (Array.isArray(props.value) && props.value.length === 0)) return h('span', '-')
       const files = Array.isArray(props.value) ? props.value : [props.value]
       return h(
         'div',
@@ -53,31 +51,11 @@ const fileRenderer = defineComponent({
   },
 })
 
-function itemText(item: unknown): string {
-  if (typeof item === 'string' || typeof item === 'number' || typeof item === 'boolean') return String(item)
-  if (item === null || item === undefined) return '-'
-  return JSON.stringify(item) ?? String(item)
-}
-
-const arrayRenderer = defineComponent({
-  name: 'AppDisplayArrayRenderer',
-  props: { value: { type: null, default: undefined } },
-  setup(props) {
-    return () =>
-      h(
-        'ul',
-        { class: 'list-disc ps-5' },
-        (Array.isArray(props.value) ? props.value : [props.value]).filter(Boolean).map((item) => h('li', itemText(item)))
-      )
-  },
-})
-
 declare module '@southneuhof/loom/renderers' {
   interface DisplayRendererComponents {
     chip: typeof chipRenderer
     image: typeof imageRenderer
     file: typeof fileRenderer
-    'array-clauses': typeof arrayRenderer
   }
 }
 
@@ -85,5 +63,4 @@ export const appDisplayRenderers = {
   chip: chipRenderer,
   image: imageRenderer,
   file: fileRenderer,
-  'array-clauses': arrayRenderer,
 } satisfies DisplayRendererRegistriesInput

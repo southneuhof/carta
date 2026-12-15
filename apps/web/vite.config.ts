@@ -6,7 +6,7 @@ import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 import VueRouter from 'vue-router/vite'
 import { viteApiSync } from './scripts/vite-api-sync.mjs'
-import { fileRouteOptions } from './src/router/file-routing/options'
+import { fileRouteOptions } from './src/router/file-routing'
 import { appPort } from '../../scripts/app-ports.mts'
 
 const remixIconWoff2: Plugin = {
@@ -22,7 +22,6 @@ const remixIconWoff2: Plugin = {
 
 const domSpecs = [
   'components/**/*.spec.ts',
-  'framework/acceptance/*.spec.ts',
   'framework/adapters/{bundle,data/normalize}.spec.ts',
   'framework/identity.spec.ts',
   'router/__tests__/{guards,nested-navigation}.spec.ts',
@@ -47,12 +46,10 @@ export default defineConfig(async ({ command, mode }) => {
   const routePlugin =
     !isTest &&
     VueRouter(
-      fileRouteOptions(
-        (await runnerImport<typeof import('./src/manifest/navigation')>('./src/manifest/navigation.ts', { root: fileURLToPath(new URL('.', import.meta.url)), configFile: false })).module.navigation
-      )
+      fileRouteOptions((await runnerImport<typeof import('./src/manifest')>('./src/manifest/index.ts', { root: fileURLToPath(new URL('.', import.meta.url)), configFile: false })).module.navigation)
     )
   return {
-    envPrefix: ['VITE_', 'GOOGLE_MAP_API_KEY'],
+    envPrefix: ['VITE_'],
     server: {
       port,
       strictPort: true,
@@ -85,7 +82,7 @@ export default defineConfig(async ({ command, mode }) => {
           moduleSideEffects: [
             { test: /\/(?:packages\/loom|node_modules\/@southneuhof\/loom-m3-vue)\/src\/index\.ts$/, sideEffects: false },
             { test: /\/packages\/loom\/src\/(?!components\/inputs\/RichTextInput\.vue$)[^?]+\.vue$/, sideEffects: false },
-            { test: /\/packages\/loom\/src\/(?:adapters\/plugin|renderers\/form)\.ts$/, sideEffects: false },
+            { test: /\/packages\/loom\/src\/(?:runtime|plugin|renderers\/form)\.ts$/, sideEffects: false },
             { test: /\/packages\/spool\/src\/vue\.ts$/, sideEffects: false },
             { test: /\/exceljs\/dist\/exceljs\.bare\.min\.js$/, sideEffects: false },
           ],
@@ -114,7 +111,7 @@ export default defineConfig(async ({ command, mode }) => {
       },
     },
     optimizeDeps: {
-      include: ['vue', 'vue-router', 'vue-router/experimental', 'pinia', 'zod', 'zod/v4', 'date-fns', 'openapi-fetch', 'vue-sonner', 'tailwind-merge', 'dompurify', 'vuedraggable', '@vueuse/core'],
+      include: ['vue', 'vue-router', 'vue-router/experimental', 'pinia', 'zod', 'zod/v4', 'date-fns', 'openapi-fetch', 'vue-sonner', 'tailwind-merge', 'dompurify', '@vueuse/core'],
     },
     resolve: {
       dedupe: ['vue', 'vue-router'],

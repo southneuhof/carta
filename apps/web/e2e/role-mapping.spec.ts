@@ -1,8 +1,6 @@
 import type { Page } from '@playwright/test'
 import { test, expect } from './fixtures'
 
-test.use({ fastAuth: true })
-
 async function openPermissions(page: Page) {
   await page.goto('/settings/roles')
   const admin = page.getByRole('row', { name: /administrator/i }).first()

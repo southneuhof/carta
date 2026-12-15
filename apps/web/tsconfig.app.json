@@ -15,9 +15,6 @@
     "paths": {
       "@/*": [
         "./src/*"
-      ],
-      "vue3-google-map": [
-        "./node_modules/vue3-google-map/dist/types/index.d.ts"
       ]
     },
     "module": "esnext",

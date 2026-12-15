@@ -1,6 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { defineComponent, h, type Component } from 'vue'
-import { createPinia } from 'pinia'
 import { RouterView } from 'vue-router'
 import { expect, it } from 'vitest'
 import { defineResource, DetailView, FrameworkPlugin } from '@southneuhof/loom'
@@ -13,20 +12,8 @@ function role(userId: string) {
   const resource = defineResource({
     key: 'roles',
     identity: (record: z.output<typeof schema>) => record.id,
-    list: {
-      permission: null,
-      route: { name: 'settings-users-detail-role-assignments', params: { userId } },
-      schema,
-      columns: {},
-      load: () => ({ data: [] }),
-    },
-    detail: {
-      permission: null,
-      route: { name: 'settings-users-detail', params: () => ({ userId }) },
-      schema,
-      fields: {},
-      load: ({ id }) => ({ id: String(id) }),
-    },
+    list: { permission: null, route: { name: 'settings-users-detail-role-assignments', params: { userId } }, schema, columns: {}, load: () => ({ data: [] }) },
+    detail: { permission: null, route: { name: 'settings-users-detail', params: () => ({ userId }) }, schema, fields: {}, load: ({ id }) => ({ id: String(id) }) },
   })
   return h(DetailView as Component, { resource, id: 'r1', title: 'Role' })
 }
@@ -49,7 +36,7 @@ it('scopes Back to each parent on direct entry and restores the nested list', as
     }
   )
   await router.push('/users/u1/detail/roles/r1/detail')
-  const view = mount(RouterView, { global: { plugins: [createPinia(), router, FrameworkPlugin] } })
+  const view = mount(RouterView, { global: { plugins: [router, FrameworkPlugin] } })
   await flushPromises()
   const links = view.findAll('a[aria-label="Back"]')
   expect(links.map((link) => link.attributes('href'))).toEqual(['/users/u1/detail/roles', '/users/u2/detail/roles'])

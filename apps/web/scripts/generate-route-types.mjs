@@ -6,9 +6,8 @@ import process from 'node:process'
 
 const appRoot = resolve(fileURLToPath(new URL('..', import.meta.url)))
 const root = resolve(process.argv[2] ?? appRoot)
-const optionsDir = resolve(appRoot, 'src/router/file-routing')
-const optionsPath = resolve(optionsDir, 'options.ts')
-const navigationPath = resolve(root, 'src/manifest/navigation.ts')
+const optionsPath = resolve(appRoot, 'src/router/file-routing.ts')
+const navigationPath = resolve(root, 'src/manifest/index.ts')
 const declaration = resolve(root, 'src/route-map.d.ts')
 
 async function readIfPresent(path) {
