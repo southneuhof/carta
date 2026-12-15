@@ -17,47 +17,51 @@ export function databaseIdentity(value) {
   return { hostname, port: url.port || '5432', database, key: `${comparisonHost}:${url.port || '5432'}/${database}` }
 }
 
+function validateTarget(rootDir, env, { file, purpose, dbNameKey, required, missingMessage, requireEnvMatch }) {
+  const path = resolve(rootDir, file)
+  if (!existsSync(path)) throw new Error(missingMessage)
+  const developmentPath = resolve(rootDir, '.env')
+  const development = existsSync(developmentPath) ? parseEnv(readFileSync(developmentPath, 'utf8')) : {}
+  const overrides = parseEnv(readFileSync(path, 'utf8'))
+  const label = file === '.env.test' ? '.env.test' : `apps/api/${file}`
+  for (const key of required) {
+    if (!overrides[key]?.trim()) throw new Error(`${label} must explicitly declare ${key}.`)
+    if ((requireEnvMatch || env[key] !== undefined) && env[key] !== overrides[key]) {
+      throw new Error(`The effective ${key} differs from ${label}. Remove the inherited override or set it to the intended ${purpose} value.`)
+    }
+  }
+  if (overrides.CARTA_DATABASE_PURPOSE !== purpose) throw new Error(`CARTA_DATABASE_PURPOSE must be ${purpose}.`)
+  const target = databaseIdentity(overrides.DATABASE_URL)
+  if (target.database !== overrides[dbNameKey] || ['postgres', 'template0', 'template1'].includes(target.database)) {
+    throw new Error(`The ${purpose} database must match ${dbNameKey} and must not be a PostgreSQL administrative database.`)
+  }
+  if (development.DATABASE_URL && databaseIdentity(development.DATABASE_URL).key === target.key) {
+    throw new Error(`The ${purpose} target must be distinct from the development database in .env.`)
+  }
+  return { target, development, overrides }
+}
+
 export function assertTestTarget({ cwd = process.cwd(), env = process.env } = {}) {
-  const path = resolve(cwd, '.env.test')
-  if (!existsSync(path)) throw new Error('API tests require .env.test; copy .env.test.example and configure an isolated test database.')
-  const configuration = parseEnv(readFileSync(path, 'utf8'))
-  for (const key of ['DATABASE_URL', 'CARTA_DATABASE_PURPOSE', 'CARTA_TEST_DATABASE_NAME']) {
-    if (!configuration[key]?.trim()) throw new Error(`.env.test must explicitly declare ${key}.`)
-    if (env[key] !== configuration[key]) throw new Error(`The effective ${key} differs from .env.test. Remove the inherited override or set it to the intended test value.`)
-  }
-  if (configuration.CARTA_DATABASE_PURPOSE !== 'test') throw new Error('CARTA_DATABASE_PURPOSE must be test.')
-  const target = databaseIdentity(configuration.DATABASE_URL)
-  if (target.database !== configuration.CARTA_TEST_DATABASE_NAME || ['postgres', 'template0', 'template1'].includes(target.database)) {
-    throw new Error('The test database must match CARTA_TEST_DATABASE_NAME and must not be a PostgreSQL administrative database.')
-  }
-  const developmentPath = resolve(cwd, '.env')
-  if (existsSync(developmentPath)) {
-    const development = parseEnv(readFileSync(developmentPath, 'utf8')).DATABASE_URL
-    if (development && databaseIdentity(development).key === target.key) throw new Error('The API test target must be distinct from the development database in .env.')
-  }
+  const { target } = validateTarget(cwd, env, {
+    file: '.env.test',
+    purpose: 'test',
+    dbNameKey: 'CARTA_TEST_DATABASE_NAME',
+    required: ['DATABASE_URL', 'CARTA_DATABASE_PURPOSE', 'CARTA_TEST_DATABASE_NAME'],
+    missingMessage: 'API tests require .env.test; copy .env.test.example and configure an isolated test database.',
+    requireEnvMatch: true,
+  })
   return { purpose: 'test', hostname: target.hostname, port: target.port, database: target.database }
 }
 
 export function checkE2eTarget({ apiRoot = process.cwd(), env = process.env } = {}) {
-  const e2ePath = resolve(apiRoot, '.env.e2e')
-  if (!existsSync(e2ePath)) throw new Error('apps/api/.env.e2e is missing. Run pnpm setup:local, then edit the file.')
-  const developmentPath = resolve(apiRoot, '.env')
-  const development = existsSync(developmentPath) ? parseEnv(readFileSync(developmentPath, 'utf8')) : {}
-  const overrides = parseEnv(readFileSync(e2ePath, 'utf8'))
-  for (const key of ['DATABASE_URL', 'CARTA_DATABASE_PURPOSE', 'CARTA_E2E_DATABASE_NAME', 'S3_BUCKET']) {
-    if (!overrides[key]?.trim()) throw new Error(`apps/api/.env.e2e must explicitly declare ${key}.`)
-    if (env[key] !== undefined && env[key] !== overrides[key]) {
-      throw new Error(`The effective ${key} differs from apps/api/.env.e2e. Remove the inherited override.`)
-    }
-  }
-  if (overrides.CARTA_DATABASE_PURPOSE !== 'e2e') throw new Error('CARTA_DATABASE_PURPOSE must be e2e for the E2E target.')
-  const target = databaseIdentity(overrides.DATABASE_URL)
-  if (target.database !== overrides.CARTA_E2E_DATABASE_NAME || ['postgres', 'template0', 'template1'].includes(target.database)) {
-    throw new Error('The E2E database must match CARTA_E2E_DATABASE_NAME and must not be a PostgreSQL administrative database.')
-  }
-  if (development.DATABASE_URL && databaseIdentity(development.DATABASE_URL).key === target.key) {
-    throw new Error('The E2E target must be distinct from the development database in .env.')
-  }
+  const { target, development, overrides } = validateTarget(apiRoot, env, {
+    file: '.env.e2e',
+    purpose: 'e2e',
+    dbNameKey: 'CARTA_E2E_DATABASE_NAME',
+    required: ['DATABASE_URL', 'CARTA_DATABASE_PURPOSE', 'CARTA_E2E_DATABASE_NAME', 'S3_BUCKET'],
+    missingMessage: 'apps/api/.env.e2e is missing. Run pnpm setup:local, then edit the file.',
+    requireEnvMatch: false,
+  })
   return { target, bucket: overrides.S3_BUCKET, configuration: { ...development, ...overrides } }
 }
 

@@ -31,19 +31,6 @@ must serve `index.html` for any unknown path (SPA fallback). Vite's dev server
 and `vite preview` do this by default; on other hosts configure the equivalent
 rewrite (for example `try_files $uri /index.html;` on nginx).
 
-Legacy `/#/path` URLs are normalized to their history-mode equivalent on boot,
-and legacy roles query-state URLs (`?roles_view=...`) redirect to the matching
-route.
-
-## Acceptance fixture
-
-`src/framework/acceptance/QueryOwnershipFixture.vue` is a permanent contract
-test, not demo code, and it is deliberately unreachable from navigation. It
-proves independent per-table query namespaces, an explicit namespace for a
-duplicated resource, synchronous and asynchronous loaders behind one contract,
-local query state that never touches the URL, and exceptional `read` and
-`behavior` fields next to ordinary ones.
-
 ## Requirements
 
 - Node.js 24+
@@ -85,21 +72,8 @@ pair this app with a different backend.
 
 ## Environment Variables
 
-- `GOOGLE_MAP_API_KEY`: used by map components
 - `VITE_API_URL`: API base URL for browser requests
-- `VITE_APP_BYPASS_ALL_PERMISSIONS`: set to `true` to bypass permission checks
-
-Vite is configured with:
-
-```ts
-envPrefix: ['VITE_', 'GOOGLE_MAP_API_KEY']
-```
-
-## Runtime Configuration Notes
-
-- API base URL comes from `VITE_API_URL`
-- Permission bypass comes from `VITE_APP_BYPASS_ALL_PERMISSIONS`
-- Company code is set in `src/company.ts`
+- `WEB_PORT`: local Vite dev/preview port
 
 ## Module checks
 

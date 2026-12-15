@@ -1,9 +1,9 @@
 # Framework sync
 
 Carta projects start with private repositories and full history. Package
-subtrees are `packages/loom`, `packages/sprindle`, `packages/spool`, and
-`packages/utilities`. Projects own apps, root tooling, work records, and
-environment files. Preserve local settings and project behavior.
+subtrees are `packages/loom`, `packages/sprindle`, and `packages/spool`.
+Projects own apps, root tooling, work records, and environment files.
+Preserve local settings and project behavior.
 
 Spool uses its `carta` branch for the subtree and `main` for its standalone
 npm release. Other packages use `main` when present, then the remote default.

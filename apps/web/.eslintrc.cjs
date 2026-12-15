@@ -74,10 +74,6 @@ module.exports = {
       },
     },
     {
-      files: ['src/routes/(public)/auth/login/index.route.vue'],
-      rules: { 'no-empty': 'off' },
-    },
-    {
       files: ['**/*.{js,jsx,cjs,mjs,ts,tsx,cts,mts}'],
       rules: { '@typescript-eslint/no-unused-vars': 'off' },
     },

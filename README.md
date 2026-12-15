@@ -78,7 +78,6 @@ focused checks, browser configuration, and test database recovery.
 | [packages/sprindle](packages/sprindle/README.md) | Backend routes and operations |
 | [packages/loom](packages/loom/README.md) | Vue resources, views, and inputs |
 | [packages/spool](packages/spool/README.md) | Print and XLSX exports |
-| `packages/utilities` | Shared frontend utilities |
 | [plans](plans/README.md) | Active module designs |
 
 ## Work on a module

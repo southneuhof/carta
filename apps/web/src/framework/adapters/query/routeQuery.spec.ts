@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createMemoryHistory, createRouter, type Router } from 'vue-router'
 import { defineComponent, effectScope, h } from 'vue'
-import { createRouteQueryAdapter, mergeNamespace, readNamespace } from './routeQuery'
+import { createRouteQueryAdapter, mergeNamespace } from './routeQuery'
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
 
@@ -74,9 +74,5 @@ describe('route query adapter', () => {
     expect(seen).toEqual([{ page: '2' }])
 
     scope.stop()
-  })
-
-  it('reads only the requested namespace', () => {
-    expect(readNamespace({ 'roles.page': '1', 'users.page': '9', tab: 'x' }, 'users')).toEqual({ page: '9' })
   })
 })

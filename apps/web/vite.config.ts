@@ -111,7 +111,7 @@ export default defineConfig(async ({ command, mode }) => {
       },
     },
     optimizeDeps: {
-      include: ['vue', 'vue-router', 'vue-router/experimental', 'pinia', 'zod', 'zod/v4', 'date-fns', 'openapi-fetch', 'vue-sonner', 'tailwind-merge', 'dompurify', '@vueuse/core'],
+      include: ['vue', 'vue-router', 'vue-router/experimental', 'pinia', 'zod', 'zod/v4', 'date-fns', 'openapi-fetch', 'vue-sonner', 'tailwind-merge', '@vueuse/core'],
     },
     resolve: {
       dedupe: ['vue', 'vue-router'],

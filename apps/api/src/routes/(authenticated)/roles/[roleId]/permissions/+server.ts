@@ -1,6 +1,6 @@
 import { forScope, listMetaSchema, listQuery, notFound } from '@southneuhof/sprindle'
 import { and, asc, count, desc, eq, ilike, or, sql } from 'drizzle-orm'
-import { z } from 'zod'
+import { z } from 'zod/v4'
 import { getDb } from '../../../../../db'
 import { requirePermission } from '../../../../../identity'
 import { permissions } from '../../../permissions/schema'

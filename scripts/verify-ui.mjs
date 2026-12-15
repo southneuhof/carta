@@ -53,7 +53,7 @@ export function readConfig(args, cwd = process.cwd()) {
     const url = new URL(r.path, webUrl)
     req(url.origin === webUrl.origin && !url.username && !url.password, `Route ${r.name} must use the web origin.`)
     const viewports = [...new Set(r.viewports ?? defaultViewports)], colorModes = asList(r.themes ?? file.themes ?? ['light']), click = asList(r.click ?? [])
-    req(viewports.length && viewports.every((n) => Object.hasOwn(sizes, n)), 'Use desktop or mobile viewports.')
+    req(viewports.length && viewports.every((n) => Object.hasOwn(viewportSizes, n)), 'Use configured viewports.')
     req(Array.isArray(colorModes) && colorModes.length && colorModes.every((t) => themes.includes(t)), 'Use light or dark themes.')
     req(Array.isArray(click) && click.every((s) => typeof s === 'string' && s.trim()), `Route ${r.name} needs nonempty click selectors.`)
     req(r.waitTimeout === undefined || isPosInt(r.waitTimeout, 2_147_483_647), `Use an integer from 1 to 2147483647 for waitTimeout on route ${r.name}.`)

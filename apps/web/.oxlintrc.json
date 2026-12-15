@@ -156,14 +156,6 @@
         "require-yield": "error",
         "use-isnan": "error"
       }
-    },
-    {
-      "files": [
-        "src/routes/(public)/auth/login/index.route.vue"
-      ],
-      "rules": {
-        "no-empty": "off"
-      }
     }
   ]
 }
