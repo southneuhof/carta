@@ -136,6 +136,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    'tabs-demo': RouteRecordInfo<
+      'tabs-demo',
+      '/tabs-demo',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
   }
 
   /**
@@ -302,6 +309,14 @@ declare module 'vue-router/auto-routes' {
     'src/routes/not-found.route.vue': {
       routes:
         | 'not-found'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/routes/tabs-demo/index.route.vue': {
+      routes:
+        | 'tabs-demo'
       views:
         | never
       pathParamNames:
