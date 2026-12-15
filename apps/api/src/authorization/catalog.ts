@@ -1,93 +1,47 @@
-export const targetTypes = ["global"] as const;
+const moduleSpecs = [
+  ['users', 'Users', [
+    ['view-users', 'View Users', 'View user accounts.'],
+    ['list-users', 'List Users', 'List user accounts.'],
+    ['detail-users', 'Detail Users', 'View a user account.'],
+    ['create-users', 'Create Users', 'Create user accounts.'],
+    ['update-users', 'Update Users', 'Update user accounts.'],
+  ]],
+  ['roles', 'Roles', [
+    ['view-roles', 'View Roles', 'View roles.'],
+    ['list-roles', 'List Roles', 'List roles.'],
+    ['detail-roles', 'Detail Roles', 'View a role.'],
+    ['create-roles', 'Create Roles', 'Create roles.'],
+    ['update-roles', 'Update Roles', 'Update roles.'],
+    ['delete-roles', 'Delete Roles', 'Delete roles.'],
+  ]],
+  ['permissions', 'Permissions', [
+    ['view-permissions', 'View Permissions', 'View permissions.'],
+    ['list-permissions', 'List Permissions', 'List permissions.'],
+    ['detail-permissions', 'Detail Permissions', 'View a permission.'],
+  ]],
+  ['role-permissions', 'Role Permissions', [
+    ['list-role-permissions', 'List Role Permissions', "List a role's permissions."],
+    ['create-role-permissions', 'Grant Role Permission', 'Grant a permission to a role.'],
+    ['delete-role-permissions', 'Revoke Role Permission', 'Revoke a permission from a role.'],
+  ]],
+  ['role-assignments', 'Role Assignments', [
+    ['list-role-assignments', 'List Role Assignments', "List a user's roles."],
+    ['create-role-assignments', 'Assign Role', 'Assign a role to a user.'],
+    ['delete-role-assignments', 'Unassign Role', 'Remove a role from a user.'],
+  ]],
+] as const
 
-export type TargetType = (typeof targetTypes)[number];
+export type PermissionCode = (typeof moduleSpecs)[number][2][number][0]
 
-type PermissionDefinition = {
-  code: string;
-  name: string;
-  description: string;
-  targetType: TargetType;
-  active: true;
-};
-
-type ModuleDefinition = {
-  code: string;
-  name: string;
-  active: true;
-  permissions: readonly PermissionDefinition[];
-};
-
-export const authorizationModules = [
-  {
-    code: "users",
-    name: "Users",
-    active: true,
-    permissions: [
-      { code: "view-users", name: "View Users", description: "View user accounts.", targetType: "global", active: true },
-      { code: "list-users", name: "List Users", description: "List user accounts.", targetType: "global", active: true },
-      { code: "detail-users", name: "Detail Users", description: "View a user account.", targetType: "global", active: true },
-      { code: "create-users", name: "Create Users", description: "Create user accounts.", targetType: "global", active: true },
-      { code: "update-users", name: "Update Users", description: "Update user accounts.", targetType: "global", active: true },
-    ],
-  },
-  {
-    code: "roles",
-    name: "Roles",
-    active: true,
-    permissions: [
-      { code: "view-roles", name: "View Roles", description: "View roles.", targetType: "global", active: true },
-      { code: "list-roles", name: "List Roles", description: "List roles.", targetType: "global", active: true },
-      { code: "detail-roles", name: "Detail Roles", description: "View a role.", targetType: "global", active: true },
-      { code: "create-roles", name: "Create Roles", description: "Create roles.", targetType: "global", active: true },
-      { code: "update-roles", name: "Update Roles", description: "Update roles.", targetType: "global", active: true },
-      { code: "delete-roles", name: "Delete Roles", description: "Delete roles.", targetType: "global", active: true },
-    ],
-  },
-  {
-    code: "permissions",
-    name: "Permissions",
-    active: true,
-    permissions: [
-      { code: "view-permissions", name: "View Permissions", description: "View permissions.", targetType: "global", active: true },
-      { code: "list-permissions", name: "List Permissions", description: "List permissions.", targetType: "global", active: true },
-      { code: "detail-permissions", name: "Detail Permissions", description: "View a permission.", targetType: "global", active: true },
-    ],
-  },
-  {
-    code: "role-permissions",
-    name: "Role Permissions",
-    active: true,
-    permissions: [
-      { code: "list-role-permissions", name: "List Role Permissions", description: "List a role's permissions.", targetType: "global", active: true },
-      { code: "create-role-permissions", name: "Grant Role Permission", description: "Grant a permission to a role.", targetType: "global", active: true },
-      { code: "delete-role-permissions", name: "Revoke Role Permission", description: "Revoke a permission from a role.", targetType: "global", active: true },
-    ],
-  },
-  {
-    code: "role-assignments",
-    name: "Role Assignments",
-    active: true,
-    permissions: [
-      { code: "list-role-assignments", name: "List Role Assignments", description: "List a user's roles.", targetType: "global", active: true },
-      { code: "create-role-assignments", name: "Assign Role", description: "Assign a role to a user.", targetType: "global", active: true },
-      { code: "delete-role-assignments", name: "Unassign Role", description: "Remove a role from a user.", targetType: "global", active: true },
-    ],
-  },
-] as const satisfies readonly ModuleDefinition[];
-
-export type AuthorizationModuleCode = (typeof authorizationModules)[number]["code"];
-export type PermissionCode = (typeof authorizationModules)[number]["permissions"][number]["code"];
-
-export const permissionByCode = Object.freeze(
-  Object.fromEntries(
-    authorizationModules.flatMap((module) =>
-      module.permissions.map((permission) => [permission.code, { module, permission }]),
-    ),
-  ) as Record<
-    PermissionCode,
-    {
-      module: (typeof authorizationModules)[number];
-      permission: (typeof authorizationModules)[number]["permissions"][number];
-    }
-  >,
-);
+export const authorizationModules = moduleSpecs.map(([code, name, permissions]) => ({
+  code,
+  name,
+  active: true as const,
+  permissions: (permissions as readonly (readonly [PermissionCode, string, string])[]).map(([code, name, description]) => ({
+    code,
+    name,
+    description,
+    targetType: 'global' as const,
+    active: true as const,
+  })),
+}))

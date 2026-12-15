@@ -7,8 +7,7 @@ import { users } from '../(authenticated)/users/users.table'
 import { accounts, sessions, verifications } from './auth.table'
 
 const schema = { users, sessions, accounts, verifications }
-
-function requiredEnv(name: 'BETTER_AUTH_SECRET' | 'BETTER_AUTH_URL') {
+const requiredEnv = (name: 'BETTER_AUTH_SECRET' | 'BETTER_AUTH_URL') => {
   const value = process.env[name]
   if (!value) throw new Error(`${name} is required.`)
   return value
@@ -25,21 +24,11 @@ function createAuth(db: Db, allowSignUp: boolean) {
       const findOne = database.findOne
       database.findOne = async <T>(args: Parameters<typeof findOne>[0]): Promise<T | null> => {
         const [filter] = args.where
-        if (args.model !== 'session' || args.join?.user !== true || args.select ||
-          args.where.length !== 1 || filter?.field !== 'token' ||
-          (filter.operator && filter.operator !== 'eq') || typeof filter.value !== 'string') return findOne<T>(args)
-
+        if (args.model !== 'session' || args.join?.user !== true || args.select || args.where.length !== 1 ||
+          filter?.field !== 'token' || (filter.operator && filter.operator !== 'eq') || typeof filter.value !== 'string') return findOne<T>(args)
         const [row] = await db.select({
           session: sessions,
-          user: {
-            id: users.id,
-            name: users.name,
-            email: users.email,
-            emailVerified: users.emailVerified,
-            image: users.image,
-            createdAt: users.createdAt,
-            updatedAt: users.updatedAt,
-          },
+          user: { id: users.id, name: users.name, email: users.email, emailVerified: users.emailVerified, image: users.image, createdAt: users.createdAt, updatedAt: users.updatedAt },
         }).from(sessions)
           .innerJoin(users, and(eq(users.id, sessions.userId), eq(users.statusCode, 'active')))
           .where(eq(sessions.token, filter.value))
@@ -51,40 +40,32 @@ function createAuth(db: Db, allowSignUp: boolean) {
     databaseHooks: {
       session: {
         create: {
-          before: async (session) => {
-            const user = (await db.select({ statusCode: users.statusCode }).from(users).where(eq(users.id, session.userId)).limit(1))[0]
-            return user?.statusCode === 'active'
-          },
+          before: async (session) =>
+            (await db.select({ statusCode: users.statusCode }).from(users).where(eq(users.id, session.userId)).limit(1))[0]?.statusCode === 'active',
         },
       },
     },
   })
 }
 
-const auth = new WeakMap<Db, ReturnType<typeof createAuth>>()
-const signUpAuth = new WeakMap<Db, ReturnType<typeof createAuth>>()
-
-export function getAuth() {
-  const db = getDb()
-  const current = auth.get(db) ?? createAuth(db, false)
-  auth.set(db, current)
-  return current
+const cache = (allowSignUp: boolean) => {
+  const instances = new WeakMap<Db, ReturnType<typeof createAuth>>()
+  return () => {
+    const db = getDb()
+    let current = instances.get(db)
+    if (!current) { current = createAuth(db, allowSignUp); instances.set(db, current) }
+    return current
+  }
 }
 
-export function getSignUpAuth() {
-  const db = getDb()
-  const current = signUpAuth.get(db) ?? createAuth(db, true)
-  signUpAuth.set(db, current)
-  return current
-}
-
+export const getAuth = cache(false)
+export const getSignUpAuth = cache(true)
 
 const providerErrorSchema = z.object({ code: z.string().optional(), message: z.string().optional() })
 
 export async function authResponse(request: Request) {
   const response = await getAuth().handler(request)
   if (response.status < 400) return response
-
   const headers = new Headers(response.headers)
   headers.delete('Content-Length')
   headers.delete('Content-Type')

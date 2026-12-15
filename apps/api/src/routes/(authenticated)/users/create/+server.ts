@@ -10,24 +10,11 @@ import { createUserSchema, userSelectSchema } from '../schema'
 import { users } from '../users.table'
 
 async function assertActiveRoles(conn: Pick<ReturnType<typeof getDb>, 'select'>, roleIds: string[]) {
-  const uniqueRoleIds = [...new Set(roleIds)]
-  if (!uniqueRoleIds.length || uniqueRoleIds.length !== roleIds.length) throw new HttpError(422, 'roles_required')
-  const foundRoles = await conn.select({ id: roles.id, active: roles.active }).from(roles).where(inArray(roles.id, uniqueRoleIds))
-  if (foundRoles.length !== uniqueRoleIds.length || foundRoles.some((row) => !row.active)) throw new HttpError(422, 'roles_required')
-  return uniqueRoleIds
-}
-
-async function assignInitialRoles(actorUserId: string, userId: string, roleIds: string[]) {
-  await getDb().transaction(async (tx) => {
-    const uniqueRoleIds = await assertActiveRoles(tx, roleIds)
-    await tx.insert(roleAssignments).values(uniqueRoleIds.map((roleId) => ({
-      userId,
-      roleId,
-      active: true,
-      createdByUserId: actorUserId,
-      updatedByUserId: actorUserId,
-    })))
-  })
+  const unique = [...new Set(roleIds)]
+  if (!unique.length || unique.length !== roleIds.length) throw new HttpError(422, 'roles_required')
+  const found = await conn.select({ id: roles.id, active: roles.active }).from(roles).where(inArray(roles.id, unique))
+  if (found.length !== unique.length || found.some((row) => !row.active)) throw new HttpError(422, 'roles_required')
+  return unique
 }
 
 export const POST = defineRoute({
@@ -40,21 +27,21 @@ export const POST = defineRoute({
   ...requirePermission('create-users'),
   action: async (args) => {
     const { c, input } = args
-    const identity = await requireOrgIdentity(args)
-    const existing = await getDb().select({ id: users.id }).from(users).where(eq(users.email, input.email)).limit(1)
-    if (existing[0]) return c.json({ error: 'email_exists' }, 409)
-
+    const { userId: actorUserId } = await requireOrgIdentity(args)
+    if ((await getDb().select({ id: users.id }).from(users).where(eq(users.email, input.email)).limit(1))[0]) return c.json({ error: 'email_exists' }, 409)
     let userId: string | undefined
     try {
       await assertActiveRoles(getDb(), input.roleIds)
-      const result = await getSignUpAuth().api.signUpEmail({
-        body: { name: input.name, email: input.email, password: input.password },
-      })
-      userId = result.user?.id
+      userId = (await getSignUpAuth().api.signUpEmail({ body: { name: input.name, email: input.email, password: input.password } })).user?.id
       if (!userId) return c.json({ error: 'user_create_failed' }, 422)
       const [updated] = await getDb().select().from(users).where(eq(users.id, userId)).limit(1)
       if (!updated) throw new HttpError(422, 'user_create_failed')
-      await assignInitialRoles(identity.userId, userId, input.roleIds)
+      await getDb().transaction(async (tx) => {
+        const uniqueRoleIds = await assertActiveRoles(tx, input.roleIds)
+        await tx.insert(roleAssignments).values(uniqueRoleIds.map((roleId) => ({
+          userId: userId!, roleId, active: true, createdByUserId: actorUserId, updatedByUserId: actorUserId,
+        })))
+      })
       return c.json({ data: userSelectSchema.parse(projectImage(updated)) }, 201)
     } catch (error) {
       if (userId) await getDb().delete(users).where(eq(users.id, userId))

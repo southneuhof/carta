@@ -4,24 +4,14 @@ import { listObjects } from '../../../storage/s3'
 import { storedAsset } from '../../../storage/assets'
 import { storedAssetSchema, type StoredAsset } from '../../../schema'
 
-const folderSchema = z.object({
-  id: z.string(),
-  parentId: z.string().nullable(),
-  kind: z.literal('folder'),
-  name: z.string(),
-})
-
-const querySchema = listQuery().extend({
-  prefix: z.string().regex(/^uploads(?:\/[a-zA-Z0-9._-]+)*\/$/).default('uploads/'),
-  sort: z.enum(['id', 'name', 'kind']).optional(),
-})
-
-function fileName(key: string, prefix: string) {
-  return key.slice(prefix.length).replace(/\/$/, '').split('/').pop() || key
-}
+const folderSchema = z.object({ id: z.string(), parentId: z.string().nullable(), kind: z.literal('folder'), name: z.string() })
+const fileName = (key: string, prefix: string) => key.slice(prefix.length).replace(/\/$/, '').split('/').pop() || key
 
 export const GET = defineRoute({
-  query: querySchema,
+  query: listQuery().extend({
+    prefix: z.string().regex(/^uploads(?:\/[a-zA-Z0-9._-]+)*\/$/).default('uploads/'),
+    sort: z.enum(['id', 'name', 'kind']).optional(),
+  }),
   response: z.object({ data: z.array(z.union([folderSchema, storedAssetSchema])), meta: listMetaSchema }),
   action: async ({ query: { prefix, page, pageSize, search, sort, order } }) => {
     const folders: z.output<typeof folderSchema>[] = []
@@ -29,18 +19,13 @@ export const GET = defineRoute({
     let continuationToken: string | undefined
     do {
       const result = await listObjects(prefix, continuationToken)
-      for (const { Prefix } of result.CommonPrefixes ?? []) {
-        if (Prefix) folders.push({ id: Prefix, parentId: prefix, kind: 'folder', name: fileName(Prefix, prefix) })
-      }
-      for (const item of result.Contents ?? []) {
-        if (item.Key && item.Key !== prefix) files.push(storedAsset(item.Key, { size: item.Size, updatedAt: item.LastModified }))
-      }
+      for (const { Prefix } of result.CommonPrefixes ?? []) if (Prefix) folders.push({ id: Prefix, parentId: prefix, kind: 'folder', name: fileName(Prefix, prefix) })
+      for (const item of result.Contents ?? []) if (item.Key && item.Key !== prefix) files.push(storedAsset(item.Key, { size: item.Size, updatedAt: item.LastModified }))
       continuationToken = result.NextContinuationToken
     } while (continuationToken)
-
     const term = search?.toLowerCase()
     const data = [...folders, ...files].filter(({ name }) => !term || name.toLowerCase().includes(term))
-    if (sort) data.sort((left, right) => left[sort].localeCompare(right[sort]) || left.id.localeCompare(right.id))
+    if (sort) data.sort((l, r) => l[sort].localeCompare(r[sort]) || l.id.localeCompare(r.id))
     if (order === 'desc') data.reverse()
     const offset = (page - 1) * pageSize
     return { data: data.slice(offset, offset + pageSize), meta: { page, pageSize, total: data.length } }

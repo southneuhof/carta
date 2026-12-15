@@ -10,7 +10,7 @@ if (!existsSync(fileURLToPath(tooling))) {
 }
 
 const { generateRoutes, writeOpenApiFile } = await import('@southneuhof/sprindle/tooling')
-const { compileApiContract } = await import('../src/openapi')
+const { compileApiContract } = await import('../src/create-app')
 await generateRoutes({ root, routesDir: 'src/routes' })
 const { manifest: routeManifest } = await import('../.sprindle/routes.js')
 await writeOpenApiFile(join(root, '.carta/openapi.json'), compileApiContract(routeManifest))

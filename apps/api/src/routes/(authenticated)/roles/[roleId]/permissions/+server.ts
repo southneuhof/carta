@@ -10,50 +10,31 @@ import type { Scope } from './$types'
 
 const { defineRoute } = forScope<Scope>()
 
-const querySchema = listQuery().extend({
-  search: z.string().trim().optional(),
-  sort: z.enum(['permissionCode', 'name', 'description', 'assigned']).default('permissionCode'),
-})
-
 export const GET = defineRoute({
   ...requirePermission('list-role-permissions'),
-  query: querySchema,
+  query: listQuery().extend({
+    search: z.string().trim().optional(),
+    sort: z.enum(['permissionCode', 'name', 'description', 'assigned']).default('permissionCode'),
+  }),
   response: z.object({ data: z.array(rolePermissionSchema), meta: listMetaSchema }),
-  action: async (args) => {
-    const { query } = args
-    const role = (await getDb().select({ id: roles.id }).from(roles).where(eq(roles.id, args.params.roleId)).limit(1))[0]
-    if (!role) throw notFound()
-    const search = query.search ? `%${query.search}%` : undefined
-    const where = and(eq(permissions.active, true), search ? or(
-      ilike(permissions.permissionCode, search),
-      ilike(permissions.name, search),
-      ilike(permissions.description, search),
-    ) : undefined)
-    const sortColumn = query.sort === 'assigned'
-      ? sql`coalesce(${rolePermissions.active}, false)`
-      : permissions[query.sort]
-    const offset = (query.page - 1) * query.pageSize
-    const rows = await getDb()
-      .select({
-        id: permissions.id,
-        permissionCode: permissions.permissionCode,
-        name: permissions.name,
-        description: permissions.description,
-        assigned: rolePermissions.active,
-      })
+  action: async ({ params: { roleId }, query: { search, sort, order, page, pageSize } }) => {
+    const db = getDb()
+    if (!(await db.select({ id: roles.id }).from(roles).where(eq(roles.id, roleId)).limit(1))[0]) throw notFound()
+    const pattern = search ? `%${search}%` : undefined
+    const where = and(eq(permissions.active, true), pattern ? or(ilike(permissions.permissionCode, pattern), ilike(permissions.name, pattern), ilike(permissions.description, pattern)) : undefined)
+    const sortColumn = sort === 'assigned' ? sql`coalesce(${rolePermissions.active}, false)` : permissions[sort]
+    const offset = (page - 1) * pageSize
+    const rows = await db
+      .select({ id: permissions.id, permissionCode: permissions.permissionCode, name: permissions.name, description: permissions.description, assigned: rolePermissions.active })
       .from(permissions)
-      .leftJoin(rolePermissions, and(
-        eq(rolePermissions.permissionId, permissions.id),
-        eq(rolePermissions.roleId, args.params.roleId),
-      ))
+      .leftJoin(rolePermissions, and(eq(rolePermissions.permissionId, permissions.id), eq(rolePermissions.roleId, roleId)))
       .where(where)
-      .orderBy(query.order === 'desc' ? desc(sortColumn) : asc(sortColumn), asc(permissions.id))
-      .limit(query.pageSize)
+      .orderBy(order === 'desc' ? desc(sortColumn) : asc(sortColumn), asc(permissions.id))
+      .limit(pageSize)
       .offset(offset)
-    const total = rows.length < query.pageSize && (offset === 0 || rows.length > 0)
+    const total = rows.length < pageSize && (offset === 0 || rows.length > 0)
       ? offset + rows.length
-      : (await getDb().select({ value: count() }).from(permissions).where(where))[0]!.value
-    const data = rows.map((row) => ({ ...row, assigned: row.assigned === true }))
-    return { data, meta: { page: query.page, pageSize: query.pageSize, total } }
+      : (await db.select({ value: count() }).from(permissions).where(where))[0]!.value
+    return { data: rows.map((row) => ({ ...row, assigned: row.assigned === true })), meta: { page, pageSize, total } }
   },
 })
