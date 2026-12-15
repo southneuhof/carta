@@ -8,7 +8,7 @@ A route's directory sets the URL path. The exported handler in `+server.ts` sets
 ## Request path
 
 ```text
-Use $carta-module-development to trace GET /roles/detail/{id}.
+Use $carta-build-module to trace GET /roles/detail/{id}.
 Which scopes run? Where does the route get its entity?
 Show the access check and the schema for a successful response.
 Cite the source files and compare them with OpenAPI. Make no edits.

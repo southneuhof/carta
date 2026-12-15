@@ -66,7 +66,7 @@ Run browser proof for selected routes with a local configuration.
 pnpm verify:ui --config <path.json>
 ```
 
-See [module verification](.agents/skills/verify-carta-module/SKILL.md) for
+See [module verification](.agents/skills/carta-verify/SKILL.md) for
 focused checks, browser configuration, and test database recovery.
 
 ## Workspace
@@ -83,8 +83,8 @@ focused checks, browser configuration, and test database recovery.
 ## Work on a module
 
 - Start with [AGENTS.md](AGENTS.md) and the [Carta glossary](CONTEXT.md).
-- Use [API conventions](.agents/skills/api-conventions/SKILL.md) for backend work.
+- Use [API conventions](.agents/skills/carta-api/SKILL.md) for backend work.
 - Use [web architecture](docs/architecture/web-application-architecture.md) for OpenAPI clients and resources.
 - Use [file routing](docs/architecture/file-routing.md) for navigation and access.
-- Use [DESIGN.md](DESIGN.md) for visual rules and [web surfaces](.agents/skills/web-ui-surfaces/SKILL.md) for component APIs.
+- Use [DESIGN.md](DESIGN.md) for visual rules and [web surfaces](.agents/skills/carta-web/SKILL.md) for component APIs.
 - Follow [framework sync](docs/framework-sync.md#update-carta-packages-in-a-project) for upstream updates.

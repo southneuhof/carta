@@ -10,7 +10,7 @@ Carta generates web types from an OpenAPI 3.1 document. The generator reads the 
 For a route or schema change without a database migration, give your agent this task.
 
 ```text
-Use $carta-module-development to sync the changed API contract.
+Use $carta-build-module to sync the changed API contract.
 Show the operation before and after the change, including its
 permission, input, and public response. Check the web callers.
 Report which contract source and runtime URL the project uses.

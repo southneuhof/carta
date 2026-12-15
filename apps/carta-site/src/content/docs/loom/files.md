@@ -5,14 +5,14 @@ description: Upload a product photo, select a stored file, or import a local fil
 A product photo has to survive a reload. A CSV import may only need the file until the form submits. Decide how long to keep the file before choosing the input.
 
 ```text
-Use $carta-module-design to add one optional photo to Products.
+Use $carta-design to add one optional photo to Products.
 Accept JPEG and PNG files up to 5 MB. Let an editor upload
 a photo or choose one they can already access.
 Define how replacement, removal, and cancellation affect
 a file that another product uses. Stop for review.
 ```
 
-After approval, ask `$carta-module-development` to implement the change with `$build-resource-form`. Check storage before uploading.
+After approval, ask `$carta-build-module` to implement the change with `$carta-forms`. Check storage before uploading.
 
 ```sh
 pnpm module:preflight -- --needs api,web,test,storage

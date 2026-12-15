@@ -5,7 +5,7 @@ description: Export a filtered list, print a report, or download an Excel workbo
 Choose which rows to export. A catalog export may need every match across several pages. A packing list may need only the rows the user selected.
 
 ```text
-Use $carta-module-development to review the approved
+Use $carta-build-module to review the approved
 Products export. Include every matching row in the current
 sort order. Keep hidden columns out of the report.
 Show a print preview and an Excel workbook. Check a product

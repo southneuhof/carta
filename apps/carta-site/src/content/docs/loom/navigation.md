@@ -5,7 +5,7 @@ description: Connect Vue routes to menu items and access rules.
 A page can open by URL even when the menu has no link to it. The starter defines routes, access rules, and menu entries separately.
 
 ```text
-Use $carta-module-development to connect the approved
+Use $carta-build-module to connect the approved
 Products pages under Catalog. Trace each menu entry to its
 route file, access check, and API operation. Show which links
 a viewer and an editor can follow. Include a direct visit

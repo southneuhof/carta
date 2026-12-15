@@ -1,5 +1,5 @@
 ---
-name: build-resource-form
+name: carta-forms
 description: Build or review Carta forms, value conversion, relation sources, and submission.
 ---
 
@@ -32,4 +32,4 @@ Use [DESIGN.md](../../../DESIGN.md#actions-and-forms) for layout, the [Loom cata
 - Emit `validation:error` for invalid local text and `undefined` to clear it; active errors block submit.
 - Keep writes in `submit` and trigger extra refreshes from `submitted`. Report stale data if post-write refresh fails and allow refresh retry without repeating the write.
 
-Use [$api-conventions](../api-conventions/SKILL.md) for backend changes and [$verify-carta-module](../verify-carta-module/SKILL.md) to select proof.
+Use [$carta-api](../carta-api/SKILL.md) for backend changes and [$carta-verify](../carta-verify/SKILL.md) to select proof.

@@ -50,6 +50,6 @@ Sign in with the administrator account you configured. For file uploads, have th
 
 ## First module
 
-In [Your first module](/docs/products/), you decide whether `A-100` and `a-100` can identify different products. The agent records your rule with `$carta-module-design` and implements it with `$carta-module-development` after you approve the design.
+In [Your first module](/docs/products/), you decide whether `A-100` and `a-100` can identify different products. The agent records your rule with `$carta-design` and implements it with `$carta-build-module` after you approve the design.
 
 For an existing module, see the [development skill](/docs/agents/).

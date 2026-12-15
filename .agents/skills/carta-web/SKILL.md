@@ -1,5 +1,5 @@
 ---
-name: web-ui-surfaces
+name: carta-web
 description: Build or review Carta web pages, Loom resources and views, filters, dialogs, routes, and navigation.
 ---
 

@@ -31,7 +31,7 @@ Sprindle generates an OpenAPI document from the routes and schemas. Carta uses i
 To see where your project enforces the rule, ask your agent to trace a write.
 
 ```text
-Use $carta-module-development to trace a product save in this project.
+Use $carta-build-module to trace a product save in this project.
 Where does the API check the editor's access? Which fields can
 the request set? What prevents two editors from saving the same
 code? Show the relevant files and the response for a duplicate.

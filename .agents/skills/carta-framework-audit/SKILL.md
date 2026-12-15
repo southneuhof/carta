@@ -1,6 +1,6 @@
 ---
-name: carta-audit
-description: Audit Sprindle and Loom against the Carta quality profile. For application module reviews, use $carta-module-development.
+name: carta-framework-audit
+description: Audit Sprindle and Loom against the Carta quality profile. For application module reviews, use $carta-build-module.
 ---
 
 # Carta audit

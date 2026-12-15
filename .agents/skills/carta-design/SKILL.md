@@ -1,5 +1,5 @@
 ---
-name: carta-module-design
+name: carta-design
 description: Survey modules, prepare initial designs or material contract revisions for approval, define domain terms in CONTEXT.md, or record an ADR.
 ---
 
@@ -27,9 +27,9 @@ description: Survey modules, prepare initial designs or material contract revisi
 
 - Use the [design template](assets/design-template.md) at `plans/<module>/design.md` and revise existing designs in place.
 - Reference schemas for standard fields and the [wire protocol](../../../docs/architecture/carta-wire-protocol.md) for HTTP envelopes. Record non-standard rules, ownership, access, side effects, and workflow branches by trigger, result, and next step. Keep execution notes and changelog history outside `design.md`.
-- Check technical feasibility and write authority before proposing a design. Read [DESIGN.md](../../../DESIGN.md) and [$web-ui-surfaces](../web-ui-surfaces/SKILL.md) before designing web surfaces.
+- Check technical feasibility and write authority before proposing a design. Read [DESIGN.md](../../../DESIGN.md) and [$carta-web](../carta-web/SKILL.md) before designing web surfaces.
 - Status rules: a design starts `Design: Draft` and becomes `Design: Approved` only on explicit user approval. `Implementation` is `Not started`, `In progress`, `Current`, or `Needs update`. Material changes revert `Design` to `Draft` and existing delivery to `Needs update`; wording edits preserve status.
-- After explicit approval, follow [$carta-module-development](../carta-module-development/SKILL.md) for delivery.
+- After explicit approval, follow [$carta-build-module](../carta-build-module/SKILL.md) for delivery.
 
 ## Glossary and ADRs
 

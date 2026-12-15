@@ -12,7 +12,7 @@ When you [design a module](/docs/workflow/design/), record project-specific term
 | Workflow | The steps a user takes to complete a task | Find a product, edit its name, and save it |
 | Operation | One read or write action | Search for products |
 | Contract | The inputs and outputs two parts of the app agree on | A search result contains records and a total |
-| Skill | Instructions the agent reads for a specific type of task | `$carta-module-design` describes how to draft the catalog rules |
+| Skill | Instructions the agent reads for a specific type of task | `$carta-design` describes how to draft the catalog rules |
 
 ## Data and API
 

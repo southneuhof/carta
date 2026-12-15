@@ -5,7 +5,7 @@ description: Select products and save an order with its line items.
 An order line refers to a product in the catalog. The order owns the line and its quantity. When you delete the line, keep the product.
 
 ```text
-Use $carta-module-design to draft an Orders module that
+Use $carta-design to draft an Orders module that
 uses the existing Products catalog. Select products by name
 and SKU. Require a positive whole quantity for every line.
 Save the order and its lines together. If a line fails,
@@ -14,7 +14,7 @@ Describe what happens if a product becomes unavailable
 before save. Stop for review.
 ```
 
-Decide whether an existing order can keep an unavailable product. Once you approve the rule, ask `$carta-module-development` to implement it with `$build-resource-form`.
+Decide whether an existing order can keep an unavailable product. Once you approve the rule, ask `$carta-build-module` to implement it with `$carta-forms`.
 
 ## Product lookup
 

@@ -34,7 +34,7 @@ Loom defines which fields a form shows and how it loads and saves records. [Loom
 Before changing a label, check which pages use it.
 
 ```text
-Use $carta-module-development to trace the SKU field in Products.
+Use $carta-build-module to trace the SKU field in Products.
 Show where the list displays it, where the form edits it, and
 how an API error reaches that field. If I change the label to
 "Product code", which pages will pick up the change?

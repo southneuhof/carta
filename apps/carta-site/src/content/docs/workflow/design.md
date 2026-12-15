@@ -10,7 +10,7 @@ Ana counts 12 notebooks. Ben counts 10 at the same store. Can Ben replace Ana's 
 If you built [Products](/docs/products/), use that catalog. Ask the agent how the app identifies products and assigns clerks to stores.
 
 ```text
-Use $carta-module-design to survey this checkout for a stock count
+Use $carta-design to survey this checkout for a stock count
 workflow. Find how we identify a product, a store, and the stores
 a clerk may access. Cite the files and flag anything missing.
 Separate what you observed from what you inferred.
@@ -24,7 +24,7 @@ The catalog identifies products. If the agent finds no store assignments, decide
 Describe what a clerk can do, what the app must reject, and which records must stay unchanged.
 
 ```text
-Use $carta-module-design to draft plans/stock-counts/design.md.
+Use $carta-design to draft plans/stock-counts/design.md.
 Clerks can count products at their assigned stores. Save the product,
 store, business date, quantity, and the clerk who submitted the count.
 Zero is a valid quantity. Reject negative quantities.
@@ -33,7 +33,7 @@ Flag choices that affect the records we keep or who can edit them.
 Recommend an option for each choice. Stop after the draft.
 ```
 
-Check `plans/stock-counts/design.md` against the [design template](https://github.com/southneuhof/carta/blob/main/.agents/skills/carta-module-design/assets/design-template.md). A new design starts with `Design: Draft` and `Implementation: Not started`.
+Check `plans/stock-counts/design.md` against the [design template](https://github.com/southneuhof/carta/blob/main/.agents/skills/carta-design/assets/design-template.md). A new design starts with `Design: Draft` and `Implementation: Not started`.
 
 ## Duplicate counts
 
@@ -62,7 +62,7 @@ Settle any questions about access, business dates, and ownership. Name the file 
 
 ```text
 I approve plans/stock-counts/design.md.
-Use $carta-module-development to implement the approved design.
+Use $carta-build-module to implement the approved design.
 Show that a duplicate cannot replace the saved count and that
 an unassigned clerk cannot write to the store.
 ```

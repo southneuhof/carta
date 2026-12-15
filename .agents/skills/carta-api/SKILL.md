@@ -1,5 +1,5 @@
 ---
-name: api-conventions
+name: carta-api
 description: Build or review Carta API routes, scopes, entities, permissions, and transactions.
 ---
 
@@ -25,4 +25,4 @@ Carta API uses Hono, Sprindle, and Drizzle. Use the [wire protocol](../../../doc
 - Review generated SQL against existing rows, verify the target database, preserve applied migrations, and stop writes on schema or history mismatch. Seed with stable keys so repeat runs are idempotent.
 - Resolve selection identity, membership, and current labels on the server, verifying access independently of picker filters.
 - Use `storedAssetSchema`, `uploadKey`, `storedAsset`, and `projectImage` from `src/storage/assets.ts` with `src/storage/s3.ts`. Keep signed URLs out of stored identity; database rollback does not undo storage writes.
-- Validate uploaded or imported bytes at the server boundary (`nosniff`, content checks, failure cleanup). See [$build-resource-form](../build-resource-form/SKILL.md#files) for client file inputs.
+- Validate uploaded or imported bytes at the server boundary (`nosniff`, content checks, failure cleanup). See [$carta-forms](../carta-forms/SKILL.md#files) for client file inputs.

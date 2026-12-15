@@ -37,5 +37,5 @@ Operations select fields and can override their presentation.
 Install `FrameworkPlugin` once. Give sources canonical cache keys and use
 `invalidates` for affected resources. Check `command.withContext({ record })`
 and `command.can(...)` with server `allowedOperations`. The server owns access.
-Use [web surfaces](../../.agents/skills/web-ui-surfaces/SKILL.md) for standard
+Use [web surfaces](../../.agents/skills/carta-web/SKILL.md) for standard
 views and custom sources.

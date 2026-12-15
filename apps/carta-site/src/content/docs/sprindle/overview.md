@@ -10,7 +10,7 @@ A Sprindle entity connects a Drizzle table to the Zod schemas for creating, upda
 In [Products](/docs/products/), two editors can try to save the same SKU at once. Ask your agent where the design prevents duplicates.
 
 ```text
-Use $carta-module-development to review plans/products/design.md.
+Use $carta-build-module to review plans/products/design.md.
 Show how the table, schemas, and entity enforce each rule.
 What prevents two editors from saving A-100 and a-100?
 Which fields can an editor change? Which does the server set?

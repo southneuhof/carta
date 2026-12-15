@@ -7,7 +7,7 @@ A resource describes one kind of record. In [Products](/docs/products/), the lis
 Before building the pages, have your agent match each operation to the API.
 
 ```text
-Use $carta-module-development to map the approved Products
+Use $carta-build-module to map the approved Products
 design to the web app. Show the API method, path, record ID,
 permission, and fields for each page. Identify any missing
 contract details before you implement the resource.

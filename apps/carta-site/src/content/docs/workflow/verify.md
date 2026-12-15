@@ -8,7 +8,7 @@ In [Products](/docs/products/), a duplicate SKU must leave the original product 
 ## Evidence for each rule
 
 ```text
-Use $verify-carta-module to review the Products changes against
+Use $carta-verify to review the Products changes against
 plans/products/design.md. For each rule, give the observed result
 and point to the check or capture that supports it.
 Identify any migration, seed, or environment changes.
@@ -23,7 +23,7 @@ Use isolated local data. Keep credentials out of the report.
 | Can a viewer change a product through the API? | A rejected write with otherwise valid data. A fresh read must show no change. |
 | Can the client read the new field? | The generated OpenAPI contract, synchronized web types, and the affected page. |
 
-Reuse checks that cover the rule. Ask the agent to use `$verify-carta-module` before changing tests. For a bug fix, ask which failure it reproduced.
+Reuse checks that cover the rule. Ask the agent to use `$carta-verify` before changing tests. For a bug fix, ask which failure it reproduced.
 
 ## Module report
 

@@ -1,5 +1,5 @@
 ---
-name: verify-carta-module
+name: carta-verify
 description: Select module proof, run module and browser checks, and gate or audit tests across apps and packages.
 ---
 

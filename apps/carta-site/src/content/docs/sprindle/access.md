@@ -10,7 +10,7 @@ Carta includes a role-based access control template. You can change or replace i
 ## Permissions
 
 ```text
-Use $carta-module-development to review how this project grants access.
+Use $carta-build-module to review how this project grants access.
 Trace one list request and one update through the API and web client.
 Separate the session check, operation permission, and record limits.
 Which checks would still run if a caller bypassed the page?

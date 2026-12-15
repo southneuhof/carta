@@ -1,13 +1,13 @@
 # API agent rules
 
-Use `$api-conventions` for API work and `$carta-module-development` for connected
+Use `$carta-api` for API work and `$carta-build-module` for connected
 module delivery. These skills own the procedure. Read the framework reference
 only for an unresolved API contract; Users and Roles are examples, not product
 requirements.
 
 Resolve commands from `package.json`. Use `test:focused -- <spec paths>` for
 affected API tests: it compiles routes, checks the test target and migrates it.
-Use `$verify-carta-module` to select any broader checks. Preserve complete
+Use `$carta-verify` to select any broader checks. Preserve complete
 command output and the real exit status under the module verification strategy.
 
 Tests use the migrated schema and own their fixture rows. Keep shared database

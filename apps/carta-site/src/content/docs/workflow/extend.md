@@ -10,7 +10,7 @@ Check the approved design before you ask for a change. If it calls for a status 
 The [Users example](/docs/users/) uses the starter's optional access control template. If your project uses it, ask the agent to trace the filter.
 
 ```text
-Use $carta-module-development to review /settings/users.
+Use $carta-build-module to review /settings/users.
 Can someone filter the list by account status? Compare the page,
 the Loom resource, and GET /users/list. Check any existing design.
 Report the evidence for each layer. Do not change files.
@@ -32,7 +32,7 @@ Compare the files in your project with the starter.
 Ask the agent to revise the module's design or draft one if it's missing.
 
 ```text
-Use $carta-module-design to add a status filter to the Users list.
+Use $carta-design to add a status filter to the Users list.
 Start with all accounts the signed-in user may see. Allow one
 status at a time. Clearing the filter must preserve the search.
 Keep existing access rules and use the current API.
@@ -45,7 +45,7 @@ A new rule changes a completed module's status to `Design: Draft` and `Implement
 Review the new rule before you approve the change.
 
 ```text
-I approve plans/users/design.md. Use $carta-module-development
+I approve plans/users/design.md. Use $carta-build-module
 to implement the filter. Check a search that matches both an
 active and an expired account. Show the filtered list and what
 happens when you clear the filter. Keep the change in the app.
@@ -58,7 +58,7 @@ Select a status and check that the list narrows. Clear the filter. Confirm that 
 If the design says clearing the filter must preserve the search text, report the steps that lose it.
 
 ```text
-Use $carta-module-development to fix the Users list.
+Use $carta-build-module to fix the Users list.
 Search for "Lee", select Expired, then clear the status.
 The list now shows everyone. The approved design says the search
 must remain "Lee". Reproduce the issue, fix it, and show the

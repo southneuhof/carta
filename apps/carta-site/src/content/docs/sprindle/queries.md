@@ -10,7 +10,7 @@ description: Combine search, filters, and sorting without counting records the c
 Trace a search in the starter's Users module.
 
 ```text
-Use $carta-module-development to review GET /users/list.
+Use $carta-build-module to review GET /users/list.
 Trace search, statusCode, and sort through the scope and route.
 Which columns does search use? How does the API calculate total?
 Check the query parameters against OpenAPI. Make no edits.

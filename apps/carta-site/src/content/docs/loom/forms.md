@@ -5,7 +5,7 @@ description: Pick a form, validate a draft, and handle a failed save.
 When an editor enters a duplicate SKU in [Products](/docs/products/), keep the name in the form so the editor only has to fix the SKU.
 
 ```text
-Use $carta-module-development and $build-resource-form
+Use $carta-build-module and $carta-forms
 for the approved Products create and edit pages.
 Show a duplicate SKU error beside the SKU input.
 Keep the entered name and let me correct the SKU.

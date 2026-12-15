@@ -5,7 +5,7 @@ description: Keep the search, filters, and page number when a buyer returns to a
 A buyer filters the catalog, opens a product, then goes back to compare prices. Keep the page number and filters in the URL so the buyer can return to the same results.
 
 ```text
-Use $carta-module-development to connect the Products list
+Use $carta-build-module to connect the Products list
 and detail page to the approved resource. Keep search, filters,
 and the current page when I return with browser Back.
 Show me the results for an empty catalog, a search with
