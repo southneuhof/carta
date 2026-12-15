@@ -26,12 +26,6 @@ const packages = [
     remote: 'https://github.com/southneuhof/sprindle.git',
     remoteName: 'pkg-sprindle',
   },
-  {
-    name: '@southneuhof/utilities',
-    dir: 'packages/utilities',
-    remote: 'https://github.com/southneuhof/utilities.git',
-    remoteName: 'pkg-utilities',
-  },
 ]
 
 const command = process.argv[2]

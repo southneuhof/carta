@@ -86,7 +86,7 @@ export default defineConfig(async ({ command, mode }) => {
             { test: /\/(?:packages\/loom|node_modules\/@southneuhof\/loom-m3-vue)\/src\/index\.ts$/, sideEffects: false },
             { test: /\/packages\/loom\/src\/(?!components\/inputs\/RichTextInput\.vue$)[^?]+\.vue$/, sideEffects: false },
             { test: /\/packages\/loom\/src\/(?:adapters\/plugin|renderers\/form)\.ts$/, sideEffects: false },
-            { test: /\/packages\/spool\/src\/vue\/(?:index|print|xlsx)\.ts$/, sideEffects: false },
+            { test: /\/packages\/spool\/src\/vue\.ts$/, sideEffects: false },
             { test: /\/exceljs\/dist\/exceljs\.bare\.min\.js$/, sideEffects: false },
           ],
         },
@@ -97,7 +97,7 @@ export default defineConfig(async ({ command, mode }) => {
               { name: 'startup', tags: ['$initial'], includeDependenciesRecursively: false },
               {
                 name: 'spool-renderers',
-                test: /\/packages\/spool\/src\/(?:workbook|(?:vue\/)?document)\.ts$/,
+                test: /\/packages\/spool\/src\/(?:xlsx|vue)\.ts$/,
                 includeDependenciesRecursively: false,
               },
               {

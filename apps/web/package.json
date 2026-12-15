@@ -28,7 +28,6 @@
     "@southneuhof/loom": "workspace:*",
     "@southneuhof/loom-m3-core": "0.1.1",
     "@southneuhof/loom-m3-vue": "0.1.1",
-    "@southneuhof/utilities": "workspace:*",
     "@tinymce/tinymce-vue": "^6.0.1",
     "@vuepic/vue-datepicker": "^11.0.3",
     "@vueuse/core": "^12.5.0",

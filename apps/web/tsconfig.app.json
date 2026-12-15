@@ -8,7 +8,6 @@
   "exclude": [
     "src/**/__tests__/*",
     "../../packages/loom/src/**/__tests__/*",
-    "../../packages/utilities/src/**/__tests__/*",
     "../../packages/loom/src/**/__type-tests__/**/*"
   ],
   "compilerOptions": {
@@ -19,13 +18,7 @@
       ],
       "vue3-google-map": [
         "./node_modules/vue3-google-map/dist/types/index.d.ts"
-      ],
-      "@southneuhof/utilities": [
-        "./../../packages/utilities/src/index.ts"
-      ],
-      "@southneuhof/utilities/*": [
-        "./../../packages/utilities/src/*"
-      ],
+      ]
     },
     "module": "esnext",
     "allowImportingTsExtensions": true,

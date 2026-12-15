@@ -219,9 +219,6 @@ importers:
       '@southneuhof/loom-m3-vue':
         specifier: 0.1.1
         version: 0.1.1(vue@3.5.39(typescript@6.0.2))
-      '@southneuhof/utilities':
-        specifier: workspace:*
-        version: link:../../packages/utilities
       '@tinymce/tinymce-vue':
         specifier: ^6.0.1
         version: 6.3.0(tinymce@7.9.3)(vue@3.5.39(typescript@6.0.2))
@@ -388,9 +385,6 @@ importers:
       '@southneuhof/spool':
         specifier: workspace:^
         version: link:../spool
-      '@southneuhof/utilities':
-        specifier: workspace:^
-        version: link:../utilities
       '@tanstack/vue-query':
         specifier: 5.101.4
         version: 5.101.4(vue@3.5.39(typescript@6.0.2))
@@ -514,25 +508,6 @@ importers:
       oxlint:
         specifier: 1.79.0
         version: 1.79.0
-      typescript:
-        specifier: 7.0.2
-        version: 7.0.2
-      vitest:
-        specifier: ^2.1.9
-        version: 2.1.9(@types/node@24.13.3)(jsdom@20.0.3(supports-color@8.1.1))(lightningcss@1.32.0)(supports-color@8.1.1)(terser@5.48.0)
-
-  packages/utilities:
-    dependencies:
-      clsx:
-        specifier: ^2.1.1
-        version: 2.1.1
-      tailwind-merge:
-        specifier: ^1.13.1
-        version: 1.14.0
-    devDependencies:
-      jsdom:
-        specifier: ^20.0.3
-        version: 20.0.3(supports-color@8.1.1)
       typescript:
         specifier: 7.0.2
         version: 7.0.2
@@ -6497,9 +6472,6 @@ packages:
 
   symbol-tree@3.2.4:
     resolution: {integrity: sha512-9QNk5KwDF+Bvz+PyObkmSYjI5ksVUYtjW7AU22r2NKcfLJcXp96hkDWU3+XndOsUb+AQ9QhfzfCT2O+CNWT5Tw==}
-
-  tailwind-merge@1.14.0:
-    resolution: {integrity: sha512-3mFKyCo/MBcgyOTlrY8T7odzZFx+w+qKSMAmdFzRvqBfLlSigU6TZnlFHK0lkMwj9Bj8OYU+9yW9lmGuS0QEnQ==}
 
   tailwind-merge@3.7.1:
     resolution: {integrity: sha512-v7y4BV4FUlO8exj/4M5UXKeoowDiuugVUg3tkMNIyOUCOHy5xp8+5aWQeXCtZ2491sUV1YPsVeM9EveZ6/xuZQ==}
@@ -13953,8 +13925,6 @@ snapshots:
       sax: 1.6.1
 
   symbol-tree@3.2.4: {}
-
-  tailwind-merge@1.14.0: {}
 
   tailwind-merge@3.7.1: {}
 

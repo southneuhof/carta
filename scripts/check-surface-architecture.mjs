@@ -18,7 +18,6 @@ const boundaries = {
   'packages/loom': [sprindle, ...apps],
   'packages/sprindle': [loom, ...apps],
   'packages/spool': [loom, sprindle, ...apps],
-  'packages/utilities': [loom, sprindle, ...apps],
 }
 const packagePaths = {
   'apps/api': '@southneuhof/api',

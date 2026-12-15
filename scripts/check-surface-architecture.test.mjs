@@ -25,7 +25,6 @@ function fixture(t) {
   write('packages/spool/tsconfig.json', {
     compilerOptions: { strict: true, noUncheckedIndexedAccess: true, exactOptionalPropertyTypes: true },
   })
-  write('packages/utilities/package.json', {})
   return { root, write }
 }
 
@@ -33,7 +32,7 @@ test('permits the portable dependency direction and recognizes module names by s
   const { root, write } = fixture(t)
   write('apps/web/src/main.ts', "import '@southneuhof/loom'; import 'hono-testing'; const label = 'drizzle-orm'")
   write('apps/api/src/main.ts', "import '@southneuhof/sprindle/hono'; import 'drizzle-orm'")
-  write('packages/loom/src/index.ts', "export * from '@southneuhof/utilities'")
+  write('packages/loom/src/index.ts', "export * from '@southneuhof/spool'")
   write('packages/sprindle/src/index.ts', "export * from 'hono'")
   assert.deepEqual(checkWorkspace(root), [])
 })
@@ -78,7 +77,6 @@ test('reports cross-framework and app imports in portable packages', (t) => {
     loom: ['@southneuhof/sprindle/pg', 'apps/web/src/main'],
     sprindle: ['../../loom/src/index', '../../../apps/api/src/app'],
     spool: ['@southneuhof/loom', '@southneuhof/sprindle', 'apps/example/main'],
-    utilities: ['@southneuhof/loom/assets', '@southneuhof/sprindle/hono', '@southneuhof/framework-web'],
   }
   for (const [name, imports] of Object.entries(forbidden)) {
     write(`packages/${name}/src/index.cjs`, imports.map((path) => `require('${path}')`).join('\n'))
@@ -91,8 +89,5 @@ test('reports cross-framework and app imports in portable packages', (t) => {
     'packages/spool/src/index.cjs:3: packages/spool must not import apps/example/main',
     'packages/sprindle/src/index.cjs:1: packages/sprindle must not import ../../loom/src/index',
     'packages/sprindle/src/index.cjs:2: packages/sprindle must not import ../../../apps/api/src/app',
-    'packages/utilities/src/index.cjs:1: packages/utilities must not import @southneuhof/loom/assets',
-    'packages/utilities/src/index.cjs:2: packages/utilities must not import @southneuhof/sprindle/hono',
-    'packages/utilities/src/index.cjs:3: packages/utilities must not import @southneuhof/framework-web',
   ])
 })
