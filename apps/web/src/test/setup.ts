@@ -1,4 +1,3 @@
-import { setActivePinia } from 'pinia'
 import { afterEach } from 'vitest'
 import type {} from 'vitest/jsdom'
 import { transformVNodeArgs } from 'vue'
@@ -18,7 +17,6 @@ if (!Element.prototype.getAnimations) {
 
 afterEach(() => {
   transformVNodeArgs()
-  setActivePinia(undefined)
   globalThis.localStorage.clear()
   globalThis.sessionStorage.clear()
 })

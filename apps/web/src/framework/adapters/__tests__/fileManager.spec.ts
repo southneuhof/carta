@@ -1,11 +1,5 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fileManagerOptions } from '../fileManager'
-
-const { listFiles, uploadFile } = vi.hoisted(() => ({
-  listFiles: vi.fn(),
-  uploadFile: vi.fn(),
-}))
-vi.mock('../storage', async (importOriginal) => ({ ...(await importOriginal<typeof import('../storage')>()), listFiles, uploadFile }))
 
 const asset = {
   kind: 'file' as const,
@@ -17,35 +11,32 @@ const asset = {
   updatedAt: '2026-07-29T00:00:00.000Z',
 }
 
-describe('file manager value adapter', () => {
-  it('round trips an exact API asset without aliases', async () => {
+afterEach(() => vi.unstubAllGlobals())
+
+describe('file manager adapter', () => {
+  it('round trips valid API assets and rejects invalid models or folders', async () => {
     const managed = await fileManagerOptions.values.fromModel(asset)
-    expect(managed).toMatchObject({
-      kind: 'file',
-      id: asset.id,
-      previewUrl: asset.url,
-      name: 'a.png',
-      mimeType: 'image/png',
-    })
-    if (!managed) throw new Error('The file manager rejected a valid asset.')
-    await expect(fileManagerOptions.values.toModel(managed)).resolves.toEqual(asset)
+    expect(managed).toMatchObject({ kind: 'file', id: asset.id, previewUrl: asset.url, name: 'a.png', mimeType: 'image/png' })
+    await expect(fileManagerOptions.values.toModel(managed!)).resolves.toEqual(asset)
     await expect(fileManagerOptions.values.fromModel({ ...asset, url: '/files/a.png' })).rejects.toThrow()
+    await expect(fileManagerOptions.values.toModel({ kind: 'folder', id: 'uploads/folder/', name: 'folder' })).rejects.toThrow()
   })
 
-  it('lists API assets through the app storage adapter', async () => {
-    const signal = new AbortController().signal
-    listFiles.mockResolvedValueOnce([asset])
+  it('lists and uploads assets through the storage HTTP flow', async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({ data: [asset], meta: { page: 1, pageSize: 10, total: 1 } }))
+      .mockResolvedValueOnce(Response.json({ data: { uploadUrl: 'https://minio.test/upload', asset, method: 'PUT', expiresIn: 300, headers: { 'Content-Type': 'image/png' } } }))
+      .mockResolvedValueOnce(new Response(null))
+    vi.stubGlobal('fetch', fetchMock)
 
-    await expect(fileManagerOptions.operations.list({ parentId: 'uploads/', signal })).resolves.toMatchObject({
+    await expect(fileManagerOptions.operations.list({ parentId: 'uploads/', signal: new AbortController().signal })).resolves.toMatchObject({
       data: [{ id: asset.id, name: 'a.png', previewUrl: asset.url }],
       meta: { total: 1, totalPage: 1 },
     })
-  })
-
-  it('returns an uploaded API asset and keeps folders out of model values', async () => {
-    uploadFile.mockResolvedValueOnce(asset)
-    const uploaded = await fileManagerOptions.operations.upload?.(new File(['x'], 'a.png'), { parentId: 'uploads/' })
-    expect(uploaded).toMatchObject({ id: asset.id, previewUrl: asset.url })
-    await expect(fileManagerOptions.values.toModel({ kind: 'folder', id: 'uploads/folder/', name: 'folder' })).rejects.toThrow()
+    await expect(fileManagerOptions.operations.upload?.(new File(['x'], 'a.png', { type: 'image/png' }), { parentId: 'uploads/' })).resolves.toMatchObject({
+      id: asset.id,
+      previewUrl: asset.url,
+    })
   })
 })

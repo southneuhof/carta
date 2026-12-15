@@ -1,35 +1,19 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { parse } from 'dotenv'
-import { test as base, expect, type Page, type APIRequestContext, type TestInfo } from '@playwright/test'
+import { test as base, expect, type APIRequestContext, type Page } from '@playwright/test'
 import { isE2eIteration, prepareForTest, requiredE2eValue } from './state'
 
 const apiRoot = resolve(__dirname, '../../api')
-const knownSecrets = new Set<string>()
 
 function localCredentials() {
   const env = parse(readFileSync(resolve(apiRoot, '.env')))
-  const email = env.CARTA_ADMIN_EMAIL
-  const password = env.CARTA_ADMIN_PASSWORD
-  if (!email || !password) throw new Error('The local administrator credentials are missing in apps/api/.env.')
-  knownSecrets.add(email)
-  knownSecrets.add(password)
-  return { email, password }
-}
-
-async function waitForApi(page: Page) {
-  const apiUrl = requiredE2eValue('E2E_API_URL')
-  await expect
-    .poll(async () => (await page.request.get(`${apiUrl}/health`)).ok(), {
-      timeout: 30_000,
-      message: 'The E2E API health route did not respond.',
-    })
-    .toBe(true)
+  if (!env.CARTA_ADMIN_EMAIL || !env.CARTA_ADMIN_PASSWORD) throw new Error('The local administrator credentials are missing in apps/api/.env.')
+  return { email: env.CARTA_ADMIN_EMAIL, password: env.CARTA_ADMIN_PASSWORD }
 }
 
 async function login(page: Page) {
   const { email, password } = localCredentials()
-
   await page.goto('/auth/login')
   await page.getByRole('textbox').first().fill(email)
   await page.locator('input[type="password"]').fill(password)
@@ -39,51 +23,7 @@ async function login(page: Page) {
 
 let fastAuthState: Awaited<ReturnType<APIRequestContext['storageState']>> | undefined
 
-function diagnostics(page: Page, testInfo: TestInfo) {
-  const values = { console: [] as string[], pageErrors: [] as string[], requests: [] as object[], responses: [] as object[] }
-  const dropped = { console: 0, pageErrors: 0, requests: 0, responses: 0 }
-  const add = <K extends keyof typeof values>(key: K, value: (typeof values)[K][number]) => {
-    if (values[key].length < 100) values[key].push(value as never)
-    else dropped[key]++
-  }
-  const cleanText = (value: string) => {
-    for (const secret of knownSecrets) value = value.replaceAll(secret, '[redacted]')
-    return value.slice(0, 1_000)
-  }
-  const cleanUrl = (value: string) => {
-    const url = new URL(value)
-    if (url.pathname.startsWith('/api/auth/')) return `${url.origin}/api/auth/[omitted]`
-    return `${url.origin}${url.pathname}`
-  }
-  const onConsole = (message: { type(): string; text(): string }) => {
-    if (message.type() === 'warning' || message.type() === 'error') add('console', cleanText(message.text()))
-  }
-  const onPageError = (error: Error) => add('pageErrors', cleanText(error.message))
-  const onRequestFailed = (request: { method(): string; url(): string; failure(): null | { errorText: string } }) =>
-    add('requests', { method: request.method(), url: cleanUrl(request.url()), error: cleanText(request.failure()?.errorText ?? 'unknown') })
-  const onResponse = (response: { status(): number; url(): string; request(): { method(): string } }) => {
-    if (response.status() >= 400) add('responses', { method: response.request().method(), url: cleanUrl(response.url()), status: response.status() })
-  }
-  page.on('console', onConsole)
-  page.on('pageerror', onPageError)
-  page.on('requestfailed', onRequestFailed)
-  page.on('response', onResponse)
-  return async () => {
-    page.off('console', onConsole)
-    page.off('pageerror', onPageError)
-    page.off('requestfailed', onRequestFailed)
-    page.off('response', onResponse)
-    if (testInfo.status !== testInfo.expectedStatus) {
-      try {
-        await testInfo.attach('diagnostics.json', { body: Buffer.from(JSON.stringify({ ...values, dropped }, null, 2)), contentType: 'application/json' })
-      } catch {
-        // Keep the original test failure.
-      }
-    }
-  }
-}
-
-export const test = base.extend<{ authenticatedPage: Page; e2eState: void; fastAuth: boolean; failureDiagnostics: void }>({
+export const test = base.extend<{ authenticatedPage: Page; e2eState: void; fastAuth: boolean }>({
   fastAuth: [false, { option: true }],
   e2eState: [
     async ({ browserName: _browserName }, use) => {
@@ -98,15 +38,9 @@ export const test = base.extend<{ authenticatedPage: Page; e2eState: void; fastA
       return
     }
     if (!fastAuthState) {
-      const { email, password } = localCredentials()
-      const apiUrl = requiredE2eValue('E2E_API_URL')
-      const webUrl = requiredE2eValue('E2E_WEB_URL')
-      const request = await playwright.request.newContext({ baseURL: apiUrl })
+      const request = await playwright.request.newContext({ baseURL: requiredE2eValue('E2E_API_URL') })
       try {
-        const signIn = await request.post('/api/auth/sign-in/email', {
-          data: { email, password },
-          headers: { Origin: webUrl },
-        })
+        const signIn = await request.post('/api/auth/sign-in/email', { data: localCredentials(), headers: { Origin: requiredE2eValue('E2E_WEB_URL') } })
         if (!signIn.ok()) throw new Error(`Fast E2E sign-in failed with status ${signIn.status()}.`)
         const me = await request.get('/me')
         if (!me.ok()) throw new Error(`Fast E2E identity check failed with status ${me.status()}.`)
@@ -121,19 +55,9 @@ export const test = base.extend<{ authenticatedPage: Page; e2eState: void; fastA
     }
     await use(fastAuthState)
   },
-  failureDiagnostics: [
-    async ({ page }, use, testInfo) => {
-      const finish = diagnostics(page, testInfo)
-      try {
-        await use()
-      } finally {
-        await finish()
-      }
-    },
-    { auto: true },
-  ],
   authenticatedPage: async ({ page, fastAuth }, use) => {
-    await waitForApi(page)
+    const apiUrl = requiredE2eValue('E2E_API_URL')
+    await expect.poll(async () => (await page.request.get(`${apiUrl}/health`)).ok(), { timeout: 30_000 }).toBe(true)
     if (!fastAuth || !isE2eIteration()) await login(page)
     await use(page)
   },

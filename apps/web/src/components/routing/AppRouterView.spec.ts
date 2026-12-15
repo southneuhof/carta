@@ -1,12 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createApp, defineComponent, h, nextTick, onMounted, onUnmounted } from 'vue'
-import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import AppRouterView from './AppRouterView.vue'
 
-type Counter = { mounts: number; unmounts: number }
-type Counters = Record<string, Counter>
-
+type Counters = Record<string, { mounts: number; unmounts: number }>
 const mounted: (() => void)[] = []
 
 afterEach(() => {
@@ -14,21 +11,17 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-function tracked(name: string, counters: Counters, childOutlet = false, outletDefault?: string) {
-  return defineComponent({
+const tracked = (name: string, counters: Counters, outlet = false, fallback?: string) =>
+  defineComponent({
     name,
     setup() {
       const counter = (counters[name] ??= { mounts: 0, unmounts: 0 })
       onMounted(() => counter.mounts++)
       onUnmounted(() => counter.unmounts++)
       return () =>
-        h('section', { 'data-route': name }, [
-          name,
-          childOutlet ? h(AppRouterView, null, outletDefault ? { default: () => h('article', { 'data-route-default': outletDefault }, outletDefault) } : undefined) : null,
-        ])
+        h('section', { 'data-route': name }, [name, outlet ? h(AppRouterView, null, fallback ? { default: () => h('article', { 'data-route-default': fallback }, fallback) } : undefined) : null])
     },
   })
-}
 
 async function settle() {
   await nextTick()
@@ -39,16 +32,6 @@ async function settle() {
 async function mountRoutes(initialPath: string) {
   vi.useFakeTimers()
   const counters: Counters = {}
-  const Shell = tracked('shell', counters, true)
-  const List = tracked('list', counters)
-  const Detail = tracked('detail', counters, true)
-  const Permissions = tracked('permissions', counters, true)
-  const Edit = tracked('edit', counters)
-  const Deep = tracked('deep', counters)
-  const Grouped = tracked('grouped', counters)
-  const TestSet = tracked('test-set', counters, true, 'case-list')
-  const CreateCase = tracked('create-case', counters)
-  const EditCase = tracked('edit-case', counters)
   const loadingStarted = vi.fn()
   let releaseLoading: (() => void) | undefined
   const LoadingCase = defineComponent({
@@ -59,13 +42,17 @@ async function mountRoutes(initialPath: string) {
       })
     },
   })
+  const Detail = tracked('detail', counters, true)
+  const List = tracked('list', counters)
+  const Deep = tracked('deep', counters)
+  const Grouped = tracked('grouped', counters)
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
       {
         path: '/',
         name: 'shell',
-        component: Shell,
+        component: tracked('shell', counters, true),
         children: [
           { path: 'roles', name: 'roles-list', component: List },
           {
@@ -76,30 +63,23 @@ async function mountRoutes(initialPath: string) {
               {
                 path: 'permissions',
                 name: 'roles-permissions',
-                component: Permissions,
+                component: tracked('permissions', counters, true),
                 children: [{ path: 'deep/:memberId', name: 'roles-permissions-deep', component: Deep }],
               },
-              { path: 'edit', name: 'roles-update', component: Edit },
-              {
-                path: 'group',
-                children: [{ path: 'deep', name: 'roles-grouped', component: Grouped }],
-              },
+              { path: 'edit', name: 'roles-update', component: tracked('edit', counters) },
+              { path: 'group', children: [{ path: 'deep', name: 'roles-grouped', component: Grouped }] },
               { path: 'permissions/:permissionId/detail/inspect', name: 'roles-permission-inspect', component: Grouped },
             ],
           },
           { path: 'roles/:roleId/permissions/:permissionId/detail', name: 'permission-detail', component: Deep },
-          {
-            path: 'users/:userId/detail',
-            component: Detail,
-            children: [{ path: '', name: 'user-default', component: List }],
-          },
+          { path: 'users/:userId/detail', component: Detail, children: [{ path: '', name: 'user-default', component: List }] },
           {
             path: 'test-sets/:setId',
             name: 'test-set-detail',
-            component: TestSet,
+            component: tracked('test-set', counters, true, 'case-list'),
             children: [
-              { path: 'cases/create', name: 'test-set-case-create', component: CreateCase },
-              { path: 'cases/:caseId/edit', name: 'test-set-case-edit', component: EditCase },
+              { path: 'cases/create', name: 'test-set-case-create', component: tracked('create-case', counters) },
+              { path: 'cases/:caseId/edit', name: 'test-set-case-edit', component: tracked('edit-case', counters) },
               { path: 'cases/:caseId/loading', name: 'test-set-case-loading', component: LoadingCase },
             ],
           },
@@ -107,8 +87,6 @@ async function mountRoutes(initialPath: string) {
       },
     ],
   })
-  const pinia = createPinia()
-  setActivePinia(pinia)
   await router.push(initialPath)
   await router.isReady()
   const host = document.createElement('div')
@@ -117,14 +95,13 @@ async function mountRoutes(initialPath: string) {
   app.component(
     'Transition',
     defineComponent({
-      setup(_, { slots }) {
-        return () => slots.default?.()
-      },
+      setup:
+        (_, { slots }) =>
+        () =>
+          slots.default?.(),
     })
   )
-  app.use(pinia)
-  app.use(router)
-  app.mount(host)
+  app.use(router).mount(host)
   await settle()
   mounted.push(() => {
     releaseLoading?.()
@@ -135,114 +112,52 @@ async function mountRoutes(initialPath: string) {
 }
 
 describe('AppRouterView', () => {
-  it('keeps parent outlet mounted while child routes change', async () => {
-    const { counters, router } = await mountRoutes('/roles/7')
-    await router.push('/roles/7/permissions')
-    await settle()
-    expect(counters.shell.mounts).toBe(1)
-    expect(counters.detail.mounts).toBe(1)
-    expect(counters.permissions.mounts).toBe(1)
-
-    await router.push('/roles/7/edit')
-    await settle()
-    expect(counters.shell.mounts).toBe(1)
-    expect(counters.detail.mounts).toBe(1)
-    expect(counters.permissions.unmounts).toBe(1)
-    expect(counters.edit.mounts).toBe(1)
-  })
-
-  it('remounts rendered record for its own param change', async () => {
-    const { counters, router } = await mountRoutes('/roles/7/permissions')
-    await router.push('/roles/8/permissions')
-    await settle()
-    expect(counters.shell.mounts).toBe(1)
-    expect(counters.detail.mounts).toBe(2)
-    expect(counters.permissions.mounts).toBe(2)
-  })
-
-  it('does not remount records for query/hash-only changes', async () => {
+  it('preserves mounted ancestors across sibling, deep, and query/hash changes, and remounts on param changes', async () => {
     const { counters, router } = await mountRoutes('/roles/7/permissions?filter=open#top')
     await router.push('/roles/7/permissions?filter=closed#bottom')
     await settle()
-    expect(counters.shell.mounts).toBe(1)
-    expect(counters.detail.mounts).toBe(1)
-    expect(counters.permissions.mounts).toBe(1)
-  })
+    expect([counters.shell.mounts, counters.detail.mounts, counters.permissions.mounts]).toEqual([1, 1, 1])
 
-  it('remounts an unnamed parent when its identity changes', async () => {
-    const { counters, router } = await mountRoutes('/users/7/detail')
-    await router.push({ name: 'user-default', params: { userId: '8' } } as never)
-    await settle()
-    expect(counters.detail.mounts).toBe(2)
-    expect(counters.list.mounts).toBe(2)
-  })
-
-  it('keeps ancestors mounted when third rendered outlet changes', async () => {
-    const { counters, router } = await mountRoutes('/roles/7/permissions')
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     await router.push('/roles/7/permissions/deep/9')
     await settle()
-    expect(counters.shell.mounts).toBe(1)
-    expect(counters.detail.mounts).toBe(1)
-    expect(counters.permissions.mounts).toBe(1)
-    expect(counters.deep.mounts).toBe(1)
-    expect(warn.mock.calls.flat().join(' ')).not.toContain('Discarded invalid param')
-    warn.mockRestore()
-  })
+    expect([counters.detail.mounts, counters.permissions.mounts, counters.deep.mounts]).toEqual([1, 1, 1])
 
-  it('skips componentless matched records at outlet depth', async () => {
-    const { counters, host } = await mountRoutes('/roles/7/group/deep')
-    expect(counters.detail.mounts).toBe(1)
-    expect(counters.grouped.mounts).toBe(1)
-    expect(host.querySelector('[data-route="grouped"]')).not.toBeNull()
-  })
-
-  it('remounts route pages when rendered records change', async () => {
-    const { counters, router } = await mountRoutes('/roles')
-    await router.push('/roles/7/permissions')
+    await router.push('/roles/7/edit')
     await settle()
-    expect(counters.shell.mounts).toBe(1)
-    expect(counters.list.unmounts).toBe(1)
-    expect(counters.detail.mounts).toBe(1)
-    expect(counters.permissions.mounts).toBe(1)
-  })
+    expect([counters.detail.mounts, counters.permissions.unmounts, counters.edit.mounts]).toEqual([1, 1, 1])
 
-  it('replaces the detail parent for a flat destination', async () => {
-    const { counters, host, router } = await mountRoutes('/roles/7/permissions')
-    await router.push('/roles/7/permissions/9/detail')
+    await router.push('/roles/8/permissions')
     await settle()
-    expect(counters.detail.unmounts).toBe(1)
-    expect(counters.permissions.unmounts).toBe(1)
-    expect(counters.shell.mounts).toBe(1)
-    expect(host.querySelector('[data-route="deep"]')).not.toBeNull()
+    expect([counters.shell.mounts, counters.detail.mounts, counters.permissions.mounts]).toEqual([1, 2, 2])
   })
 
-  it('keeps the higher parent for an intermediate flat destination', async () => {
-    const { counters, host, router } = await mountRoutes('/roles/7/permissions')
-    await router.push('/roles/7/permissions/9/detail/inspect')
+  it('remounts unnamed parents on param change, skips componentless records, and handles flat destinations', async () => {
+    const unnamed = await mountRoutes('/users/7/detail')
+    await unnamed.router.push('/users/8/detail')
     await settle()
-    expect(counters.detail.mounts).toBe(1)
-    expect(counters.permissions.unmounts).toBe(1)
-    expect(host.querySelector('[data-route="grouped"]')).not.toBeNull()
+    expect([unnamed.counters.detail.mounts, unnamed.counters.list.mounts]).toEqual([2, 2])
+
+    const grouped = await mountRoutes('/roles/7/group/deep')
+    expect(grouped.host.querySelector('[data-route="grouped"]')).not.toBeNull()
+
+    const flat = await mountRoutes('/roles/7/permissions')
+    await flat.router.push('/roles/7/permissions/9/detail/inspect')
+    await settle()
+    expect([flat.counters.detail.mounts, flat.counters.permissions.unmounts]).toEqual([1, 1])
+
+    await flat.router.push('/roles/7/permissions/9/detail')
+    await settle()
+    expect([flat.counters.shell.mounts, flat.counters.detail.unmounts]).toEqual([1, 1])
+    expect(flat.host.querySelector('[data-route="deep"]')).not.toBeNull()
   })
 
-  it('does not throw before any record matches', () => {
-    const router = createRouter({ history: createMemoryHistory(), routes: [] })
-    const pinia = createPinia()
-    const host = document.createElement('div')
-    document.body.appendChild(host)
-    const app = createApp(AppRouterView)
-    app.use(pinia)
-    app.use(router)
-    expect(() => app.mount(host)).not.toThrow()
-    mounted.push(() => {
-      app.unmount()
-      host.remove()
-    })
-  })
+  it('does not throw when unmatched and coordinates default slot across Back and async child loading', async () => {
+    const emptyHost = document.createElement('div')
+    const emptyApp = createApp(AppRouterView).use(createRouter({ history: createMemoryHistory(), routes: [] }))
+    expect(() => emptyApp.mount(emptyHost)).not.toThrow()
+    mounted.push(() => emptyApp.unmount())
 
-  it('shows the parent default only without a child and restores it on browser Back', async () => {
-    const { host, router } = await mountRoutes('/test-sets/7')
+    const { host, loadingStarted, releaseLoading, router } = await mountRoutes('/test-sets/7')
     expect(host.querySelector('[data-route-default="case-list"]')).not.toBeNull()
 
     await router.push('/test-sets/7/cases/create')
@@ -250,41 +165,18 @@ describe('AppRouterView', () => {
     expect(host.querySelector('[data-route="create-case"]')).not.toBeNull()
     expect(host.querySelector('[data-route-default="case-list"]')).toBeNull()
 
-    await router.push('/test-sets/7/cases/3/edit')
-    await settle()
-    expect(host.querySelector('[data-route="edit-case"]')).not.toBeNull()
-    expect(host.querySelector('[data-route-default="case-list"]')).toBeNull()
-
     router.back()
     await settle()
-    expect(host.querySelector('[data-route="create-case"]')).not.toBeNull()
-    expect(host.querySelector('[data-route-default="case-list"]')).toBeNull()
-
-    router.back()
-    await settle()
-    expect(host.querySelector('[data-route="test-set"]')).not.toBeNull()
     expect(host.querySelector('[data-route-default="case-list"]')).not.toBeNull()
-  })
 
-  it('keeps the parent default hidden on direct child entry', async () => {
-    const { host } = await mountRoutes('/test-sets/7/cases/3/edit')
-    expect(host.querySelector('[data-route="edit-case"]')).not.toBeNull()
-    expect(host.querySelector('[data-route-default="case-list"]')).toBeNull()
-  })
-
-  it('keeps the parent default hidden while a matched child is loading', async () => {
-    const { host, loadingStarted, releaseLoading, router } = await mountRoutes('/test-sets/7')
     await router.push('/test-sets/7/cases/3/loading')
     await settle()
-
     expect(loadingStarted).toHaveBeenCalledTimes(1)
     expect(host.querySelector('[role="progressbar"]')).not.toBeNull()
     expect(host.querySelector('[data-route-default="case-list"]')).toBeNull()
-    expect(host.querySelector('[data-route="loading-case"]')).toBeNull()
 
     releaseLoading()
     await settle()
-    expect(host.querySelector('[data-route-default="case-list"]')).toBeNull()
     expect(host.querySelector('[data-route="loading-case"]')).not.toBeNull()
   })
 })

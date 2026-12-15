@@ -1,5 +1,4 @@
 import { createApp } from 'vue'
-import { createPinia } from 'pinia'
 import type { NavigationGuard } from 'vue-router'
 import { createPageReadiness } from '@southneuhof/loom'
 import App from './App.vue'
@@ -15,7 +14,6 @@ router.beforeEach(readiness.begin)
 router.afterEach(readiness.settle)
 router.onError(readiness.fail)
 document.addEventListener('DOMContentLoaded', async () => {
-  app.use(createPinia())
   let authenticated: Promise<NavigationGuard> | undefined
   router.beforeEach(async (to) => {
     if (to.name === 'auth-login') return

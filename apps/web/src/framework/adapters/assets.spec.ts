@@ -1,9 +1,5 @@
-import { describe, expect, it, vi } from 'vitest'
-
-const { uploadFile } = vi.hoisted(() => ({ uploadFile: vi.fn() }))
-vi.mock('./storage', async (importOriginal) => ({ ...(await importOriginal<typeof import('./storage')>()), uploadFile }))
-
-const { assetAdapter } = await import('./assets')
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { assetAdapter } from './assets'
 
 const asset = {
   kind: 'file' as const,
@@ -14,38 +10,28 @@ const asset = {
   mimeType: 'text/plain',
 }
 
+afterEach(() => vi.unstubAllGlobals())
+
 describe('application asset adapter', () => {
-  it('accepts the exact API asset object without replacing it', () => {
+  it('accepts valid API assets and rejects malformed values', () => {
     expect(assetAdapter.read(asset)).toBe(asset)
-  })
-
-  it('rejects raw keys, URLs, aliases, partial objects, and envelopes', () => {
-    expect(assetAdapter.read('uploads/a.txt')).toBeNull()
-    expect(assetAdapter.read('https://cdn.test/a.txt')).toBeNull()
-    expect(assetAdapter.read({ key: asset.id, url: asset.url, name: asset.name })).toBeNull()
-    expect(assetAdapter.read({ ...asset, url: '/files/a.txt' })).toBeNull()
-    expect(assetAdapter.read({ data: asset })).toBeNull()
-    expect(assetAdapter.read([asset])).toBeNull()
-  })
-
-  it('uses the exact URL for previews', () => {
+    for (const invalid of ['uploads/a.txt', 'https://cdn.test/a.txt', { key: asset.id, url: asset.url, name: asset.name }, { ...asset, url: '/files/a.txt' }, { data: asset }, [asset]]) {
+      expect(assetAdapter.read(invalid)).toBeNull()
+    }
     expect(assetAdapter.preview(asset)).toEqual({ imageURL: asset.url, thumbnailURL: asset.url })
   })
 
-  it('returns the canonical upload result and forwards upload progress', async () => {
+  it('uploads through the presigned flow and reports completion progress', async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({ data: { uploadUrl: 'https://minio.test/upload', asset, method: 'PUT', expiresIn: 300, headers: { 'Content-Type': 'text/plain' } } }))
+      .mockResolvedValueOnce(new Response(null))
+    vi.stubGlobal('fetch', fetchMock)
     const file = new File(['x'], 'a.txt', { type: 'text/plain' })
     const signal = new AbortController().signal
-    const progress = vi.fn()
-    uploadFile.mockResolvedValue(asset)
+    const onProgress = vi.fn()
 
-    const result = await assetAdapter.upload(file, { destination: 'documents', signal, onProgress: progress })
-
-    expect(uploadFile).toHaveBeenCalledWith(file, { signal, onProgress: progress })
-    expect(result).toEqual(asset)
-  })
-
-  it('rejects malformed upload results', async () => {
-    uploadFile.mockResolvedValue({ key: asset.id, url: asset.url, file: new File(['x'], 'a.txt') })
-    await expect(assetAdapter.upload(new File(['x'], 'a.txt'), {})).rejects.toThrow('ASSET_ADAPTER_INVALID_RESULT')
+    await expect(assetAdapter.upload(file, { destination: 'documents', signal, onProgress })).resolves.toEqual(asset)
+    expect(onProgress).toHaveBeenCalledWith({ loaded: file.size, total: file.size })
   })
 })

@@ -1,6 +1,6 @@
 import type { ResourceOperation, ResourceRouteRequirement } from '@southneuhof/loom'
 import type { RouteMap } from 'vue-router'
-import { permission } from './api/permissions'
+import { permission } from './api'
 
 const route = <N extends keyof RouteMap>(name: N, permission: string) => ({ route: { name }, permission })
 

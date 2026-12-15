@@ -50,7 +50,7 @@ module.exports = {
       env: { node: true },
     },
     {
-      files: ['src/routes/**/*.vue', 'src/assets/corporate/common/*.vue', 'src/components/navigations/sidebar/**/*.vue'],
+      files: ['src/routes/**/*.vue', 'src/assets/corporate/common/*.vue'],
       rules: { 'vue/multi-word-component-names': 'off' },
     },
     {

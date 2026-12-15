@@ -1,9 +1,6 @@
-import { createPinia, setActivePinia } from 'pinia'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getDefaultAuthenticatedRouteLocation, resolvePostLoginRoute } from '../navigation'
-
-beforeEach(() => setActivePinia(createPinia()))
 
 describe('post-login navigation', () => {
   it('uses the public dashboard with an empty permission set', () => {

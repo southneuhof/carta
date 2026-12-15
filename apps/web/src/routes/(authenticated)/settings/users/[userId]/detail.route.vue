@@ -20,7 +20,7 @@ const tabs = computed(
 <template>
   <div class="flex flex-col gap-2">
     <DetailView :resource="resource" :id="userId" />
-    <ViewTabs label="Pengguna" :items="tabs" />
+    <ViewTabs label="User" :items="tabs" />
     <AppRouterView />
   </div>
 </template>

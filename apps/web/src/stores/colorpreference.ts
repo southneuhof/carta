@@ -1,29 +1,28 @@
-import { ref, watch } from 'vue'
-import { defineStore } from 'pinia'
+import { reactive, watch } from 'vue'
 import { storage } from '@southneuhof/utilities/storage'
 
 type ColorMode = 'light' | 'dark'
 
-const value = ref<ColorMode>(document.documentElement.classList.contains('dark') ? 'dark' : 'light')
+const state = reactive({
+  value: (document.documentElement.classList.contains('dark') ? 'dark' : 'light') as ColorMode,
+  set(mode: ColorMode) {
+    state.value = mode
+    storage.localStorage.set('colorPreference', mode)
+  },
+  toggle() {
+    state.set(state.value === 'light' ? 'dark' : 'light')
+  },
+})
 
 watch(
-  value,
-  (newValue) => {
-    document.documentElement.classList.toggle('dark', newValue === 'dark')
-    document.documentElement.classList.toggle('light', newValue === 'light')
+  () => state.value,
+  (mode) => {
+    document.documentElement.classList.toggle('dark', mode === 'dark')
+    document.documentElement.classList.toggle('light', mode === 'light')
   },
   { immediate: true }
 )
 
-export const useColorPreference = defineStore('colorPreference', () => {
-  function set(mode: ColorMode) {
-    value.value = mode
-    storage.localStorage.set('colorPreference', value.value)
-  }
-
-  function toggle() {
-    set(value.value === 'light' ? 'dark' : 'light')
-  }
-
-  return { value, set, toggle }
-})
+export function useColorPreference() {
+  return state
+}

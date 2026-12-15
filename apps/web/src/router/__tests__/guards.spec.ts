@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createResourceRuntime, defineDetail, defineForm, defineResource } from '@southneuhof/loom'
-import type { RecordLoadContext } from '@southneuhof/loom'
+import { createResourceRuntime, defineDetail, defineForm, defineResource, type ResourceRouteRequirement } from '@southneuhof/loom'
 import { z } from 'zod/v4'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import { createApp, defineComponent, h, nextTick, onMounted } from 'vue'
@@ -9,28 +8,16 @@ import { consumePostLoginRedirect } from '@/utils/post-login-redirect'
 import { createAuthGuard, createResourceAccessGuard } from '../guards'
 
 const Page = defineComponent({ render: () => null })
-const rowSchema = z.object({ id: z.string() })
-const detailSurface = defineDetail({ schema: rowSchema, fields: {} })
-const createForm = defineForm({
-  schema: z.object({ name: z.string() }),
-  fields: { name: { renderer: 'text' } },
-  submit: async ({ name }) => ({ id: 'created', name }),
-})
+const detailSurface = defineDetail({ schema: z.object({ id: z.string() }), fields: {} })
+const createForm = defineForm({ schema: z.object({ name: z.string() }), fields: { name: { renderer: 'text' } }, submit: async ({ name }) => ({ id: 'created', name }) })
 const updateForm = defineForm({ schema: z.object({ name: z.string().optional() }), fields: { name: { renderer: 'text' } } })
-const loadRoleDetail = async ({ id }: RecordLoadContext) => ({ id: String(id) })
 
-function meProfile(grants: string[]) {
-  return Response.json({
-    data: {
-      userId: 'user-1',
-      user: { id: 'user-1', name: 'User', email: 'user@example.com', statusCode: 'active' },
-      roleCodes: [],
-      permissions: grants,
-    },
+const meProfile = (grants: string[]) =>
+  Response.json({
+    data: { userId: 'user-1', user: { id: 'user-1', name: 'User', email: 'user@example.com', statusCode: 'active' }, roleCodes: [], permissions: grants },
   })
-}
 
-function buildRouter(grants?: string[], resources: readonly { readonly routeAccess: readonly import('@southneuhof/loom').ResourceRouteRequirement[] }[] = []) {
+function buildRouter(grants?: string[], resources: readonly { readonly routeAccess: readonly ResourceRouteRequirement[] }[] = []) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
@@ -64,47 +51,38 @@ describe('router guards', () => {
     fetchMock.mockReset()
     vi.stubGlobal('fetch', fetchMock)
   })
-
   afterEach(() => {
     clearIdentity()
     vi.unstubAllGlobals()
   })
 
-  it('redirects anonymous users from root and protected routes to login and saves post-login redirect', async () => {
+  it('redirects anonymous users to login and saves post-login redirect', async () => {
     fetchMock.mockResolvedValue(Response.json({ error: 'unauthorized' }, { status: 401 }))
     const router = buildRouter()
-
-    await router.push('/auth/login')
-    expect(router.currentRoute.value.name).toBe('auth-login')
-
-    await router.push('/')
-    expect(router.currentRoute.value.name).toBe('auth-login')
-
-    await router.push('/settings/users?page=2')
-    expect(router.currentRoute.value.name).toBe('auth-login')
+    for (const path of ['/auth/login', '/', '/settings/users?page=2']) {
+      await router.push(path)
+      expect(router.currentRoute.value.name).toBe('auth-login')
+    }
     expect(consumePostLoginRedirect()).toBe('/settings/users?page=2')
   })
 
-  it('redirects authenticated users away from root and login to the default route', async () => {
+  it('redirects authenticated users away from root and login, and keeps route on /me server errors', async () => {
     fetchMock.mockResolvedValue(meProfile(['list-users']))
-    const router = buildRouter()
+    const authed = buildRouter()
+    for (const path of ['/', '/auth/login']) {
+      await authed.push(path)
+      expect(authed.currentRoute.value.name).toBe('dashboard')
+    }
 
-    await router.push('/')
-    expect(router.currentRoute.value.name).toBe('dashboard')
-
-    await router.push('/auth/login')
-    expect(router.currentRoute.value.name).toBe('dashboard')
-  })
-
-  it('keeps the route when /me fails with a server error instead of clearing session', async () => {
+    clearIdentity()
+    identityStatus.value = 'unknown'
     fetchMock.mockRejectedValue(new Error('network down'))
-    const router = buildRouter()
-
-    await router.push('/settings/users')
-    expect(router.currentRoute.value.name).toBe('settings-users')
+    const failing = buildRouter()
+    await failing.push('/settings/users')
+    expect(failing.currentRoute.value.name).toBe('settings-users')
   })
 
-  it('enforces resource route permissions and extraordinary route meta permissions', async () => {
+  it('enforces resource and meta permissions and blocks denied views before mount', async () => {
     fetchMock.mockResolvedValue(meProfile(['create-users', 'view-roles']))
     const users = defineResource({
       key: 'users',
@@ -122,75 +100,38 @@ describe('router guards', () => {
       key: 'roles',
       identity: (record: { id: string }) => record.id,
       create: { permission: 'create-roles', route: { name: 'settings-roles-create' }, ...createForm },
-      detail: {
-        permission: 'view-roles',
-        route: { name: 'settings-roles-detail', params: (id) => ({ roleId: String(id) }) },
-        ...detailSurface,
-        load: loadRoleDetail,
-      },
+      detail: { permission: 'view-roles', route: { name: 'settings-roles-detail', params: (id) => ({ roleId: String(id) }) }, ...detailSurface, load: async ({ id }) => ({ id: String(id) }) },
     })
-
     const router = buildRouter(['create-users', 'view-roles'], [users, roles])
 
-    await router.push('/settings/users/create')
-    expect(router.currentRoute.value.name).toBe('settings-users-create')
-
-    await router.push('/settings/users/42/edit')
-    expect(router.currentRoute.value.name).toBe('dashboard')
-
-    await router.push('/settings/roles/create')
-    expect(router.currentRoute.value.name).toBe('dashboard')
-
-    await router.push('/settings/roles/r-1/detail')
-    expect(router.currentRoute.value.name).toBe('settings-roles-detail')
-
-    await router.push('/reports/audit')
-    expect(router.currentRoute.value.name).toBe('dashboard')
-  })
-
-  it('blocks a denied view before the route component mounts', async () => {
-    identity.value = {
-      userId: 'user-1',
-      user: { id: 'user-1', name: 'User', email: 'user@example.com', statusCode: 'active' },
-      roleCodes: [],
-      permissions: [],
+    for (const [path, expected] of [
+      ['/settings/users/create', 'settings-users-create'],
+      ['/settings/users/42/edit', 'dashboard'],
+      ['/settings/roles/create', 'dashboard'],
+      ['/settings/roles/r-1/detail', 'settings-roles-detail'],
+      ['/reports/audit', 'dashboard'],
+    ]) {
+      await router.push(path)
+      expect(router.currentRoute.value.name).toBe(expected)
     }
+
+    identity.value = { userId: 'user-1', user: { id: 'user-1', name: 'User', email: 'user@example.com', statusCode: 'active' }, roleCodes: [], permissions: [] }
     const mounted = vi.fn()
-    const Denied = defineComponent({
-      setup() {
-        onMounted(mounted)
-        return () => h('div', 'Denied')
-      },
-    })
-    const roles = defineResource({
-      key: 'roles',
-      identity: (record: { id: string }) => record.id,
-      detail: {
-        permission: 'view-roles',
-        route: { name: 'settings-roles-detail', params: (id) => ({ roleId: String(id) }) },
-        ...detailSurface,
-        load: loadRoleDetail,
-      },
-    })
-    const runtime = createResourceRuntime({ adapters: { access: { allows: () => false } } })
-    const router = createRouter({
+    const Denied = defineComponent({ setup: () => (onMounted(mounted), () => h('div', 'Denied')) })
+    const deniedRouter = createRouter({
       history: createMemoryHistory(),
       routes: [
         { path: '/dashboard', name: 'dashboard', component: Page },
         { path: '/settings/roles/:roleId/detail', name: 'settings-roles-detail', component: Denied },
       ],
     })
-    router.beforeEach(createResourceAccessGuard(runtime, [roles]))
-
-    const host = document.createElement('div')
-    const app = createApp({ render: () => h(RouterView) })
-    app.use(router)
-    await router.push('/settings/roles/r-1/detail')
-    await router.isReady()
-    app.mount(host)
+    deniedRouter.beforeEach(createResourceAccessGuard(createResourceRuntime({ adapters: { access: { allows: () => false } } }), [roles]))
+    const app = createApp({ render: () => h(RouterView) }).use(deniedRouter)
+    await deniedRouter.push('/settings/roles/r-1/detail')
+    await deniedRouter.isReady()
+    app.mount(document.createElement('div'))
     await nextTick()
-
-    expect(router.currentRoute.value.name).toBe('dashboard')
+    expect(deniedRouter.currentRoute.value.name).toBe('dashboard')
     expect(mounted).not.toHaveBeenCalled()
     app.unmount()
   })

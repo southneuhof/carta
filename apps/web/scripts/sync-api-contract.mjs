@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process'
-import { createHash, randomUUID } from 'node:crypto'
+import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
-import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import process from 'node:process'
@@ -10,20 +10,21 @@ import { promisify } from 'node:util'
 const webRoot = fileURLToPath(new URL('../', import.meta.url))
 const config = JSON.parse(readFileSync(resolve(webRoot, 'carta.api.json'), 'utf8'))
 const source = process.env.CARTA_OPENAPI_SOURCE ?? config.source
-const remote = /^https?:\/\//i.test(source)
-export const localContractPath = remote ? undefined : resolve(webRoot, source)
+export const localContractPath = /^https?:\/\//i.test(source) ? undefined : resolve(webRoot, source)
 const defaultContractPath = resolve(webRoot, '../api/.carta/openapi.json')
 const cachePath = resolve(webRoot, 'node_modules/.cache/carta-api-sync.sha256')
 const schemaPath = resolve(webRoot, 'src/api/schema.d.ts')
 const metadataPath = resolve(webRoot, 'src/api/meta.ts')
 
-async function readIfPresent(path) {
-  try {
-    return await readFile(path, 'utf8')
-  } catch (error) {
+const readIfPresent = (path) =>
+  readFile(path, 'utf8').catch((error) => {
     if (error.code !== 'ENOENT') throw error
-    return undefined
-  }
+  })
+
+async function writeIfChanged(path, content) {
+  if ((await readIfPresent(path)) === content) return
+  await mkdir(dirname(path), { recursive: true })
+  await writeFile(path, content)
 }
 
 async function readContract() {
@@ -32,7 +33,6 @@ async function readContract() {
     if (!response.ok) throw new Error(`OpenAPI source ${source} returned HTTP ${response.status}.`)
     return response.text()
   }
-
   let content = await readIfPresent(localContractPath)
   if (content === undefined && localContractPath === defaultContractPath && (await readIfPresent(resolve(webRoot, '../api/package.json'))) !== undefined) {
     await promisify(execFile)('pnpm', ['--filter', '@southneuhof/api', 'contract:build'], { cwd: webRoot })
@@ -42,24 +42,12 @@ async function readContract() {
   return content
 }
 
-async function writeIfChanged(path, content) {
-  if ((await readIfPresent(path)) === content) return
-  await mkdir(dirname(path), { recursive: true })
-  const temporary = `${path}.${randomUUID()}.tmp`
-  try {
-    await writeFile(temporary, content)
-    await rename(temporary, path)
-  } finally {
-    await rm(temporary, { force: true })
-  }
-}
-
 function contractMetadata(document) {
   const permissions = {}
   const bodies = {}
   const records = {}
 
-  function follow(ref) {
+  const follow = (ref) => {
     if (!ref.startsWith('#/')) throw new Error(`Bundle external OpenAPI references before syncing: ${ref}`)
     const target = decodeURIComponent(ref.slice(2))
       .split('/')
@@ -67,16 +55,13 @@ function contractMetadata(document) {
     if (target === undefined) throw new Error(`OpenAPI reference was not found: ${ref}`)
     return target
   }
-
-  function dereference(node) {
-    return node?.$ref ? follow(node.$ref) : node
-  }
+  const dereference = (node) => (node?.$ref ? follow(node.$ref) : node)
 
   function jsonSchema(schema) {
     if (typeof schema === 'boolean') return schema
     const definitions = {}
     const names = new Map()
-    function rewrite(node) {
+    const rewrite = (node) => {
       if (Array.isArray(node)) return node.map(rewrite)
       if (node === null || typeof node !== 'object') return node
       return Object.fromEntries(
@@ -91,7 +76,6 @@ function contractMetadata(document) {
         })
       )
     }
-
     const result = rewrite(schema)
     return names.size ? { ...result, $defs: { ...result.$defs, ...definitions } } : result
   }
@@ -105,17 +89,16 @@ function contractMetadata(document) {
       if (typeof operation['x-permission'] === 'string') permissions[key] = operation['x-permission']
       const body = dereference(operation.requestBody)?.content?.['application/json']?.schema
       if (body !== undefined) bodies[key] = jsonSchema(body)
-
       for (const status of Object.keys(operation.responses ?? {})
         .filter((code) => /^2(?:\d\d|XX)$/.test(code))
         .sort()) {
-        const response = dereference(operation.responses[status])
-        const schema = dereference(response.content?.['application/json']?.schema)
+        const schema = dereference(dereference(operation.responses[status]).content?.['application/json']?.schema)
         const data = dereference(schema?.properties?.data)
         const record = data?.type === 'array' ? data.items : data
-        if (record === undefined) continue
-        records[key] = jsonSchema(record)
-        break
+        if (record !== undefined) {
+          records[key] = jsonSchema(record)
+          break
+        }
       }
     }
   }
@@ -144,13 +127,34 @@ export async function syncApiContract() {
     throw new Error(`Could not load OpenAPI from ${source}. ${error.stderr || error.message}`, { cause: error })
   }
   if (!/^3\.1\.\d+$/.test(document.openapi) || !document.paths) throw new Error(`Expected an OpenAPI 3.1 document with paths from ${source}.`)
-
   const metadata = contractMetadata(document)
   const { default: openapiTS, astToString } = await import('openapi-typescript')
   const schema = astToString(await openapiTS(document), { formatOptions: { removeComments: true } })
   await writeIfChanged(schemaPath, schema)
   await writeIfChanged(metadataPath, metadata)
   await writeIfChanged(cachePath, hash)
+}
+
+export function viteApiSync() {
+  let pending
+  const start = () => (pending ??= syncApiContract())
+  return {
+    name: 'carta:api-sync',
+    start,
+    buildStart: start,
+    async configureServer(server) {
+      await start()
+      if (!localContractPath) return
+      const update = (path) => {
+        if (path !== localContractPath) return
+        pending = pending.catch(() => {}).then(syncApiContract)
+        void pending.catch((error) => server.config.logger.error(error.message))
+      }
+      server.watcher.add(localContractPath)
+      server.watcher.on('add', update)
+      server.watcher.on('change', update)
+    },
+  }
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

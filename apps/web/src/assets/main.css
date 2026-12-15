@@ -13,9 +13,6 @@
 :root {
   --md-ref-typeface-brand: 'Google Sans Flex', ui-sans-serif, system-ui, sans-serif;
   --md-ref-typeface-plain: 'Google Sans Flex', ui-sans-serif, system-ui, sans-serif;
-  --mobile-navigation-pill-height: 56px;
-  --mobile-navigation-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
-  --mobile-navigation-clearance: calc(var(--mobile-navigation-pill-height) + var(--mobile-navigation-bottom) + --spacing(2));
 }
 
 @theme inline {
@@ -80,107 +77,17 @@ body {
   transform: translateY(8px);
 }
 
-.vfade-enter-to,
-.vfade-leave-from {
-  opacity: 1;
-  transform: translateY(0%);
-}
-
 span a,
 .rich-text-content a {
   text-decoration: underline;
   color: var(--md-sys-color-info);
 }
 
-.dp--menu-wrapper {
-  z-index: 999999;
-  pointer-events: auto;
-}
-
-.hfade-enter-active,
-.hfade-leave-active {
-  transition: all 0.2s ease;
-}
-
-.hfade-enter-from {
-  opacity: 0;
-  transform: translateX(-8px);
-}
-
-.hfade-leave-to {
-  opacity: 0;
-  transform: translateX(8px);
-}
-
-.hfade-enter-to,
-.hfade-leave-from {
-  opacity: 1;
-  transform: translateX(0%);
-}
-
-@layer components {
-  .stroke-muted {
-    @apply border-outline/38 stroke-outline/38 outline-outline/38;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    [data-slot="menu-content"][data-side="top"] {
-      &:where([data-starting-style]) {
-        --m3-menu-content-offset: 20px;
-      }
-
-      & > [data-menu-reveal] > [data-menu-surface] {
-        @starting-style {
-          --m3-menu-content-offset: 20px;
-        }
-      }
-    }
-
-    :is(
-      .m3-menu-motion,
-      [data-menu-shadow],
-      [data-slot="menu-content"],
-      [data-slot="menu-sub-content"],
-      [data-slot="context-menu-content"],
-      [data-slot="context-menu-sub-content"],
-      [data-slot="select-content"],
-      [data-slot="combobox-content"],
-      [data-slot="popover-content"],
-      [data-slot="split-button-menu"]
-    ):where([data-closed], [data-ending-style], [data-state="closed"]) {
-      --m3-menu-duration: 150ms;
-      --m3-menu-clip-easing: cubic-bezier(0.3, 0, 0.8, 0.15);
-      --m3-menu-opacity-easing: linear(0, 0 33.3333%, 1);
-      --m3-menu-reveal-inset: 0% 0% 65% 0%;
-      --m3-menu-content-offset: 0px;
-
-      &:where([data-side="top"]) {
-        --m3-menu-reveal-inset: 65% 0% 0% 0%;
-      }
-
-      &:where([data-side="left"]) {
-        --m3-menu-reveal-inset: 0% 0% 0% 65%;
-      }
-
-      &:where([data-side="right"]) {
-        --m3-menu-reveal-inset: 0% 65% 0% 0%;
-      }
-
-      :where([role^="menuitem"], [role="option"], [data-slot="search-view-results"] > :is(ul, ol) > li) {
-        opacity: 1 !important;
-      }
-    }
-  }
-}
-
 hr {
   @apply border-outline/38 w-full;
 }
 
-.tox-promotion {
-  display: none;
-}
-
+.tox-promotion,
 .tox-statusbar__branding {
   display: none;
 }
@@ -189,104 +96,18 @@ body:has(.tox-dialog-wrap) :is([data-slot="dialog-overlay"], [data-slot="sheet-o
   pointer-events: none !important;
 }
 
-.tox-tinymce-aux {
-  z-index: 13000 !important;
-  pointer-events: auto !important;
-}
-
-.tox-tinymce-aux .tox-dialog-wrap {
-  z-index: 13001 !important;
-  pointer-events: auto !important;
-}
-
-.tox-tinymce-aux .tox-dialog-wrap__backdrop {
-  z-index: 13000 !important;
-}
-
-.tox-tinymce-aux .tox-dialog {
-  z-index: 13002 !important;
-  pointer-events: auto !important;
-}
-
-.tox-tinymce-aux .tox-textfield,
-.tox-tinymce-aux .tox-listbox,
-.tox-tinymce-aux .tox-textarea,
-.tox-tinymce-aux .tox-button,
-.tox-tinymce-aux input,
-.tox-tinymce-aux select,
-.tox-tinymce-aux textarea,
-.tox-tinymce-aux button {
-  pointer-events: auto !important;
-  position: relative;
-  z-index: 13003 !important;
-}
-
-.tox .tox-menu {
-  z-index: 13010 !important;
-  pointer-events: auto !important;
-}
-
+.tox-tinymce-aux,
+.tox-tinymce-aux .tox-dialog-wrap,
+.tox-tinymce-aux .tox-dialog,
+.tox .tox-menu,
 .tox .tox-collection__item {
+  z-index: 13000 !important;
   pointer-events: auto !important;
 }
 
-@layer base {
-  button:not(:disabled),
-  [role='button']:not(:disabled) {
-    cursor: pointer;
-  }
-
-  @font-face {
-    font-family: 'Google Sans Flex';
-    font-style: normal;
-    font-weight: 1 1000;
-    font-display: swap;
-    src: url('./fonts/google-sans-flex-latin-ext.woff2') format('woff2');
-    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-  }
-
-  @font-face {
-    font-family: 'Google Sans Flex';
-    font-style: normal;
-    font-weight: 1 1000;
-    font-display: swap;
-    src: url('./fonts/google-sans-flex-latin.woff2') format('woff2');
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-  }
-}
-
-.material-symbols-outlined {
-  font-family: 'Material Symbols Outlined';
-  font-weight: normal;
-  font-style: normal;
-  font-size: 24px;
-  line-height: 1;
-  letter-spacing: normal;
-  text-transform: none;
-  display: inline-block;
-  white-space: nowrap;
-  word-wrap: normal;
-  direction: ltr;
-  -moz-font-feature-settings: 'liga';
-  font-feature-settings: 'liga';
-  -moz-osx-font-smoothing: grayscale;
-}
-
-.fade-enter-active,
-.fade-leave-active {
-  transition: all 0.1s ease;
-}
-
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
-  transform: translateY(2%);
-}
-
-.fade-enter-to,
-.fade-leave-from {
-  opacity: 1;
-  transform: translateY(0%);
+.dp--menu-wrapper {
+  z-index: 999999;
+  pointer-events: auto;
 }
 
 .dp__theme_light,
@@ -312,9 +133,27 @@ body:has(.tox-dialog-wrap) :is([data-slot="dialog-overlay"], [data-slot="sheet-o
   --dp-highlight-color: color-mix(in srgb, var(--md-sys-color-primary) 12%, transparent);
 }
 
-@media print {
-  * {
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
+@layer base {
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+
+  @font-face {
+    font-family: 'Google Sans Flex';
+    font-style: normal;
+    font-weight: 1 1000;
+    font-display: swap;
+    src: url('./fonts/google-sans-flex-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  }
+
+  @font-face {
+    font-family: 'Google Sans Flex';
+    font-style: normal;
+    font-weight: 1 1000;
+    font-display: swap;
+    src: url('./fonts/google-sans-flex-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
   }
 }

@@ -5,8 +5,8 @@ import { configDefaults, defineConfig } from 'vitest/config'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 import VueRouter from 'vue-router/vite'
-import { viteApiSync } from './scripts/vite-api-sync.mjs'
-import { fileRouteOptions } from './src/router/file-routing/options'
+import { viteApiSync } from './scripts/sync-api-contract.mjs'
+import { fileRouteOptions } from './src/router/file-routing'
 
 const remixIconWoff2: Plugin = {
   name: 'carta:remix-icon-woff2',
@@ -92,7 +92,7 @@ export default defineConfig(async ({ command, mode }) => {
         output: {
           codeSplitting: {
             groups: [
-              { name: 'vendor', test: /\/node_modules\/(?:@vue\/|vue\/|vue-router\/|pinia\/|tailwind-merge\/)/ },
+              { name: 'vendor', test: /\/node_modules\/(?:@vue\/|vue\/|vue-router\/|tailwind-merge\/)/ },
               { name: 'startup', tags: ['$initial'], includeDependenciesRecursively: false },
               {
                 name: 'spool-renderers',
@@ -113,7 +113,7 @@ export default defineConfig(async ({ command, mode }) => {
       },
     },
     optimizeDeps: {
-      include: ['vue', 'vue-router', 'vue-router/experimental', 'pinia', 'zod', 'zod/v4', 'date-fns', 'openapi-fetch', 'vue-sonner', 'tailwind-merge', 'dompurify', 'vuedraggable', '@vueuse/core'],
+      include: ['vue', 'vue-router', 'vue-router/experimental', 'zod', 'zod/v4', 'date-fns', 'openapi-fetch', 'vue-sonner', 'tailwind-merge', 'dompurify', 'vuedraggable', '@vueuse/core'],
     },
     resolve: {
       dedupe: ['vue', 'vue-router'],

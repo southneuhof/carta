@@ -1,142 +1,48 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { listFiles, uploadFile } from '../storage'
 
-const originalXMLHttpRequest = globalThis.XMLHttpRequest
 const fetchMock = vi.fn<typeof fetch>()
+const asset = {
+  kind: 'file' as const,
+  id: 'uploads/report.txt',
+  url: 'https://api.test/files/object?key=uploads%2Freport.txt',
+  name: 'report.txt',
+  mimeType: 'text/plain',
+  size: 1,
+}
+const signedResponse = () => Response.json({ data: { uploadUrl: 'https://minio.test/upload', asset, method: 'PUT', expiresIn: 300, headers: { 'Content-Type': 'text/plain' } } })
 
 describe('web S3 storage adapter', () => {
   beforeEach(() => {
-    vi.clearAllMocks()
+    fetchMock.mockReset()
     vi.stubGlobal('fetch', fetchMock)
   })
+  afterEach(() => vi.unstubAllGlobals())
 
-  afterEach(() => {
-    vi.unstubAllGlobals()
-    globalThis.XMLHttpRequest = originalXMLHttpRequest
-  })
-
-  it('requests a signed URL, sends signed headers directly, and returns the API asset', async () => {
+  it('presigns, uploads with signed headers, reports progress, and returns the API asset', async () => {
     const file = new File(['x'], 'report.txt', { type: 'text/plain' })
     const signal = new AbortController().signal
-    fetchMock.mockResolvedValueOnce(
-      Response.json({
-        data: {
-          uploadUrl: 'https://minio.test/upload',
-          asset: {
-            kind: 'file',
-            id: 'uploads/report.txt',
-            url: 'https://api.test/files/object?key=uploads%2Freport.txt',
-            name: 'report.txt',
-            mimeType: 'text/plain',
-            size: 1,
-          },
-          method: 'PUT',
-          expiresIn: 300,
-          headers: { 'Content-Type': 'text/plain' },
-        },
-      })
-    )
-    fetchMock.mockResolvedValueOnce(new Response(null))
+    const onProgress = vi.fn()
+    fetchMock.mockResolvedValueOnce(signedResponse()).mockResolvedValueOnce(new Response(null))
 
-    await expect(uploadFile(file, { signal })).resolves.toEqual({
-      kind: 'file',
-      id: 'uploads/report.txt',
-      url: 'https://api.test/files/object?key=uploads%2Freport.txt',
-      name: 'report.txt',
-      mimeType: 'text/plain',
-      size: 1,
-    })
-    expect(fetchMock).toHaveBeenCalledWith('https://minio.test/upload', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'text/plain' },
-      body: file,
-      signal,
-    })
+    await expect(uploadFile(file, { signal, onProgress })).resolves.toEqual(asset)
+    expect(fetchMock).toHaveBeenCalledWith('https://minio.test/upload', { method: 'PUT', headers: { 'Content-Type': 'text/plain' }, body: file, signal })
+    expect(onProgress).toHaveBeenCalledWith({ loaded: file.size, total: file.size })
   })
 
-  it('uses XHR for progress and sends the signed header', async () => {
+  it('reports direct upload HTTP and network failures', async () => {
     const file = new File(['x'], 'report.txt', { type: 'text/plain' })
-    fetchMock.mockResolvedValueOnce(
-      Response.json({
-        data: {
-          uploadUrl: 'https://minio.test/upload',
-          asset: {
-            kind: 'file',
-            id: 'uploads/report.txt',
-            url: 'https://api.test/files/object?key=uploads%2Freport.txt',
-            name: 'report.txt',
-            mimeType: 'text/plain',
-            size: 1,
-          },
-          method: 'PUT',
-          expiresIn: 300,
-          headers: { 'Content-Type': 'text/plain' },
-        },
-      })
-    )
-    let xhr!: FakeXMLHttpRequest
-    class TestXMLHttpRequest extends FakeXMLHttpRequest {
-      constructor() {
-        super()
-        xhr = this
-      }
-    }
-    globalThis.XMLHttpRequest = TestXMLHttpRequest as unknown as typeof XMLHttpRequest
-    const progress = vi.fn()
-    const pending = uploadFile(file, { onProgress: progress })
+    fetchMock.mockResolvedValueOnce(signedResponse()).mockResolvedValueOnce(new Response(null, { status: 500 }))
+    await expect(uploadFile(file)).rejects.toThrow('status 500')
 
-    await vi.waitFor(() => expect(xhr).toBeDefined())
-    xhr.triggerProgress(1, 1)
-    xhr.status = 200
-    xhr.trigger('load')
-    await pending
-
-    expect(xhr.open).toHaveBeenCalledWith('PUT', 'https://minio.test/upload')
-    expect(xhr.setRequestHeader).toHaveBeenCalledWith('Content-Type', 'text/plain')
-    expect(progress).toHaveBeenLastCalledWith({ loaded: file.size, total: file.size })
+    fetchMock.mockResolvedValueOnce(signedResponse()).mockRejectedValueOnce(new TypeError('offline'))
+    await expect(uploadFile(file)).rejects.toThrow('network error')
   })
 
   it('accepts a root folder with no parent in the wire response', async () => {
-    const signal = new AbortController().signal
-    const asset = {
-      kind: 'file' as const,
-      id: 'uploads/report.txt',
-      url: 'https://api.test/files/object?key=uploads%2Freport.txt',
-      name: 'report.txt',
-    }
     const folder = { kind: 'folder', id: 'uploads/docs/', name: 'docs', parentId: null }
     fetchMock.mockResolvedValueOnce(Response.json({ data: [folder, asset], meta: { page: 1, pageSize: 10, total: 2 } }))
 
-    await expect(listFiles('uploads/', signal)).resolves.toEqual([folder, asset])
+    await expect(listFiles('uploads/', new AbortController().signal)).resolves.toEqual([folder, asset])
   })
 })
-
-class FakeXMLHttpRequest {
-  upload = {
-    addEventListener: vi.fn((type: string, listener: (event: ProgressEvent) => void) => {
-      this.uploadListeners.set(type, listener)
-    }),
-  }
-  status = 0
-  body: BodyInit | null = null
-  private listeners = new Map<string, (event: Event) => void>()
-  private uploadListeners = new Map<string, (event: ProgressEvent) => void>()
-
-  open = vi.fn()
-  setRequestHeader = vi.fn()
-  addEventListener(type: string, listener: (event: Event) => void) {
-    this.listeners.set(type, listener)
-  }
-  send(body: BodyInit | null) {
-    this.body = body
-  }
-  abort() {
-    this.trigger('abort')
-  }
-  trigger(type: string) {
-    this.listeners.get(type)?.(new Event(type))
-  }
-  triggerProgress(loaded: number, total: number) {
-    this.uploadListeners.get('progress')?.({ loaded, total, lengthComputable: true } as ProgressEvent)
-  }
-}

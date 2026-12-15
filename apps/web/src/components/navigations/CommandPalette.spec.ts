@@ -1,6 +1,5 @@
 import { defineComponent, nextTick } from 'vue'
 import { mount, type VueWrapper } from '@vue/test-utils'
-import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { visibleNavigation } from '@/manifest'
@@ -18,24 +17,20 @@ afterEach(() => {
 })
 
 async function mountPalette() {
-  const pinia = createPinia()
   identity.value = {
     userId: 'user-1',
     user: { id: 'user-1', name: 'User', email: 'user@example.com', statusCode: 'active' },
     roleCodes: [],
     permissions: ['list-users'],
   }
-  const routes = visibleNavigation(hasPermission).flatMap(({ routes }) => routes.flatMap((entry) => ('separator' in entry ? [] : [{ path: `/${entry.name}`, name: entry.name, component: RouteStub }])))
+  const routes = visibleNavigation(hasPermission).flatMap(({ routes }) => routes.map((entry) => ({ path: `/${entry.name}`, name: entry.name, component: RouteStub })))
   const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: RouteStub }, ...routes] })
   await router.push('/')
   wrapper = mount(CommandPalette, {
     attachTo: document.body,
     global: {
-      plugins: [pinia, router],
-      stubs: {
-        Teleport: true,
-        Icon: IconStub,
-      },
+      plugins: [router],
+      stubs: { Teleport: true, Icon: IconStub },
     },
   })
   return { view: wrapper, router }

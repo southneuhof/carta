@@ -9,59 +9,35 @@ import { Button, Card } from '@southneuhof/loom-m3-vue'
 import { Toast, Loader, TextInput, PasswordInput } from '@southneuhof/loom'
 import { api, ApiError } from '@/framework/api'
 
-const loginMessage = ref<{ message: string; type: 'error' | 'warning' | 'info' | 'success' | undefined }>({ message: '', type: undefined })
 const router = useRouter()
 const loading = ref(false)
 const formData = ref({ email: '', password: '' })
+const loginError = ref('')
 
-const INVALID_CREDENTIALS_MESSAGE = 'Invalid email or password.'
-const CONNECTION_ERROR_MESSAGE = 'Cannot reach the server. Please try again.'
-const PERMISSION_ERROR_MESSAGE = 'Failed to load application access. Please try again.'
-const NO_DESTINATION_MESSAGE = 'This account has no accessible pages.'
-
-async function rejectLogin(message: string, sessionEstablished: boolean, clearAccess = false) {
-  if (clearAccess) clearIdentity()
-  if (sessionEstablished) {
-    try {
-      await api.call('POST', '/api/auth/sign-out')
-    } catch (_) {}
+async function rejectLogin(message: string, signOut: boolean) {
+  if (signOut) {
+    clearIdentity()
+    await api.call('POST', '/api/auth/sign-out').catch(() => {})
   }
-  loginMessage.value = { message, type: 'error' }
+  loginError.value = message
 }
 
 async function login() {
   loading.value = true
-  loginMessage.value = { message: '', type: undefined }
-  let sessionEstablished = false
-  let failureStage: 'sign-in' | 'identity' = 'sign-in'
+  loginError.value = ''
+  let signedIn = false
   try {
-    const loginData = await api.call('POST', '/api/auth/sign-in/email', { body: formData.value })
-    if (!loginData?.user) {
-      await rejectLogin(INVALID_CREDENTIALS_MESSAGE, false)
-      return
-    }
-
-    sessionEstablished = true
-    failureStage = 'identity'
-    const identity = await refreshIdentity()
-    if (!identity) {
-      await rejectLogin(PERMISSION_ERROR_MESSAGE, sessionEstablished, true)
-      return
-    }
-
+    const data = await api.call('POST', '/api/auth/sign-in/email', { body: formData.value })
+    if (!data?.user) return await rejectLogin('Invalid email or password.', false)
+    signedIn = true
+    if (!(await refreshIdentity())) return await rejectLogin('Failed to load application access. Please try again.', true)
     const destination = resolvePostLoginRoute(router, consumePostLoginRedirect())
-    if (!destination) {
-      await rejectLogin(NO_DESTINATION_MESSAGE, sessionEstablished, true)
-      return
-    }
-
+    if (!destination) return await rejectLogin('This account has no accessible pages.', true)
     await router.push(destination)
   } catch (error) {
-    if (failureStage === 'sign-in' && error instanceof ApiError && error.status && error.status >= 400 && error.status < 500 && !error.postWrite) {
-      await rejectLogin(INVALID_CREDENTIALS_MESSAGE, false)
-      return
-    }
-    await rejectLogin(failureStage === 'identity' ? PERMISSION_ERROR_MESSAGE : CONNECTION_ERROR_MESSAGE, sessionEstablished, failureStage === 'identity')
+    const invalidCredentials = !signedIn && error instanceof ApiError && Boolean(error.status && error.status >= 400 && error.status < 500 && !error.postWrite)
+    const message = invalidCredentials ? 'Invalid email or password.' : signedIn ? 'Failed to load application access. Please try again.' : 'Cannot reach the server. Please try again.'
+    await rejectLogin(message, signedIn)
   } finally {
     loading.value = false
   }
@@ -78,13 +54,11 @@ async function login() {
     <form class="flex flex-col items-center gap-4" @submit.prevent="login">
       <TextInput class="w-full" :model-value="formData.email" @update:model-value="(value) => (formData.email = String(value))" label="Email" required />
       <PasswordInput class="w-full" :model-value="formData.password" @update:model-value="(value) => (formData.password = String(value))" label="Password" required />
-      <div v-if="!loading" class="flex w-full flex-row items-center gap-2">
-        <Button :disabled="loading" type="submit" class="mt-6 w-full">Login</Button>
-      </div>
+      <Button v-if="!loading" type="submit" class="mt-6 w-full">Login</Button>
       <Button v-else disabled variant="tonal" class="mt-6 w-full"><Loader size="sm" class="size-5" /></Button>
     </form>
-    <div class="flex w-full items-center justify-center">
-      <Toast v-if="loginMessage.message" :type="loginMessage.type">{{ loginMessage.message }}</Toast>
+    <div v-if="loginError" class="flex w-full items-center justify-center">
+      <Toast type="error">{{ loginError }}</Toast>
     </div>
     <div class="text-center text-muted">Company Ltd.</div>
   </Card>

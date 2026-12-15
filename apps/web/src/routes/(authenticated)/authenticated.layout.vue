@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { defineAsyncComponent } from 'vue'
 import { breakpointsTailwind, useBreakpoints } from '@vueuse/core'
-import Sidebar from '@/components/navigations/sidebar/rail/Sidebar.vue'
+import Sidebar from '@/components/navigations/Sidebar.vue'
 import AppRouterView from '@/components/routing/AppRouterView.vue'
 import GlobalToolbar from '@/components/navigations/GlobalToolbar.vue'
 import Wordmark from '@/assets/corporate/common/Wordmark.vue'
@@ -31,7 +31,7 @@ const wide = useBreakpoints(breakpointsTailwind).greaterOrEqual('lg')
       >
         <AppRouterView>
           <template #after>
-            <div aria-hidden="true" class="h-[var(--mobile-navigation-clearance)] shrink-0 lg:hidden" />
+            <div aria-hidden="true" class="h-20 shrink-0 lg:hidden" />
           </template>
         </AppRouterView>
       </main>
