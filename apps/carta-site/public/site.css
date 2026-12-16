@@ -262,7 +262,13 @@ code strong {
 
 [data-shot='0'] header,
 [data-shot='2'] nav,
-[data-shot='2'] .intro {
+[data-shot='2'] .intro,
+[data-shot='4'] header,
+[data-shot='5'] .intro,
+[data-shot='7'] header,
+[data-shot='8'] nav,
+[data-shot='9'] nav,
+[data-shot='9'] .intro {
   color: white;
 }
 
