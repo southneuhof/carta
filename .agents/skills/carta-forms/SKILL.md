@@ -18,7 +18,7 @@ Use [DESIGN.md](../../../DESIGN.md#actions-and-forms) for layout, the [Loom cata
 
 ## Renderers, relations, and files
 
-- Keep stored IDs separate from display labels. Load relation options from authorized sources, hydrate selected IDs outside the current `LookupInput` page on edit, and validate identity and membership on the server.
+- Keep stored IDs separate from display labels. For relation pickers, `LookupInput` (`renderer: 'lookup'`) requires `props: { source: { key, operation, load }, table, pick, view }` (pass a `defineTable(...)` for `table`). Hydrate selected IDs outside the current lookup page on edit and validate identity and membership on the server.
 - `DateInput` models a string; convert explicitly when the API expects another format.
 - `TableInput` inline mode (`mode: 'inline'`) takes `createRow` and `fields` (no `table`, `form`, or `toDraft`); dialog mode takes `table`, a submit-free row `form`, and `toDraft`.
 - Opt-in inputs from `@southneuhof/loom/inputs/*` must be registered in `FrameworkPlugin.renderers.form` with required peers installed in `apps/web/package.json` (`tinymce`, `@tinymce/tinymce-vue`, `@vuepic/vue-datepicker`, `leaflet`, or `vue3-google-map`).
@@ -28,6 +28,7 @@ Use [DESIGN.md](../../../DESIGN.md#actions-and-forms) for layout, the [Loom cata
 
 ## Submission and dialogs
 
+- Bind `defineForm(...)` definitions via `<Form v-bind="form" />` or `<DialogForm v-bind="form" />` (not `:form="..."`), or `:form="form"` on standalone `FormView`.
 - Key each `DialogForm` by record identity. Let its trigger own open state unless an external control requires `v-model:open`. Failed submission preserves the draft; successful submission closes the dialog before emitting `submitted`.
 - Emit `validation:error` for invalid local text and `undefined` to clear it; active errors block submit.
 - Keep writes in `submit` and trigger extra refreshes from `submitted`. Report stale data if post-write refresh fails and allow refresh retry without repeating the write.

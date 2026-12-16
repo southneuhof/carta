@@ -14,15 +14,15 @@ Read [DESIGN.md](../../../DESIGN.md) for layout and visual rules. Use the [users
 - Define one `defineResource` with shared fields, loaders, and writes, and pass it to `ListView`, `DetailView`, or `FormView`. Standard views own loading, error, and empty states.
 - Use `DialogForm` for contextual edits, `ConfirmationDialog` for yes/no actions, `Dialog` for previews, and `Sheet` for side inspection. Use `ViewTabs` with parent `v-model` for local view switches or `RoutedTabItem` for child routes.
 - Import `LocationInput` from `@southneuhof/loom/inputs/location` (`map-provider="openstreetmap"` when needed). Install `chart.js` on demand when a module adds charts inside M3 `Card`s.
-- Keep `defineTable.columns` and `defineDetail.fields` independent and share field configs by spread. `read` receives `(record, context)`, not `{ record }`. In `footerRows` / `subtreeFooterRows`, column cells use `{ text }` (not `{ value }`) or `{ fullWidth: true, text }`.
+- Keep `defineTable.columns` and `defineDetail.fields` independent and share field configs by spread. `read` receives `(record, context)`, not `{ record }`; column `align` is `'start' | 'center' | 'end'` (not `'right'`). In `footerRows` / `subtreeFooterRows`, column cells use `{ text }` (not `{ value }`) or `{ fullWidth: true, text }`.
 - `#collection` receives ready, non-empty `records` and `rowActions` (`<component :is="rowActions" :record="record" />`); `body-variant="plain"` drops the outer card.
 - `TreeTable` takes pre-nested root rows (`children`); set a column renderer on `treeColumn` to preserve indentation and expansion, using `#tree-cell` only for full cell replacement.
-- For custom tables or non-CRUD workspaces, use `Table` (passing `:data` directly without a `loading` prop for in-memory child tables) or `useCollection(() => ({ source }))` (exposes `.records`, `.loading`, `.error`, `.empty`, `.refresh`, `.updateQuery` — not `.data`).
+- For custom tables or non-CRUD workspaces, bind `<Table v-bind="table" :data="rows" />` (not `:definition="..."`, and omit `loading` for in-memory child tables) or use `useCollection(() => ({ source }))` (exposes `.records`, `.loading`, `.error`, `.empty`, `.refresh`, `.updateQuery` — not `.data`).
 - In `apps/web/src/manifest/index.ts`, set `pathPrefix` on a navigation module when its route URLs share a prefix different from `name`.
 
 ## Filters and query state
 
-- Pass `:filters` (`ListFilters` with `z` from `zod/v4`) to `ListView` rather than hand-rolling a filter popover or manual `:query`. Declare every key in `queryKeys`, omit `page`, and validate raw URL values in `toDraft`.
+- Pass `:filters` (`ListFilters<TQuery, TInput>` with `z` from `zod/v4`, passing TS query/input types rather than `typeof schema`) to `ListView` rather than hand-rolling a filter popover or manual `:query`. Declare every key of `TQuery` in `queryKeys` (never UI-only field names), omit `page`, and validate raw URL values in `toDraft`.
 - Use `#inline-filters` only for compact label-free controls and list their keys in `filters.inlineKeys` so they stay out of the built-in popover (which hides when all fields are inline).
 - Omit `:query` on `ListView` so it owns namespaced URL state and browser Back restoration; bind `:query` and `@update:query` only when an ancestor must own query state.
 - For filter chips, use `ChipGroup` (`selection="single"` or `"multiple"`) with `Chip variant="filter"`. Clicking an active single chip clears it; initialize the ref and ignore empty updates when a selection is required.
@@ -33,4 +33,4 @@ Read [DESIGN.md](../../../DESIGN.md) for layout and visual rules. Use the [users
 - Wrap `Tooltip` in `TooltipProvider`, use `*Trigger as-child` on popups, and handle `MenuItem` via `@select`.
 - For selectable `ListItem` rows, set `as="button"` and `:selected` and omit explicit `type` and `aria-pressed` under `checkUnknownProps`.
 - Call `useResource(resource)` in setup and `command.withContext({ record })` for row commands. `command.can(...)` combines action permission with server `allowedOperations`.
-- Use `invalidates: ['other-key']` for cross-resource writes and `api.mutate` for writes with uncertain outcomes. `delete.run` receives the record.
+- Use `invalidates: ['other-key']` on `defineResource` writes or `invalidateResourceData(queryClient, { resource, related })` from `@southneuhof/loom` for manual cross-resource refreshes (never `queryClient.invalidate(...)`), and `api.mutate` for writes with uncertain outcomes. `delete.run` receives the record.

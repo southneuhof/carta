@@ -72,9 +72,15 @@ export function readConfig(args, cwd = process.cwd()) {
   })
   req(new Set(routes.map(({ name }) => name.toLowerCase())).size === routes.length, 'Route names must be unique.')
   const base = cfgPath ? dirname(cfgPath) : cwd
-  const script = values.script ? resolve(cwd, values.script) : file.script && resolve(base, file.script)
+  const resolveConfigured = (p, preferExisting = false) => {
+    if (!p) return undefined
+    const fromBase = resolve(base, p), fromCwd = resolve(cwd, p)
+    if (preferExisting) return existsSync(fromBase) ? fromBase : existsSync(fromCwd) ? fromCwd : fromBase
+    return p.startsWith('.local/') ? fromCwd : fromBase
+  }
+  const script = values.script ? resolve(cwd, values.script) : resolveConfigured(file.script, true)
   const skipCaptures = Boolean(values['skip-captures'] ?? file.skipCaptures ?? false)
-  const outDir = values.out ? resolve(cwd, values.out) : file.outDir ? resolve(base, file.outDir) : resolve(cwd, '.local/verification/verify-ui')
+  const outDir = values.out ? resolve(cwd, values.out) : file.outDir ? resolveConfigured(file.outDir) : resolve(cwd, '.local/verification/verify-ui')
   req(!skipCaptures || script, 'Use --skip-captures only with a workflow script.')
   req(routes.length || script, 'Give at least one route or a workflow script.')
   return { webUrl, apiUrl, routes, script, skipCaptures, timeout, concurrency, viewportSizes, login, outDir, start, preview }
