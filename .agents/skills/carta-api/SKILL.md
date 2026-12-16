@@ -12,7 +12,7 @@ Carta API uses Hono, Sprindle, and Drizzle. Use [wire protocol](../../../docs/ar
 | Factory | Use | Key options |
 |---|---|---|
 | `defineScope` (`+scope.ts`) | Shared entity, access, read policy, and hooks | `entity`, `adapter`, `read`, `authorize` |
-| `list` | Paginated collection (`GET .../list`) | `query: { enumFilters, ... }` or `listQuery({ field: schema })` (`page`, `pageSize`, `search`, `sort`, `order`), `response: z.object({ data: z.array(itemSchema), meta: listMetaSchema, context?: ... })` for joined/computed fields, `run: ({ state }) => ...` |
+| `list` | Paginated collection (`GET .../list`) | `query: { enumFilters, ... }` or `listQuery({ field: schema })` (`page`, `pageSize`, `search`, `sort`, `order`), `response: z.object({ data: z.array(itemSchema), meta: listMetaSchema, context?: ... })` for joined/computed fields, `run: ({ state }) => ({ data, total, context? })` (Sprindle builds `meta`) |
 | `detail` | Single record (`GET .../detail/[id]`) | `response: z.object({ data: detailSchema })` when returning joined/child fields, `run: ({ state }) => record` (Sprindle wraps in `{ data }`) |
 | `create` / `update` / `deleteRoute` | Standard mutations | Inherit scope entity `schemas.create` / `schemas.update` and `auditStamp` (no `input` option; use `defineRoute` for custom request body schemas). `response: z.object({ data: recordSchema })` when returning enriched fields; `run: ({ state }) => record` |
 | `defineRoute` | Custom contracts, exports, state transitions | `input`, `query`, `params`, `response` (Zod schema or `{ status, schema, contentType }`), `meta: { permission }`, `action: ({ input, query, params, state }) => ...` (not `run`) |

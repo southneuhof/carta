@@ -51,7 +51,7 @@ Read [DESIGN.md](../../../DESIGN.md) for visual, layout, and copy rules. Use [us
 
 ## Resources, tables, filters, and workspaces
 
-- Define one `defineResource` per domain with shared `fields`, loaders, and writes (`create.route` and `update.route` wire `ListView` Create and row Edit automatically; `delete` with optional `confirmTitle` and `confirmMessage` wires built-in delete confirmation on `ListView` and `DetailView`).
+- Define one `defineResource` per domain with shared `fields`, loaders, and writes (`create.route` and `update.route` wire `ListView` Create and row Edit automatically; `FormView` uses `mode="create"` or `mode="edit"`, never `mode="update"`; `create.submit` and `update.submit` accept partial rows carrying the record identity, and `update.submit` also accepts `void`; `delete` with optional `confirmTitle` and `confirmMessage` wires built-in delete confirmation on `ListView` and `DetailView`).
 - Keep `defineTable.columns` and `defineDetail.fields` independent and share field configs by spread.
 - Table columns take display keys (`label`, `read: (record, context)`, `renderer`, `props`, `format`, `cell`, `align: 'start' | 'center' | 'end'`, `sortable`), never `type`.
 - Use built-in display `format` (`'date'`, `'datetime'`, `'time'`, `'currency'`, `'number'`) rather than raw ISO date strings.
