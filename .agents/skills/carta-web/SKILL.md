@@ -33,7 +33,7 @@ Read [DESIGN.md](../../../DESIGN.md) for visual, layout, and copy rules. Use [us
 | `Tooltip` / `Menu` / popups | Wrap `Tooltip` in `TooltipProvider`; use `*Trigger as-child`; handle `MenuItem` via `@select`. |
 | `ListItem` (selectable) | Set `as="button"` and `:selected`; omit explicit `type` and `aria-pressed` under `checkUnknownProps`. |
 | `Sheet` | `SheetContent` wraps `SheetHeader`, scrollable `flex-1 overflow-y-auto px-6 py-3` body, and `SheetFooter`. |
-| `ChipGroup` | `selection="single"` or `"multiple"` with `Chip variant="filter"`. Clicking an active single chip clears it. |
+| `ChipGroup` | `selection="single"` uses `string \| undefined` and `selection="multiple"` uses `string[]`, with `Chip variant="filter"`. Prefer Loom inputs (`RadioGroupInput`, `CheckboxGroupInput`, `CheckboxInput` with `variant="chip"`) for filters instead of raw `ChipGroup`. |
 
 ## Standard view slots
 
@@ -59,7 +59,7 @@ Read [DESIGN.md](../../../DESIGN.md) for visual, layout, and copy rules. Use [us
 - Hierarchical CRUD lists use `<ListView :resource :tree="{ rowKey, children, treeColumn, subtreeFooterRows, expandOnSearch: true }">` and nest flat API rows in `resource.list.load`. Set a column renderer on `treeColumn` to preserve indentation and expansion.
 - Non-CRUD custom workspaces (split queues, triage desks, dashboards) use an unboxed `<header>`, `useCollection(() => ({ source }))` (exposes `.records`, `.loading`, `.error`, `.empty`, `.query`, `.refresh`, `.updateQuery`, `.replaceQuery` — not `.data`), `SearchBox`, and standalone `<FilterPopover :filters :query="collection.query.value" @update:query="collection.replaceQuery" />` (or default slot inputs with `:active-count`, `@apply`, `@reset`).
 - Bind standalone tables with `<Table v-bind="table" :data="rows" />` (never `:definition="..."`; neither `Table` nor `TreeTable` accepts `:loading`).
-- Configure `ListView` filters via `:filters` (`ListFilters<TQuery, TInput>` with `z` from `zod/v4`, schema output matching query params directly). Declare every `TQuery` key in `queryKeys` (never `page`), list inline keys in `inlineKeys`, validate raw URL values in `toDraft`, and use `variant: 'chip'` on `radio` or `checkbox-group` fields inside popovers.
+- Configure `ListView` filters via `:filters` (`ListFilters<TQuery, TInput>` with `z` from `zod/v4`, schema output matching query params directly). Declare every `TQuery` key in `queryKeys` (never `page`), list inline keys in `inlineKeys`, validate raw URL values in `toDraft`, and use `variant: 'chip'` on `radio`, `checkbox-group`, or `checkbox` fields. Inside `#inline-filters="{ field }"`, bind declared inline fields with Loom inputs (`<RadioGroupInput v-bind="field('status').input" />`, `<CheckboxGroupInput v-bind="field('tags').input" />`, `<CheckboxInput v-bind="field('flag').input" />`).
 - Omit `:query` on `ListView` so it owns namespaced URL state and browser Back restoration; bind `:query` and `@update:query` only when an ancestor must own query state.
 - Configure exports in `exports.list` (`permission` at list level; custom `downloads` take `{ label, run }` only).
 - Use `ViewTabs` with parent `v-model` for local switches or `RoutedTabItem` with `AppRouterView` for child routes.
