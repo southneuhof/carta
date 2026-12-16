@@ -12,7 +12,7 @@ Carta API uses Hono, Sprindle, and Drizzle. Use [wire protocol](../../../docs/ar
 | Factory | Use | Key options |
 |---|---|---|
 | `defineScope` (`+scope.ts`) | Shared entity, access, read policy, and hooks | `entity`, `adapter`, `read`, `authorize` |
-| `list` | Paginated collection (`GET .../list`) | `query: { enumFilters, ... }` or `listQuery({ field: schema })`, `response` schema when returning joined/computed fields, `run` |
+| `list` | Paginated collection (`GET .../list`) | `query: { enumFilters, ... }` or `listQuery({ field: schema })`, `response: z.object({ data: z.array(itemSchema), meta: listMetaSchema, context?: ... })` for joined/computed fields, `run` |
 | `detail` | Single record (`GET .../detail/[id]`) | `response` schema when returning joined/child fields, `run` |
 | `create` / `update` / `deleteRoute` | Standard mutations | Inherit scope entity and `auditStamp`; override with `input` / `run` when needed |
 | `defineRoute` | Custom contracts, exports, state transitions | `input`, `query`, `params`, `response` (Zod schema or `{ status, schema, contentType }`), `meta: { permission }`, `action` (not `run`) |

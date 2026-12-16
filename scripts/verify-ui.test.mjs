@@ -109,3 +109,21 @@ test('fails fast when --start-servers targets a local port that is already in us
   assert.equal(summary.ok, false)
   assert.ok(summary.errors.some((e) => e.includes(`already in use at ${webUrl}`)))
 })
+
+test('fails on visible alert banners and ignores hidden or allowed alerts', async (t) => {
+  const { run } = await runUi(t, {
+    routes: [
+      { name: 'hidden', path: '/hidden' },
+      { name: 'allowed', path: '/allowed', allowAlerts: true },
+      { name: 'broken', path: '/broken' },
+    ],
+  }, (req, res) => {
+    res.setHeader('Content-Type', 'text/html')
+    if (req.url === '/hidden') res.end('<p role="alert" hidden>Hidden alert</p><p>Ready</p>')
+    else res.end('<p role="alert">Invalid server response</p>')
+  })
+  const summary = await run()
+  if (!summary) return
+  assert.equal(summary.failures, 1)
+  assert.deepEqual(summary.failedCaptures, [{ route: 'broken', viewport: 'desktop', theme: 'light', error: 'Visible alert: Invalid server response' }])
+})

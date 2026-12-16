@@ -196,14 +196,29 @@ function browserHelpers(browser, { apiUrl, webUrl, timeout, login }) {
     })())
     return sessions.get(key)
   }
-  const assertPageClean = async (page) => {
-    const { overflow, broken } = await page.evaluate(() => ({
-      overflow: document.documentElement.scrollWidth > innerWidth + 1,
-      broken: Array.from(document.images)
-        .filter((i) => i.complete && i.naturalWidth === 0 && i.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && i.getBoundingClientRect().width > 0 && i.getBoundingClientRect().height > 0)
-        .map((i) => i.currentSrc || i.getAttribute('src') || '(no source)'),
-    }))
-    const errs = [...(pages.get(page)?.errors ?? []), ...(overflow ? ['Horizontal page overflow.'] : []), ...(broken.length ? [`Broken images: ${broken.join(', ')}`] : [])]
+  const assertPageClean = async (page, { allowAlerts = false } = {}) => {
+    const { overflow, broken, alerts } = await page.evaluate((checkAlerts) => {
+      const visible = (el) => el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().height > 0
+      const alertTexts = checkAlerts
+        ? Array.from(document.querySelectorAll('[role="alert"], [data-sonner-toast][data-type="error"]'))
+            .filter(visible)
+            .map((el) => (el.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 240))
+            .filter(Boolean)
+        : []
+      return {
+        overflow: document.documentElement.scrollWidth > innerWidth + 1,
+        broken: Array.from(document.images)
+          .filter((i) => i.complete && i.naturalWidth === 0 && visible(i))
+          .map((i) => i.currentSrc || i.getAttribute('src') || '(no source)'),
+        alerts: [...new Set(alertTexts)],
+      }
+    }, !allowAlerts)
+    const errs = [
+      ...(pages.get(page)?.errors ?? []),
+      ...(overflow ? ['Horizontal page overflow.'] : []),
+      ...(broken.length ? [`Broken images: ${broken.join(', ')}`] : []),
+      ...(alerts.length ? [`Visible alert: ${alerts.join(' | ')}`] : []),
+    ]
     req(!errs.length, errs.join('\n'))
   }
   return { newContext, loginContext, assertPageClean, authenticated, pages, workflowBrowserErrors, workflowClientErrors, sheetContexts }
@@ -257,7 +272,7 @@ async function captureRoutes(config, helpers, captures, signal) {
       if (route.click.length) await settle()
       result.screenshot = `${route.name}-${result.viewport}-${result.theme}.png`
       await page.screenshot({ path: resolve(config.outDir, result.screenshot), fullPage: true })
-      await helpers.assertPageClean(page)
+      await helpers.assertPageClean(page, { allowAlerts: Boolean(route.allowAlerts) })
       const listPath = new URL(route.url).pathname.replace(/\/+$/, '') || '/'
       if (route.followDetail !== false && !followedDetails.has(route.name) && detailParents.has(listPath) && !explicitPaths.some((p) => p.startsWith(`${listPath}/`))) {
         followedDetails.add(route.name)

@@ -15,6 +15,13 @@ const pageMetadata = z.object({
   total: z.int().nonnegative(),
 })
 
+function summarizeZodError(error: z.ZodError, prefix: string): string {
+  const first = error.issues[0]
+  const path = first?.path.length ? ` at ${first.path.join('.')}` : ''
+  const extra = error.issues.length > 1 ? ` (+${error.issues.length - 1} more)` : ''
+  return `${prefix}${path}: ${first?.message ?? 'validation failed'}${extra}.`
+}
+
 export function normalizeCollection<TRecord extends object>(payload: unknown, schema: z.ZodType<TRecord>): CollectionResult<TRecord> {
   if (!isRecord(payload) || !Array.isArray(payload.data)) throw new Error('The server returned an invalid collection envelope.')
   const result: CollectionResult<TRecord> = { data: schema.array().parse(payload.data) }
@@ -34,6 +41,7 @@ export function unwrapData(payload: unknown): unknown {
 
 export function normalizeError(error: unknown): CartaSubmitError {
   if (error instanceof WriteRefreshError) return error
+  if (error instanceof z.ZodError) return { code: 'INVALID_RESPONSE', message: summarizeZodError(error, 'Invalid response data'), retryable: false }
   const wireCode = isRecord(error) && typeof error.error === 'string' ? error.error : undefined
   const input = wireCode && isRecord(error) ? { ...error, code: wireCode, message: typeof error.message === 'string' ? error.message : wireCode } : error
   const normalized = defaultDataAdapter.normalizeError(input)
