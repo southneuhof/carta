@@ -93,11 +93,6 @@ export default defineConfig(async ({ command, mode }) => {
               { name: 'vendor', test: /\/node_modules\/(?:@vue\/|vue\/|vue-router\/|pinia\/|tailwind-merge\/)/ },
               { name: 'startup', tags: ['$initial'], includeDependenciesRecursively: false },
               {
-                name: 'spool-renderers',
-                test: /\/packages\/spool\/src\/(?:xlsx|vue)\.ts$/,
-                includeDependenciesRecursively: false,
-              },
-              {
                 name: 'authenticated',
                 test: /\/apps\/web\/src\/(?:framework\/authenticated\.ts$|routes\/\(authenticated\)\/authenticated\.layout\.vue(?:\?|$))/,
               },
