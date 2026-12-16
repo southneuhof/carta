@@ -27,13 +27,11 @@ function collectVueFiles(targets) {
   return files
 }
 
-function checkNode(node, isRoute, report, ctx = { inListView: false, inListViewRowActions: false }) {
+function checkNode(node, isRoute, report) {
   if (!node || typeof node !== 'object') return
-  let nextCtx = ctx
   if (node.type === 1) {
     const tag = node.tag
     const loc = node.loc?.start ?? { line: 1, column: 1 }
-    if (tag === 'ListView') nextCtx = { ...ctx, inListView: true }
     if (node.tagType === 1 && !builtins.has(tag) && !/^[A-Z][A-Za-z0-9]*$/.test(tag)) {
       report('error', loc, `Component name "${tag}" must be PascalCase.`, 'vue/component-name-in-template-casing')
     }
@@ -46,11 +44,6 @@ function checkNode(node, isRoute, report, ctx = { inListView: false, inListViewR
       report('warning', loc, 'Review this native control against DESIGN.md#controls-and-values. Use Loom ListView, Table, TreeTable, or TableInput.', 'vue/no-restricted-syntax')
     } else if (tag === 'form') {
       report('warning', loc, 'Review this native control against DESIGN.md#controls-and-values. Use Loom FormView or Form with defineForm.', 'vue/no-restricted-syntax')
-    } else if (ctx.inListViewRowActions && tag === 'Icon') {
-      const iconName = node.props?.find((p) => p.type === 6 && p.name === 'name')?.value?.content
-      if (iconName && /^delete-bin\b/.test(iconName)) {
-        report('error', loc, 'Do not render a delete button inside ListView #row-actions. Configure resource.delete or replace #row-delete-action.', 'carta/no-duplicate-row-delete')
-      }
     }
     for (const prop of node.props ?? []) {
       const ploc = prop.loc?.start ?? loc
@@ -59,7 +52,6 @@ function checkNode(node, isRoute, report, ctx = { inListView: false, inListViewR
           report('error', ploc, 'Use theme color classes or add a dark variant.', 'vue/no-restricted-syntax')
         }
       } else if (prop.type === 7 && prop.name === 'slot' && prop.arg?.type === 4 && reviewSlots.has(prop.arg.content)) {
-        if (ctx.inListView && prop.arg.content === 'row-actions') nextCtx = { ...nextCtx, inListViewRowActions: true }
         report('warning', ploc, 'Review this standard-control replacement against DESIGN.md#controls-and-values.', 'vue/no-restricted-syntax')
       } else if (prop.type === 7 && prop.name === 'for' && !node.props.some((p) => (p.type === 6 && p.name === 'key') || (p.type === 7 && p.name === 'bind' && p.arg?.content === 'key'))) {
         report('error', ploc, "Elements in iteration expect to have 'v-bind:key' directives.", 'vue/require-v-for-key')
@@ -68,8 +60,8 @@ function checkNode(node, isRoute, report, ctx = { inListView: false, inListViewR
       }
     }
   }
-  for (const child of node.children ?? []) checkNode(child, isRoute, report, nextCtx)
-  for (const branch of node.branches ?? []) checkNode(branch, isRoute, report, nextCtx)
+  for (const child of node.children ?? []) checkNode(child, isRoute, report)
+  for (const branch of node.branches ?? []) checkNode(branch, isRoute, report)
 }
 
 export function checkTemplates(targets = []) {

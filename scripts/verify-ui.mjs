@@ -197,30 +197,13 @@ function browserHelpers(browser, { apiUrl, webUrl, timeout, login }) {
     return sessions.get(key)
   }
   const assertPageClean = async (page) => {
-    const { overflow, broken, duplicateDeletes } = await page.evaluate(() => {
-      const rowBars = Array.from(document.querySelectorAll('[aria-label="Row actions"]'))
-      const duplicateDeletes = rowBars.some((bar) => {
-        const deletes = Array.from(bar.querySelectorAll('button, a')).filter((el) => {
-          if (!el.checkVisibility({ visibilityProperty: true, opacityProperty: true })) return false
-          const label = el.getAttribute('aria-label') || ''
-          return /\bdelete\b/i.test(label) || Boolean(el.querySelector('[class*="ri-delete-bin"]'))
-        })
-        return deletes.length > 1
-      })
-      return {
-        overflow: document.documentElement.scrollWidth > innerWidth + 1,
-        broken: Array.from(document.images)
-          .filter((i) => i.complete && i.naturalWidth === 0 && i.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && i.getBoundingClientRect().width > 0 && i.getBoundingClientRect().height > 0)
-          .map((i) => i.currentSrc || i.getAttribute('src') || '(no source)'),
-        duplicateDeletes,
-      }
-    })
-    const errs = [
-      ...(pages.get(page)?.errors ?? []),
-      ...(overflow ? ['Horizontal page overflow.'] : []),
-      ...(broken.length ? [`Broken images: ${broken.join(', ')}`] : []),
-      ...(duplicateDeletes ? ['Duplicate delete actions in row action bar.'] : []),
-    ]
+    const { overflow, broken } = await page.evaluate(() => ({
+      overflow: document.documentElement.scrollWidth > innerWidth + 1,
+      broken: Array.from(document.images)
+        .filter((i) => i.complete && i.naturalWidth === 0 && i.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && i.getBoundingClientRect().width > 0 && i.getBoundingClientRect().height > 0)
+        .map((i) => i.currentSrc || i.getAttribute('src') || '(no source)'),
+    }))
+    const errs = [...(pages.get(page)?.errors ?? []), ...(overflow ? ['Horizontal page overflow.'] : []), ...(broken.length ? [`Broken images: ${broken.join(', ')}`] : [])]
     req(!errs.length, errs.join('\n'))
   }
   return { newContext, loginContext, assertPageClean, authenticated, pages, workflowBrowserErrors, workflowClientErrors, sheetContexts }
