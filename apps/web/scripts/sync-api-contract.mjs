@@ -1,11 +1,9 @@
-import { execFile } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import process from 'node:process'
-import { promisify } from 'node:util'
 
 const webRoot = fileURLToPath(new URL('../', import.meta.url))
 const config = JSON.parse(readFileSync(resolve(webRoot, 'carta.api.json'), 'utf8'))
@@ -13,6 +11,7 @@ const source = process.env.CARTA_OPENAPI_SOURCE ?? config.source
 const remote = /^https?:\/\//i.test(source)
 export const localContractPath = remote ? undefined : resolve(webRoot, source)
 const defaultContractPath = resolve(webRoot, '../api/.carta/openapi.json')
+const ensureContractPath = resolve(webRoot, '../api/scripts/ensure-contract.mjs')
 const cachePath = resolve(webRoot, 'node_modules/.cache/carta-api-sync.sha256')
 const schemaPath = resolve(webRoot, 'src/api/schema.d.ts')
 const metadataPath = resolve(webRoot, 'src/api/meta.ts')
@@ -33,11 +32,11 @@ async function readContract() {
     return response.text()
   }
 
-  let content = await readIfPresent(localContractPath)
-  if (content === undefined && localContractPath === defaultContractPath && (await readIfPresent(resolve(webRoot, '../api/package.json'))) !== undefined) {
-    await promisify(execFile)('pnpm', ['--filter', '@southneuhof/api', 'contract:build'], { cwd: webRoot })
-    content = await readIfPresent(localContractPath)
+  if (localContractPath === defaultContractPath && existsSync(ensureContractPath)) {
+    const { ensureApiContract } = await import(pathToFileURL(ensureContractPath).href)
+    ensureApiContract()
   }
+  const content = await readIfPresent(localContractPath)
   if (content === undefined) throw new Error(`OpenAPI contract was not found at ${localContractPath}. Set the source in carta.api.json or CARTA_OPENAPI_SOURCE.`)
   return content
 }

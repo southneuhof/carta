@@ -24,10 +24,10 @@ function walkFiles(dir, predicate, out = []) {
 
 function computeHash() {
   const hash = createHash('sha256')
-  const isRouteSource = (name) => name.endsWith('.ts') && !name.endsWith('.spec.ts') && !name.endsWith('.test.ts') && name !== '$types.d.ts'
+  const isApiSource = (name) => name.endsWith('.ts') && !name.endsWith('.spec.ts') && !name.endsWith('.test.ts') && name !== '$types.d.ts'
   const files = [
-    ...walkFiles(join(apiRoot, 'src/routes'), isRouteSource),
-    ...['src/app.ts', 'src/db.ts', 'src/identity.ts', 'scripts/build-contract.ts'].map((p) => join(apiRoot, p)).filter(existsSync),
+    ...walkFiles(join(apiRoot, 'src'), isApiSource),
+    ...[join(apiRoot, 'scripts/build-contract.ts')].filter(existsSync),
     ...walkFiles(sprindleSrc, (name) => name.endsWith('.ts') && !name.endsWith('.spec.ts')),
   ]
   for (const file of files) {

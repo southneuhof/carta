@@ -20,18 +20,19 @@ async function readIfPresent(path) {
 
 function routeInputHash() {
   const hash = createHash('sha256')
-  const walk = (dir) => {
+  const walk = (dir, predicate) => {
     if (!existsSync(dir)) return
     for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
       const full = join(dir, entry.name)
-      if (entry.isDirectory()) walk(full)
-      else if (entry.name.endsWith('.route.vue') || entry.name.endsWith('.layout.vue')) {
+      if (entry.isDirectory()) walk(full, predicate)
+      else if (predicate(entry.name)) {
         hash.update(relative(root, full)).update('\0').update(readFileSync(full)).update('\0')
       }
     }
   }
-  walk(resolve(root, 'src/routes'))
-  for (const file of [optionsPath, navigationPath, fileURLToPath(import.meta.url)]) {
+  walk(resolve(root, 'src/routes'), (name) => name.endsWith('.route.vue') || name.endsWith('.layout.vue'))
+  walk(resolve(root, 'src/manifest'), (name) => name.endsWith('.ts') && !name.endsWith('.spec.ts') && !name.endsWith('.test.ts'))
+  for (const file of [optionsPath, fileURLToPath(import.meta.url)]) {
     if (existsSync(file)) hash.update(relative(appRoot, file)).update('\0').update(readFileSync(file)).update('\0')
   }
   return hash.digest('hex')
