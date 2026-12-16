@@ -1,8 +1,8 @@
 const start = [
   { id: 'start', icon: 'M3 10.5 12 3l9 7.5V21H3zm6 10.5v-7h6v7' },
+  { id: 'concepts', icon: 'M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z' },
   { id: 'products', icon: 'm3 7 9-4 9 4v10l-9 4-9-4zm0 0 9 4 9-4m-9 4v10M7.5 5 16 9' },
   { id: 'agents', icon: 'm10 4 2.5 6.5L19 13l-6.5 2.5L10 22l-2.5-6.5L1 13l6.5-2.5ZM19 2v6m-3-3h6' },
-  { id: 'concepts', icon: 'M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z' },
 ]
 
 const sections = [

@@ -4,13 +4,15 @@ description: Build a product catalog with your agent and check duplicate codes a
 ---
 import ProductCatalog from '../../components/ProductCatalog.vue'
 
-Build a searchable product catalog with your agent. Editors can add and edit products. Viewers can read them. Each product has a name and a unique stock keeping unit (SKU).
+A module is one complete feature in Carta, such as a product catalog, with its stored records, rules, and pages. In this walkthrough, you describe the catalog, add one rule, try a browser preview, approve the plan, and have your agent build and verify it.
 
-[Set up Carta](/docs/) first. Use local development and test databases. The agent will run migrations and seed both databases.
+Complete [Get started](/docs/) first so Carta runs on your computer with local development and test databases. The agent runs migrations and seeds both databases during this walkthrough.
 
 ## Design the catalog
 
-Open the project root in your agent.
+You will build a searchable product catalog where each product has a name and a unique stock keeping unit (SKU). Editors can list, view, create, and edit products. Viewers can only list and view products.
+
+The `$carta-design` skill tells your agent to draft a written plan in `plans/products/design.md` and stop before it edits code. Open the project root in your agent. Send this prompt.
 
 ```text
 Use $carta-design to design a Products module.
@@ -26,7 +28,7 @@ Open `plans/products/design.md`. Look for `Design: Draft` and `Implementation: N
 
 ## Duplicate SKUs
 
-In this catalog, `A-100` and `a-100` identify the same product. Add that rule to the design.
+In this catalog, `A-100` and `a-100` identify the same product. Send this prompt to add that rule to the draft.
 
 ```text
 Treat SKUs as case-insensitive. If a SKU is already in use,
@@ -34,7 +36,7 @@ show an error on the SKU field. Keep the original product
 unchanged. Update the draft and show me the revised rules.
 ```
 
-Check that the rule covers both new products and edits.
+Check that the revised rule covers both new products and edits to existing products.
 
 ## Try the catalog
 
@@ -42,11 +44,11 @@ Enter a product name and try `a-100`. Change the SKU to `A-102`, select **Add pr
 
 <ProductCatalog client:load />
 
-This demo runs in your browser. Your API must enforce access and [prevent duplicate writes](/docs/sprindle/overview/) even when two editors save at once.
+This preview runs only in your browser. Your real API must enforce access and [prevent duplicate writes](/docs/sprindle/overview/) even when two editors save at once.
 
 ## Approve and build
 
-Once you agree with the design, send this prompt.
+The `$carta-build-module` skill tells your agent to build the approved plan across the database, API, and web pages, then run checks. Once you agree with `plans/products/design.md`, send this prompt.
 
 ```text
 I approve plans/products/design.md.
@@ -56,11 +58,11 @@ Show me the Products page and report any checks you
 could not run.
 ```
 
-The agent marks the implementation `In progress` and creates the table, migration, [Sprindle routes](/docs/sprindle/), and permissions. It runs `pnpm module:sync --generate products` to update the local databases and generate web types. It then connects the [Loom resource](/docs/loom/) to the pages and navigation.
+The agent marks the implementation `In progress` and creates the database table, migration, [Sprindle routes](/docs/sprindle/), and permissions. It runs `pnpm module:sync --generate products` to update the local databases and generate web types. It then connects the [Loom resource](/docs/loom/) to the pages and navigation.
 
 ## Verify the catalog
 
-Have the agent run these checks against your app.
+Have the agent run these checks against your running app.
 
 | Action | Expected result |
 |---|---|

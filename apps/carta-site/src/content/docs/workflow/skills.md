@@ -15,7 +15,7 @@ Give me findings with file paths. Leave the checkout unchanged.
 
 ## Modules
 
-The [development skill](/docs/agents/) selects the other skills it needs.
+The `$carta-build-module` skill selects the other skills it needs. See [Working with your agent](/docs/agents/) for common tasks.
 
 | Skill | Responsibility |
 | --- | --- |
@@ -38,7 +38,7 @@ Show what an editor can save and what a viewer can read.
 
 | Skill | Responsibility |
 | --- | --- |
-| `$carta-framework-audit` | Assess Sprindle and Loom against the framework quality profile. Use the development skill for application module reviews. |
+| `$carta-framework-audit` | Assess Sprindle and Loom against the framework quality profile. Use `$carta-build-module` for application module reviews. |
 | `$writing-for-agents` | Edit instructions such as `AGENTS.md` and skill text. |
 
 ## Installation and updates

@@ -1,55 +1,51 @@
 ---
-title: Build with an agent
-description: Set up Carta and give your coding agent its first module.
+title: Get started
+description: Learn how Carta works with an AI coding agent, create a new project, and open the local app.
 ---
-Describe a task your users need to do. Your agent drafts a module design. Once you approve it, the agent builds the database tables, API, and pages, then runs the checks.
+Carta is a starting point and toolkit for business apps such as catalogs, portals, forms, and reports. You and an AI coding agent build and maintain the app together.
 
-If Carta already runs locally, [build your first module](/docs/products/).
+If Carta already runs on your computer, skip to [Your first module](/docs/products/).
 
-## Create a project
+## How building with an AI works
 
-Install Node.js 24 or later, pnpm, Git, and PostgreSQL. Then run this command.
+A coding agent is an app on your computer such as Claude Code, Codex, Cursor, or Antigravity. Unlike a web chat window that returns only text, a coding agent works directly inside your project folder. It reads project files, runs commands, edits code, and checks the running app in a browser.
 
-```sh
-npx --yes create-carta-app@latest my-app
-```
+You and the agent have separate jobs. You decide what the software must do and approve written plans. The agent writes the code, sets up files, and verifies behavior.
 
-## Local settings
+Every feature follows three steps.
 
-Open `my-app` in your coding agent and send this prompt.
+1. Describe what your team needs in plain language.
+2. Review and approve the written plan that the agent drafts.
+3. Let the agent build the feature and verify the running app.
 
-```text
-Read AGENTS.md and inspect this Carta project.
-Run pnpm setup:local to create any missing local config files.
-Check which services I need to run the app and its tests.
-Tell me which settings I need to fill in, without printing secrets.
-Stop before you migrate or seed any database.
-```
+## Start a new project
 
-Fill in the [local settings](/docs/reference/cli/#local-files). Use separate databases for development, API tests, and browser tests.
-
-| File | Settings |
-| --- | --- |
-| `apps/api/.env` | Development database and administrator credentials |
-| `apps/api/.env.test` | API test database |
-| `apps/api/.env.e2e` | Browser test database and storage bucket |
-| `apps/web/.env` | Web port and API URL |
-
-## Start the app
-
-Confirm that the database URLs point to the right local databases before you let the agent run migrations.
+Create a new empty folder on your computer. Open that folder in your AI coding agent. Paste this prompt into the agent.
 
 ```text
-Check the local API, web, test, and browser prerequisites.
-If a check fails, explain what I need to fix.
+1. Check whether this computer has Node.js 24 or newer, pnpm, Git, and PostgreSQL.
+   If anything is missing, guide me in plain language to install it and wait for me before you continue.
+2. Run npx --yes create-carta-app@latest my-app to create a new Carta project named my-app.
+3. Read AGENTS.md inside my-app and run pnpm setup:local to create any missing local configuration files.
+4. Explain in plain language which settings I need to fill in, such as the local databases and the initial administrator account. Do not print secrets.
+5. Stop before you migrate or seed any database.
+```
+
+After the prompt finishes, the agent lists the local settings to confirm. These settings configure the local databases on your computer and the first administrator account. For the full list of files and fields, see [local settings](/docs/reference/cli/#local-files).
+
+## Open the app
+
+Confirm that your local database settings point to databases on your computer. If the `my-app` folder is not open in your agent, open it. Then send this prompt.
+
+```text
+Check the local prerequisites for Carta.
+If a check fails, explain what I need to fix in plain language.
 Otherwise, migrate and seed the local development database,
-start Carta, and give me the local sign-in URL.
+start Carta, and give me the local sign-in link.
 ```
 
-Sign in with the administrator account you configured. For file uploads, have the agent check your S3-compatible storage.
+Open the link in your browser. Sign in with the administrator account you chose. Developers who prefer to run terminal commands directly can use [Commands](/docs/reference/cli/).
 
-## First module
+## Next steps
 
-In [Your first module](/docs/products/), you decide whether `A-100` and `a-100` can identify different products. The agent records your rule with `$carta-design` and implements it with `$carta-build-module` after you approve the design.
-
-For an existing module, see the [development skill](/docs/agents/).
+Read [How Carta works](/docs/concepts/) to see how the parts of a Carta project fit together. Then follow [Your first module](/docs/products/) to plan, build, and verify a product catalog with your agent.
