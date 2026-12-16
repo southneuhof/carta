@@ -28,7 +28,7 @@ Use [DESIGN.md](../../../DESIGN.md#actions-and-forms) for layout, the [Loom cata
 
 ## Submission and dialogs
 
-- Bind `defineForm(...)` definitions via `<Form v-bind="form" />` or `<DialogForm v-bind="form" />` (not `:form="..."`), or `:form="form"` on standalone `FormView`.
+- Bind `defineForm(...)` definitions via `<Form v-bind="form" />` or `<DialogForm v-bind="form" />` (not `:form="..."`), or `:form="form"` on standalone `FormView`. Use `#form-actions` for custom submit/cancel bars (`Form`, `FormView`, `DialogForm`), `#trigger` / `#before-form` / `#after-form` on `DialogForm`, `#trailing` on text/number/textarea inputs, `#add-action` on `TableInput`, and `#loading` / `#error` for load states.
 - Key each `DialogForm` by record identity. Let its trigger own open state unless an external control requires `v-model:open`. Failed submission preserves the draft; successful submission closes the dialog before emitting `submitted`.
 - Emit `validation:error` for invalid local text and `undefined` to clear it; active errors block submit.
 - Keep writes in `submit` and trigger extra refreshes from `submitted`. Report stale data if post-write refresh fails and allow refresh retry without repeating the write.

@@ -11,7 +11,7 @@ Single source of truth for `apps/web` visual and layout rules. An explicit user 
 
 ## Page structure
 
-- Use default `ListView`, `DetailView`, and `FormView` layouts for standard CRUD pages. Keep one `DetailView` card with a single `defineDetail` map and `sections` so label colons align.
+- Use default `ListView` (including `<ListView :tree="...">` for hierarchical CRUD lists), `DetailView`, and `FormView` layouts for standard CRUD pages. Keep one `DetailView` card with a single `defineDetail` map and `sections` so label colons align.
 - On non-CRUD pages (dashboards, split queues, custom workspaces), use a bare typographic `<header>` with `<h1>` and optional right-aligned filters or actions. Reserve `PageHeader` for CRUD views or drill-down pages that need `backTo` and card toolbar chrome. Omit decorative banners, repeated titles, and slogans.
 - Frame peer sections below `DetailView` in `Card variant="outlined" class="bg-surface-container p-4 gap-4"`. Keep `ListView`'s default outer `Card` around `#collection` card grids.
 - Never nest two same-tone outlined cards. Step inner cards up to borderless `Card variant="filled" class="bg-surface-container-high p-4 gap-4"` or `bg-surface-container-highest`.
@@ -24,8 +24,8 @@ Single source of truth for `apps/web` visual and layout rules. An explicit user 
 
 ## Actions and forms
 
-- Keep default `ListView` Create and compact row actions. Use M3 `Button` in action bars and never repeat form footer actions in the page header.
-- On `DetailView`, keep automatic Edit (`variant="outlined"`) and Delete (`variant="outlined" tone="error"`) first. Place `#controls` rightmost, ordered left-to-right from `text`, `outlined`, to the primary `filled` action last.
+- Keep default `ListView` Create and compact row actions. Place custom top-right primary or `DialogForm` create triggers in `#header-actions` (never in `#inline-filters` or `#toolbar`). Use M3 `Button` in action bars and never repeat form footer actions in the page header.
+- On `DetailView`, keep automatic Edit (`variant="outlined"`) and Delete (`variant="outlined" tone="error"`) first. Place `#header-actions` rightmost, ordered left-to-right from `text`, `outlined`, to the primary `filled` action last.
 - Use `IconButton variant="standard"` with an accessible name for familiar utility tools (filter, columns, export, refresh, view, edit, delete, close), switching to `variant="tonal"` when active. Add text labels for domain-specific, ambiguous, or primary actions.
 - Use `#leading` or `#trailing` icons on labeled bar actions, reference triggers, and standalone destructive actions. Use trailing `arrow-right-up` for navigation links and `table` / `layout-grid` for Table/Cards switches.
 - Omit icons on routine form or dialog footer actions, repeated unselected list or card buttons, inline recovery links, and text-driven domain tabs.
@@ -40,6 +40,12 @@ Single source of truth for `apps/web` visual and layout rules. An explicit user 
 - Use `-` for empty values, one chip style per page, relation names rather than raw IDs, labeled `StatusChip` for states, previews or named links for attachments, and one application locale with `tabular-nums` for dates, hours, and currency.
 - Use round `Button variant="filled"` for primary actions and `outlined`, `tonal`, or `text` for secondary actions.
 - Keep clear typography steps, `text-on-surface-variant` for metadata, restrained borders, and readable contrast in light and dark themes.
+
+## Interface copy
+
+- First ask whether a string should exist at all. Delete captions that restate a label or value, hints that pre-empt worries the user never had, and text defending design choices or fixed bugs.
+- Never place internal backend or spec invariants (locking, sequence monotonicity, sync guarantees, schema details) in labels, captions, empty states, or table footers.
+- Keep copy only when users cannot act without it: real consequences before a destructive action, unseen scope or compatibility constraints, blank-state next steps, and units or formats on bare values.
 
 ## Access and feedback
 

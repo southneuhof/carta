@@ -1,9 +1,10 @@
+import type { RemixIconName } from '@southneuhof/loom'
 import type { RouteNamedMap } from 'vue-router/auto-routes'
 import { permissionRoutes, roleRoutes, userRoutes } from '../framework/routeAccess'
 
 type AppRouteName = keyof RouteNamedMap & string
 
-export type NavigationIcon = 'home' | 'inbox' | 'folder' | 'settings'
+export type NavigationIcon = RemixIconName
 export type NavigationDirect<TName extends AppRouteName = AppRouteName> = {
   to: { [Name in TName]: { name: Name } }[TName]
   permission: string | null
