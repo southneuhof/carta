@@ -1,8 +1,8 @@
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync, writeFileSync } from 'node:fs'
+import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { dirname, resolve } from 'node:path'
+import { dirname, relative, resolve } from 'node:path'
 import { setImmediate as immediate, setTimeout as delay } from 'node:timers/promises'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseArgs, parseEnv } from 'node:util'
@@ -26,6 +26,24 @@ const req = (ok, text) => { if (!ok) throw new Error(text) }
 
 export function isExpectedAnonymousMeConsoleError(text, url, anonymousMe401) {
   return anonymousMe401 && /Failed to load resource: .*status of 401\b/.test(text) && URL.parse(url)?.pathname === '/me'
+}
+
+function findDetailRouteParents(routesDir) {
+  const parents = new Set()
+  if (!existsSync(routesDir)) return parents
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = resolve(dir, entry.name)
+      if (entry.isDirectory()) walk(full)
+      else if (entry.name === 'detail.route.vue' || (entry.name === 'index.route.vue' && dir.endsWith('/detail'))) {
+        const segments = relative(routesDir, full).replaceAll('\\', '/').split('/').filter((s) => !(s.startsWith('(') && s.endsWith(')')))
+        const paramIndex = segments.findIndex((s) => s.startsWith('[') && s.endsWith(']'))
+        if (paramIndex > 0) parents.add(`/${segments.slice(0, paramIndex).join('/')}`)
+      }
+    }
+  }
+  walk(routesDir)
+  return parents
 }
 
 export function readConfig(args, cwd = process.cwd()) {
@@ -179,13 +197,30 @@ function browserHelpers(browser, { apiUrl, webUrl, timeout, login }) {
     return sessions.get(key)
   }
   const assertPageClean = async (page) => {
-    const { overflow, broken } = await page.evaluate(() => ({
-      overflow: document.documentElement.scrollWidth > innerWidth + 1,
-      broken: Array.from(document.images)
-        .filter((i) => i.complete && i.naturalWidth === 0 && i.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && i.getBoundingClientRect().width > 0 && i.getBoundingClientRect().height > 0)
-        .map((i) => i.currentSrc || i.getAttribute('src') || '(no source)'),
-    }))
-    const errs = [...(pages.get(page)?.errors ?? []), ...(overflow ? ['Horizontal page overflow.'] : []), ...(broken.length ? [`Broken images: ${broken.join(', ')}`] : [])]
+    const { overflow, broken, duplicateDeletes } = await page.evaluate(() => {
+      const rowBars = Array.from(document.querySelectorAll('[aria-label="Row actions"]'))
+      const duplicateDeletes = rowBars.some((bar) => {
+        const deletes = Array.from(bar.querySelectorAll('button, a')).filter((el) => {
+          if (!el.checkVisibility({ visibilityProperty: true, opacityProperty: true })) return false
+          const label = el.getAttribute('aria-label') || ''
+          return /\bdelete\b/i.test(label) || Boolean(el.querySelector('[class*="ri-delete-bin"]'))
+        })
+        return deletes.length > 1
+      })
+      return {
+        overflow: document.documentElement.scrollWidth > innerWidth + 1,
+        broken: Array.from(document.images)
+          .filter((i) => i.complete && i.naturalWidth === 0 && i.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && i.getBoundingClientRect().width > 0 && i.getBoundingClientRect().height > 0)
+          .map((i) => i.currentSrc || i.getAttribute('src') || '(no source)'),
+        duplicateDeletes,
+      }
+    })
+    const errs = [
+      ...(pages.get(page)?.errors ?? []),
+      ...(overflow ? ['Horizontal page overflow.'] : []),
+      ...(broken.length ? [`Broken images: ${broken.join(', ')}`] : []),
+      ...(duplicateDeletes ? ['Duplicate delete actions in row action bar.'] : []),
+    ]
     req(!errs.length, errs.join('\n'))
   }
   return { newContext, loginContext, assertPageClean, authenticated, pages, workflowBrowserErrors, workflowClientErrors, sheetContexts }
@@ -196,6 +231,9 @@ async function captureRoutes(config, helpers, captures, signal) {
     route.themes.map((theme) => ({ route, result: { route: route.name, viewport, theme } }))))
   captures.push(...queue.map(({ result }) => result))
   const contexts = new Map(), origins = [config.webUrl.origin, config.apiUrl.origin]
+  const detailParents = findDetailRouteParents(resolve(webDir, 'src/routes'))
+  const followedDetails = new Set()
+  const explicitPaths = config.routes.map((r) => new URL(r.url).pathname.replace(/\/+$/, '') || '/')
   const openContext = async (creds, viewport, theme) => {
     const session = creds && await helpers.loginContext(creds)
     const ctx = await helpers.newContext({ storageState: await session?.storageState(), colorScheme: theme, viewport: config.viewportSizes[viewport] })
@@ -237,6 +275,27 @@ async function captureRoutes(config, helpers, captures, signal) {
       result.screenshot = `${route.name}-${result.viewport}-${result.theme}.png`
       await page.screenshot({ path: resolve(config.outDir, result.screenshot), fullPage: true })
       await helpers.assertPageClean(page)
+      const listPath = new URL(route.url).pathname.replace(/\/+$/, '') || '/'
+      if (route.followDetail !== false && !followedDetails.has(route.name) && detailParents.has(listPath) && !explicitPaths.some((p) => p.startsWith(`${listPath}/`))) {
+        followedDetails.add(route.name)
+        const viewLink = page.locator('[aria-label="Row actions"] a[aria-label="View"]').first()
+        if ((await viewLink.count()) > 0 && (await viewLink.isVisible())) {
+          const detailResult = { route: `${route.name}-detail`, viewport: result.viewport, theme: result.theme }
+          captures.push(detailResult)
+          try {
+            const detailStart = Date.now()
+            await viewLink.click()
+            await settle(detailStart)
+            req(!state.errors.length, state.errors.join('\n'))
+            detailResult.screenshot = `${detailResult.route}-${detailResult.viewport}-${detailResult.theme}.png`
+            await page.screenshot({ path: resolve(config.outDir, detailResult.screenshot), fullPage: true })
+            await helpers.assertPageClean(page)
+            detailResult.ok = true
+          } catch (error) {
+            Object.assign(detailResult, { ok: false, error: msg(state.clientErrors.length ? new Error([msg(error), ...state.clientErrors].join('\n')) : error) })
+          }
+        }
+      }
     } catch (error) { throw state.clientErrors.length ? new Error([msg(error), ...state.clientErrors].join('\n')) : error }
     finally { await page.close() }
   }

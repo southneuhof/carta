@@ -109,3 +109,30 @@ test('fails fast when --start-servers targets a local port that is already in us
   assert.equal(summary.ok, false)
   assert.ok(summary.errors.some((e) => e.includes(`already in use at ${webUrl}`)))
 })
+
+test('fails capture when a row action bar renders duplicate delete buttons', async (t) => {
+  const { run } = await runUi(t, { routes: [{ name: 'ok', path: '/ok' }, { name: 'dup', path: '/dup' }] }, (req, res) => {
+    res.setHeader('Content-Type', 'text/html')
+    if (req.url === '/dup') {
+      res.end('<div aria-label="Row actions"><button aria-label="Edit">E</button><button aria-label="Delete">D1</button><button aria-label="Delete zone">D2</button></div>')
+    } else {
+      res.end('<div aria-label="Row actions"><button aria-label="Edit">E</button><button aria-label="Delete">D1</button></div>')
+    }
+  })
+  const summary = await run()
+  if (!summary) return
+  assert.equal(summary.failures, 1)
+  assert.deepEqual(summary.failedCaptures, [{ route: 'dup', viewport: 'desktop', theme: 'light', error: 'Duplicate delete actions in row action bar.' }])
+})
+
+test('check-templates rejects delete-bin icon inside ListView #row-actions', async (t) => {
+  const { checkTemplates } = await import('../apps/web/scripts/check-templates.mjs')
+  const dir = mkdtempSync(join(tmpdir(), 'check-tpl-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const badFile = join(dir, 'Bad.vue')
+  const goodFile = join(dir, 'Good.vue')
+  writeFileSync(badFile, '<template><ListView><template #row-actions><Icon name="delete-bin" /></template></ListView></template>\n')
+  writeFileSync(goodFile, '<template><ListView><template #row-delete-action><Icon name="delete-bin" /></template><template #row-actions><Icon name="edit" /></template></ListView></template>\n')
+  assert.equal(checkTemplates([badFile]), 1)
+  assert.equal(checkTemplates([goodFile]), 0)
+})

@@ -51,9 +51,29 @@ const fileRenderer = defineComponent({
   },
 })
 
+const tagsRenderer = defineComponent({
+  name: 'AppDisplayTagsRenderer',
+  props: {
+    value: { type: null, default: undefined },
+    color: { type: String as PropType<ChipColor | null>, default: 'neutral' },
+    variant: { type: String as PropType<InstanceType<typeof StatusChip>['$props']['variant']>, default: 'tonal' },
+  },
+  setup(props) {
+    return () => {
+      if (!Array.isArray(props.value) || props.value.length === 0) return h('span', '-')
+      return h(
+        'div',
+        { class: 'flex flex-wrap gap-1' },
+        props.value.map((item, index) => h(StatusChip, { key: index, color: props.color, variant: props.variant, label: String(item) }))
+      )
+    }
+  },
+})
+
 declare module '@southneuhof/loom/renderers' {
   interface DisplayRendererComponents {
     chip: typeof chipRenderer
+    tags: typeof tagsRenderer
     image: typeof imageRenderer
     file: typeof fileRenderer
   }
@@ -61,6 +81,7 @@ declare module '@southneuhof/loom/renderers' {
 
 export const appDisplayRenderers = {
   chip: chipRenderer,
+  tags: tagsRenderer,
   image: imageRenderer,
   file: fileRenderer,
 } satisfies DisplayRendererRegistriesInput

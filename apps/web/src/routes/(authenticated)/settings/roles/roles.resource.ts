@@ -10,7 +10,7 @@ const querySchema = z.object({ ...collectionQueryFields, sort: z.enum(['roleCode
 const createSchema = api.bodySchema(roleRoutes.create.method, roleRoutes.create.path)
 const updateSchema = api.bodySchema(roleRoutes.update.method, roleRoutes.update.path)
 const deletePath = '/roles/delete/{id}'
-const editableFields = ['roleCode', 'name', 'description', 'active']
+const editableFields = ['roleCode', 'name', 'description', 'active'] as const
 
 export const roles = defineResource({
   key: 'roles',
