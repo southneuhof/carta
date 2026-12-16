@@ -12,17 +12,17 @@ Carta API uses Hono, Sprindle, and Drizzle. Use [wire protocol](../../../docs/ar
 | Factory | Use | Key options |
 |---|---|---|
 | `defineScope` (`+scope.ts`) | Shared entity, access, read policy, and hooks | `entity`, `adapter`, `read`, `authorize` |
-| `list` | Paginated collection (`GET .../list`) | `query: { enumFilters, ... }` or `listQuery({ field: schema })`, `response: z.object({ data: z.array(itemSchema), meta: listMetaSchema, context?: ... })` for joined/computed fields, `run` |
-| `detail` | Single record (`GET .../detail/[id]`) | `response` schema when returning joined/child fields, `run` |
-| `create` / `update` / `deleteRoute` | Standard mutations | Inherit scope entity and `auditStamp`; override with `input` / `run` when needed |
-| `defineRoute` | Custom contracts, exports, state transitions | `input`, `query`, `params`, `response` (Zod schema or `{ status, schema, contentType }`), `meta: { permission }`, `action` (not `run`) |
+| `list` | Paginated collection (`GET .../list`) | `query: { enumFilters, ... }` or `listQuery({ field: schema })` (`page`, `pageSize`, `search`, `sort`, `order`), `response: z.object({ data: z.array(itemSchema), meta: listMetaSchema, context?: ... })` for joined/computed fields, `run: ({ state }) => ...` |
+| `detail` | Single record (`GET .../detail/[id]`) | `response: z.object({ data: detailSchema })` when returning joined/child fields, `run: ({ state }) => record` (Sprindle wraps in `{ data }`) |
+| `create` / `update` / `deleteRoute` | Standard mutations | Inherit scope entity `schemas.create` / `schemas.update` and `auditStamp` (no `input` option; use `defineRoute` for custom request body schemas). `response: z.object({ data: recordSchema })` when returning enriched fields; `run: ({ state }) => record` |
+| `defineRoute` | Custom contracts, exports, state transitions | `input`, `query`, `params`, `response` (Zod schema or `{ status, schema, contentType }`), `meta: { permission }`, `action: ({ input, query, params, state }) => ...` (not `run`) |
 
 - Every route factory must satisfy `oxlint` `carta(route-authorization)`: spread `...requirePermission('perm-code')` from `apps/api/src/identity.ts` on authenticated routes, or pass `authorize: []` on public routes.
 - Place public routes directly under `src/routes/`; routes under `src/routes/(authenticated)/` require a signed-in session.
 - Keep each module's `pgTable`, `pgEnum`, Zod schemas, and `defineEntity` together in `src/routes/**/schema.ts` (discovered by Drizzle Kit). Import foreign-key tables from their owning modules.
 - Reuse a related entity's `schemas.select` for direct columns; define a separate `response` schema whenever a `list` or `detail` route returns joined or computed fields (base select schemas strip extra properties).
 - Declare sortable columns via scope `read.sort` or `sort: z.enum([...]).optional()` in `listQuery(...)`.
-- In custom `run` handlers, read parsed parameters from the handler's `query`/`params`/`input` properties, apply `state.where` to reads, writes, and list totals, and apply `state.values` after client input. Batch list enrichment because scope `enrich` runs per record.
+- In resource `run` handlers (`list`, `detail`, `create`, `update`, `deleteRoute`), read parsed values from `state` (`state.query` with `pageSize`, `state.id`, `state.input`, `state.values`, `state.where`); in `defineRoute` `action` handlers, read `{ input, query, params, state }` directly. Apply `state.where` to reads, writes, and list totals, and apply `state.values` after client input. Batch list enrichment because scope `enrich` runs per record.
 
 ## Writes, locks, and storage
 
