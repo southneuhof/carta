@@ -19,7 +19,7 @@ Use [DESIGN.md](../../../DESIGN.md#actions-and-forms) for layout, the [Loom cata
 ## Renderers, relations, and files
 
 - Keep stored IDs separate from display labels. For relation pickers, `LookupInput` (`renderer: 'lookup'`) requires `props: { source: { key, operation, load }, table, pick, view }` (pass a `defineTable(...)` for `table`). Hydrate selected IDs outside the current lookup page on edit and validate identity and membership on the server.
-- `DateInput` models a string; convert explicitly when the API expects another format.
+- Use `renderer: 'date'` (`DateInput`), `'datetime'` (`DateInput` with time picker), `'daterange'`, or `'time'` for date and timestamp fields rather than raw `text` inputs; `DateInput` models a string (`yyyy-MM-dd` or `yyyy-MM-dd HH:mm:ss`), so convert explicitly when the API expects ISO timestamps.
 - `TableInput` inline mode (`mode: 'inline'`) takes `createRow` and `fields` (no `table`, `form`, or `toDraft`); dialog mode takes `table`, a submit-free row `form`, and `toDraft`.
 - Opt-in inputs from `@southneuhof/loom/inputs/*` must be registered in `FrameworkPlugin.renderers.form` with required peers installed in `apps/web/package.json` (`tinymce`, `@tinymce/tinymce-vue`, `@vuepic/vue-datepicker`, `leaflet`, or `vue3-google-map`).
 - In `#input:<key>`, bind `controlBindings` to native or custom focusable controls; for Loom inputs pass `disabled`, `field.required`, and `error` directly (plus `field.key` as `field` for inline `TableInput`). Form owns label, error, help text, and span.
