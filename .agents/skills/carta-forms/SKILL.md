@@ -10,9 +10,9 @@ Use [DESIGN.md](../../../DESIGN.md#actions-and-forms) for layout, the [Loom cata
 ## Schema and fields
 
 - Use `z.strictObject(...)`, `.strict()`, or `api.bodySchema(method, path)` (`z` from `zod/v4`) for every `defineForm`, resource `create`, and resource `update` object schema; Loom throws `FORM_SCHEMA_INPUT_UNSUPPORTED` if unknown keys are allowed.
-- Define shared fields on `defineResource` and select ordered fields per operation. On `update`, map loaded records to schema input in `toDraft`.
+- Define shared fields on `defineResource` and select ordered `fields` per operation (still required when `sections` group them). On `update`, map loaded records to schema input in `toDraft`.
 - Drafts and input models use schema input; transforms may reshape parsed output for `submit`. Use paired `read`/`write` when one control edits multiple keys.
-- `initialData` overrides `initialValue`; pass a zero-argument factory for session-time defaults.
+- `initialData` overrides `initialValue` as a `FormDraft` object prop on `<Form>` or `<DialogForm>` (not on `defineForm(...)`, and never a factory function); only field-level `initialValue` accepts a zero-argument factory `() => value` for session-time defaults.
 - Configure dynamic fields with `(ctx) => ({ ... })`, pairing conditional `required` with `.superRefine()`. Ordinary requiredness comes from the schema.
 - Every field declares a `renderer` and flat `props` (schema metadata supplies neither). Group fields with `sections: [{ title, description?, fields }]`; empty hidden sections collapse.
 

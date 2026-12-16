@@ -99,3 +99,13 @@ test('detects visible broken images and ignores hidden or zero-sized images', as
   assert.equal(summary.failures, 1)
   assert.deepEqual(summary.failedCaptures, [{ route: 'broken', viewport: 'desktop', theme: 'light', error: `Broken images: ${broken}` }])
 })
+
+test('fails fast when --start-servers targets a local port that is already in use', async (t) => {
+  const { webUrl, run } = await runUi(t, { routes: [{ name: 'plain', path: '/plain' }] }, (_req, res) => {
+    res.writeHead(200, { 'Content-Type': 'text/html' }).end('<p>Ready</p>')
+  })
+  const summary = await run('--start-servers')
+  if (!summary) return
+  assert.equal(summary.ok, false)
+  assert.ok(summary.errors.some((e) => e.includes(`already in use at ${webUrl}`)))
+})

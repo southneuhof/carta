@@ -41,6 +41,7 @@ export function readConfig(args, cwd = process.cwd()) {
   const webUrl = new URL(webAddress ?? `http://127.0.0.1:${process.env.WEB_PORT ?? webEnv.WEB_PORT ?? 5181}`)
   const apiUrl = new URL(values['api-url'] ?? file.apiUrl ?? process.env.VITE_API_URL ?? webEnv.VITE_API_URL ?? `http://127.0.0.1:${apiEnv.API_PORT ?? 5180}`)
   req([webUrl, apiUrl].every((u) => ['http:', 'https:'].includes(u.protocol) && !u.username && !u.password), 'Use HTTP URLs without credentials.')
+  const explicitStart = values['start-servers'] === true || file.startServers === true
   const start = values['start-servers'] ?? file.startServers ?? !webAddress
   const preview = values.preview ?? file.preview
   const timeout = Number(values.timeout ?? file.timeout ?? (start && !preview ? 45_000 : 30_000))
@@ -83,7 +84,7 @@ export function readConfig(args, cwd = process.cwd()) {
   const outDir = values.out ? resolve(cwd, values.out) : file.outDir ? resolveConfigured(file.outDir) : resolve(cwd, '.local/verification/verify-ui')
   req(!skipCaptures || script, 'Use --skip-captures only with a workflow script.')
   req(routes.length || script, 'Give at least one route or a workflow script.')
-  return { webUrl, apiUrl, routes, script, skipCaptures, timeout, concurrency, viewportSizes, login, outDir, start, preview }
+  return { webUrl, apiUrl, routes, script, skipCaptures, timeout, concurrency, viewportSizes, login, outDir, start, explicitStart, preview }
 }
 
 function ownServers(outDir, signal) {
@@ -99,13 +100,16 @@ function ownServers(outDir, signal) {
       return task
     } finally { closeSync(fd) }
   }
-  const waitReady = async (url, check, start, boot) => {
+  const waitReady = async (url, check, start, explicitStart, boot) => {
     let task, deadline = AbortSignal.any([signal, AbortSignal.timeout(45_000)])
     while (!deadline.aborted) {
       req(task?.result === undefined, `Server exited (${task?.result}). See ${task?.log}.`)
       const res = await fetch(check, { redirect: 'manual', signal: AbortSignal.any([deadline, AbortSignal.timeout(1_000)]) }).catch((e) => e.cause)
       await res?.body?.cancel()
-      if (res?.status >= 200 && res.status < 400) return
+      if (res?.status >= 200 && res.status < 400) {
+        req(task || !explicitStart || !isLocal(url), `Port ${portOf(url)} is already in use at ${url.origin}. Stop the existing server or omit --start-servers to reuse it.`)
+        return
+      }
       if (!task && start && isLocal(url) && res?.code === 'ECONNREFUSED') {
         req(url.protocol === 'http:', `Use HTTP to start a server at ${url.origin}.`)
         task = await boot()
@@ -116,13 +120,13 @@ function ownServers(outDir, signal) {
     throw new Error(`HTTP readiness timed out at ${check}.${task ? ` See ${task.log}.` : ''}`)
   }
   return {
-    start: ({ apiUrl, webUrl, start, preview, routes }) => Promise.all([
-      (start && isLocal(apiUrl) || routes.some((r) => r.credentials)) && waitReady(apiUrl, new URL('/health', apiUrl), start, async () => {
+    start: ({ apiUrl, webUrl, start, explicitStart, preview, routes }) => Promise.all([
+      (start && isLocal(apiUrl) || routes.some((r) => r.credentials)) && waitReady(apiUrl, new URL('/health', apiUrl), start, explicitStart, async () => {
         const build = launch('api-build', 'pnpm', ['exec', 'turbo', 'run', 'build', '--filter=@southneuhof/api'], root)
         req(await build.closed === 0, `api-build failed (${build.result}). See ${build.log}.`)
         return launch('api', process.execPath, ['--env-file-if-exists=.env', 'dist/server.mjs'], apiDir, { API_PORT: String(portOf(apiUrl)), BETTER_AUTH_URL: apiUrl.origin, APP_ORIGIN: webUrl.origin })
       }),
-      waitReady(webUrl, webUrl, start, () => launch('web', process.execPath, [
+      waitReady(webUrl, webUrl, start, explicitStart, () => launch('web', process.execPath, [
         'node_modules/vite/bin/vite.js', ...(preview ? ['preview'] : []), '--host', hostOf(webUrl), '--port', String(portOf(webUrl)), '--strictPort',
       ], webDir, { WEB_PORT: String(portOf(webUrl)), VITE_API_URL: apiUrl.origin })),
     ]),
