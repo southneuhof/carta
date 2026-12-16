@@ -5,7 +5,7 @@ description: Build or review Carta forms, value conversion, relation sources, an
 
 # Build resource forms
 
-Use [DESIGN.md](../../../DESIGN.md#actions-and-forms) for layout, the [Loom catalog](../../../packages/loom/CATALOG.md) for renderers and props, and [web architecture](../../../docs/architecture/web-application-architecture.md) for API transport.
+Use [DESIGN.md](../../../DESIGN.md#surfaces-toolbars-and-actions) for layout, the [Loom catalog](../../../packages/loom/CATALOG.md) for renderers and props, and [$carta-web](../carta-web/SKILL.md) for `@/framework/api` transport.
 
 ## Schema and fields
 
