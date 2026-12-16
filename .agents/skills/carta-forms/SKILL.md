@@ -18,6 +18,7 @@ Use [DESIGN.md](../../../DESIGN.md#surfaces-toolbars-and-actions) for layout, th
 
 ## Renderers, relations, and files
 
+- Option inputs (`select`, `radio`, `checkbox-group`) take static arrays in `props.data` (not `options`) with `pick` (default `'id'`) and `view` (default `'name'`), or dynamic loaders in `props.source`.
 - Keep stored IDs separate from display labels. For relation pickers, `LookupInput` (`renderer: 'lookup'`) requires `props: { source: { key, operation, load }, table, pick, view }` (pass a `defineTable(...)` for `table`). Hydrate selected IDs outside the current lookup page on edit and validate identity and membership on the server.
 - Use `renderer: 'date'` (`DateInput`), `'datetime'` (`DateInput` with time picker), `'daterange'`, or `'time'` for date and timestamp fields rather than raw `text` inputs; `DateInput` models a string (`yyyy-MM-dd` or `yyyy-MM-dd HH:mm:ss`), so convert explicitly when the API expects ISO timestamps.
 - `TableInput` inline mode (`mode: 'inline'`) takes `createRow` and `fields` (no `table`, `form`, or `toDraft`); dialog mode takes `table`, a submit-free row `form`, and `toDraft`.

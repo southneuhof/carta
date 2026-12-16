@@ -17,7 +17,7 @@ Read [DESIGN.md](../../../DESIGN.md) for visual, layout, and copy rules. Use [us
 | Body or record schema / type | `api.bodySchema(method, path)`, `api.recordSchema(path)`, `ApiBody<Method, Path>` |
 | Operation permission code | `api.permission(method, path)` |
 
-- Route files under `apps/web/src/routes/(authenticated)/<group>/<module>/`: `index.route.vue`, `create.route.vue`, `[id]/detail.route.vue` (never `[id]/index.route.vue`), and `[id]/edit.route.vue`. Public pages live under `apps/web/src/routes/(public)/`.
+- Route files under `apps/web/src/routes/(authenticated)/<group>/<module>/`: `index.route.vue`, `create.route.vue`, `[id]/detail.route.vue` (never `[id]/index.route.vue`), and `[id]/edit.route.vue`. Read typed path params with `useRoute('<route-name>')`. Public pages live under `apps/web/src/routes/(public)/`.
 - Register resource operations in `apps/web/src/framework/routeAccess.ts` and navigation entries in `apps/web/src/manifest/index.ts` (set `pathPrefix` on a `module` group when its route URLs share a prefix different from `name`).
 
 ## Imports and control gotchas
@@ -53,10 +53,10 @@ Read [DESIGN.md](../../../DESIGN.md) for visual, layout, and copy rules. Use [us
 
 - Define one `defineResource` per domain with shared `fields`, loaders, and writes (type `identity`'s parameter with the full list record type so resource fields infer cleanly; `create.route` and `update.route` wire `ListView` Create and row Edit automatically; `FormView` uses `mode="create"` or `mode="edit"`, never `mode="update"`; `create.submit` and `update.submit` accept partial rows carrying the record identity, and `update.submit` also accepts `void`; `delete` with optional `confirmTitle` and `confirmMessage` wires built-in delete confirmation on `ListView` and `DetailView`).
 - Keep `defineTable.columns` and `defineDetail.fields` independent and share field configs by spread.
-- Table columns take display keys (`label`, `read: (record, context)`, `renderer`, `props`, `format`, `cell`, `align: 'start' | 'center' | 'end'`, `sortable`), never `type`.
+- Table columns take display keys (`label`, `read: (record, context)`, `renderer`, `props`, `format`, `cell`, `align: 'start' | 'center' | 'end'`, `sortable`), never `type`. Put `align` and `sortable` on `list.columns`, not on shared `fields.<k>.display`.
 - Use built-in display `format` (`'date'`, `'datetime'`, `'time'`, `'currency'`, `'number'`) rather than raw ISO date strings.
 - Put `footerRows` on `resource.list` (or `table`), never as a `<ListView>` prop. Rows use `{ key, cells: { colKey: { text } } }` or `{ key, fullWidth: { text } }`.
-- Hierarchical CRUD lists use `<ListView :resource :tree="{ rowKey, children, treeColumn, subtreeFooterRows, expandOnSearch: true }">` and nest flat API rows in `resource.list.load`. Set a column renderer on `treeColumn` to preserve indentation and expansion.
+- Hierarchical CRUD lists use `<ListView :resource :tree="{ rowKey, children, treeColumn, subtreeFooterRows: ({ record }) => [...], expandOnSearch: true }">` and nest flat API rows in `resource.list.load`. Set a column renderer on `treeColumn` to preserve indentation and expansion.
 - Non-CRUD custom workspaces (split queues, triage desks, dashboards) use an unboxed `<header>`, `useCollection(() => ({ source }))` (exposes `.records`, `.loading`, `.error`, `.empty`, `.query`, `.refresh`, `.updateQuery`, `.replaceQuery` — not `.data`), `SearchBox`, and standalone `<FilterPopover :filters :query="collection.query.value" @update:query="collection.replaceQuery" />` (or default slot inputs with `:active-count`, `@apply`, `@reset`).
 - Bind standalone tables with `<Table v-bind="table" :data="rows" />` (never `:definition="..."`; neither `Table` nor `TreeTable` accepts `:loading`).
 - Configure `ListView` filters via `:filters` (`ListFilters<TQuery, TInput>` with `z` from `zod/v4`, schema output matching query params directly). Declare every `TQuery` key in `queryKeys` (never `page`), list inline keys in `inlineKeys`, validate raw URL values in `toDraft`, and use `variant: 'chip'` on `radio`, `checkbox-group`, or `checkbox` fields. Inside `#inline-filters="{ field }"`, bind declared inline fields with Loom inputs (`<RadioGroupInput v-bind="field('status').input" />`, `<CheckboxGroupInput v-bind="field('tags').input" />`, `<CheckboxInput v-bind="field('flag').input" />`).
