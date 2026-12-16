@@ -122,9 +122,9 @@ function ownServers(outDir, signal) {
   return {
     start: ({ apiUrl, webUrl, start, explicitStart, preview, routes }) => Promise.all([
       (start && isLocal(apiUrl) || routes.some((r) => r.credentials)) && waitReady(apiUrl, new URL('/health', apiUrl), start, explicitStart, async () => {
-        const build = launch('api-build', 'pnpm', ['exec', 'turbo', 'run', 'build', '--filter=@southneuhof/api'], root)
-        req(await build.closed === 0, `api-build failed (${build.result}). See ${build.log}.`)
-        return launch('api', process.execPath, ['--env-file-if-exists=.env', 'dist/server.mjs'], apiDir, { API_PORT: String(portOf(apiUrl)), BETTER_AUTH_URL: apiUrl.origin, APP_ORIGIN: webUrl.origin })
+        const contract = launch('api-contract', process.execPath, ['scripts/ensure-contract.mjs'], apiDir)
+        req(await contract.closed === 0, `api-contract failed (${contract.result}). See ${contract.log}.`)
+        return launch('api', resolve(apiDir, 'node_modules/.bin/tsx'), ['--env-file-if-exists=.env', 'src/server.ts'], apiDir, { API_PORT: String(portOf(apiUrl)), BETTER_AUTH_URL: apiUrl.origin, APP_ORIGIN: webUrl.origin })
       }),
       waitReady(webUrl, webUrl, start, explicitStart, () => launch('web', process.execPath, [
         'node_modules/vite/bin/vite.js', ...(preview ? ['preview'] : []), '--host', hostOf(webUrl), '--port', String(portOf(webUrl)), '--strictPort',

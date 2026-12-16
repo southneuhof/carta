@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url'
 import { watch } from 'chokidar'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
-const source = watch([join(root, 'src'), join(root, '.env')], { ignoreInitial: true })
+const sprindleSrc = join(root, '../../packages/sprindle/src')
+const source = watch([join(root, 'src'), join(root, '.env'), sprindleSrc], { ignoreInitial: true })
 let server: { child: ChildProcess; closed: Promise<void> } | undefined
 let timer: ReturnType<typeof setTimeout> | undefined
 let restart = Promise.resolve()

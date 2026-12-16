@@ -20,7 +20,6 @@
       "persistent": true
     },
     "@southneuhof/api#contract:build": {
-      "dependsOn": ["@southneuhof/sprindle#build"],
       "outputs": [".sprindle/**", ".carta/**"]
     },
     "@southneuhof/framework-web#build": {
@@ -45,7 +44,7 @@
       "outputs": ["dist/**", ".sprindle/**"]
     },
     "@southneuhof/api#type-check": {
-      "dependsOn": ["^type-check", "@southneuhof/sprindle#build"],
+      "dependsOn": ["^type-check"],
       "outputs": [".sprindle/**"]
     },
     "@southneuhof/framework-web#type-check": {

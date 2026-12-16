@@ -1,9 +1,9 @@
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, readFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
-import { resolve } from 'node:path'
+import { join, resolve } from 'node:path'
 import { parseArgs, stripVTControlCharacters } from 'node:util'
-import { apiFilter, failureTail, runPnpm, webFilter } from './module-sync.mjs'
+import { apiDir, failureTail, root, runExec, webDir } from './module-sync.mjs'
 
 const options = {
   scope: { type: 'string', default: 'all' },
@@ -35,6 +35,25 @@ function resolveConcurrency(raw) {
   return parsed
 }
 
+async function runGroup(commands, { log, env }) {
+  const outputs = await Promise.all(commands.map(([cmd, args, cwd, extraEnv]) =>
+    runExec(cmd, args, { cwd, env: extraEnv ? { ...env, ...extraEnv } : env })))
+  writeFileSync(log, outputs.map((r) => r.output).filter(Boolean).join('\n'))
+  return { code: outputs.find((r) => r.code !== 0)?.code ?? 0 }
+}
+
+async function runSequence(commands, { log, env }) {
+  const parts = []
+  let code = 0
+  for (const [cmd, args, cwd, extraEnv] of commands) {
+    const res = await runExec(cmd, args, { cwd, env: extraEnv ? { ...env, ...extraEnv } : env })
+    if (res.output) parts.push(res.output)
+    if (res.code !== 0) { code = res.code; break }
+  }
+  writeFileSync(log, parts.join('\n'))
+  return { code }
+}
+
 async function main() {
   const { values } = parseArgs({ args: process.argv.slice(process.argv[2] === '--' ? 3 : 2), options })
   if (values.help) return console.log('Usage: pnpm verify:module [--scope <all|web|api|changed>] [--api-test <path> | --skip-api-test] [--web-test <path> | --skip-web-unit] [--concurrency <n>] [--fast] [--fail-fast]')
@@ -48,40 +67,95 @@ async function main() {
   mkdirSync(outDir, { recursive: true })
   const env = { ...process.env, NODE_COMPILE_CACHE: process.env.NODE_COMPILE_CACHE ?? resolve('.local/cache/verify-module-node') }
 
-  let failed = false
-  const check = async ([name, command]) => {
-    if (!command || (values['fail-fast'] && failed)) return { name, status: 'SKIP', log: '-' }
-    const log = `${name}.log`, path = resolve(outDir, log), start = performance.now()
-    console.log(`[start] ${name}`)
-    const { code } = await runPnpm(command, { log: path, env: name === 'api-test' ? { ...env, CARTA_SKIP_ROUTES_BUILD: '1' } : env })
-    console.log(`[${code ? 'fail' : 'pass'} ${((performance.now() - start) / 1000).toFixed(1)}s] ${name}`)
-    if (code) failed = true
-    const output = code || name === 'web-lint' ? stripVTControlCharacters(readFileSync(path, 'utf8')) : ''
-    const detail = name === 'web-lint' ? `; native-control warnings: ${output.split('\n').filter((l) => nativeWarning.test(l)).length}` : ''
-    return { name, status: code ? `FAIL (${code})${detail}` : `PASS${detail}`, log, code, output }
+  const contract = await runExec(process.execPath, ['scripts/ensure-contract.mjs'], { cwd: apiDir, env })
+  if (contract.code !== 0) {
+    console.error(`[fail] ensure-contract\n${failureTail(contract.output)}`)
+    process.exitCode = contract.code
+    return
   }
 
-  const prep = verifyApi ? ['api-build', ['exec', 'turbo', 'run', 'build', '--filter=@southneuhof/api']] : ['sprindle-build', ['--filter', '@southneuhof/sprindle', 'build']]
-  const building = check(prep)
-  const apiSuite = ['api-test', verifyApi && !values['skip-api-test'] && [...apiFilter, ...(values['api-test'] ? ['test:focused', '--', values['api-test']] : ['test'])]]
-  const apiLint = ['api-lint', verifyApi && [...apiFilter, 'lint']]
-  const webTypes = ['web-type-check', verifyWeb && [...webFilter, 'type-check']]
-  const skipWebUnit = values['skip-web-unit'] || (values.fast && values['web-test'] === undefined)
-  const webSuite = ['web-unit', verifyWeb && !skipWebUnit && [...webFilter, ...(values['web-test'] ? ['test:focused', '--', values['web-test']] : ['test:unit'])]]
-  const surface = ['surface-architecture', verifyWeb && ['run', 'check:surface-architecture']]
-  const webLint = ['web-lint', verifyWeb && [...webFilter, 'lint']]
+  let failed = false
+  const runStep = async (step) => {
+    if (!step.run || (values['fail-fast'] && failed)) return { name: step.name, status: 'SKIP', log: '-' }
+    const log = `${step.name}.log`, path = resolve(outDir, log), start = performance.now()
+    console.log(`[start] ${step.name}`)
+    const { code } = await step.run(path)
+    console.log(`[${code ? 'fail' : 'pass'} ${((performance.now() - start) / 1000).toFixed(1)}s] ${step.name}`)
+    if (code) failed = true
+    const output = code || step.name === 'web-lint' ? stripVTControlCharacters(readFileSync(path, 'utf8')) : ''
+    const detail = step.name === 'web-lint' ? `; native-control warnings: ${output.split('\n').filter((l) => nativeWarning.test(l)).length}` : ''
+    return { name: step.name, status: code ? `FAIL (${code})${detail}` : `PASS${detail}`, log, code, output }
+  }
 
-  const early = verifyApi && concurrency > 1 && !values['fail-fast']
-  if (!early) await building
-  const checks = early ? [prep, surface, webLint, apiLint, apiSuite, webTypes, webSuite] : [prep, apiSuite, apiLint, webTypes, webSuite, surface, webLint]
+  const apiTsx = join(apiDir, 'node_modules/.bin/tsx')
+  const apiTsc = join(apiDir, 'node_modules/.bin/tsc')
+  const apiOxlint = join(apiDir, 'node_modules/.bin/oxlint')
+  const webOxlint = join(webDir, 'node_modules/.bin/oxlint')
+  const webOxfmt = join(webDir, 'node_modules/.bin/oxfmt')
+  const webVitest = join(webDir, 'node_modules/.bin/vitest')
+  const skipApiTest = values['skip-api-test'] || (values.fast && values['api-test'] === undefined)
+  const skipWebUnit = values['skip-web-unit'] || (values.fast && values['web-test'] === undefined)
+
+  const apiBuild = {
+    name: 'api-build',
+    run: verifyApi && ((log) => runGroup([
+      [apiTsx, ['scripts/build-production.ts'], apiDir],
+      [apiTsc, ['-p', 'tsconfig.json', '--noEmit', '--singleThreaded', '--incremental', '--tsBuildInfoFile', 'node_modules/.cache/tsc-api.tsbuildinfo'], apiDir],
+    ], { log, env })),
+  }
+  const apiLint = {
+    name: 'api-lint',
+    run: verifyApi && ((log) => runExec(apiOxlint, ['src', 'scripts'], { cwd: apiDir, log, env })),
+  }
+  const apiTest = {
+    name: 'api-test',
+    run: verifyApi && !skipApiTest && ((log) => runSequence([
+      [process.execPath, ['--env-file-if-exists=.env', '--env-file=.env.test', 'scripts/migrate.mjs', '--test'], apiDir],
+      [process.execPath, ['--env-file-if-exists=.env', '--env-file=.env.test', './node_modules/vitest/vitest.mjs', 'run', ...(values['api-test'] ? [values['api-test']] : [])], apiDir],
+    ], { log, env })),
+  }
+  const webTypes = {
+    name: 'web-type-check',
+    run: verifyWeb && ((log) => runExec(process.execPath, ['scripts/type-check.mjs'], { cwd: webDir, log, env })),
+  }
+  const webLint = {
+    name: 'web-lint',
+    run: verifyWeb && ((log) => runGroup([
+      [webOxlint, ['.', '--ignore-path', '../../.gitignore'], webDir],
+      [process.execPath, ['scripts/check-templates.mjs'], webDir],
+      [webOxfmt, ['--check', '**/*.{vue,js,jsx,cjs,mjs,ts,tsx,cts,mts}'], webDir],
+    ], { log, env })),
+  }
+  const webUnit = {
+    name: 'web-unit',
+    run: verifyWeb && !skipWebUnit && ((log) => runSequence([
+      [process.execPath, ['scripts/sync-api-contract.mjs'], webDir],
+      [process.execPath, ['scripts/generate-route-types.mjs'], webDir],
+      [webVitest, ['run', '--root', 'src/', ...(values['web-test'] ? [values['web-test']] : [])], webDir, { NODE_ENV: 'test' }],
+    ], { log, env })),
+  }
+  const surface = {
+    name: 'surface-architecture',
+    run: verifyWeb && ((log) => runGroup([
+      [process.execPath, ['scripts/check-surface-architecture.mjs'], root],
+      [process.execPath, ['scripts/generate-framework-catalog.mjs', '--check'], root],
+    ], { log, env })),
+  }
+
+  const checks = [webTypes, apiBuild, apiTest, webUnit, webLint, surface, apiLint]
   const results = new Array(checks.length)
   let next = 0
+  let apiBuildResult
+  const apiBuildDone = verifyApi ? runStep(apiBuild).then((r) => (apiBuildResult = r)) : Promise.resolve(undefined)
+
   await Promise.all(Array.from({ length: Math.min(concurrency, checks.length) }, async () => {
     while (next < checks.length) {
       const i = next++, step = checks[i]
-      if (step === prep) results[i] = await building
-      else if (step === apiSuite && (await building).code !== 0) results[i] = { name: 'api-test', status: 'SKIP', log: '-' }
-      else { if (step === webTypes || step === webSuite) await building; results[i] = await check(step) }
+      if (step === apiBuild) results[i] = verifyApi ? await apiBuildDone : { name: 'api-build', status: 'SKIP', log: '-' }
+      else if (step === apiTest) {
+        await apiBuildDone
+        results[i] = apiBuildResult?.code ? { name: 'api-test', status: 'SKIP', log: '-' } : await runStep(step)
+      } else results[i] = await runStep(step)
     }
   }))
 
