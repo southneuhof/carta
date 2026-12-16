@@ -281,9 +281,13 @@ async function captureRoutes(config, helpers, captures, signal) {
           const detailResult = { route: `${route.name}-detail`, viewport: result.viewport, theme: result.theme }
           captures.push(detailResult)
           try {
-            const detailStart = Date.now()
+            const listRoot = await page.locator('.is-list-view').first().elementHandle()
             await viewLink.click()
-            await settle(detailStart)
+            await page.waitForURL((u) => (u.pathname.replace(/\/+$/, '') || '/') !== listPath, { timeout: config.timeout })
+            if (listRoot) await listRoot.waitForElementState('hidden', { timeout: config.timeout }).catch(() => {})
+            await page.waitForFunction(() => !document.querySelector('[class*="-leave-active"], [class*="-enter-active"]'), undefined, { timeout: config.timeout })
+            await settle(Date.now())
+            await page.waitForFunction(() => !document.querySelector('[class*="-enter-active"]'), undefined, { timeout: config.timeout })
             req(!state.errors.length, state.errors.join('\n'))
             detailResult.screenshot = `${detailResult.route}-${detailResult.viewport}-${detailResult.theme}.png`
             await page.screenshot({ path: resolve(config.outDir, detailResult.screenshot), fullPage: true })

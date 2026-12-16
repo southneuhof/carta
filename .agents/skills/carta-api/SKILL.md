@@ -22,7 +22,7 @@ Carta API uses Hono, Sprindle, and Drizzle. Use [wire protocol](../../../docs/ar
 - Keep each module's `pgTable`, `pgEnum`, Zod schemas, and `defineEntity` together in `src/routes/**/schema.ts` (discovered by Drizzle Kit). Import foreign-key tables from their owning modules.
 - Reuse a related entity's `schemas.select` for direct columns; define a separate `response` schema whenever a `list` or `detail` route returns joined or computed fields (base select schemas strip extra properties).
 - Declare sortable columns via scope `read.sort` or `sort: z.enum([...]).optional()` in `listQuery(...)`.
-- In resource `run` handlers (`list`, `detail`, `create`, `update`, `deleteRoute`), read parsed values from `state` (`state.query` with `pageSize`, `state.id`, `state.input`, `state.values`, `state.where`); in `defineRoute` `action` handlers, read `{ input, query, params, state }` directly. Apply `state.where` to reads, writes, and list totals, and apply `state.values` after client input. Batch list enrichment because scope `enrich` runs per record.
+- In resource `run` handlers (`list`, `detail`, `create`, `update`, `deleteRoute`), read parsed values from `state` (`state.query` with `pageSize`, `state.id`, `state.input`, `state.values`, `state.where` as `SQL[]`); in `defineRoute` `action` handlers, read `{ input, query, params, state }` directly. Spread `...state.where` into `and(...)` on reads, writes, and list totals, and apply `state.values` after client input. Batch list enrichment because scope `enrich` runs per record.
 
 ## Writes, locks, and storage
 
