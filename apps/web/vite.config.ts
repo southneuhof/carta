@@ -93,7 +93,11 @@ export default defineConfig(async ({ command, mode }) => {
           codeSplitting: {
             groups: [
               { name: 'vendor', test: /\/node_modules\/(?:@vue\/|vue\/|vue-router\/|pinia\/|tailwind-merge\/)/ },
-              { name: 'startup', tags: ['$initial'], includeDependenciesRecursively: false },
+              {
+                name: 'app-core',
+                tags: ['$initial'],
+                test: /\/(?:node_modules\/|packages\/(?:loom|spool)\/src\/|apps\/web\/src\/(?!main\.ts$|App\.vue(?:\?|$)|router\/index\.ts$|framework\/authenticated\.ts$|routes\/\(authenticated\)\/authenticated\.layout\.vue(?:\?|$)))/,
+              },
               {
                 name: 'authenticated',
                 test: /\/apps\/web\/src\/(?:framework\/authenticated\.ts$|routes\/\(authenticated\)\/authenticated\.layout\.vue(?:\?|$))/,
@@ -101,6 +105,10 @@ export default defineConfig(async ({ command, mode }) => {
               {
                 name: 'loom-list',
                 test: /\/packages\/loom\/src\/components\/views\/ListView\.vue(?:\?|$)/,
+              },
+              {
+                name: 'loom-form',
+                test: /\/packages\/loom\/src\/components\/(?:views\/FormView\.vue|core\/Form\.vue|core\/FormRendering\.vue|inputs\/useOptionSource\.ts)(?:\?|$)/,
               },
             ],
           },
