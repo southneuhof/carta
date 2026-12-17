@@ -19,8 +19,8 @@ export async function resetDatabase(e2e = false) {
           execute format('drop type if exists public.%I cascade', enum_name);
         end loop;
       end $$;
-      drop schema if exists drizzle cascade;
     `))
+    await getDb().execute(sql.raw('drop schema if exists drizzle cascade'))
   } finally {
     await closeDb()
   }

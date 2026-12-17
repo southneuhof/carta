@@ -5,6 +5,7 @@ import { createRequire } from 'node:module'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs, parseEnv } from 'node:util'
+import { acquirePgliteLock, assertDatabaseAllowed, parseDatabaseTarget } from '../apps/api/src/db-target.ts'
 import { assertTestTarget, checkE2eTarget } from '../apps/api/scripts/test-target.mjs'
 import { headBucket } from '../apps/api/src/storage/s3.ts'
 import { checkAppUrls, requiredPort } from './app-ports.mts'
@@ -15,7 +16,7 @@ const SECRETS = new Set(['BETTER_AUTH_SECRET', 'S3_ACCESS_KEY', 'S3_SECRET_KEY',
 const PLACEHOLDER = 'replace-with-at-least-32-random-characters'
 const SETUP_FILES = ['apps/api/.env', 'apps/web/.env', 'apps/api/.env.test', 'apps/api/.env.e2e']
 const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const idOf = (t) => (t ? `${t.hostname}:${t.port}/${t.database}` : 'unknown target')
+const idOf = (t) => (!t ? 'unknown target' : t.kind === 'pglite' ? `pglite:${t.directory}` : `${t.hostname}:${t.port}/${t.database}`)
 const fail = (purpose, check, correction) => ({ status: 'FAIL', purpose, check, correction })
 const pass = (purpose, check) => ({ status: 'PASS', purpose, check, correction: '-' })
 const helpText = `Usage: node scripts/local-environment.mjs <setup|preflight> [--needs ${VALID_NEEDS.join(',')}]\nsetup copies missing local .env files from templates without overwriting.\npreflight checks local configuration and services (default: api,web).`
@@ -52,21 +53,30 @@ function reqField(cfg, name, label) {
   return val
 }
 
-function checkTestTarget({ apiRoot, env }) {
+function checkTestTarget({ apiRoot, env, root }) {
   const path = resolve(apiRoot, '.env.test')
   const configuration = existsSync(path) ? parseEnv(readFileSync(path, 'utf8')) : {}
   const effective = { ...configuration }
   for (const [k, v] of Object.entries(env)) if (v !== undefined) effective[k] = v
-  return { target: assertTestTarget({ cwd: apiRoot, env: effective }), configuration }
+  return { target: assertTestTarget({ cwd: apiRoot, env: effective, baseDir: root }), configuration }
 }
 
-function checkApplication(need, apiRoot, webRoot) {
+function checkApplication(need, apiRoot, webRoot, root) {
   const apiPath = resolve(apiRoot, '.env'), webPath = resolve(webRoot, '.env'), isApi = need === 'api'
   if (isApi && !existsSync(resolve(apiRoot, 'node_modules'))) return [fail(need, 'dependencies', 'pnpm install')]
   let cfg
   try { cfg = isApi ? readEnvFile(apiPath, 'apps/api/.env') : readEnvFile(webPath, 'apps/web/.env') }
   catch (e) { return [fail(need, `${need} configuration`, 'pnpm setup:local'), fail(need, `${need} configuration detail`, redactSecrets(e.message))] }
   if (isApi && ['API_PORT', 'DATABASE_URL', 'BETTER_AUTH_URL', 'APP_ORIGIN'].some((k) => !cfg[k]?.trim())) return [fail(need, 'required API values', 'edit apps/api/.env')]
+  let dbTarget
+  if (isApi) {
+    try {
+      dbTarget = parseDatabaseTarget(cfg.DATABASE_URL, root)
+      assertDatabaseAllowed(dbTarget)
+    } catch (e) {
+      return [fail(need, 'API database target', redactSecrets(e.message))]
+    }
+  }
   try {
     const a = isApi ? cfg : readEnvFile(apiPath, 'apps/api/.env'), w = isApi ? readEnvFile(webPath, 'apps/web/.env') : cfg
     checkAppUrls({
@@ -74,7 +84,9 @@ function checkApplication(need, apiRoot, webRoot) {
       webPort: requiredPort(reqField(w, 'WEB_PORT', 'apps/web/.env'), 'WEB_PORT', 'apps/web/.env'),
       betterAuthUrl: reqField(a, 'BETTER_AUTH_URL', 'apps/api/.env'), appOrigin: reqField(a, 'APP_ORIGIN', 'apps/api/.env'), viteApiUrl: reqField(w, 'VITE_API_URL', 'apps/web/.env'),
     }, apiPath, webPath)
-    return [pass(need, isApi ? 'dependencies and configuration' : 'web configuration')]
+    const results = [pass(need, isApi ? 'dependencies and configuration' : 'web configuration')]
+    if (dbTarget?.kind === 'pglite') results.push(pass(need, `embedded PGlite target ${dbTarget.directory}`))
+    return results
   } catch (e) { return [fail(need, 'port and URL rules', redactSecrets(e.message))] }
 }
 
@@ -82,6 +94,24 @@ async function queryCurrentDb({ connectionString }) {
   const { Pool } = createRequire(resolve(rootDir, 'apps/api/package.json'))('pg')
   const pool = new Pool({ connectionString, connectionTimeoutMillis: PROBE_TIMEOUT_MS })
   try { return (await pool.query('select current_database()')).rows[0]?.current_database } finally { await pool.end() }
+}
+
+async function queryPgliteDb({ directory, database }) {
+  const releaseLock = acquirePgliteLock(directory)
+  let client
+  try {
+    mkdirSync(dirname(directory), { recursive: true })
+    const { PGlite } = createRequire(resolve(rootDir, 'apps/api/package.json'))('@electric-sql/pglite')
+    client = new PGlite(directory)
+    await client.query('select 1')
+    return database
+  } finally {
+    try {
+      await client?.close()
+    } finally {
+      releaseLock()
+    }
+  }
 }
 
 async function checkDatabase(need, { target, configuration }, probes) {
@@ -93,11 +123,20 @@ async function checkDatabase(need, { target, configuration }, probes) {
       results.push(pass(need, 'chromium executable present'))
     } catch { return [...results, fail(need, 'chromium executable', 'pnpm exec playwright install chromium')] }
   }
+  const isPglite = target.kind === 'pglite'
+  const probe = (isBrowser ? probes.queryE2eDatabase : probes.queryDatabase) ?? (isPglite ? queryPgliteDb : queryCurrentDb)
   try {
-    const connected = await ((isBrowser ? probes.queryE2eDatabase : probes.queryDatabase) ?? queryCurrentDb)({ connectionString: configuration.DATABASE_URL, ...target })
-    const check = `connected ${isBrowser ? 'e2e ' : ''}database ${connected}`
+    const connected = await probe({ connectionString: configuration.DATABASE_URL, ...target })
+    const check = isPglite
+      ? `connected embedded PGlite ${isBrowser ? 'e2e ' : ''}database ${connected}`
+      : `connected ${isBrowser ? 'e2e ' : ''}database ${connected}`
     results.push(connected === target.database ? pass(need, check) : fail(need, check, `point apps/api/.env.${purpose} at ${target.database}`))
-  } catch { results.push(fail(need, `${purpose} database ${idOf(target)}`, `create the ${target.database} database; pnpm --filter @southneuhof/api ${isBrowser ? 'e2e:migrate' : 'db:migrate:test'}`)) }
+  } catch (error) {
+    const correction = isPglite
+      ? redactSecrets(error instanceof Error ? error.message : `check embedded PGlite directory ${target.directory}`)
+      : `create the ${target.database} database; pnpm --filter @southneuhof/api ${isBrowser ? 'e2e:migrate' : 'db:migrate:test'}`
+    results.push(fail(need, `${purpose} database ${idOf(target)}`, correction))
+  }
   return results
 }
 
@@ -119,9 +158,9 @@ export async function preflight(needs, { root = rootDir, env = process.env, prob
   const results = [], apiRoot = resolve(root, 'apps/api')
   let e2e
   for (const need of needs) {
-    if (need === 'api' || need === 'web') { results.push(...checkApplication(need, apiRoot, resolve(root, 'apps/web'))); continue }
+    if (need === 'api' || need === 'web') { results.push(...checkApplication(need, apiRoot, resolve(root, 'apps/web'), root)); continue }
     let checked
-    try { checked = need === 'test' ? checkTestTarget({ apiRoot, env }) : (e2e ??= checkE2eTarget({ apiRoot, env })) } catch (e) {
+    try { checked = need === 'test' ? checkTestTarget({ apiRoot, env, root }) : (e2e ??= checkE2eTarget({ apiRoot, env, baseDir: root })) } catch (e) {
       results.push(need === 'storage' ? fail(need, 'e2e storage target', 'declare S3_BUCKET in apps/api/.env.e2e') : fail(need, need === 'test' ? 'test target' : 'e2e target', redactSecrets(e.message)))
       continue
     }
@@ -162,7 +201,14 @@ if (resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) {
         const { created, kept } = setupLocal()
         for (const f of created) console.log(`CREATED setup ${f}`)
         for (const f of kept) console.log(`KEPT setup ${f} :: edit it directly, setup never overwrites`)
-        console.log('setup does NOT claim PostgreSQL, Chromium, or S3 are ready. Run pnpm module:preflight -- --needs api,web,test,browser,storage.')
+        let usesPglite = false
+        try {
+          const apiEnv = parseEnv(readFileSync(resolve(rootDir, 'apps/api/.env'), 'utf8'))
+          usesPglite = Boolean(apiEnv.DATABASE_URL && parseDatabaseTarget(apiEnv.DATABASE_URL, rootDir).kind === 'pglite')
+        } catch {}
+        console.log(usesPglite
+          ? 'setup configured local .env files with embedded PGlite (no PostgreSQL install required). Chromium and S3 are not checked until you run pnpm module:preflight -- --needs api,web,test,browser,storage.'
+          : 'setup does NOT claim PostgreSQL, Chromium, or S3 are ready. Run pnpm module:preflight -- --needs api,web,test,browser,storage.')
       }
       const { needs, help } = parseNeeds(opts)
       if (help) console.log(helpText)

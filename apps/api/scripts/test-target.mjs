@@ -1,25 +1,24 @@
 #!/usr/bin/env node
 import { existsSync, readFileSync, realpathSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { basename, dirname, resolve } from 'node:path'
 import { parseEnv } from 'node:util'
 import { fileURLToPath } from 'node:url'
+import { parseDatabaseTarget } from '../src/db-target.ts'
 
-export function databaseIdentity(value) {
-  let url
-  try { url = new URL(value) } catch { throw new Error('DATABASE_URL must be a PostgreSQL URL.') }
-  if (!['postgres:', 'postgresql:'].includes(url.protocol) || !url.hostname) throw new Error('DATABASE_URL must be a PostgreSQL URL.')
-  const targetOverrides = new Set(['host', 'hostaddr', 'port', 'database', 'dbname', 'service'])
-  if ([...url.searchParams.keys()].some(key => targetOverrides.has(key.toLowerCase()))) throw new Error('DATABASE_URL query parameters cannot override the declared test target.')
-  const database = decodeURIComponent(url.pathname.slice(1))
-  if (!database || database.includes('/')) throw new Error('DATABASE_URL must name one database.')
-  const hostname = url.hostname.toLowerCase()
-  const comparisonHost = ['localhost', '127.0.0.1', '[::1]'].includes(hostname) ? 'loopback' : hostname
-  return { hostname, port: url.port || '5432', database, key: `${comparisonHost}:${url.port || '5432'}/${database}` }
+function resolveBaseDir(rootDir, baseDir) {
+  if (baseDir) return baseDir
+  const resolved = resolve(rootDir)
+  return basename(resolved) === 'api' && basename(dirname(resolved)) === 'apps' ? resolve(resolved, '../..') : resolved
 }
 
-function validateTarget(rootDir, env, { file, purpose, dbNameKey, required, missingMessage, requireEnvMatch }) {
+export function databaseIdentity(value, baseDir) {
+  return parseDatabaseTarget(value, baseDir)
+}
+
+function validateTarget(rootDir, env, { file, purpose, dbNameKey, required, missingMessage, requireEnvMatch, baseDir }) {
   const path = resolve(rootDir, file)
   if (!existsSync(path)) throw new Error(missingMessage)
+  const effectiveBaseDir = resolveBaseDir(rootDir, baseDir)
   const developmentPath = resolve(rootDir, '.env')
   const development = existsSync(developmentPath) ? parseEnv(readFileSync(developmentPath, 'utf8')) : {}
   const overrides = parseEnv(readFileSync(path, 'utf8'))
@@ -31,17 +30,23 @@ function validateTarget(rootDir, env, { file, purpose, dbNameKey, required, miss
     }
   }
   if (overrides.CARTA_DATABASE_PURPOSE !== purpose) throw new Error(`CARTA_DATABASE_PURPOSE must be ${purpose}.`)
-  const target = databaseIdentity(overrides.DATABASE_URL)
+  const target = databaseIdentity(overrides.DATABASE_URL, effectiveBaseDir)
   if (target.database !== overrides[dbNameKey] || ['postgres', 'template0', 'template1'].includes(target.database)) {
     throw new Error(`The ${purpose} database must match ${dbNameKey} and must not be a PostgreSQL administrative database.`)
   }
-  if (development.DATABASE_URL && databaseIdentity(development.DATABASE_URL).key === target.key) {
+  if (development.DATABASE_URL && databaseIdentity(development.DATABASE_URL, effectiveBaseDir).key === target.key) {
     throw new Error(`The ${purpose} target must be distinct from the development database in .env.`)
   }
   return { target, development, overrides }
 }
 
-export function assertTestTarget({ cwd = process.cwd(), env = process.env } = {}) {
+function publicTargetSummary(target) {
+  return target.kind === 'pglite'
+    ? { kind: 'pglite', directory: target.directory, database: target.database }
+    : { hostname: target.hostname, port: target.port, database: target.database }
+}
+
+export function assertTestTarget({ cwd = process.cwd(), env = process.env, baseDir } = {}) {
   const { target } = validateTarget(cwd, env, {
     file: '.env.test',
     purpose: 'test',
@@ -49,11 +54,12 @@ export function assertTestTarget({ cwd = process.cwd(), env = process.env } = {}
     required: ['DATABASE_URL', 'CARTA_DATABASE_PURPOSE', 'CARTA_TEST_DATABASE_NAME'],
     missingMessage: 'API tests require .env.test; copy .env.test.example and configure an isolated test database.',
     requireEnvMatch: true,
+    baseDir,
   })
-  return { purpose: 'test', hostname: target.hostname, port: target.port, database: target.database }
+  return { purpose: 'test', ...publicTargetSummary(target) }
 }
 
-export function checkE2eTarget({ apiRoot = process.cwd(), env = process.env } = {}) {
+export function checkE2eTarget({ apiRoot = process.cwd(), env = process.env, baseDir } = {}) {
   const { target, development, overrides } = validateTarget(apiRoot, env, {
     file: '.env.e2e',
     purpose: 'e2e',
@@ -61,6 +67,7 @@ export function checkE2eTarget({ apiRoot = process.cwd(), env = process.env } = 
     required: ['DATABASE_URL', 'CARTA_DATABASE_PURPOSE', 'CARTA_E2E_DATABASE_NAME', 'S3_BUCKET'],
     missingMessage: 'apps/api/.env.e2e is missing. Run pnpm setup:local, then edit the file.',
     requireEnvMatch: false,
+    baseDir,
   })
   return { target, bucket: overrides.S3_BUCKET, configuration: { ...development, ...overrides } }
 }
@@ -72,8 +79,8 @@ if (process.argv[1] && existsSync(process.argv[1]) && realpathSync(process.argv[
     try {
       const args = process.argv.slice(2)
       if (args.length === 1 && args[0] === '--e2e') {
-        const { target: { hostname, port, database } } = checkE2eTarget()
-        console.log(JSON.stringify({ status: 'VALID', scope: 'e2e-configuration', hostname, port, database }))
+        const { target } = checkE2eTarget()
+        console.log(JSON.stringify({ status: 'VALID', scope: 'e2e-configuration', ...publicTargetSummary(target) }))
       } else {
         const target = assertTestTarget()
         console.log(JSON.stringify({ status: 'VALID', scope: 'test-configuration', ...target }))

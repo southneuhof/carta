@@ -9,7 +9,7 @@ const roots = []
 const valid = { DATABASE_URL: 'postgresql://test:local@localhost:5432/carta_api_test', CARTA_DATABASE_PURPOSE: 'test', CARTA_TEST_DATABASE_NAME: 'carta_api_test' }
 function setup(values = valid, development = 'postgresql://dev:local@localhost:5432/carta') {
   const cwd = mkdtempSync(join(tmpdir(), 'carta-test-target-')); roots.push(cwd)
-  if (values) writeFileSync(join(cwd, '.env.test'), Object.entries(values).map(([k,v]) => `${k}=${v}`).join('\n'))
+  if (values) writeFileSync(join(cwd, '.env.test'), Object.entries(values).map(([k, v]) => `${k}=${v.includes('#') ? JSON.stringify(v) : v}`).join('\n'))
   if (development) writeFileSync(join(cwd, '.env'), `DATABASE_URL=${development}\n`)
   return cwd
 }
@@ -53,5 +53,31 @@ test('connection-string query parameters cannot redirect the declared test targe
   for (const key of ['host', 'hostaddr', 'port', 'database', 'dbname', 'service']) {
     const env = { ...valid, DATABASE_URL: `${valid.DATABASE_URL}?${key}=other` }
     assert.throws(() => assertTestTarget({ cwd: setup(env), env }), /override|target/)
+  }
+})
+
+test('isolated PGlite test targets return non-secret identity and reject dev collisions', () => {
+  const pgliteValid = { DATABASE_URL: 'pglite://.local/db/test', CARTA_DATABASE_PURPOSE: 'test', CARTA_TEST_DATABASE_NAME: 'test' }
+  const cwd = setup(pgliteValid, 'pglite://.local/db/dev')
+  const result = assertTestTarget({ cwd, env: pgliteValid })
+  assert.deepEqual(result, { purpose: 'test', kind: 'pglite', directory: join(cwd, '.local/db/test'), database: 'test' })
+  assert.ok(!JSON.stringify(result).includes('pglite://'))
+
+  const collisionCwd = setup(pgliteValid, 'pglite://./.local/db/test')
+  assert.throws(() => assertTestTarget({ cwd: collisionCwd, env: pgliteValid }), /development/)
+})
+
+test('invalid PGlite targets are rejected', () => {
+  for (const url of [
+    'pglite://',
+    'pglite://memory://',
+    'pglite://.local/db/test?foo=bar',
+    'pglite://.local/db/test#section',
+    'pglite://.',
+    'pglite://..',
+    'pglite:///',
+  ]) {
+    const env = { DATABASE_URL: url, CARTA_DATABASE_PURPOSE: 'test', CARTA_TEST_DATABASE_NAME: 'test' }
+    assert.throws(() => assertTestTarget({ cwd: setup(env, 'pglite://.local/db/dev'), env }), /PGlite|database/)
   }
 })

@@ -75,3 +75,22 @@ test('storage preflight sends a signed HEAD to the E2E bucket and fails on refus
   assert.equal(formatResults(denied).failed, 1)
   assert.equal(denied.results.at(-1).check, 'e2e bucket carta-e2e')
 })
+
+test('setupLocal and preflight work end to end with embedded PGlite templates without PostgreSQL', async (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'carta-local-pglite-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  writeFileSync(join(root, 'package.json'), '{"name":"fixture"}')
+  mkdirSync(join(root, 'apps/api/node_modules'), { recursive: true })
+  mkdirSync(join(root, 'apps/web'), { recursive: true })
+  writeFileSync(join(root, 'apps/api/.env.example'), 'API_PORT=5180\nDATABASE_URL=pglite://.local/db/dev\nBETTER_AUTH_SECRET=replace-with-at-least-32-random-characters\nBETTER_AUTH_URL=http://localhost:5180\nAPP_ORIGIN=http://localhost:5181\n')
+  writeFileSync(join(root, 'apps/web/.env.example'), 'VITE_API_URL=http://localhost:5180\nWEB_PORT=5181\n')
+  writeFileSync(join(root, 'apps/api/.env.test.example'), 'DATABASE_URL=pglite://.local/db/test\nCARTA_DATABASE_PURPOSE=test\nCARTA_TEST_DATABASE_NAME=test\n')
+  writeFileSync(join(root, 'apps/api/.env.e2e.example'), 'DATABASE_URL=pglite://.local/db/e2e\nCARTA_DATABASE_PURPOSE=e2e\nCARTA_E2E_DATABASE_NAME=e2e\nS3_BUCKET=carta-e2e\n')
+
+  setupLocal({ root, createSecret: () => 'b'.repeat(64) })
+  const report = await preflight(['api', 'web', 'test'], { root, env: {} })
+  const { text, failed } = formatResults(report)
+  assert.equal(failed, 0, text)
+  assert.match(text, /PASS api embedded PGlite target/)
+  assert.match(text, /PASS test connected embedded PGlite database test/)
+})

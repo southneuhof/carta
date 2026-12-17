@@ -30,7 +30,7 @@
     "db:seed:test": "node --env-file-if-exists=.env --env-file=.env.test scripts/migrate.mjs --test && tsx --env-file-if-exists=.env --env-file=.env.test scripts/seed.ts",
     "e2e:check": "node --env-file-if-exists=.env --env-file=.env.e2e scripts/test-target.mjs --e2e",
     "e2e:reset": "pnpm run e2e:check && node --env-file-if-exists=.env --env-file=.env.e2e --import tsx scripts/reset-db.ts --e2e",
-    "e2e:migrate": "pnpm run e2e:check && node --env-file-if-exists=.env --env-file=.env.e2e ./node_modules/drizzle-kit/bin.cjs migrate",
+    "e2e:migrate": "node --env-file-if-exists=.env --env-file=.env.e2e scripts/migrate.mjs --e2e",
     "e2e:seed": "pnpm run e2e:check && node --env-file-if-exists=.env --env-file=.env.e2e --import tsx scripts/seed.ts --e2e",
     "e2e:clear": "node --env-file=.env --env-file=.env.e2e --import tsx scripts/clear-e2e-storage.ts",
     "e2e:prepare": "pnpm run e2e:reset && pnpm run e2e:migrate && pnpm run e2e:clear && pnpm run e2e:seed"
@@ -50,6 +50,7 @@
     "zod": "^4.5.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@types/node": "^24.0.0",
     "@types/pg": "^8.20.0",
     "chokidar": "3.6.0",
