@@ -4,8 +4,6 @@ description: Root commands, package scripts, directory layout, skills, environme
 ---
 ## Root workspace commands
 
-Run these from the repository root:
-
 | Command | Purpose |
 | --- | --- |
 | `pnpm setup:local` | Create missing `.env` files from templates without overwriting existing files |

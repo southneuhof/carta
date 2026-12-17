@@ -2,7 +2,7 @@
 title: Plan features
 description: Decide when to plan first, write clear rules, approve designs, and keep domain terms consistent.
 ---
-Before adding a feature or changing data, permissions, or workflows, write down what you want and have your agent draft a plan in `plans/<module>/design.md`.
+Before adding a feature or changing data, permissions, or workflows, have your agent draft a plan in `plans/<module>/design.md`.
 
 ## When to plan first
 
@@ -42,14 +42,11 @@ Ask me only about unresolved product rules. Do not write application code yet.
 
 ## Review and approve a plan
 
-Each plan file tracks two status lines at the top: `Design`, which is `Draft` or `Approved`, and `Implementation`, which is `Not started`, `In progress`, `Current`, or `Needs update`. Changes to data, access, or behavior reset `Design` to `Draft`.
-
-Before approving, check that:
+Changes to data, access, or behavior reset a plan back to `Draft` until you approve it again. Before approving, check that:
 
 1. Access rules match who should see or edit data.
 2. Error and conflict cases state what happens and what the user sees.
-3. No open questions remain unanswered.
-4. Out-of-scope items are listed clearly.
+3. Scope boundaries match what you want in this pass.
 
 ## Keep terms consistent
 
@@ -62,10 +59,8 @@ Note that "Job" and "Ticket" are ambiguous synonyms we should avoid.
 
 ## Record project-wide decisions
 
-For decisions that affect the whole repository and are hard to reverse, save a short note in `docs/adr/`:
+For project-wide decisions that are hard to reverse, save a short note in `docs/adr/`:
 
 ```text
 Record a short ADR in docs/adr/ explaining why financial records use deactivation instead of permanent deletion.
 ```
-
-Next, see prompt patterns for day-to-day edits in [Ask for changes](/docs/guides/skills-and-prompts/).

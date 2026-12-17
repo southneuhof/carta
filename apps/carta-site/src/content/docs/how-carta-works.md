@@ -52,5 +52,3 @@ Switching between local PGlite and a PostgreSQL server changes only `DATABASE_UR
 ## Starter code
 
 A new project includes Better Auth sign-in, a dashboard, and Settings for Users, Roles, and Permissions inside `apps/api` and `apps/web`. Treat it as ordinary project code that you can edit or replace.
-
-Next, read [Configure, deploy, and update](/docs/guides/configure-and-deploy/).

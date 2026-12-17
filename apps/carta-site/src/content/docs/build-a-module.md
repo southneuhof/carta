@@ -2,18 +2,7 @@
 title: Build your first module
 description: Add a Suppliers module by writing rules, approving a plan, and testing the result.
 ---
-Follow this walkthrough to add a Suppliers module to your starter app. Complete [Get started](/docs/) first and open `my-app` directly in your agent.
-
-## How features get built
-
-Every feature follows four steps:
-
-1. Describe your rules and ask for a plan.
-2. Review `plans/<module>/design.md` and approve it.
-3. Ask your agent to build the approved plan.
-4. Check the automated results and test the screens in your browser.
-
-Planning first stops your agent from guessing permissions, duplicate checks, or status rules.
+Add a Suppliers module to the starter app from [Get started](/docs/). Open `my-app` directly as your workspace root before starting.
 
 ## Step 1. Describe your rules
 
@@ -36,7 +25,7 @@ Your agent writes a draft in `plans/suppliers/design.md`. Read it and answer any
 
 ## Step 2. Approve the plan
 
-Wait until the plan matches what you want, then approve it:
+Once the plan looks right, approve it:
 
 ```text
 The Suppliers plan in plans/suppliers/design.md looks right.
@@ -45,7 +34,7 @@ Approve the plan and mark it Design: Approved. Do not start building yet.
 
 ## Step 3. Build the module
 
-Stop `pnpm dev` before migrations run if you use the default local file database. Then send this prompt:
+Stop `pnpm dev` so migrations can run against the local database, then send this prompt:
 
 ```text
 Implement plans/suppliers/design.md.
@@ -53,16 +42,14 @@ Follow our project rules for database changes, permissions, web screens, and tes
 Run the module checks and browser proof on desktop and mobile viewports, and report every check and any open gaps.
 ```
 
-Your agent creates the database table, API routes, permissions, web screens, and tests, then runs `pnpm verify:module` and `pnpm verify:ui`. When checks pass, it marks the plan `Implementation: Current`.
+When checks pass, the plan updates to `Implementation: Current`.
 
 ## Step 4. Test in the browser
 
-Start the app again with `pnpm dev` if you stopped it, then open the local web URL:
+Start `pnpm dev` and open the app:
 
 1. Open Suppliers in the sidebar.
 2. Create a supplier with code `SUP-01`.
 3. Try creating `sup-01` and confirm it rejects the duplicate code.
 4. Deactivate `SUP-01` and confirm it stays in the list.
-5. Open `contact-sheet.png` from the verification output to check desktop and mobile layouts.
-
-Next, read [Plan features](/docs/guides/design-and-plan/).
+5. Check `contact-sheet.png` from the verification output.

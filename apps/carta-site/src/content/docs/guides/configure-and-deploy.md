@@ -109,12 +109,6 @@ Example config:
 
 Use `CARTA_ADMIN_EMAIL` and `CARTA_ADMIN_PASSWORD` from `apps/api/.env`. Stop `pnpm dev` before running `startServers: true` against local PGlite, and point mutating scripts at an isolated database. Pass `--script <path.mjs>` for multi-step interactions, then check `report.json` and `contact-sheet.png`. Run database-sharing commands one at a time.
 
-Before merging database or test changes:
-
-- Review every generated `.sql` file under `apps/api/drizzle/` for indexes, constraints, and nullability.
-- Test observable behavior in Vitest, including HTTP 403 checks, uniqueness conflicts verified by database reads, and calculations.
-- Skip tests that only repeat TypeScript checks or assert static labels.
-
 ## Pair the web app with another backend
 
 `apps/web` can talk to any backend that implements the Carta HTTP wire protocol and OpenAPI 3.1:
@@ -156,5 +150,3 @@ Do not push to any remote.
 ```
 
 `pnpm carta:update` pulls package subtrees, installs dependencies, and runs `pnpm type-check` and `pnpm test`.
-
-Next, see [Commands and workspace](/docs/reference/commands/).

@@ -1,23 +1,19 @@
 ---
 title: Get started
-description: Create a Carta project and run it on your machine.
+description: Create a Carta project and run it locally.
 ---
-Create a new Carta app and start it locally.
-
 ## Prerequisites
-
-Install these tools before you start:
 
 - Node.js 24 or newer
 - Git
 - pnpm
 - An AI agent such as Claude Code, Cursor, Codex, or Antigravity
 
-You do not need to install PostgreSQL locally. Carta saves local data in `.local/db/` inside your project folder. When you are ready to deploy, switch to a PostgreSQL server in [Configure, deploy, and update](/docs/guides/configure-and-deploy/).
+No database server is needed locally. For production PostgreSQL, see [Configure, deploy, and update](/docs/guides/configure-and-deploy/).
 
 ## Create and start the app
 
-Open an empty folder in your agent and paste this prompt. Replace `my-app` with your project name if you want:
+Open an empty folder in your agent and paste this prompt:
 
 ```text
 Set up a new Carta app named my-app in this folder:
@@ -28,16 +24,14 @@ Set up a new Carta app named my-app in this folder:
 5. Run pnpm module:preflight -- --needs api,web,test, migrate and seed the development database, start the app, and print the local sign-in URL.
 ```
 
-To run setup commands by hand in a terminal instead, see [Commands and workspace](/docs/reference/commands/).
+To run setup commands manually in a terminal, see [Commands and workspace](/docs/reference/commands/).
 
 ## Sign in
 
-Open `http://localhost:5181`, or the URL your agent printed. Sign in with the administrator email and password from `apps/api/.env`.
+Open `http://localhost:5181`, or the URL your agent printed, and sign in with the credentials from `apps/api/.env`.
 
-The starter app includes a dashboard and a Settings section for Users, Roles, and Permissions. All of this code lives in your project, so you can edit or replace it.
+The starter app includes a dashboard and Settings for Users, Roles, and Permissions.
 
 ## Open the project folder
 
 Before asking for new features, close the parent folder and open `my-app` as your workspace root.
-
-Next, add your first feature in [Build your first module](/docs/build-a-module/).
