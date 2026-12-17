@@ -1,3 +1,7 @@
+---
+import Button from '@southneuhof/loom-m3-astro/Button.astro'
+import '../styles/home.css'
+---
 <!doctype html>
 <html lang="en" data-shot="0">
   <head>
@@ -10,11 +14,10 @@
       name="description"
       content="Build systems, portals, forms, reports, catalogs, ledgers, queues, boards, tools, and records you own with Carta and your AI coding agent."
     />
-    <link rel="icon" type="image/svg+xml" href="assets/carta-mark.svg?v=iris1" />
-    <link rel="preload" href="assets/google-sans-flex-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="site.css?v=iris6" />
-    <script src="art.js?v=iris4" defer></script>
-    <script src="site.js?v=iris5" defer></script>
+    <link rel="icon" type="image/svg+xml" href="/assets/carta-mark.svg?v=iris1" />
+    <link rel="preload" href="/assets/google-sans-flex-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <script src="/art.js?v=iris4" defer></script>
+    <script src="/site.js?v=iris5" defer></script>
   </head>
   <body>
     <header>
@@ -35,8 +38,8 @@
         </h1>
         <p>Build business apps you own with your AI coding agent.</p>
         <div class="action">
-          <a class="cta" href="/docs/">Get started</a>
-          <a class="cta cta-secondary" href="/docs/demos/">Try demos</a>
+          <Button variant="outlined" size="md" href="/docs/demos/">Try demos</Button>
+          <Button variant="filled" size="md" href="/docs/">Get started</Button>
         </div>
       </div>
     </main>

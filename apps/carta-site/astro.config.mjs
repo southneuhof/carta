@@ -15,6 +15,6 @@ export default defineConfig({
     ...docsIntegrations({ wrap: true, glob: 'docs/**/*.html' }),
     mdx(),
     vue(),
-    sitemap({ customPages: ['https://carta.southneuhof.tech/'] }),
+    sitemap(),
   ],
 })

@@ -13,7 +13,7 @@ Cold-storage facility operations app covering storage zone hierarchies, refriger
 
 ### What to try inside the demo
 
-The demo signs you in automatically as the administrator on first visit. Wait a few seconds on initial load while PostgreSQL initializes inside your browser.
+Authentication is turned off in the demo, so you land directly inside the app with no login step. Wait a few seconds on initial load while PostgreSQL initializes inside your browser.
 
 1. Browse **Storage Zones**, **Refrigeration Units**, **Temperature Readings**, **Inspections**, **Maintenance Tickets**, and **Alarm Triage** in the left navigation.
 2. Open **Demo controls** in the bottom-right corner and select **Public alarm form** to submit a new excursion alarm without signing in, then return to **Alarm Triage** and convert or dismiss it.

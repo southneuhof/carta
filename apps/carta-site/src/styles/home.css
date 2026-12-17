@@ -1,17 +1,24 @@
+@import "@southneuhof/loom-m3-docs-kit/theme.css";
+@source "../../node_modules/@southneuhof/loom-m3-astro/components";
+
 @font-face {
   font-family: 'Google Sans Flex';
-  src: url('assets/google-sans-flex-latin.woff2') format('woff2');
+  src: url('/assets/google-sans-flex-latin.woff2') format('woff2');
   font-weight: 100 1000;
   font-display: swap;
 }
 :root {
   --sky: #522f4c;
   --ink: #36103f;
-  --cta-bg: #36103f;
-  --cta-ink: #fff7f5;
   --edge: clamp(24px, 4.35vw, 100px);
   --inset: clamp(20px, 4dvh, 60px);
   --ease: cubic-bezier(0.2, 0.75, 0.2, 1);
+  --md-ref-typeface-brand: 'Google Sans Flex', sans-serif;
+  --md-ref-typeface-plain: 'Google Sans Flex', sans-serif;
+  --md-sys-color-primary: #36103f;
+  --md-sys-color-on-primary: #fff7f5;
+  --md-sys-color-on-surface-variant: #36103f;
+  --md-sys-color-outline-variant: color-mix(in srgb, #36103f 42%, transparent);
   font-family: 'Google Sans Flex', sans-serif;
   color: var(--ink);
   background: var(--sky);
@@ -28,12 +35,14 @@ body {
   position: relative;
   isolation: isolate;
 }
-a {
+header a {
   color: inherit;
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
+  display: flex;
+  align-items: center;
 }
-:focus-visible {
+header a:focus-visible {
   outline: 3px solid currentColor;
   outline-offset: 5px;
 }
@@ -42,8 +51,7 @@ a {
   color: #36103f;
 }
 header,
-nav,
-a {
+nav {
   display: flex;
   align-items: center;
 }
@@ -66,7 +74,7 @@ header {
   width: 0.96em;
   height: 0.96em;
   background: currentColor;
-  mask: url('assets/carta-mark.svg?v=iris1') center / contain no-repeat;
+  mask: url('/assets/carta-mark.svg?v=iris1') center / contain no-repeat;
 }
 nav {
   gap: clamp(18px, 2.6vw, 52px);
@@ -146,43 +154,9 @@ h1 > span,
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.55em;
-  margin-top: clamp(20px, 3.2dvh, 44px);
-  font-size: clamp(16px, 1.35vw, 22px);
-}
-.cta {
-  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0.65em 1.55em;
-  border-radius: 999px;
-  border: 1.5px solid var(--cta-bg);
-  background: var(--cta-bg);
-  color: var(--cta-ink);
-  font-weight: 540;
-  letter-spacing: -0.01em;
-  line-height: 1.2;
-  transition: opacity 0.2s ease, transform 0.2s var(--ease), background-color 0.2s ease;
-}
-.cta-secondary {
-  background: transparent;
-  color: var(--cta-bg);
-}
-.cta:hover {
-  opacity: 0.88;
-  transform: translateY(-1px);
-}
-.cta-secondary:hover {
-  opacity: 1;
-  background: color-mix(in srgb, var(--cta-bg) 12%, transparent);
-}
-.cta:active {
-  opacity: 0.8;
-  transform: translateY(0);
-}
-.cta:focus-visible {
-  outline-color: var(--cta-bg);
+  gap: 12px;
+  margin-top: clamp(22px, 3.4dvh, 46px);
 }
 
 [data-shot='0'] header,
@@ -197,8 +171,10 @@ h1 > span,
 [data-shot='5'] .intro,
 [data-shot='9'] .intro {
   color: white;
-  --cta-bg: white;
-  --cta-ink: #36103f;
+  --md-sys-color-primary: #ffffff;
+  --md-sys-color-on-primary: #36103f;
+  --md-sys-color-on-surface-variant: #ffffff;
+  --md-sys-color-outline-variant: rgba(255, 255, 255, 0.56);
 }
 
 @media (max-aspect-ratio: 1/1) {
@@ -215,8 +191,7 @@ h1 > span,
     font-size: clamp(15px, 4.2vw, 24px);
   }
   .action {
-    margin-top: clamp(16px, 2.8dvh, 38px);
-    font-size: clamp(15px, 4vw, 20px);
+    margin-top: clamp(18px, 3dvh, 38px);
   }
 }
 @media (max-width: 710px), (max-height: 520px) {
@@ -244,7 +219,6 @@ h1 > span,
   }
   .action {
     margin-top: 2.5dvh;
-    font-size: clamp(14px, 3.4dvh, 16px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
