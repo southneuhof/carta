@@ -153,6 +153,236 @@ function createArtwork(canvas) {
     return [edge.finish(true)]
   }
 
+  function loop(left, right, top, bottom, tension, outside) {
+    const [lx, ly] = left,
+      [rx, ry] = right,
+      [tx, ty] = top,
+      [bx, by] = bottom
+    const [tl, tr, bl, br] = tension
+    const topEdge = contour(lx, ly, outside ? -1 : 1)
+    topEdge.bend(lx, ly - (ly - ty) * tl, tx - (tx - lx) * tl, ty, tx, ty)
+    topEdge.bend(tx + (rx - tx) * tr, ty, rx, ry - (ry - ty) * tr, rx, ry)
+    topEdge.path.bezierCurveTo(rx, ry + (by - ry) * br, bx + (rx - bx) * br, by, bx, by)
+    topEdge.path.bezierCurveTo(bx - (bx - lx) * bl, by, lx, ly + (by - ly) * bl, lx, ly)
+    const botEdge = contour(lx, ly, outside ? 1 : -1)
+    botEdge.bend(lx, ly + (by - ly) * bl, bx - (bx - lx) * bl, by, bx, by)
+    botEdge.bend(bx + (rx - bx) * br, by, rx, ry + (by - ry) * br, rx, ry)
+    return [topEdge.finish(), { ...botEdge.finish(), path: new Path2D() }]
+  }
+
+  function lintel(t) {
+    const w = width,
+      h = height
+    const portrait = w <= h
+    const short = h < 560
+    const wave = Math.sin(Math.PI * t)
+    const topY = h * (portrait ? 0.14 + 0.024 * t : (short ? 0.165 : 0.145) + 0.025 * t)
+    const topRightY = topY + h * (portrait ? 0.01 - 0.018 * t : 0.014 - 0.024 * t)
+    const leftX = w * (portrait ? 0.036 - 0.008 * t : (short ? 0.132 : 0.125) - 0.03 * t)
+    const leftBotX = leftX + w * (portrait ? 0.004 * t - 0.002 : 0.012 * t - 0.008)
+    const cornerX = w * (portrait ? 0.44 + 0.14 * t : 0.31 + 0.12 * t)
+    const cornerY = h * (portrait ? 0.42 - 0.07 * t : 0.54 - 0.12 * t)
+    const k1 = 0.6 + 0.04 * wave
+    const k2 = 0.6 - 0.04 * wave
+
+    const edge = contour(leftBotX, 1.04 * h, 1)
+    edge.bend(
+      leftBotX,
+      cornerY + (1.04 * h - cornerY) * 0.62,
+      leftX,
+      cornerY + (1.04 * h - cornerY) * 0.34,
+      leftX,
+      cornerY,
+    )
+    edge.bend(
+      leftX,
+      cornerY - (cornerY - topY) * k1,
+      cornerX - (cornerX - leftX) * k2,
+      topY,
+      cornerX,
+      topY,
+    )
+    edge.bend(
+      cornerX + (1.04 * w - cornerX) * 0.36,
+      topY,
+      cornerX + (1.04 * w - cornerX) * 0.72,
+      topRightY,
+      1.04 * w,
+      topRightY,
+    )
+    edge.path.lineTo(1.04 * w, -0.04 * h)
+    edge.path.lineTo(-0.04 * w, -0.04 * h)
+    edge.path.lineTo(-0.04 * w, 1.04 * h)
+    return [edge.finish()]
+  }
+
+  function horizon(t) {
+    const w = width,
+      h = height
+    const baseTop = h * (h < 620 ? 0.195 : 0.182)
+    const amp = h * (w <= h ? 0.028 : 0.032)
+    const topCrest = w * (0.26 + 0.48 * t)
+    const topL = baseTop + amp * (0.4 + 0.6 * t)
+    const topR = baseTop + amp * (1 - 0.6 * t)
+    const topY = baseTop - amp
+    const top = contour(-0.04 * w, topL, -1)
+    top.bend(topCrest * 0.38, topL, topCrest * 0.62, topY, topCrest, topY)
+    top.bend(topCrest + (w - topCrest) * 0.38, topY, topCrest + (w - topCrest) * 0.62, topR, 1.04 * w, topR)
+    top.path.lineTo(1.04 * w, -0.04 * h)
+    top.path.lineTo(-0.04 * w, -0.04 * h)
+
+    const baseBot = h - baseTop
+    const botCrest = w * (0.74 - 0.48 * t)
+    const botL = baseBot - amp * (1 - 0.6 * t)
+    const botR = baseBot - amp * (0.4 + 0.6 * t)
+    const botY = baseBot + amp
+    const bottom = contour(-0.04 * w, botL, 1)
+    bottom.bend(botCrest * 0.38, botL, botCrest * 0.62, botY, botCrest, botY)
+    bottom.bend(botCrest + (w - botCrest) * 0.38, botY, botCrest + (w - botCrest) * 0.62, botR, 1.04 * w, botR)
+    bottom.path.lineTo(1.04 * w, 1.04 * h)
+    bottom.path.lineTo(-0.04 * w, 1.04 * h)
+    return [top.finish(), bottom.finish(true)]
+  }
+
+  function crescents(t) {
+    const w = width,
+      h = height
+    const portrait = w <= h
+    const valley = w * (0.47 + 0.06 * t)
+    const gap = w * 0.11
+    const leftFoot = valley - gap * 0.5
+    const rightFoot = valley + gap * 0.5
+    const lx = w * (0.12 + 0.03 * t)
+    const ly = h * (portrait ? 0.82 - 0.06 * t : 0.795 - 0.075 * t)
+    const rx = w * (0.85 + 0.03 * t)
+    const ry = h * (portrait ? 0.76 + 0.06 * t : 0.72 + 0.075 * t)
+    const drop = h * (portrait ? 0.03 : 0.04)
+
+    const left = contour(-0.04 * w, ly + drop, -1)
+    left.bend(0.01 * w, ly + drop * 0.25, lx - 0.06 * w, ly, lx, ly)
+    left.bend(lx + (leftFoot - lx) * 0.56, ly, leftFoot - 0.02 * w, ly + (1.04 * h - ly) * 0.45, leftFoot, 1.04 * h)
+    left.path.lineTo(-0.04 * w, 1.04 * h)
+
+    const right = contour(rightFoot, 1.04 * h, -1)
+    right.bend(rightFoot + 0.02 * w, ry + (1.04 * h - ry) * 0.45, rx - (rx - rightFoot) * 0.56, ry, rx, ry)
+    right.bend(rx + 0.06 * w, ry, 0.99 * w, ry + drop * 0.25, 1.04 * w, ry + drop)
+    right.path.lineTo(1.04 * w, 1.04 * h)
+    return [left.finish(), right.finish(true)]
+  }
+
+  function aperture(t) {
+    const w = width,
+      h = height
+    const portrait = w <= h
+    const short = h < 620
+    const wave = Math.sin(Math.PI * t)
+    const halfW = w * (portrait ? 0.478 + 0.006 * wave : 0.425 + 0.015 * wave)
+    const cy = h * (portrait ? 0.525 : 0.53)
+    const ty = h * ((portrait ? 0.175 : short ? 0.195 : 0.185) + 0.014 * (t - 0.5))
+    const by = h * (0.865 - 0.014 * (t - 0.5))
+    const tilt = h * 0.032 * (1 - 2 * t)
+    const shift = 0.065 * (2 * t - 1)
+    const k = portrait ? 0.73 : 0.68
+    return loop(
+      [0.5 * w - halfW, cy + tilt],
+      [0.5 * w + halfW, cy - tilt],
+      [w * (0.45 + 0.1 * t), ty],
+      [w * (0.55 - 0.1 * t), by],
+      [k - shift, k + shift, k + shift, k - shift],
+      false,
+    )
+  }
+
+  function swells(t) {
+    const w = width,
+      h = height
+    const portrait = w <= h
+    const short = h < 560
+    const stagger = 0.18 * Math.sin(Math.PI * t)
+
+    const trSpan = w * (portrait ? 0.42 + 0.07 * t : 0.5 + 0.1 * t)
+    const trReach = h * (portrait ? 0.295 - 0.045 * t : (short ? 0.37 : 0.42) - (short ? 0.1 : 0.13) * t)
+    const trLead = t + stagger
+    const trTrail = t - stagger
+    const topRight = contour(trSpan, -0.04 * h, 1)
+    if (portrait) {
+      topRight.bend(
+        trSpan + (1.04 * w - trSpan) * (0.14 + 0.05 * trLead),
+        trReach * (0.72 + 0.08 * trLead),
+        trSpan + (1.04 * w - trSpan) * (0.56 + 0.07 * trTrail),
+        trReach * (0.92 + 0.05 * trTrail),
+        1.04 * w,
+        trReach,
+      )
+    } else {
+      topRight.bend(
+        trSpan + (1.04 * w - trSpan) * (0.2 + 0.08 * trLead),
+        trReach * (0.48 + 0.16 * trLead),
+        trSpan + (1.04 * w - trSpan) * (0.56 + 0.12 * trTrail),
+        trReach * (0.78 + 0.1 * trTrail),
+        1.04 * w,
+        trReach,
+      )
+    }
+    topRight.path.lineTo(1.04 * w, -0.04 * h)
+
+    const blReach = h * (portrait ? 0.24 + 0.045 * t : (short ? 0.26 : 0.29) + (short ? 0.1 : 0.13) * t)
+    const blSpan = w * (portrait ? 0.45 + 0.08 * t : 0.4 + 0.1 * t)
+    const blY = h - blReach
+    const blLead = 1 - t + stagger
+    const blTrail = 1 - t - stagger
+    const botLeft = contour(-0.04 * w, blY, -1)
+    botLeft.bend(
+      blSpan * (0.42 - 0.1 * blTrail),
+      blY + (1.04 * h - blY) * (0.2 + 0.12 * blTrail),
+      blSpan * (0.78 - 0.08 * blLead),
+      blY + (1.04 * h - blY) * (0.54 + 0.14 * blLead),
+      blSpan,
+      1.04 * h,
+    )
+    botLeft.path.lineTo(-0.04 * w, 1.04 * h)
+    return [topRight.finish(), botLeft.finish(true)]
+  }
+
+  function spine(t) {
+    const w = width,
+      h = height
+    const portrait = w <= h
+    const short = h < 560
+    const wave = Math.sin(Math.PI * t)
+    const topX = w * (portrait ? 0.565 - 0.025 * t : (short ? 0.295 : 0.285) - 0.025 * t)
+    const botX = w * (portrait ? 0.26 + 0.07 * t : (short ? 0.25 : 0.24) + 0.055 * t)
+    const waistX = w * (portrait ? 0.032 + 0.004 * wave : (short ? 0.145 : 0.128) + 0.014 * wave)
+    const waistY = h * (portrait ? 0.53 + 0.07 * t : 0.4 + 0.22 * t)
+    const u1 = portrait ? 0.16 - 0.03 * t : 0.22 - 0.05 * t
+    const v1 = portrait ? 0.22 + 0.04 * t : 0.26 + 0.06 * t
+    const v2 = portrait ? 0.58 - 0.04 * t : 0.46 - 0.04 * t
+    const w1 = portrait ? 0.66 - 0.04 * t : 0.46 + 0.04 * t
+    const u2 = portrait ? 0.14 + 0.03 * t : 0.18 + 0.05 * t
+    const w2 = portrait ? 0.2 + 0.04 * t : 0.26 - 0.06 * t
+
+    const edge = contour(topX, -0.04 * h, 1)
+    edge.bend(
+      topX - (topX - waistX) * u1,
+      -0.04 * h + (waistY + 0.04 * h) * v1,
+      waistX,
+      waistY - (waistY + 0.04 * h) * v2,
+      waistX,
+      waistY,
+    )
+    edge.bend(
+      waistX,
+      waistY + (1.04 * h - waistY) * w1,
+      botX - (botX - waistX) * u2,
+      1.04 * h - (1.04 * h - waistY) * w2,
+      botX,
+      1.04 * h,
+    )
+    edge.path.lineTo(-0.04 * w, 1.04 * h)
+    edge.path.lineTo(-0.04 * w, -0.04 * h)
+    return [edge.finish()]
+  }
+
   function mapEdges(edges) {
     const w = base.width,
       h = base.height
@@ -220,7 +450,7 @@ function createArtwork(canvas) {
         const i = y * w + x
         const d = Math.abs(distance[i])
         const u = row + dx * (x / w - 0.5)
-        const k = Math.floor((u - Math.floor(u)) * steps)
+        const k = Math.floor((u - Math.floor(u)) * steps) & 511
         const mix = strength[k] * fade[Math.min(1023, Math.floor(d * 512 / 0.43))]
         const tint = fade[Math.min(1023, Math.floor(d * tintScale[k]))]
         for (let ch = 0; ch < 3; ch++) {
@@ -234,10 +464,16 @@ function createArtwork(canvas) {
   }
 
   const scenes = [
-    { shape: arch, axis: [1, -0.16], spread: 0.46, inset: 0.12, inverted: true },
-    { shape: halfDiscs, axis: [0.55, 0.88], portraitAxis: [0, 1], spread: 0.46, inset: 0 },
-    { shape: folds, axis: [0.92, -0.35], spread: 0.39, inset: 0.22, inverted: true },
-    { shape: sweep, axis: [0.91, -0.28], spread: 0.4, inset: 0.09 },
+    { word: 'Systems', shape: arch, axis: [1, -0.16], spread: 0.46, inset: 0.12, inverted: true },
+    { word: 'Portals', shape: halfDiscs, axis: [0.55, 0.88], portraitAxis: [0, 1], spread: 0.46, inset: 0 },
+    { word: 'Forms', shape: folds, axis: [0.92, -0.35], spread: 0.39, inset: 0.22, inverted: true },
+    { word: 'Reports', shape: sweep, axis: [0.91, -0.28], spread: 0.4, inset: 0.09 },
+    { word: 'Catalogs', shape: lintel, axis: [0.76, 0.65], portraitAxis: [0.42, 0.91], spread: 0.44, inset: 0.08 },
+    { word: 'Ledgers', shape: horizon, axis: [1, 0.14], spread: 0.45, inset: 0.08, inverted: true },
+    { word: 'Queues', shape: crescents, axis: [0.85, -0.52], portraitAxis: [0.35, -0.92], spread: 0.42, inset: 0.08 },
+    { word: 'Boards', shape: aperture, axis: [0.82, 0.57], portraitAxis: [0.45, 0.89], spread: 0.46, inset: 0.08, inverted: true },
+    { word: 'Tools', shape: swells, axis: [0.88, 0.44], portraitAxis: [0.55, 0.83], spread: 0.4, inset: 0.16 },
+    { word: 'Records', shape: spine, axis: [0.32, 0.94], portraitAxis: [0.28, 0.96], spread: 0.46, inset: 0.08, inverted: true },
   ]
 
   function draw(progress, shot) {
@@ -283,5 +519,5 @@ function createArtwork(canvas) {
     ctx.drawImage(light, 0, 0, width, height)
   }
 
-  return { draw, resize }
+  return { draw, resize, words: scenes.map((s) => s.word) }
 }

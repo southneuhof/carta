@@ -1,5 +1,4 @@
 const root = document.documentElement
-const words = ['Systems', 'Portals', 'Forms', 'Reports']
 const anchor = document.querySelector('h1 > span')
 const word = document.querySelector('.word')
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
@@ -37,6 +36,7 @@ let currentWord
 const period = 5000
 const wordLead = 200
 const art = createArtwork(document.querySelector('canvas'))
+const words = art.words
 
 const dot = word.querySelector('.dot')
 
