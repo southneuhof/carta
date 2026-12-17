@@ -6,6 +6,7 @@ import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 import VueRouter from 'vue-router/vite'
 import { viteApiSync } from './scripts/vite-api-sync.mjs'
+import { vitePrecompress } from './scripts/vite-precompress.mjs'
 import { fileRouteOptions } from './src/router/file-routing'
 import { appPort } from '../../scripts/app-ports.mts'
 
@@ -71,6 +72,7 @@ export default defineConfig(async ({ command, mode }) => {
           defineModel: true,
         },
       }),
+      !isTest && vitePrecompress(),
     ],
     build: {
       modulePreload: {
