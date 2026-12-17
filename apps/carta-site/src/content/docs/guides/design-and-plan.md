@@ -1,34 +1,32 @@
 ---
 title: Plan features
-description: Decide when to plan first, write clear business rules, review module plans, and keep shared terms consistent.
+description: Decide when to plan first, write clear rules, approve designs, and keep domain terms consistent.
 ---
-Before you add a new feature or change existing data, permissions, or workflows, describe what you want in plain language. Your agent reads `AGENTS.md` and drafts or updates a plan in `plans/<module>/design.md` before changing application code.
+Before adding a feature or changing data, permissions, or workflows, write down what you want and have your agent draft a plan in `plans/<module>/design.md`.
 
-## Decide when to plan first
+## When to plan first
 
-You do not need a plan file for small fixes that stay within your current rules. Carta matches each request to the right workflow:
+Small fixes do not need a plan file.
 
-| Request type | What your agent does |
+| Request | What happens |
 | --- | --- |
-| Question or survey | Reads the app and reports answers without writing a plan or editing code |
-| New feature or module | Writes a new `plans/<module>/design.md` for your approval |
-| Change to rules, data, or access | Updates the affected sections in `plans/<module>/design.md` for your approval |
-| Small fix within current rules | Makes the fix directly and runs checks |
-| Shared term or project-wide decision | Updates `CONTEXT.md` or writes a decision note in `docs/adr/` |
+| Question about the app | Agent reads the code and answers without editing files |
+| New feature | Agent writes `plans/<module>/design.md` for approval |
+| Rule, data, or access change | Agent updates `plans/<module>/design.md` for approval |
+| Small fix within current rules | Agent applies the fix and runs checks |
+| Shared term or project-wide decision | Agent updates `CONTEXT.md` or writes a note in `docs/adr/` |
 
-## Write clear business rules
+## What to specify
 
-Describe what your users need, not how to wire the code. Carta already includes the project rules for layout, server structure, and database wiring.
+Focus on the business decisions only you can make:
 
-Focus your prompt on five areas only you can decide:
+- **Access.** Say who can view, create, edit, approve, or delete records, and whether users can touch only their own records.
+- **Data.** List required fields, unique fields including letter case, calculated totals, and links to other modules.
+- **Workflows.** List valid statuses, who can change them, and what happens on conflicting updates.
+- **History.** State whether records are deactivated, locked after approval, or deleted.
+- **Files and exports.** State whether users attach files, print PDFs, or export Excel files.
 
-- **Users and access.** Name who can view, create, edit, approve, or delete records, and say whether users can touch only their own records.
-- **Data rules.** List required fields, unique values including letter case, calculated totals, and links to other modules.
-- **Statuses and workflows.** List valid statuses, who can move a record to the next status, and what happens if two people act at the same time.
-- **Deletion and history.** State whether records are deactivated, locked after approval, or deleted permanently.
-- **Files and exports.** State whether users attach files, print PDFs, or export Excel spreadsheets.
-
-Here is an example prompt for a new feature:
+Example prompt:
 
 ```text
 Write an initial plan in plans/purchase-orders/design.md.
@@ -42,39 +40,32 @@ Business rules:
 Ask me only about unresolved product rules. Do not write application code yet.
 ```
 
-## Review and approve `plans/<module>/design.md`
+## Review and approve a plan
 
-Every plan file tracks two status lines at the top:
+Each plan file tracks two status lines at the top: `Design`, which is `Draft` or `Approved`, and `Implementation`, which is `Not started`, `In progress`, `Current`, or `Needs update`. Changes to data, access, or behavior reset `Design` to `Draft`.
 
-- `Design` starts as `Draft` and becomes `Approved` only when you approve it. A change to data, access, or behavior sets `Design` back to `Draft` until you review it again.
-- `Implementation` tracks `Not started`, `In progress`, `Current`, or `Needs update`. Your agent marks it `Current` only after automated checks and browser proof pass.
+Before approving, check that:
 
-Check four items before you approve a plan:
+1. Access rules match who should see or edit data.
+2. Error and conflict cases state what happens and what the user sees.
+3. No open questions remain unanswered.
+4. Out-of-scope items are listed clearly.
 
-1. Every role and access rule matches who should see or change data.
-2. Edge cases, rejections, and conflicts state what triggers the problem, what the user sees, and what the user can do next.
-3. Open questions are answered instead of left undecided.
-4. Out-of-scope items list what this round will not build.
+## Keep terms consistent
 
-## Keep shared terms in `CONTEXT.md`
-
-When your business uses specific names that an agent might mix up, record them in `CONTEXT.md`.
+When your business uses specific names that might get mixed up, store them in `CONTEXT.md`:
 
 ```text
 Add "Work Order" and "Dispatch" to CONTEXT.md.
 Note that "Job" and "Ticket" are ambiguous synonyms we should avoid.
 ```
 
-Your agent reads `CONTEXT.md` on future tasks and keeps the same names across screens, forms, and reports.
+## Record project-wide decisions
 
-## Record major project choices
-
-When you make a project-wide decision that is hard to reverse later, ask your agent to save a short Architecture Decision Record in `docs/adr/`.
+For decisions that affect the whole repository and are hard to reverse, save a short note in `docs/adr/`:
 
 ```text
 Record a short ADR in docs/adr/ explaining why financial records use deactivation instead of permanent deletion.
 ```
 
-Keep feature-specific rules in `plans/<module>/design.md`, and reserve `docs/adr/` for choices that affect the whole project.
-
-Next, use ready-made prompts for day-to-day updates in [Ask for changes](/docs/guides/skills-and-prompts/).
+Next, see prompt patterns for day-to-day edits in [Ask for changes](/docs/guides/skills-and-prompts/).

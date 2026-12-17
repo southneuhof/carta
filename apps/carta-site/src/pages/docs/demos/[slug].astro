@@ -26,7 +26,7 @@ interface Props {
 const { demo, navigation } = Astro.props
 const headings = [
   { slug: 'what-to-try', text: 'What to try' },
-  { slug: 'personas', text: 'Built-in personas' },
+  { slug: 'accounts', text: 'Demo accounts' },
 ]
 ---
 
@@ -42,7 +42,7 @@ const headings = [
         Source on GitHub
       </Button>
       <Button as="a" href={demo.liveUrl} target="_blank" rel="noopener" variant="filled" size="md">
-        Launch live demo
+        Launch demo
       </Button>
     </div>
     <div slot="media" class="demo-hero-media">
@@ -56,35 +56,35 @@ const headings = [
     <article class="docs-reading-content docs-detail-content docs-prose">
       <section aria-labelledby="what-to-try">
         <h2 id="what-to-try">What to try</h2>
-        <p>Authentication is turned off in the demo so you land directly inside the app with no login step. Allow a few seconds on initial load while PostgreSQL initializes inside your browser.</p>
+        <p>No sign-in required. First load takes a few seconds.</p>
         <ol>
           {demo.highlights.map(step => <li>{step}</li>)}
         </ol>
       </section>
 
-      <section aria-labelledby="personas">
-        <h2 id="personas">Built-in personas</h2>
+      <section aria-labelledby="accounts">
+        <h2 id="accounts">Demo accounts</h2>
         <table class="docs-table">
           <thead>
             <tr>
-              <th>Persona</th>
+              <th>Account</th>
               <th>Role</th>
-              <th>What they can access</th>
+              <th>Access</th>
             </tr>
           </thead>
           <tbody>
-            {demo.personas.map(persona => (
+            {demo.accounts.map(account => (
               <tr>
-                <td><code>{persona.email}</code></td>
-                <td>{persona.role}</td>
-                <td>{persona.access}</td>
+                <td><code>{account.email}</code></td>
+                <td>{account.role}</td>
+                <td>{account.access}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </section>
 
-      <p>Ready to build your own app? Follow <a href="/docs/">Get started</a>.</p>
+      <p>Start your own project in <a href="/docs/">Get started</a>.</p>
     </article>
   </div>
 </CartaDocsLayout>

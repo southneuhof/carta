@@ -1,37 +1,35 @@
 ---
 title: Commands and workspace
-description: Reference for Carta workspace commands, directory ownership, agent skills, environment files, and starter routes.
+description: Root commands, package scripts, directory layout, skills, environment files, and starter API routes.
 ---
-Use this page as a lookup table for root scripts, workspace directories, `.agents/skills/` routing, environment files, and starter API routes.
-
 ## Root workspace commands
 
-Run these commands from the repository root:
+Run these from the repository root:
 
 | Command | Purpose |
 | --- | --- |
 | `pnpm setup:local` | Create missing `.env` files from templates without overwriting existing files |
-| `pnpm module:preflight -- --needs api,web,test,browser,storage` | Verify local config files, ports, databases, browser binary, and S3 bucket |
-| `pnpm dev` | Start the API and web development servers together |
-| `pnpm dev:api` | Start only the API development server |
-| `pnpm dev:web` | Start only the web development server |
+| `pnpm module:preflight -- --needs api,web,test,browser,storage` | Check local config files, ports, databases, browser binary, and S3 bucket |
+| `pnpm dev` | Start the API and web servers together |
+| `pnpm dev:api` | Start only the API server |
+| `pnpm dev:web` | Start only the web server |
 | `pnpm module:sync` | Rebuild `apps/api/.carta/openapi.json` and regenerate web API and route types |
 | `pnpm module:sync --db` | Migrate and seed dev and test databases, then sync OpenAPI and web types |
 | `pnpm module:sync --generate <name>` | Generate a Drizzle migration, migrate and seed dev and test databases, and sync contracts |
-| `pnpm verify:module` | Run the full module verification gate across lint, types, architecture checks, and tests |
-| `pnpm verify:module --scope api --fast` | Run fast lint and type checks for `apps/api` during edits |
-| `pnpm verify:module --scope web --fast` | Run fast lint and type checks for `apps/web` during edits |
+| `pnpm verify:module` | Run lint, type checks, architecture checks, and tests |
+| `pnpm verify:module --scope api --fast` | Run fast lint and type checks for `apps/api` |
+| `pnpm verify:module --scope web --fast` | Run fast lint and type checks for `apps/web` |
 | `pnpm verify:ui --config <path.json>` | Run Playwright browser proof and write `report.json` and `contact-sheet.png` |
-| `pnpm test` | Run architecture tests and workspace unit and API tests |
+| `pnpm test` | Run architecture, unit, and API tests |
 | `pnpm type-check` | Run TypeScript checks across workspace packages and apps |
 | `pnpm lint` | Run workspace linters |
 | `pnpm format` | Format `apps/web` with Oxfmt |
-| `pnpm packages:status` | Show subtree sources and branches for `packages/*` without changing remotes |
+| `pnpm packages:status` | Show subtree sources and branches for `packages/*` |
 | `pnpm carta:update` | Pull upstream `packages/*` subtrees, install dependencies, and run type checks and tests |
 | `pnpm skills:add <name>` | Install one skill from `southneuhof/skills` into `.agents/skills/` |
 | `pnpm skills:update` | Update tracked skills |
 
-To create and boot a new workspace manually from your terminal instead of using the setup prompt in [Get started](/docs/):
+To scaffold and boot a project manually in a terminal:
 
 ```sh
 npx --yes create-carta-app@latest my-app
@@ -43,33 +41,31 @@ pnpm --filter @southneuhof/api db:seed
 pnpm dev
 ```
 
-Pass `--remote <private-repo-url>` to `create-carta-app` to point `origin` at your private repository.
+Pass `--remote <private-repo-url>` to `create-carta-app` to point `origin` at your repository.
 
-## Package database and contract commands
-
-Run these filtered commands from the repository root when working directly on the API or web app:
+## Package commands
 
 | Command | Purpose |
 | --- | --- |
 | `pnpm --filter @southneuhof/api db:migrate` | Apply migrations to the development database |
 | `pnpm --filter @southneuhof/api db:seed` | Seed the development database and administrator user |
 | `pnpm --filter @southneuhof/api db:refresh` | Reset, migrate, and reseed the development database |
-| `pnpm --filter @southneuhof/api db:refresh:test` | Reset, migrate, and reseed the isolated Vitest database |
+| `pnpm --filter @southneuhof/api db:refresh:test` | Reset, migrate, and reseed the test database |
 | `pnpm --filter @southneuhof/api contract:build` | Compile `apps/api/.carta/openapi.json` |
 | `pnpm --filter @southneuhof/api routes:build` | Generate `.sprindle/routes.ts` and `.sprindle/types/` |
 | `pnpm --filter @southneuhof/framework-web api:sync` | Generate web API client types, Zod schemas, and permissions from OpenAPI |
-| `pnpm --filter @southneuhof/framework-web build` | Sync the API contract, type-check, and build the production web bundle |
+| `pnpm --filter @southneuhof/framework-web build` | Sync the API contract, type-check, and build the web bundle |
 
 ## Workspace layout
 
 | Path | Owner | Contents |
 | --- | --- | --- |
-| `AGENTS.md` | Project and Carta | Top-level rules and skill triggers read by coding agents |
-| `CONTEXT.md` | Your project | Shared business glossary and domain terms |
-| `DESIGN.md` | Project and Carta | Visual layout, spacing, and UI copy rules for `apps/web` |
-| `plans/` | Your project | Approved module designs at `plans/<module>/design.md` |
-| `.agents/skills/` | Skills | Agent playbooks for design, API, web, forms, verification, and audits |
-| `.local/db/` | Local machine | Default embedded PGlite database directories created on local setup |
+| `AGENTS.md` | Project and Carta | Top-level project rules and workflow triggers |
+| `CONTEXT.md` | Your project | Shared domain glossary |
+| `DESIGN.md` | Project and Carta | Layout, spacing, and UI copy rules for `apps/web` |
+| `plans/` | Your project | Module plans at `plans/<module>/design.md` |
+| `.agents/skills/` | Skills | Playbooks for planning, API, web, forms, verification, and audits |
+| `.local/db/` | Local machine | Default local PGlite database directories |
 | `apps/api` | Your project | Hono, Sprindle, Drizzle, and Better Auth backend |
 | `apps/web` | Your project | Vue 3, Vite, Pinia, Vue Router, and Loom frontend |
 | `packages/sprindle` | Carta subtree | Backend file routing, scopes, entities, and OpenAPI compiler |
@@ -77,22 +73,22 @@ Run these filtered commands from the repository root when working directly on th
 | `packages/spool` | Carta subtree | Browser print PDF and Excel XLSX exports |
 | `docs/` | Project and Carta | Wire protocol, routing, web architecture, framework sync, and ADRs |
 
-## Agent skills and manual fallback
+## Skills
 
-Carta stores workflow playbooks under `.agents/skills/<name>/SKILL.md`. When your agent opens the workspace root, `AGENTS.md` routes tasks to the matching skill automatically.
+Playbooks live in `.agents/skills/<name>/SKILL.md`.
 
-| Skill | Role in automatic routing |
+| Skill | Scope |
 | --- | --- |
-| `carta-build-module` | Main router for building, extending, fixing, or reviewing a module across database, API, and web. Loads the specialist skills below as needed. |
-| `carta-design` | Surveys existing behavior, drafts or revises `plans/<module>/design.md`, updates `CONTEXT.md`, and records ADRs |
-| `carta-api` | Guides Drizzle tables, Zod schemas, Sprindle routes, permissions, and transactions in `apps/api` |
-| `carta-web` | Guides Loom resources, list and detail views, filters, dialogs, routes, and navigation in `apps/web` |
-| `carta-forms` | Guides form fields, validation schemas, lookup pickers, editable table rows, and file uploads |
-| `carta-verify` | Selects test proof, gates test quality, and runs module and browser checks |
+| `carta-build-module` | Coordinates building, extending, fixing, or reviewing a module across database, API, and web |
+| `carta-design` | Surveys existing code, writes `plans/<module>/design.md`, updates `CONTEXT.md`, and records ADRs |
+| `carta-api` | Drizzle tables, Zod schemas, Sprindle routes, permissions, and transactions in `apps/api` |
+| `carta-web` | Loom resources, list and detail views, filters, dialogs, routes, and navigation in `apps/web` |
+| `carta-forms` | Form fields, validation schemas, lookup pickers, editable tables, and file uploads |
+| `carta-verify` | Proof selection, test quality gates, and module and browser checks |
 | `carta-framework-audit` | Audits `packages/sprindle` or `packages/loom` against the framework quality profile |
-| `writing-for-agents` | Guides edits to `AGENTS.md` or skill files |
+| `writing-for-agents` | Edits to `AGENTS.md` or skill files |
 
-If your coding agent does not auto-discover `.agents/skills/`, point it at `AGENTS.md` and the router skill directly:
+If your agent does not load `.agents/skills/` automatically, name the file directly:
 
 ```text
 Read AGENTS.md and .agents/skills/carta-build-module/SKILL.md.
@@ -100,39 +96,37 @@ Review the Suppliers module against plans/suppliers/design.md and report any gap
 Do not edit any files.
 ```
 
-In agents that support explicit skill invocation, you can also name `$carta-build-module` or another skill directly.
-
-Install one skill or update tracked skills from `southneuhof/skills`:
+Install or update skills from `southneuhof/skills`:
 
 ```sh
 pnpm skills:add carta-build-module
 pnpm skills:update
 ```
 
-Review `git diff` after running `pnpm skills:update` so you keep local project edits. Update framework packages separately using [Configure, deploy, and update](/docs/guides/configure-and-deploy/).
+Check `git diff` after running `pnpm skills:update` to preserve local edits.
 
 ## Environment files
 
-| File | Required settings | Default local database URL |
+| File | Settings | Default local `DATABASE_URL` |
 | --- | --- | --- |
-| `apps/api/.env` | `API_PORT`, `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `APP_ORIGIN`, `CARTA_ADMIN_EMAIL`, `CARTA_ADMIN_PASSWORD`, plus `S3_*` variables for file uploads | `pglite://.local/db/dev` |
+| `apps/api/.env` | `API_PORT`, `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `APP_ORIGIN`, `CARTA_ADMIN_EMAIL`, `CARTA_ADMIN_PASSWORD`, optional `S3_*` | `pglite://.local/db/dev` |
 | `apps/web/.env` | `WEB_PORT`, `VITE_API_URL` | None |
 | `apps/api/.env.test` | Isolated `DATABASE_URL` for Vitest API tests | `pglite://.local/db/test` |
 | `apps/api/.env.e2e` | Isolated `DATABASE_URL` and optional S3 overrides for E2E runs | `pglite://.local/db/e2e` |
 
-To use a PostgreSQL server instead of embedded PGlite, set `DATABASE_URL` to a `postgresql://` connection string, for example `postgresql://postgres:postgres@localhost:5432/carta` in `apps/api/.env`, `postgresql://postgres:postgres@localhost:5432/carta_api_test` in `apps/api/.env.test`, and `postgresql://postgres:postgres@localhost:5432/carta_e2e` in `apps/api/.env.e2e`. Production builds and `NODE_ENV=production` require a `postgresql://` URL.
+To use PostgreSQL instead of local PGlite, replace `DATABASE_URL` with a `postgresql://` string in each API `.env` file. Production builds and `NODE_ENV=production` require `postgresql://`.
 
 ## Starter API routes
 
-All routes under `apps/api/src/routes/(authenticated)/` require a valid Better Auth session cookie. Open `/openapi.json` on your running API server for exact request and response schemas.
+Routes under `apps/api/src/routes/(authenticated)/` require a Better Auth session cookie. Open `/openapi.json` on your running API server for exact schemas.
 
 | Path prefix | Access | Purpose |
 | --- | --- | --- |
-| `/health` | Public | Server liveness check returning `{ ok: true }` |
-| `/openapi.json` | Public | Compiled OpenAPI 3.1 contract for the API |
-| `/api/auth/*` | Public | Better Auth sign-in, sign-out, and session endpoints |
-| `/me` | Authenticated | Current user profile, role codes, and permission codes |
-| `/users` | Authenticated with permission | Starter user management routes |
-| `/roles` | Authenticated with permission | Starter role management routes |
-| `/permissions` | Authenticated with permission | Starter permission catalog routes |
-| `/files` | Authenticated | Presigned S3 upload URLs, authenticated downloads, listing, and deletion |
+| `/health` | Public | Liveness check returning `{ ok: true }` |
+| `/openapi.json` | Public | Compiled OpenAPI 3.1 document |
+| `/api/auth/*` | Public | Better Auth sign-in, sign-out, and session routes |
+| `/me` | Authenticated | Current user profile, roles, and permissions |
+| `/users` | Authenticated with permission | Starter user management |
+| `/roles` | Authenticated with permission | Starter role management |
+| `/permissions` | Authenticated with permission | Starter permission catalog |
+| `/files` | Authenticated | Presigned S3 upload URLs, downloads, listing, and deletion |

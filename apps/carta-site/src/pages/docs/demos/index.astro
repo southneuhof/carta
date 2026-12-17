@@ -14,7 +14,7 @@ const { navigation, pages } = docsNavigation(titles)
 const index = pages.findIndex(page => page.id === 'demos')
 const previous = pages[index - 1]
 const next = pages[index + 1]
-const description = 'Try real Carta applications in your browser with an embedded PostgreSQL database. Every change stays private to your browser and survives reloads.'
+const description = 'Try apps built with Carta in your browser. Nothing to install, and your changes stay local.'
 ---
 
 <CartaDocsLayout title="Live demos" description={description} navigation={navigation}>

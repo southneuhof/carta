@@ -6,7 +6,7 @@ const start = [
 
 const sections = [
   {
-    title: 'Build with your agent',
+    title: 'Guides',
     pages: ['guides/design-and-plan', 'guides/skills-and-prompts', 'guides/verify-and-review'],
   },
   {
