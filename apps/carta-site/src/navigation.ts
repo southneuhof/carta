@@ -1,5 +1,6 @@
 const start = [
   { id: 'start', icon: 'M3 10.5 12 3l9 7.5V21H3zm6 10.5v-7h6v7' },
+  { id: 'demos', icon: 'M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm5 17h4m-2-4v4' },
   { id: 'build-a-module', icon: 'm3 7 9-4 9 4v10l-9 4-9-4zm0 0 9 4 9-4m-9 4v10M7.5 5 16 9' },
 ]
 

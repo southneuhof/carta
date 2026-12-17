@@ -143,6 +143,10 @@ h1 > span,
   text-wrap: balance;
 }
 .action {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.55em;
   margin-top: clamp(20px, 3.2dvh, 44px);
   font-size: clamp(16px, 1.35vw, 22px);
 }
@@ -153,16 +157,25 @@ h1 > span,
   min-height: 44px;
   padding: 0.65em 1.55em;
   border-radius: 999px;
+  border: 1.5px solid var(--cta-bg);
   background: var(--cta-bg);
   color: var(--cta-ink);
   font-weight: 540;
   letter-spacing: -0.01em;
   line-height: 1.2;
-  transition: opacity 0.2s ease, transform 0.2s var(--ease);
+  transition: opacity 0.2s ease, transform 0.2s var(--ease), background-color 0.2s ease;
+}
+.cta-secondary {
+  background: transparent;
+  color: var(--cta-bg);
 }
 .cta:hover {
   opacity: 0.88;
   transform: translateY(-1px);
+}
+.cta-secondary:hover {
+  opacity: 1;
+  background: color-mix(in srgb, var(--cta-bg) 12%, transparent);
 }
 .cta:active {
   opacity: 0.8;
