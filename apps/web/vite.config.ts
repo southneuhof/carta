@@ -111,6 +111,7 @@ export default defineConfig(async ({ command, mode }) => {
     resolve: {
       dedupe: ['vue', 'vue-router'],
       alias: [
+        ...(!isTest ? [{ find: /^vue$/, replacement: 'vue/dist/vue.runtime.esm-bundler.js' }] : []),
         { find: /^exceljs$/, replacement: 'exceljs/dist/exceljs.bare.min.js' },
         {
           find: '@',
