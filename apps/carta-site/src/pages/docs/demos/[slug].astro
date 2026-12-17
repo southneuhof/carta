@@ -1,0 +1,130 @@
+---
+import type { GetStaticPaths } from 'astro'
+import { getCollection } from 'astro:content'
+import Button from '@southneuhof/loom-m3-astro/Button.astro'
+import DocsHero from '@southneuhof/loom-m3-docs-kit/DocsHero.astro'
+import DocsToc from '@southneuhof/loom-m3-docs-kit/DocsToc.astro'
+import CartaDocsLayout from '../../../layouts/CartaDocsLayout.astro'
+import { demos, type DemoEntry } from '../../../lib/demos'
+import { docsNavigation } from '../../../navigation'
+
+export const getStaticPaths = (async () => {
+  const docs = await getCollection('docs')
+  const titles = Object.fromEntries(docs.map(({ id, data }) => [id, data.title]))
+  const { navigation } = docsNavigation(titles)
+  return demos.map(demo => ({
+    params: { slug: demo.slug },
+    props: { demo, navigation },
+  }))
+}) satisfies GetStaticPaths
+
+interface Props {
+  demo: DemoEntry
+  navigation: ReturnType<typeof docsNavigation>['navigation']
+}
+
+const { demo, navigation } = Astro.props
+const headings = [
+  { slug: 'what-to-try', text: 'What to try' },
+  { slug: 'personas', text: 'Built-in personas' },
+]
+---
+
+<CartaDocsLayout
+  title={demo.title}
+  description={demo.description}
+  navigation={navigation}
+  parent={{ title: 'Live demos', href: '/docs/demos/' }}
+>
+  <DocsHero id="overview" title={demo.title} description={demo.overview}>
+    <div class="demo-hero-actions">
+      <Button as="a" href={demo.sourceUrl} target="_blank" rel="noopener" variant="outlined" size="md">
+        Source on GitHub
+      </Button>
+      <Button as="a" href={demo.liveUrl} target="_blank" rel="noopener" variant="filled" size="md">
+        Launch live demo
+      </Button>
+    </div>
+    <div slot="media" class="demo-hero-media">
+      <img class="demo-preview-light" src={demo.lightImage} alt={demo.imageAlt} />
+      <img class="demo-preview-dark" src={demo.darkImage} alt={demo.imageAlt} />
+    </div>
+  </DocsHero>
+
+  <div class="docs-reading docs-detail docs-section-layout">
+    <DocsToc title={demo.title} headings={headings} />
+    <article class="docs-reading-content docs-detail-content docs-prose">
+      <section aria-labelledby="what-to-try">
+        <h2 id="what-to-try">What to try</h2>
+        <p>Authentication is turned off in the demo so you land directly inside the app with no login step. Allow a few seconds on initial load while PostgreSQL initializes inside your browser.</p>
+        <ol>
+          {demo.highlights.map(step => <li>{step}</li>)}
+        </ol>
+      </section>
+
+      <section aria-labelledby="personas">
+        <h2 id="personas">Built-in personas</h2>
+        <table class="docs-table">
+          <thead>
+            <tr>
+              <th>Persona</th>
+              <th>Role</th>
+              <th>What they can access</th>
+            </tr>
+          </thead>
+          <tbody>
+            {demo.personas.map(persona => (
+              <tr>
+                <td><code>{persona.email}</code></td>
+                <td>{persona.role}</td>
+                <td>{persona.access}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
+      <p>Ready to build your own app? Follow <a href="/docs/">Get started</a>.</p>
+    </article>
+  </div>
+</CartaDocsLayout>
+
+<style>
+  .demo-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-block-start: 0.5rem;
+  }
+
+  .demo-hero-media {
+    position: relative;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .demo-hero-media img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top left;
+  }
+
+  .docs-prose section > * + * {
+    margin-block-start: 1rem;
+  }
+
+  .docs-prose section h2 {
+    margin: 0;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .docs-prose section ol {
+    padding-inline-start: 1.5rem;
+    list-style: decimal;
+  }
+</style>

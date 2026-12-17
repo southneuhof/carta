@@ -189,8 +189,8 @@ importers:
         specifier: 0.1.0
         version: 0.1.0(astro@6.4.8(@types/node@24.13.3)(jiti@2.7.0)(lightningcss@1.33.0)(rollup@4.60.4)(supports-color@10.2.2)(terser@5.48.0)(tsx@4.22.4)(yaml@2.9.0))(tailwind-merge@3.7.1)
       '@southneuhof/loom-m3-docs-kit':
-        specifier: file:vendor/southneuhof-loom-m3-docs-kit-0.1.2.tgz
-        version: file:apps/carta-site/vendor/southneuhof-loom-m3-docs-kit-0.1.2.tgz(astro@6.4.8(@types/node@24.13.3)(jiti@2.7.0)(lightningcss@1.33.0)(rollup@4.60.4)(supports-color@10.2.2)(terser@5.48.0)(tsx@4.22.4)(yaml@2.9.0))(tailwind-merge@3.7.1)(tailwindcss@4.3.5)
+        specifier: file:vendor/southneuhof-loom-m3-docs-kit-0.1.3.tgz
+        version: file:apps/carta-site/vendor/southneuhof-loom-m3-docs-kit-0.1.3.tgz(astro@6.4.8(@types/node@24.13.3)(jiti@2.7.0)(lightningcss@1.33.0)(rollup@4.60.4)(supports-color@10.2.2)(terser@5.48.0)(tsx@4.22.4)(yaml@2.9.0))(tailwind-merge@3.7.1)(tailwindcss@4.3.5)
       astro:
         specifier: 6.4.8
         version: 6.4.8(@types/node@24.13.3)(jiti@2.7.0)(lightningcss@1.33.0)(rollup@4.60.4)(supports-color@10.2.2)(terser@5.48.0)(tsx@4.22.4)(yaml@2.9.0)
@@ -2278,9 +2278,9 @@ packages:
       tailwind-merge:
         optional: true
 
-  '@southneuhof/loom-m3-docs-kit@file:apps/carta-site/vendor/southneuhof-loom-m3-docs-kit-0.1.2.tgz':
-    resolution: {integrity: sha512-otklTKZlXbxNvge1Wg1+uCOJzjw+M833MoD5pg96e0J2jnd7UTlWOpMdhMY0ppRp2af/Yx4bgfb+iRLkkLarJw==, tarball: file:apps/carta-site/vendor/southneuhof-loom-m3-docs-kit-0.1.2.tgz}
-    version: 0.1.2
+  '@southneuhof/loom-m3-docs-kit@file:apps/carta-site/vendor/southneuhof-loom-m3-docs-kit-0.1.3.tgz':
+    resolution: {integrity: sha512-vNI3uv0vtVoCWuaCCAyEVArn8ksLKWcbJALH+UZI3tyoenGPLBhdYucF/8avSbswJDbPi9nf6a7XdYcv4m1cCw==, tarball: file:apps/carta-site/vendor/southneuhof-loom-m3-docs-kit-0.1.3.tgz}
+    version: 0.1.3
     peerDependencies:
       astro: ^6.4.8
       tailwindcss: ^4.3.5
@@ -8189,7 +8189,7 @@ snapshots:
     optionalDependencies:
       tailwind-merge: 3.7.1
 
-  '@southneuhof/loom-m3-docs-kit@file:apps/carta-site/vendor/southneuhof-loom-m3-docs-kit-0.1.2.tgz(astro@6.4.8(@types/node@24.13.3)(jiti@2.7.0)(lightningcss@1.33.0)(rollup@4.60.4)(supports-color@10.2.2)(terser@5.48.0)(tsx@4.22.4)(yaml@2.9.0))(tailwind-merge@3.7.1)(tailwindcss@4.3.5)':
+  '@southneuhof/loom-m3-docs-kit@file:apps/carta-site/vendor/southneuhof-loom-m3-docs-kit-0.1.3.tgz(astro@6.4.8(@types/node@24.13.3)(jiti@2.7.0)(lightningcss@1.33.0)(rollup@4.60.4)(supports-color@10.2.2)(terser@5.48.0)(tsx@4.22.4)(yaml@2.9.0))(tailwind-merge@3.7.1)(tailwindcss@4.3.5)':
     dependencies:
       '@expressive-code/plugin-line-numbers': 0.42.0
       '@southneuhof/loom-m3-astro': 0.1.0(astro@6.4.8(@types/node@24.13.3)(jiti@2.7.0)(lightningcss@1.33.0)(rollup@4.60.4)(supports-color@10.2.2)(terser@5.48.0)(tsx@4.22.4)(yaml@2.9.0))(tailwind-merge@3.7.1)
@@ -8738,7 +8738,7 @@ snapshots:
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
-      vite: 8.1.4(@types/node@24.13.3)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.48.0)(tsx@4.22.4)(yaml@2.9.0)
+      vite: 8.1.4(@types/node@24.13.3)
 
   '@vitest/pretty-format@2.1.9':
     dependencies:
@@ -13011,6 +13011,17 @@ snapshots:
       tsx: 4.22.4
       yaml: 2.9.0
 
+  vite@8.1.4(@types/node@24.13.3):
+    dependencies:
+      lightningcss: 1.33.0
+      picomatch: 4.0.5
+      postcss: 8.5.35
+      rolldown: 1.1.5
+      tinyglobby: 0.2.17
+    optionalDependencies:
+      '@types/node': 24.13.3
+      fsevents: 2.3.3
+
   vite@8.1.4(@types/node@24.13.3)(esbuild@0.28.1)(jiti@1.21.7)(terser@5.48.0)(tsx@4.22.4)(yaml@2.9.0):
     dependencies:
       lightningcss: 1.33.0
@@ -13138,7 +13149,7 @@ snapshots:
       tinyexec: 1.2.4
       tinyglobby: 0.2.17
       tinyrainbow: 3.1.0
-      vite: 8.1.4(@types/node@24.13.3)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.48.0)(tsx@4.22.4)(yaml@2.9.0)
+      vite: 8.1.4(@types/node@24.13.3)
       why-is-node-running: 2.3.0
     optionalDependencies:
       '@opentelemetry/api': 1.9.1

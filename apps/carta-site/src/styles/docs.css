@@ -15,3 +15,7 @@
   background: currentColor;
   mask: url("/assets/carta-mark.svg") center / contain no-repeat;
 }
+
+.demo-preview-dark { display: none; }
+.dark .demo-preview-light { display: none; }
+.dark .demo-preview-dark { display: block; }

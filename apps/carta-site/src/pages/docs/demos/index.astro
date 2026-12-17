@@ -1,0 +1,84 @@
+---
+import { getCollection } from 'astro:content'
+import DocsGallery from '@southneuhof/loom-m3-docs-kit/DocsGallery.astro'
+import DocsGalleryCard from '@southneuhof/loom-m3-docs-kit/DocsGalleryCard.astro'
+import DocsHero from '@southneuhof/loom-m3-docs-kit/DocsHero.astro'
+import CartaDocsLayout from '../../../layouts/CartaDocsLayout.astro'
+import { demos } from '../../../lib/demos'
+import { docsNavigation } from '../../../navigation'
+
+const docs = await getCollection('docs')
+const titles = Object.fromEntries(docs.map(({ id, data }) => [id, data.title]))
+const { navigation, pages } = docsNavigation(titles)
+const index = pages.findIndex(page => page.id === 'demos')
+const previous = pages[index - 1]
+const next = pages[index + 1]
+const description = 'Try real Carta applications in your browser with an embedded PostgreSQL database. Every change stays private to your browser and survives reloads.'
+---
+
+<CartaDocsLayout title="Live demos" description={description} navigation={navigation}>
+  <div class="demos-catalog">
+    <DocsHero id="demos-title" title="Live demos" description={description} split={false} />
+
+    <div class="demos-body">
+      <section class="demos-section" aria-labelledby="featured-demos-title">
+        <h2 id="featured-demos-title">Featured apps</h2>
+        <DocsGallery>
+          {demos.map(demo => (
+            <DocsGalleryCard
+              href={`/docs/demos/${demo.slug}/`}
+              cardId={demo.slug}
+              titleId={`demo-${demo.slug}`}
+              title={demo.title}
+              description={demo.description}
+            >
+              <img class="demo-preview-light" src={demo.lightImage} alt="" loading="lazy" />
+              <img class="demo-preview-dark" src={demo.darkImage} alt="" loading="lazy" />
+            </DocsGalleryCard>
+          ))}
+        </DocsGallery>
+      </section>
+
+      {(previous || next) && (
+        <footer class="docs-pagination" data-pagefind-ignore>
+          <nav aria-label="Adjacent pages">
+            {previous && <a href={previous.href}><span>Previous</span>{previous.title}</a>}
+            {next && <a href={next.href}><span>Next</span>{next.title}</a>}
+          </nav>
+        </footer>
+      )}
+    </div>
+  </div>
+</CartaDocsLayout>
+
+<style>
+  .demos-catalog {
+    container-type: inline-size;
+    min-inline-size: 0;
+    padding-block-end: 4rem;
+  }
+
+  .demos-body {
+    display: grid;
+    gap: 2.5rem;
+    inline-size: min(100%, 82rem);
+    margin-inline: auto;
+    padding-block-start: clamp(1.5rem, 5cqi, 4.5rem);
+  }
+
+  @container (width >= 48rem) {
+    .demos-body {
+      inline-size: min(94%, 82rem);
+    }
+  }
+
+  .demos-section h2 {
+    margin: 0 0 clamp(1rem, 2cqi, 1.5rem);
+    padding-inline: clamp(0.5rem, 1.8cqi, 1.5rem);
+    color: var(--md-sys-color-on-surface);
+    font-size: clamp(2rem, 3.8cqi, 3rem);
+    font-weight: 475;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+  }
+</style>

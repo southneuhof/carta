@@ -1,0 +1,30 @@
+---
+import DocsLayout from '@southneuhof/loom-m3-docs-kit/DocsLayout.astro'
+import type { DocsLink, DocsNavigation } from '@southneuhof/loom-m3-docs-kit/navigation'
+import '../styles/docs.css'
+
+interface Props {
+  title: string
+  description?: string
+  navigation: DocsNavigation
+  parent?: DocsLink
+}
+
+const { title, description, navigation, parent } = Astro.props
+---
+
+<DocsLayout
+  siteName="Carta"
+  themeKey="carta-docs-theme"
+  favicon="/assets/carta-mark.svg"
+  title={title}
+  description={description}
+  navigation={navigation}
+  parent={parent}
+  catalogPath="/docs/demos/"
+>
+  <div slot="brand" class="docs-brand-row">
+    <a class="docs-brand carta-brand m3-focus-ring" href="/" data-astro-reload aria-label="Carta home">Carta</a>
+  </div>
+  <slot />
+</DocsLayout>

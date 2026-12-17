@@ -1,10 +1,9 @@
 ---
 import type { GetStaticPaths } from 'astro'
 import { getCollection, render } from 'astro:content'
-import DocsLayout from '@southneuhof/loom-m3-docs-kit/DocsLayout.astro'
 import DocsArticle from '@southneuhof/loom-m3-docs-kit/DocsArticle.astro'
+import CartaDocsLayout from '../../layouts/CartaDocsLayout.astro'
 import { docsNavigation } from '../../navigation'
-import '../../styles/docs.css'
 
 export const getStaticPaths = (async () => {
   const docs = await getCollection('docs')
@@ -28,19 +27,9 @@ const outline = headings.filter(heading => heading.depth === 2)
   .map(heading => ({ ...heading, text: heading.text.replace('@southneuhof/', '') }))
 ---
 
-<DocsLayout
-  siteName="Carta"
-  themeKey="carta-docs-theme"
-  favicon="/assets/carta-mark.svg"
-  title={pageTitle}
-  description={description}
-  navigation={navigation}
->
-  <div slot="brand" class="docs-brand-row">
-    <a class="docs-brand carta-brand m3-focus-ring" href="/" data-astro-reload aria-label="Carta home">Carta</a>
-  </div>
+<CartaDocsLayout title={pageTitle} description={description} navigation={navigation}>
   <DocsArticle title={title} headings={outline} previous={previous} next={next}>
     <Content />
     {pageTitle !== title && <span hidden data-pagefind-meta="title">{pageTitle}</span>}
   </DocsArticle>
-</DocsLayout>
+</CartaDocsLayout>
