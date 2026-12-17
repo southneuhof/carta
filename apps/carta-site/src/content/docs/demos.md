@@ -16,9 +16,9 @@ Cold-storage facility operations app covering storage zone hierarchies, refriger
 Authentication is turned off in the demo, so you land directly inside the app with no login step. Wait a few seconds on initial load while PostgreSQL initializes inside your browser.
 
 1. Browse **Storage Zones**, **Refrigeration Units**, **Temperature Readings**, **Inspections**, **Maintenance Tickets**, and **Alarm Triage** in the left navigation.
-2. Open **Demo controls** in the bottom-right corner and select **Public alarm form** to submit a new excursion alarm without signing in, then return to **Alarm Triage** and convert or dismiss it.
-3. Reload the page to confirm your new records stay saved in your browser's local database.
-4. Open **Demo controls** and switch between built-in personas to see Carta's real role-based permissions update the navigation and allowed actions.
+2. Create or edit records and reload the page to confirm your changes stay saved in your browser's local database.
+3. Open the account menu in the bottom-left corner and select **Switch account** to switch between built-in personas and see Carta's real role-based permissions update the navigation and allowed actions.
+4. Visit `/report-alarm` in the demo to test the public excursion alarm submission form, then return to **Alarm Triage** to convert or dismiss it.
 
 | Persona | Role | What they can access |
 | --- | --- | --- |
@@ -26,7 +26,5 @@ Authentication is turned off in the demo, so you land directly inside the app wi
 | `diego.ramos@coldchain.local` | Facility Technician | Storage zones, refrigeration units, and maintenance tickets |
 | `maya.chen@coldchain.local` | Compliance Inspector | Storage zones, units, temperature readings, and inspections |
 | `priya.patel@coldchain.local` | Response Coordinator | Refrigeration units, alarm triage, and maintenance tickets |
-
-Select **Reset demo** inside **Demo controls** anytime to wipe your browser database and restore the initial sample records.
 
 Ready to build your own app? Follow [Get started](/docs/).
