@@ -4,15 +4,11 @@
   font-weight: 100 1000;
   font-display: swap;
 }
-@font-face {
-  font-family: 'Google Sans Code';
-  src: url('assets/google-sans-code-latin.woff2') format('woff2');
-  font-weight: 300 800;
-  font-display: swap;
-}
 :root {
   --sky: #522f4c;
   --ink: #36103f;
+  --cta-bg: #36103f;
+  --cta-ink: #fff7f5;
   --edge: clamp(24px, 4.35vw, 100px);
   --inset: clamp(20px, 4dvh, 60px);
   --ease: cubic-bezier(0.2, 0.75, 0.2, 1);
@@ -32,18 +28,10 @@ body {
   position: relative;
   isolation: isolate;
 }
-a,
-button {
+a {
   color: inherit;
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
-}
-button {
-  cursor: pointer;
-  border: none;
-  background: none;
-  padding: 0;
-  font: inherit;
 }
 :focus-visible {
   outline: 3px solid currentColor;
@@ -53,19 +41,9 @@ button {
   background: #ffdbca;
   color: #36103f;
 }
-svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
 header,
 nav,
-a,
-button {
+a {
   display: flex;
   align-items: center;
 }
@@ -165,111 +143,49 @@ h1 > span,
   text-wrap: balance;
 }
 .action {
-  position: relative;
-  margin-top: clamp(15px, 2.8dvh, 40px);
-  font-size: clamp(16px, 1.55vw, 26px);
+  margin-top: clamp(20px, 3.2dvh, 44px);
+  font-size: clamp(16px, 1.35vw, 22px);
 }
-.command {
-  margin-inline: auto;
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: 44px;
-  padding: 0.7em 0.4em;
-  font: 400 1em/1.25 'Google Sans Code', monospace;
-  letter-spacing: -0.035em;
+  padding: 0.65em 1.55em;
+  border-radius: 999px;
+  background: var(--cta-bg);
+  color: var(--cta-ink);
+  font-weight: 540;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  transition: opacity 0.2s ease, transform 0.2s var(--ease);
 }
-.prompt {
-  margin-right: 0.65em;
-  opacity: 0.64;
+.cta:hover {
+  opacity: 0.88;
+  transform: translateY(-1px);
 }
-code {
-  font: inherit;
-  white-space: nowrap;
+.cta:active {
+  opacity: 0.8;
+  transform: translateY(0);
 }
-code strong {
-  font-weight: 590;
-}
-.command-icon {
-  width: 1.12em;
-  height: 1.12em;
-  margin-left: 0.6em;
-  overflow: visible;
-  stroke-width: 2;
-}
-.command-icon > * {
-  transform-origin: center;
-  transition: opacity 110ms ease, transform 130ms ease, filter 130ms ease;
-}
-.command-icon .caret {
-  opacity: 0;
-  transform: translateX(-6px) scaleY(0.4);
-}
-.command-icon .copy {
-  transition:
-    opacity 125ms ease-out 40ms,
-    transform 230ms var(--ease) 40ms,
-    filter 155ms ease-out 40ms;
-}
-.command-icon .check {
-  stroke-width: 2.6;
-  opacity: 0;
-  transform: translateY(11px) scale(0.4) rotate(-20deg);
-  filter: blur(3px);
-}
-@media (hover: hover) and (pointer: fine) {
-  .command:not(:hover, :focus-visible, .copied) .copy {
-    opacity: 0;
-    transform: translateX(-8px) scale(0.55);
-    filter: blur(2px);
-    transition-duration: 110ms;
-    transition-timing-function: ease-in;
-    transition-delay: 0ms;
-  }
-  .command:not(:hover, :focus-visible, .copied) .caret {
-    transform: translateX(-13px);
-    opacity: 0.42;
-    transition-delay: 55ms;
-  }
-}
-.copied .copy {
-  opacity: 0;
-  transform: translateY(-10px) scale(0.6) rotate(15deg);
-  filter: blur(3px);
-  transition-duration: 125ms;
-  transition-timing-function: cubic-bezier(0.45, 0, 0.72, 1);
-  transition-delay: 0ms;
-}
-.copied .check {
-  opacity: 1;
-  transform: none;
-  filter: none;
-  transition:
-    opacity 95ms ease-out 55ms,
-    filter 115ms ease-out 55ms,
-    transform 285ms var(--ease) 55ms;
-}
-[role='status']:not(.error) {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-.error {
-  position: absolute;
-  top: 100%;
-  width: 100%;
-  font-size: 14px;
+.cta:focus-visible {
+  outline-color: var(--cta-bg);
 }
 
 [data-shot='0'] header,
 [data-shot='2'] nav,
-[data-shot='2'] .intro,
 [data-shot='4'] header,
-[data-shot='5'] .intro,
 [data-shot='7'] header,
 [data-shot='8'] nav,
-[data-shot='9'] nav,
+[data-shot='9'] nav {
+  color: white;
+}
+[data-shot='2'] .intro,
+[data-shot='5'] .intro,
 [data-shot='9'] .intro {
   color: white;
+  --cta-bg: white;
+  --cta-ink: #36103f;
 }
 
 @media (max-aspect-ratio: 1/1) {
@@ -286,8 +202,8 @@ code strong {
     font-size: clamp(15px, 4.2vw, 24px);
   }
   .action {
-    margin-top: clamp(12px, 2.2dvh, 36px);
-    font-size: clamp(12px, 4.4vw, 21px);
+    margin-top: clamp(16px, 2.8dvh, 38px);
+    font-size: clamp(15px, 4vw, 20px);
   }
 }
 @media (max-width: 710px), (max-height: 520px) {
@@ -314,15 +230,8 @@ code strong {
     font-size: clamp(13px, 3.6dvh, 16px);
   }
   .action {
-    margin-top: 2dvh;
-    font-size: clamp(12px, 3.5dvh, 15px);
-  }
-  .command {
-    min-height: 3em;
-  }
-  .error {
-    font-size: 12px;
-    top: 105%;
+    margin-top: 2.5dvh;
+    font-size: clamp(14px, 3.4dvh, 16px);
   }
 }
 @media (prefers-reduced-motion: reduce) {

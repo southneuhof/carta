@@ -1,95 +1,47 @@
 ---
-title: Verify and review changes
-description: Run Carta's sync, module checks, and browser proof so your agent verifies real behavior instead of guessing.
+title: Check the result
+description: Verify what your AI agent built using automated checks, browser screenshots, hands-on testing, and the handoff summary.
 ---
-Carta gives your coding agent deterministic commands to prove that migrations, OpenAPI types, API rules, and rendered pages work together. When you ask your agent to add tests, verify a module, or audit coverage, `AGENTS.md` routes the work to `carta-verify` automatically.
+You do not need to read TypeScript or SQL to check whether a new feature works. Carta gives your agent built-in checks and browser screenshot tools so you can review real proof before accepting a change.
 
-## Sync database and contracts
+## Ask for full checks and browser proof
 
-After changing Drizzle schemas, seeds, or API routes, run `pnpm module:sync` to keep databases, OpenAPI output, and web types aligned.
+If you use the default embedded local database, stop `pnpm dev` before running verification commands that touch the database.
 
-| Change | Command | What it runs |
-| --- | --- | --- |
-| New or altered Drizzle schema | `pnpm module:sync --generate <name>` | Generates SQL migration, migrates and seeds dev and test databases, rebuilds OpenAPI, and regenerates web route types |
-| Edited migration or seed script | `pnpm module:sync --db` | Migrates and seeds dev and test databases, rebuilds OpenAPI, and regenerates web route types |
-| Route, permission, or response schema edit only | `pnpm module:sync` | Rebuilds `apps/api/.carta/openapi.json` and regenerates web API and route types |
+Ask your agent to verify a feature end to end:
 
-If the isolated test database falls out of sync after repeated schema experiments, reset and reseed it without touching your development database:
-
-```sh
-pnpm --filter @southneuhof/api db:refresh:test
+```text
+Run pnpm verify:module and run browser proof with pnpm verify:ui on the Suppliers list, create, and edit screens.
+Capture desktop and mobile screenshots, check for browser console or network errors, and report every result and any skipped checks.
 ```
 
-## Run code and contract gates
+`pnpm verify:module` checks that the app builds cleanly, the web screens match the server rules, and automated tests pass for permissions, validation, and saved data. `pnpm verify:ui` opens the running app in a real browser, walks the screens on desktop and mobile sizes, and records every error.
 
-During active edits, your agent stays on the fast scoped loop to catch lint and type issues quickly:
+## Inspect desktop and mobile screenshots
 
-```sh
-pnpm verify:module --scope api --fast
-pnpm verify:module --scope web --fast
-```
+After `pnpm verify:ui` finishes, ask your agent for the output folder path and open two files:
 
-Run `pnpm format` if web formatting fails. Once all edits are complete, run the full module gate from the workspace root:
+- `contact-sheet.png` shows desktop and mobile screenshots side by side so you can spot clipped labels, overlapping controls, or empty screens right away.
+- `report.json` confirms that every screen loaded with zero browser console errors and zero failed network requests.
 
-```sh
-pnpm verify:module
-```
+## Test the real scenarios yourself
 
-Failure logs are saved under `.local/verification/verify-module/` so you or your agent can inspect the exact error without rerunning unrelated checks.
+Start `pnpm dev` and test the feature in your browser as a real user would:
 
-## Prove pages in a real browser
+1. Check happy paths by creating, editing, searching, and filtering records.
+2. Check rejection rules by submitting missing fields, duplicate codes, or invalid status changes.
+3. Check access rules by signing in with a restricted role and confirming protected actions stay blocked.
+4. Reload the page after saving to confirm changes persist in the database.
 
-Type checks and API tests cannot catch broken layouts, console errors, failed network calls, or missing client interactions. Carta ships `pnpm verify:ui` to capture real browser proof on desktop and mobile viewports.
+## Review the agent's handoff summary
 
-Run `verify:ui` with a local JSON configuration file:
+Before you finish a task, check four items in the agent's report:
 
-```sh
-pnpm verify:ui --config .local/verify-suppliers.json
-```
+1. `plans/<module>/design.md` shows `Implementation: Current`, which means both automated checks and browser proof passed.
+2. Every requested check ran and passed, with no unexplained skips.
+3. No framework files under `packages/` changed unless you asked for a framework change.
+4. Any follow-up steps, such as adding storage keys or restarting the dev server, are listed clearly.
 
-Create a configuration file like this example:
+For `verify:ui` JSON configuration, Vitest test guidelines, and SQL migration checks, read [Configure, deploy, and update](/docs/guides/configure-and-deploy/). For individual verification and database commands, see [Commands and workspace](/docs/reference/commands/).
 
-```json
-{
-	"startServers": true,
-	"login": {
-		"email": "admin@example.com",
-		"password": "demo-password"
-	},
-	"routes": [
-		{ "name": "suppliers-list", "path": "/suppliers", "auth": true },
-		{ "name": "suppliers-new", "path": "/suppliers/new", "auth": true }
-	]
-}
-```
-
-Use the administrator credentials from `apps/api/.env` (`CARTA_ADMIN_EMAIL` and `CARTA_ADMIN_PASSWORD`). Because `startServers: true` launches the API against `apps/api/.env`, use an isolated target before running scripts that mutate records.
-
-For multi-step client interactions that simple route visits cannot cover, pass `--script <path.mjs>` to `pnpm verify:ui`. After each run, inspect `report.json` and `contact-sheet.png` in the output directory.
-
-Run database-sharing tests and browser commands one at a time, never in parallel.
-
-## What Carta tests and what it skips
-
-Carta's `carta-verify` skill bans tautological tests that mirror framework internals or assert things TypeScript already checks.
-
-Ask your agent to focus test coverage on observable application behavior:
-
-- **Permissions and ownership.** Verify unauthorized users receive HTTP 403 and state stays unchanged.
-- **Business writes and conflicts.** Verify uniqueness rules, state transitions, and persisted writes with a fresh read against the real test database.
-- **Business calculations.** Test formulas and decision rules at the cheapest reliable unit boundary.
-- **Custom client journeys.** Use browser proof when lower layers cannot observe the interaction.
-
-Skip tests that only restate standard CRUD wiring, required field checks, static labels, or request pass-throughs.
-
-## Review your agent's handoff
-
-Before you accept a completed module, check five items:
-
-1. **Migration SQL.** Read the generated `.sql` file under `apps/api/drizzle/` to confirm indexes, constraints, and nullability match existing data.
-2. **Design status.** Confirm `plans/<module>/design.md` shows `Implementation: Current` only after both `pnpm verify:module` and `pnpm verify:ui` pass.
-3. **Browser evidence.** Open `contact-sheet.png` and `report.json` from `verify:ui` to confirm desktop and mobile layouts look right with zero runtime errors.
-4. **Framework boundaries.** Confirm `git status` shows no unintended edits under `packages/`.
-5. **Reported gaps.** Read the agent's summary for any skipped checks or follow-up setup steps.
-
-Next, learn how to configure storage, connect other backends, deploy, and update Carta in [Configure, update, and operate](/docs/guides/configure-and-deploy/).
+Next, read the technical overview in [Architecture](/docs/how-carta-works/).

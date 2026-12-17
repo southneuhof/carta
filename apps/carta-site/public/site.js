@@ -2,32 +2,6 @@ const root = document.documentElement
 const anchor = document.querySelector('h1 > span')
 const word = document.querySelector('.word')
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-const copyButton = document.querySelector('.command')
-const statusText = document.querySelector('[role=status]')
-const code = document.querySelector('code')
-let resetStatus
-
-copyButton.addEventListener('click', async () => {
-  clearTimeout(resetStatus)
-  statusText.classList.remove('error')
-  try {
-    await navigator.clipboard.writeText(code.textContent)
-    copyButton.classList.add('copied')
-    statusText.textContent = 'Command copied.'
-  } catch {
-    copyButton.classList.remove('copied')
-    const range = document.createRange()
-    range.selectNodeContents(code)
-    getSelection().removeAllRanges()
-    getSelection().addRange(range)
-    statusText.classList.add('error')
-    statusText.textContent = 'Selected. Copy from your browser menu.'
-  }
-  resetStatus = setTimeout(() => {
-    copyButton.classList.remove('copied')
-    statusText.textContent = ''
-  }, copyButton.classList.contains('copied') ? 1600 : 3000)
-})
 
 let elapsed = 0
 let previousTime

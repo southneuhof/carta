@@ -1,82 +1,45 @@
 ---
 title: Get started
-description: Create a Carta project, configure local services, and launch the starter app with your coding agent.
+description: Set up Carta with an AI coding agent and launch a business app you own without installing a database server.
 ---
-Carta is a TypeScript application workspace designed for coding agents. It pairs a Hono and Drizzle PostgreSQL API with a Vue web app, backed by repository rules in `AGENTS.md`, `CONTEXT.md`, and `.agents/skills/`.
+Carta lets you build and own real business web apps by describing what you need to an AI coding agent, such as Claude Code, Cursor, Codex, or Antigravity. You state the business rules, approve the plan, and let your agent build and test the database, server, and web screens inside your project folder.
 
-You describe the business rules your users need. Your coding agent drafts a design, builds the database, API, and pages after you approve the design, and verifies the result.
+## What you need
 
-## Prerequisites
-
-Install these tools before you create a project:
+Install these four tools before you start:
 
 - Node.js 24 or newer
 - Git
-- PostgreSQL running locally
-- pnpm matching the `packageManager` field in `package.json`
+- pnpm
+- An AI coding agent
 
-Start an S3-compatible object store such as MinIO if your application uploads files.
+You do not need to install a PostgreSQL server to start. Carta runs an embedded local PostgreSQL database inside `.local/db/` in your project folder, and your data persists on disk across restarts. Before you deploy to production, switch to a dedicated PostgreSQL server by following [Configure, deploy, and update](/docs/guides/configure-and-deploy/).
 
-## Create a project
+## Set up your app with one prompt
 
-Run `create-carta-app` to scaffold a workspace with the full Carta history.
-
-```sh
-npx --yes create-carta-app@latest my-app
-cd my-app
-```
-
-Pass `--remote <private-repo-url>` to point `origin` at your private repository. If you cloned an existing checkout instead, run `pnpm install` from the workspace root.
-
-## Configure local services
-
-Open `my-app` in your coding agent from the repository root so the agent loads `AGENTS.md` and `.agents/skills/`. Send this prompt to create missing local environment files without touching your databases.
+Open an empty folder or a parent projects folder in your AI coding agent. Paste this prompt and replace `my-app` with your project name if you want:
 
 ```text
-Read AGENTS.md and inspect this workspace.
-Run pnpm setup:local to create any missing .env files from templates.
-Tell me which values I need to fill in for PostgreSQL, auth, ports, and storage.
-Do not print secrets, and stop before running migrations or seeds.
+Set up a new Carta app named my-app in this folder:
+1. Check that Node.js 24 or newer, Git, and pnpm are installed. If anything is missing, stop and give exact install steps.
+2. Run npx --yes create-carta-app@latest my-app and read my-app/AGENTS.md.
+3. Inside my-app, run pnpm setup:local to create local .env files with the default embedded local databases under .local/db/.
+4. Ask if I want to change the starter administrator email and password in apps/api/.env. Never print secrets.
+5. Run pnpm module:preflight -- --needs api,web,test, migrate and seed the development database, start the app, and print the local sign-in URL.
 ```
 
-`pnpm setup:local` creates any missing files from their templates without overwriting existing ones. Edit these four files with your local values:
-
-| File | Purpose |
-| --- | --- |
-| `apps/api/.env` | API port, `APP_ORIGIN`, `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, administrator credentials, and S3 settings |
-| `apps/web/.env` | `WEB_PORT` and `VITE_API_URL` |
-| `apps/api/.env.test` | Isolated PostgreSQL database for Vitest API tests |
-| `apps/api/.env.e2e` | Isolated PostgreSQL database and storage bucket for browser tests |
-
-Use separate databases for development, API tests, and browser tests. Keep `API_PORT`, `BETTER_AUTH_URL`, `APP_ORIGIN`, `WEB_PORT`, and `VITE_API_URL` aligned on the same local ports.
-
-## Check readiness and start the app
-
-Verify that your environment files, ports, and local databases pass preflight before you migrate data.
-
-```text
-Run pnpm module:preflight -- --needs api,web,test,browser.
-If any check fails, list the exact setting or service I need to fix.
-If all checks pass, migrate and seed the development database, start Carta, and give me the local sign-in URL.
-```
-
-Add `storage` to `--needs` when you configure S3 or MinIO uploads.
-
-To run those setup commands directly in your terminal, execute these commands from the workspace root:
-
-```sh
-pnpm module:preflight -- --needs api,web,test,browser
-pnpm --filter @southneuhof/api db:migrate
-pnpm --filter @southneuhof/api db:seed
-pnpm dev
-```
-
-`db:seed` creates the initial administrator account from `CARTA_ADMIN_EMAIL` and `CARTA_ADMIN_PASSWORD` in `apps/api/.env`.
+Your agent checks your machine, creates the workspace, sets up the local database files, creates the initial administrator account, and starts the app.
 
 ## Sign in to the starter app
 
-Open the web URL printed by `pnpm dev` (default `http://localhost:5181`). Sign in with the administrator email and password you set in `apps/api/.env`.
+Open `http://localhost:5181`, or open the local URL your agent printed. Sign in with the administrator email and password configured in `apps/api/.env`.
 
-You see the starter dashboard and the **Settings** section containing **Users**, **Roles**, and **Permissions**. Your project owns this starter code, so you can keep, extend, or replace it as you build your application.
+You see the starter dashboard and the **Settings** section with **Users**, **Roles**, and **Permissions**. Your project owns this starter code, so you can keep, extend, or replace it as you build your app.
 
-Next, walk through the agent workflow in [Build your first module](/docs/build-a-module/).
+## Open the project folder before building
+
+Before you ask your agent to build features, close the parent folder and open `my-app` directly as your agent's workspace root. Opening `my-app` directly lets your agent read `AGENTS.md` and `.agents/skills/` automatically on every request.
+
+If you prefer running setup commands by hand in a terminal, see [Commands and workspace](/docs/reference/commands/).
+
+Next, build your first feature in [Build your first module](/docs/build-a-module/).

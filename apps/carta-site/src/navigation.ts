@@ -1,17 +1,16 @@
 const start = [
   { id: 'start', icon: 'M3 10.5 12 3l9 7.5V21H3zm6 10.5v-7h6v7' },
   { id: 'build-a-module', icon: 'm3 7 9-4 9 4v10l-9 4-9-4zm0 0 9 4 9-4m-9 4v10M7.5 5 16 9' },
-  { id: 'how-carta-works', icon: 'M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z' },
 ]
 
 const sections = [
   {
-    title: 'Working with your agent',
+    title: 'Build with your agent',
     pages: ['guides/design-and-plan', 'guides/skills-and-prompts', 'guides/verify-and-review'],
   },
   {
-    title: 'Operations and reference',
-    pages: ['guides/configure-and-deploy', 'reference/commands'],
+    title: 'Technical docs',
+    pages: ['how-carta-works', 'guides/configure-and-deploy', 'reference/commands'],
   },
 ]
 

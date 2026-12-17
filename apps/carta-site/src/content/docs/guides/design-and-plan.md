@@ -1,35 +1,37 @@
 ---
-title: Design and plan modules
-description: Align with your agent using plans/<module>/design.md, CONTEXT.md, and ADRs before writing code.
+title: Plan features
+description: Decide when to plan first, write clear business rules, review module plans, and keep shared terms consistent.
 ---
-Before you add a new module, make a material change to behavior, data, permissions, or API contracts, or survey existing code, describe what you want in plain language. `AGENTS.md` automatically loads `carta-design` for these tasks.
+Before you add a new feature or change existing data, permissions, or workflows, describe what you want in plain language. Your agent reads `AGENTS.md` and drafts or updates a plan in `plans/<module>/design.md` before changing application code.
 
-## When to design first
+## Decide when to plan first
 
-Carta classifies requests into five types so you do not write unnecessary documents for small fixes:
+You do not need a plan file for small fixes that stay within your current rules. Carta matches each request to the right workflow:
 
 | Request type | What your agent does |
 | --- | --- |
-| Survey | Inspects code and reports findings without writing a design or editing files |
-| New module or independent workflow | Writes an initial `plans/<module>/design.md` for your approval |
-| Material change to behavior, data, access, or API | Updates the affected design decisions in `plans/<module>/design.md` for approval |
-| Maintenance within the current contract | Implements directly using existing decisions |
-| Shared domain term or costly architectural trade-off | Updates `CONTEXT.md` or records an ADR in `docs/adr/` |
+| Question or survey | Reads the app and reports answers without writing a plan or editing code |
+| New feature or module | Writes a new `plans/<module>/design.md` for your approval |
+| Change to rules, data, or access | Updates the affected sections in `plans/<module>/design.md` for your approval |
+| Small fix within current rules | Makes the fix directly and runs checks |
+| Shared term or project-wide decision | Updates `CONTEXT.md` or writes a decision note in `docs/adr/` |
 
-## What to include in your design prompt
+## Write clear business rules
 
-Give your agent business rules, not implementation boilerplate. Carta skills already define file paths, Drizzle patterns, HTTP response shapes, and Loom component choices.
+Describe what your users need, not how to wire the code. Carta already includes the project rules for layout, server structure, and database wiring.
 
-Focus your prompt on the decisions only you can make:
+Focus your prompt on five areas only you can decide:
 
-- **Users and access.** State which roles can list, view, create, edit, approve, or delete records, and whether access depends on record ownership.
-- **Data rules.** State required fields, uniqueness constraints (including case sensitivity), computed totals, and relationships to other modules.
-- **State transitions.** State valid statuses, who can trigger each transition, and what happens when two users act at the same time.
-- **Deletion and history.** State whether records are soft-deleted, deactivated, immutable after approval, or permanently removed.
-- **Files and exports.** State whether users attach files, print reports, or export spreadsheets.
+- **Users and access.** Name who can view, create, edit, approve, or delete records, and say whether users can touch only their own records.
+- **Data rules.** List required fields, unique values including letter case, calculated totals, and links to other modules.
+- **Statuses and workflows.** List valid statuses, who can move a record to the next status, and what happens if two people act at the same time.
+- **Deletion and history.** State whether records are deactivated, locked after approval, or deleted permanently.
+- **Files and exports.** State whether users attach files, print PDFs, or export Excel spreadsheets.
+
+Here is an example prompt for a new feature:
 
 ```text
-Write an initial module design in plans/purchase-orders/design.md.
+Write an initial plan in plans/purchase-orders/design.md.
 
 Business rules:
 - Buyers create draft purchase orders linked to an active supplier.
@@ -37,46 +39,42 @@ Business rules:
 - Approved orders can be exported as PDF and XLSX.
 - Only draft orders can be deleted, and only by the creator or an admin.
 
-Ask me only about unresolved product rules.
+Ask me only about unresolved product rules. Do not write application code yet.
 ```
 
 ## Review and approve `plans/<module>/design.md`
 
-Each module design tracks two status fields at the top of the file:
+Every plan file tracks two status lines at the top:
 
-- `Design` starts as `Draft` and changes to `Approved` only when you explicitly approve it. A material revision reverts `Design` back to `Draft`.
-- `Implementation` tracks `Not started`, `In progress`, `Current`, or `Needs update`. The agent marks it `Current` only after both code checks and browser proof pass.
+- `Design` starts as `Draft` and becomes `Approved` only when you approve it. A change to data, access, or behavior sets `Design` back to `Draft` until you review it again.
+- `Implementation` tracks `Not started`, `In progress`, `Current`, or `Needs update`. Your agent marks it `Current` only after automated checks and browser proof pass.
 
-Before you approve a design, verify four sections:
+Check four items before you approve a plan:
 
-1. Permissions and server-side access checks match your security rules.
-2. Edge cases, rejections, and conflict states are stated by trigger, result, and next step.
-3. Unresolved assumptions are answered instead of left vague.
-4. Exclusions clearly list what is out of scope for this iteration.
+1. Every role and access rule matches who should see or change data.
+2. Edge cases, rejections, and conflicts state what triggers the problem, what the user sees, and what the user can do next.
+3. Open questions are answered instead of left undecided.
+4. Out-of-scope items list what this round will not build.
 
-## Record domain terms and trade-offs
+## Keep shared terms in `CONTEXT.md`
 
-Two small files keep multi-module apps coherent as your project grows.
-
-### Shared vocabulary in `CONTEXT.md`
-
-When your business uses specific terms that an agent might confuse, ask your agent to add them to `CONTEXT.md`.
+When your business uses specific names that an agent might mix up, record them in `CONTEXT.md`.
 
 ```text
 Add "Work Order" and "Dispatch" to CONTEXT.md.
 Note that "Job" and "Ticket" are ambiguous synonyms we should avoid.
 ```
 
-Every future session reads `CONTEXT.md` and uses the exact same names in tables, API paths, and UI labels.
+Your agent reads `CONTEXT.md` on future tasks and keeps the same names across screens, forms, and reports.
 
-### Architecture Decision Records in `docs/adr/`
+## Record major project choices
 
-When you make a trade-off that is costly to reverse or surprising without context, ask your agent to record an ADR under `docs/adr/NNNN-slug.md`.
+When you make a project-wide decision that is hard to reverse later, ask your agent to save a short Architecture Decision Record in `docs/adr/`.
 
 ```text
-Record an ADR in docs/adr/ for choosing soft-deactivation over hard deletion on financial records.
+Record a short ADR in docs/adr/ explaining why financial records use deactivation instead of permanent deletion.
 ```
 
-Keep module-specific business rules in `plans/<module>/design.md` and reserve ADRs for cross-module or project-wide decisions.
+Keep feature-specific rules in `plans/<module>/design.md`, and reserve `docs/adr/` for choices that affect the whole project.
 
-Next, learn how prompt routing and skills work in [Prompting and skills](/docs/guides/skills-and-prompts/).
+Next, use ready-made prompts for day-to-day updates in [Ask for changes](/docs/guides/skills-and-prompts/).
