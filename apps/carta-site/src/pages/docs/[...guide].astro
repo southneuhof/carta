@@ -44,22 +44,3 @@ const outline = headings.filter(heading => heading.depth === 2)
     {pageTitle !== title && <span hidden data-pagefind-meta="title">{pageTitle}</span>}
   </DocsArticle>
 </DocsLayout>
-
-<script>
-  document.addEventListener('astro:page-load', () => {
-    const filter = document.querySelector<HTMLLabelElement>('.symbol-filter')
-    if (!filter) return
-    filter.hidden = false
-    const input = filter.querySelector('input')!
-    const symbols = document.querySelectorAll<HTMLElement>('[data-export]')
-    input.addEventListener('input', () => {
-      const query = input.value.trim().toLowerCase()
-      let found = 0
-      for (const symbol of symbols) {
-        symbol.hidden = !symbol.dataset.export!.toLowerCase().includes(query)
-        if (!symbol.hidden) found++
-      }
-      filter.querySelector('output')!.textContent = query ? (found === 1 ? '1 match' : `${found} matches`) : ''
-    })
-  })
-</script>

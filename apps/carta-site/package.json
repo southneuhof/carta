@@ -3,11 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "reference": "pnpm --filter @southneuhof/api contract:build && node reference.mjs",
-    "dev": "pnpm run reference && astro dev",
-    "build": "pnpm run reference && astro build",
+    "dev": "astro dev",
+    "build": "astro build",
     "preview": "astro preview",
-    "type-check": "pnpm run reference && astro check"
+    "type-check": "astro check"
   },
   "dependencies": {
     "@astrojs/mdx": "5.0.6",

@@ -1,55 +1,82 @@
 ---
-title: Build with an agent
-description: Set up Carta and give your coding agent its first module.
+title: Get started
+description: Create a Carta project, configure local services, and launch the starter app with your coding agent.
 ---
-Describe a task your users need to do. Your agent drafts a module design. Once you approve it, the agent builds the database tables, API, and pages, then runs the checks.
+Carta is a TypeScript application workspace designed for coding agents. It pairs a Hono and Drizzle PostgreSQL API with a Vue web app, backed by repository rules in `AGENTS.md`, `CONTEXT.md`, and `.agents/skills/`.
 
-If Carta already runs locally, [build your first module](/docs/products/).
+You describe the business rules your users need. Your coding agent drafts a design, builds the database, API, and pages after you approve the design, and verifies the result.
+
+## Prerequisites
+
+Install these tools before you create a project:
+
+- Node.js 24 or newer
+- Git
+- PostgreSQL running locally
+- pnpm matching the `packageManager` field in `package.json`
+
+Start an S3-compatible object store such as MinIO if your application uploads files.
 
 ## Create a project
 
-Install Node.js 24 or later, pnpm, Git, and PostgreSQL. Then run this command.
+Run `create-carta-app` to scaffold a workspace with the full Carta history.
 
 ```sh
 npx --yes create-carta-app@latest my-app
+cd my-app
 ```
 
-## Local settings
+Pass `--remote <private-repo-url>` to point `origin` at your private repository. If you cloned an existing checkout instead, run `pnpm install` from the workspace root.
 
-Open `my-app` in your coding agent and send this prompt.
+## Configure local services
+
+Open `my-app` in your coding agent from the repository root so the agent loads `AGENTS.md` and `.agents/skills/`. Send this prompt to create missing local environment files without touching your databases.
 
 ```text
-Read AGENTS.md and inspect this Carta project.
-Run pnpm setup:local to create any missing local config files.
-Check which services I need to run the app and its tests.
-Tell me which settings I need to fill in, without printing secrets.
-Stop before you migrate or seed any database.
+Read AGENTS.md and inspect this workspace.
+Run pnpm setup:local to create any missing .env files from templates.
+Tell me which values I need to fill in for PostgreSQL, auth, ports, and storage.
+Do not print secrets, and stop before running migrations or seeds.
 ```
 
-Fill in the [local settings](/docs/reference/cli/#local-files). Use separate databases for development, API tests, and browser tests.
+`pnpm setup:local` creates any missing files from their templates without overwriting existing ones. Edit these four files with your local values:
 
-| File | Settings |
+| File | Purpose |
 | --- | --- |
-| `apps/api/.env` | Development database and administrator credentials |
-| `apps/api/.env.test` | API test database |
-| `apps/api/.env.e2e` | Browser test database and storage bucket |
-| `apps/web/.env` | Web port and API URL |
+| `apps/api/.env` | API port, `APP_ORIGIN`, `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, administrator credentials, and S3 settings |
+| `apps/web/.env` | `WEB_PORT` and `VITE_API_URL` |
+| `apps/api/.env.test` | Isolated PostgreSQL database for Vitest API tests |
+| `apps/api/.env.e2e` | Isolated PostgreSQL database and storage bucket for browser tests |
 
-## Start the app
+Use separate databases for development, API tests, and browser tests. Keep `API_PORT`, `BETTER_AUTH_URL`, `APP_ORIGIN`, `WEB_PORT`, and `VITE_API_URL` aligned on the same local ports.
 
-Confirm that the database URLs point to the right local databases before you let the agent run migrations.
+## Check readiness and start the app
+
+Verify that your environment files, ports, and local databases pass preflight before you migrate data.
 
 ```text
-Check the local API, web, test, and browser prerequisites.
-If a check fails, explain what I need to fix.
-Otherwise, migrate and seed the local development database,
-start Carta, and give me the local sign-in URL.
+Run pnpm module:preflight -- --needs api,web,test,browser.
+If any check fails, list the exact setting or service I need to fix.
+If all checks pass, migrate and seed the development database, start Carta, and give me the local sign-in URL.
 ```
 
-Sign in with the administrator account you configured. For file uploads, have the agent check your S3-compatible storage.
+Add `storage` to `--needs` when you configure S3 or MinIO uploads.
 
-## First module
+To run those setup commands directly in your terminal, execute these commands from the workspace root:
 
-In [Your first module](/docs/products/), you decide whether `A-100` and `a-100` can identify different products. The agent records your rule with `$carta-design` and implements it with `$carta-build-module` after you approve the design.
+```sh
+pnpm module:preflight -- --needs api,web,test,browser
+pnpm --filter @southneuhof/api db:migrate
+pnpm --filter @southneuhof/api db:seed
+pnpm dev
+```
 
-For an existing module, see the [development skill](/docs/agents/).
+`db:seed` creates the initial administrator account from `CARTA_ADMIN_EMAIL` and `CARTA_ADMIN_PASSWORD` in `apps/api/.env`.
+
+## Sign in to the starter app
+
+Open the web URL printed by `pnpm dev` (default `http://localhost:5181`). Sign in with the administrator email and password you set in `apps/api/.env`.
+
+You see the starter dashboard and the **Settings** section containing **Users**, **Roles**, and **Permissions**. Your project owns this starter code, so you can keep, extend, or replace it as you build your application.
+
+Next, walk through the agent workflow in [Build your first module](/docs/build-a-module/).
