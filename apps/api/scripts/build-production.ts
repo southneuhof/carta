@@ -7,7 +7,7 @@ await rm(new URL('../dist', import.meta.url), { recursive: true, force: true })
 
 await build({
   absWorkingDir: root,
-  entryPoints: { application: 'src/app.ts', server: 'src/server.ts' },
+  entryPoints: { application: 'src/app.ts', server: 'src/server.ts', vercel: 'src/vercel.ts' },
   outdir: 'dist',
   bundle: true,
   splitting: true,

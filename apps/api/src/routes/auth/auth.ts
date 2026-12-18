@@ -8,18 +8,48 @@ import { accounts, sessions, verifications } from './schema'
 
 const schema = { users, sessions, accounts, verifications }
 
-function requiredEnv(name: 'BETTER_AUTH_SECRET' | 'BETTER_AUTH_URL') {
+function requiredEnv(name: 'BETTER_AUTH_SECRET') {
   const value = process.env[name]
   if (!value) throw new Error(`${name} is required.`)
   return value
 }
 
+function normalizeVercelOrigin(value: string | undefined): string | undefined {
+  const trimmed = value?.trim()
+  if (!trimmed) return undefined
+  const candidate = /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
+  return new URL(candidate).origin
+}
+
+export function resolveAuthOrigins(env: NodeJS.ProcessEnv = process.env): { baseURL: string; trustedOrigins: string[] } {
+  const explicitBaseUrl = env.BETTER_AUTH_URL?.trim()
+  const vercelBaseUrl = env.VERCEL_ENV === 'preview'
+    ? normalizeVercelOrigin(env.VERCEL_BRANCH_URL) ?? normalizeVercelOrigin(env.VERCEL_URL)
+    : normalizeVercelOrigin(env.VERCEL_PROJECT_PRODUCTION_URL) ?? normalizeVercelOrigin(env.VERCEL_URL)
+  const baseURL = explicitBaseUrl || vercelBaseUrl
+  if (!baseURL) throw new Error('BETTER_AUTH_URL is required.')
+
+  const appOrigins = (env.APP_ORIGIN ?? '')
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean)
+  const vercelOrigins = [env.VERCEL_URL, env.VERCEL_BRANCH_URL, env.VERCEL_PROJECT_PRODUCTION_URL]
+    .map(normalizeVercelOrigin)
+    .filter((origin): origin is string => Boolean(origin))
+
+  return {
+    baseURL,
+    trustedOrigins: [...new Set([...appOrigins, ...vercelOrigins])],
+  }
+}
+
 function createAuth(db: Db, allowSignUp: boolean) {
   const adapter = drizzleAdapter(db, { provider: 'pg', schema, usePlural: true })
+  const { baseURL, trustedOrigins } = resolveAuthOrigins()
   return betterAuth({
     secret: requiredEnv('BETTER_AUTH_SECRET'),
-    baseURL: requiredEnv('BETTER_AUTH_URL'),
-    trustedOrigins: process.env.APP_ORIGIN ? [process.env.APP_ORIGIN] : [],
+    baseURL,
+    trustedOrigins,
     database: (options) => {
       const database = adapter(options)
       const findOne = database.findOne

@@ -8,7 +8,7 @@ import { pgAdapter } from '@southneuhof/sprindle/pg'
 import { manifest } from '../.sprindle/routes.js'
 import { getDb } from './db'
 import { requireOrgIdentity } from './identity'
-import { runWithAssetRequestUrl } from './storage/assets'
+import { hasAssetRequestUrl, runWithAssetRequestUrl } from './storage/assets'
 
 export { runWithAssetRequestUrl, storedAsset } from './storage/assets'
 
@@ -48,7 +48,13 @@ export function createApp(routes: FileRouteManifest) {
       .onError(onError)
       .notFound(sprindleNotFound)
       .use('*', requestContext())
-      .use('*', async (c, next) => { await runWithAssetRequestUrl(c.req.url, next) })
+      .use('*', async (c, next) => {
+        if (hasAssetRequestUrl()) {
+          await next()
+          return
+        }
+        await runWithAssetRequestUrl(c.req.url, next)
+      })
       .use('*', cors({
         origin: (origin) => origin,
         allowHeaders: ['Content-Type', 'Authorization'],

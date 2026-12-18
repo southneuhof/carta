@@ -29,19 +29,32 @@ const mimeTypes: Record<string, string> = {
   txt: 'text/plain',
 }
 
-const requestUrlStorage = new AsyncLocalStorage<string>()
+interface AssetRequestContext {
+  url: string
+  basePath: string
+}
 
-export function runWithAssetRequestUrl<T>(url: string, callback: () => T | Promise<T>) {
-  return requestUrlStorage.run(url, callback)
+const requestUrlStorage = new AsyncLocalStorage<AssetRequestContext>()
+
+export function hasAssetRequestUrl(): boolean {
+  return requestUrlStorage.getStore() !== undefined
+}
+
+export function runWithAssetRequestUrl<T>(
+  url: string,
+  callback: () => T | Promise<T>,
+  options?: { basePath?: string },
+) {
+  return requestUrlStorage.run({ url, basePath: options?.basePath ?? '' }, callback)
 }
 
 export function storedAsset(key: string, metadata: StoredAssetMetadata = {}): StoredAsset {
   const id = uploadKey.parse(key)
   const name = id.split('/').pop() || id
   const mimeType = mimeTypes[name.split('.').pop()?.toLowerCase() ?? '']
-  const requestUrl = requestUrlStorage.getStore()
-  if (!requestUrl) throw new Error('Stored asset projection requires an active request URL.')
-  const url = new URL('/files/object', requestUrl)
+  const store = requestUrlStorage.getStore()
+  if (!store) throw new Error('Stored asset projection requires an active request URL.')
+  const url = new URL(`${store.basePath}/files/object`, store.url)
   url.searchParams.set('key', id)
   return storedAssetSchema.parse({
     kind: 'file',
