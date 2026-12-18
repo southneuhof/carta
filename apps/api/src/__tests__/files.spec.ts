@@ -1,9 +1,9 @@
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import { app } from '../app'
 import { closeTestDb, createSystemSession } from '../testing/session'
-import { createPresignedDownload, createPresignedUpload, deleteObject, listObjects } from '../storage/s3'
+import { createPresignedDownload, createPresignedUpload, deleteObject, listObjects } from '../storage'
 
-vi.mock('../storage/s3')
+vi.mock('../storage')
 const upload = vi.mocked(createPresignedUpload)
 const download = vi.mocked(createPresignedDownload)
 const file = { filename: 'report.txt', contentType: 'text/plain', size: 12 }

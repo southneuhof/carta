@@ -27,12 +27,16 @@ Auth is served at `/api/auth/*`. All routes except `/health`, `/openapi.json`, a
 
 `src/routes/` is the public API surface. Group related route files in folders.
 
-## Direct S3/MinIO uploads
+## File storage and uploads
 
-The API can issue an authenticated, short-lived `PUT` URL. The API does not
-receive the file bytes.
+`pnpm setup:local` configures `S3_ENDPOINT=local://.local/storage` and
+`S3_BUCKET=carta-dev` in `apps/api/.env` for local development without an
+external bucket. `apps/api/.env.e2e` overrides `S3_BUCKET=carta-e2e` for
+isolated E2E runs. Production builds and `NODE_ENV=production` refuse `local://`
+endpoints.
 
-Configure these variables in `.env`:
+To switch to an S3-compatible service such as Neon Object Storage, Cloudflare
+R2, MinIO, or AWS S3, configure these variables in `apps/api/.env`:
 
 ```text
 S3_ENDPOINT
@@ -40,6 +44,9 @@ S3_BUCKET
 S3_ACCESS_KEY
 S3_SECRET_KEY
 ```
+
+With an S3-compatible service, the API issues an authenticated, short-lived
+`PUT` URL and does not receive the file bytes.
 
 Request a URL:
 
@@ -53,8 +60,8 @@ curl -c cookies.txt -b cookies.txt -X POST "$API_URL/files/presigned-url" \
   --data '{"filename":"sample.txt","contentType":"text/plain","size":12}'
 ```
 
-Copy `data.uploadUrl` from the response, then upload the file directly to
-MinIO with the returned `Content-Type` header:
+Copy `data.uploadUrl` from the response, then upload the file with the returned
+`Content-Type` header:
 
 ```sh
 curl -X PUT '<paste-data.uploadUrl-here>' \
@@ -63,8 +70,8 @@ curl -X PUT '<paste-data.uploadUrl-here>' \
 ```
 
 The response includes `data.downloadUrl`, a stable authenticated API URL for
-displaying the object. The API creates a short-lived MinIO `GET` signature when
-the browser opens that URL. The API does not store file metadata.
+displaying the object. The API creates a short-lived `GET` signature when the
+browser opens that URL. The API does not store file metadata.
 
 List objects under the application prefix:
 
@@ -80,9 +87,9 @@ curl -b cookies.txt -X DELETE "$API_URL/files/object" \
   --data '{"key":"uploads/<object-key>"}'
 ```
 
-`S3_ENDPOINT` must be reachable by the browser that performs the `PUT`. The
-MinIO bucket CORS policy must allow `PUT` from the browser origin and allow the
-signed request headers, including `Content-Type`.
+For S3-compatible services, `S3_ENDPOINT` must be reachable by the browser that
+performs the `PUT`. The bucket CORS policy must allow `PUT` from the browser
+origin and allow the signed request headers, including `Content-Type`.
 
 HTTP routes use files. A `+server.ts` file exports named HTTP methods. The
 nearest `+scope.ts` supplies shared context, access, and an entity. Group

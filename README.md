@@ -10,8 +10,10 @@ project with a coding agent and [build your first module](https://carta.southneu
 
 ## Quickstart
 
-Install Node.js 24 or newer, Git, and PostgreSQL. Use the pnpm version in
-[package.json](package.json). Start S3-compatible storage for asset flows.
+Install Node.js 24 or newer and Git. Use the pnpm version in
+[package.json](package.json). `pnpm setup:local` configures embedded PGlite and
+local file storage by default, so local development does not require external
+PostgreSQL or S3 services.
 
 Create a project with the Carta history.
 

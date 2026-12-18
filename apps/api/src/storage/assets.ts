@@ -29,15 +29,26 @@ const mimeTypes: Record<string, string> = {
   txt: 'text/plain',
 }
 
-interface AssetRequestContext {
+export interface AssetRequestContext {
   url: string
   basePath: string
 }
 
 const requestUrlStorage = new AsyncLocalStorage<AssetRequestContext>()
 
+export function mimeTypeForKey(key: string): string | undefined {
+  const name = key.split('/').pop() ?? ''
+  const dot = name.lastIndexOf('.')
+  if (dot <= 0 || dot === name.length - 1) return undefined
+  return mimeTypes[name.slice(dot + 1).toLowerCase()]
+}
+
 export function hasAssetRequestUrl(): boolean {
   return requestUrlStorage.getStore() !== undefined
+}
+
+export function getAssetRequestContext(): AssetRequestContext | undefined {
+  return requestUrlStorage.getStore()
 }
 
 export function getAssetRequestOrigin(): string | undefined {
@@ -56,7 +67,7 @@ export function runWithAssetRequestUrl<T>(
 export function storedAsset(key: string, metadata: StoredAssetMetadata = {}): StoredAsset {
   const id = uploadKey.parse(key)
   const name = id.split('/').pop() || id
-  const mimeType = mimeTypes[name.split('.').pop()?.toLowerCase() ?? '']
+  const mimeType = mimeTypeForKey(id)
   const store = requestUrlStorage.getStore()
   if (!store) throw new Error('Stored asset projection requires an active request URL.')
   const url = new URL(`${store.basePath}/files/object`, store.url)

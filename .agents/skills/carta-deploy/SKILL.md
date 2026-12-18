@@ -22,7 +22,7 @@ Read the provider file before running any provider commands.
 |---|---|---|
 | `DATABASE_URL` | Yes | PostgreSQL URL. Embedded `pglite://` throws in production. |
 | `BETTER_AUTH_SECRET` | Yes | At least 32 random characters (`openssl rand -base64 32`). |
-| `S3_ENDPOINT` | For asset flows | S3-compatible endpoint URL. [s3.ts](../../../apps/api/src/storage/s3.ts) loads storage lazily and uses path-style SigV4 `us-east-1` signing (works with Neon Object Storage, Cloudflare R2, Tigris, MinIO, and AWS S3 `us-east-1`). |
+| `S3_ENDPOINT` | For asset flows | S3-compatible endpoint URL. Local `local://` throws in production. [s3.ts](../../../apps/api/src/storage/s3.ts) loads storage lazily and uses path-style SigV4 `us-east-1` signing (works with Neon Object Storage, Cloudflare R2, Tigris, MinIO, and AWS S3 `us-east-1`). |
 | `S3_BUCKET` | For asset flows | Bucket name for uploads. |
 | `S3_ACCESS_KEY` | For asset flows | S3 access key ID. |
 | `S3_SECRET_KEY` | For asset flows | S3 secret access key. |
@@ -36,7 +36,7 @@ Ask the user once whether they already have PostgreSQL and an S3-compatible buck
 
 - **Neon (PostgreSQL + Object Storage, default single-provider option, no credit card required).** Neon provides both serverless PostgreSQL and S3-compatible Neon Object Storage (5 GB free per project, path-style `us-east-1` compatible with [s3.ts](../../../apps/api/src/storage/s3.ts), default CORS enabled, copy-on-write branching with the database). Provision Postgres via the provider integration or `neon` CLI, create a bucket, create scoped storage credentials with `neon credentials create --scope storage:read --scope storage:write --name <name>`, and map the endpoint, bucket, `token_id` (`S3_ACCESS_KEY`), and `s3_secret_access_key` (`S3_SECRET_KEY`). Note Neon's 5 GB/month free egress is shared between Postgres and Object Storage; for heavy media egress, pair Neon Postgres with Cloudflare R2 (10 GB free, zero egress, requires payment method on file).
 - **Existing PostgreSQL.** Reject any `DATABASE_URL` starting with `pglite://`.
-- **Other S3-compatible buckets.** Skip until needed if the app does not use file or asset uploads. For Cloudflare R2, automate bucket creation (`npx wrangler r2 bucket create <name>`) and CORS (`npx wrangler r2 bucket cors set <name> --file <cors.json>`), then guide the user through the one-time Cloudflare Dashboard R2 S3 API token step to collect `S3_ACCESS_KEY` and `S3_SECRET_KEY` without echoing secrets into logs or files.
+- **Other S3-compatible buckets.** Reject any `S3_ENDPOINT` starting with `local://`. Skip until needed if the app does not use file or asset uploads. For Cloudflare R2, automate bucket creation (`npx wrangler r2 bucket create <name>`) and CORS (`npx wrangler r2 bucket cors set <name> --file <cors.json>`), then guide the user through the one-time Cloudflare Dashboard R2 S3 API token step to collect `S3_ACCESS_KEY` and `S3_SECRET_KEY` without echoing secrets into logs or files.
 
 ## Deploy workflow
 

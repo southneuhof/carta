@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert'
 import { once } from 'node:events'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -93,4 +93,71 @@ test('setupLocal and preflight work end to end with embedded PGlite templates wi
   assert.equal(failed, 0, text)
   assert.match(text, /PASS api embedded PGlite target/)
   assert.match(text, /PASS test connected embedded PGlite database test/)
+})
+
+test('setupLocal and preflight work end to end with embedded PGlite and local storage without PostgreSQL or S3', async (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'carta-local-storage-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  writeFileSync(join(root, 'package.json'), '{"name":"fixture"}')
+  mkdirSync(join(root, 'apps/api/node_modules'), { recursive: true })
+  mkdirSync(join(root, 'apps/web'), { recursive: true })
+  writeFileSync(join(root, 'apps/api/.env.example'), 'API_PORT=5180\nDATABASE_URL=pglite://.local/db/dev\nBETTER_AUTH_SECRET=replace-with-at-least-32-random-characters\nBETTER_AUTH_URL=http://localhost:5180\nAPP_ORIGIN=http://localhost:5181\nS3_ENDPOINT=local://.local/storage\nS3_BUCKET=carta-dev\n')
+  writeFileSync(join(root, 'apps/web/.env.example'), 'VITE_API_URL=http://localhost:5180\nWEB_PORT=5181\n')
+  writeFileSync(join(root, 'apps/api/.env.test.example'), 'DATABASE_URL=pglite://.local/db/test\nCARTA_DATABASE_PURPOSE=test\nCARTA_TEST_DATABASE_NAME=test\n')
+  writeFileSync(join(root, 'apps/api/.env.e2e.example'), 'DATABASE_URL=pglite://.local/db/e2e\nCARTA_DATABASE_PURPOSE=e2e\nCARTA_E2E_DATABASE_NAME=e2e\nS3_BUCKET=carta-e2e\n')
+
+  setupLocal({ root, createSecret: () => 'c'.repeat(64) })
+  const report = await preflight(['api', 'web', 'test', 'storage'], { root, env: {} })
+  const { text, failed } = formatResults(report)
+  assert.equal(failed, 0, text)
+  assert.match(text, /PASS api embedded PGlite target/)
+  assert.match(text, /PASS api local storage target/)
+  assert.match(text, /PASS storage local storage directory/)
+  assert.ok(existsSync(join(root, '.local/storage/carta-e2e')))
+})
+
+test('storage preflight fails when .env.e2e shares the development local bucket', async (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'carta-local-storage-collision-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  writeFileSync(join(root, 'package.json'), '{"name":"fixture"}')
+  mkdirSync(join(root, 'apps/api/node_modules'), { recursive: true })
+  mkdirSync(join(root, 'apps/web'), { recursive: true })
+  writeFileSync(join(root, 'apps/api/.env.example'), 'API_PORT=5180\nDATABASE_URL=pglite://.local/db/dev\nBETTER_AUTH_SECRET=replace-with-at-least-32-random-characters\nBETTER_AUTH_URL=http://localhost:5180\nAPP_ORIGIN=http://localhost:5181\nS3_ENDPOINT=local://.local/storage\nS3_BUCKET=carta-dev\n')
+  writeFileSync(join(root, 'apps/web/.env.example'), 'VITE_API_URL=http://localhost:5180\nWEB_PORT=5181\n')
+  writeFileSync(join(root, 'apps/api/.env.test.example'), 'DATABASE_URL=pglite://.local/db/test\nCARTA_DATABASE_PURPOSE=test\nCARTA_TEST_DATABASE_NAME=test\n')
+  writeFileSync(join(root, 'apps/api/.env.e2e.example'), 'DATABASE_URL=pglite://.local/db/e2e\nCARTA_DATABASE_PURPOSE=e2e\nCARTA_E2E_DATABASE_NAME=e2e\nS3_BUCKET=carta-dev\n')
+
+  setupLocal({ root, createSecret: () => 'd'.repeat(64) })
+  const report = await preflight(['storage'], { root, env: {} })
+  const { text, failed } = formatResults(report)
+  assert.equal(failed, 1, text)
+  assert.match(text, /FAIL storage e2e storage target/)
+  assert.match(text, /development/)
+  assert.ok(!existsSync(join(root, '.local/storage/carta-dev')))
+})
+
+test('preflight accepts reverse-proxied HTTPS domains without explicit ports and rejects mismatched API origins', async (t) => {
+  const { root, check } = fixture(t)
+  writeFileSync(
+    join(root, 'apps/api/.env'),
+    'API_PORT=15280\nDATABASE_URL=pglite://.local/db/dev\nBETTER_AUTH_SECRET=' + 'e'.repeat(64) + '\nBETTER_AUTH_URL=https://api.example.test\nAPP_ORIGIN=https://app.example.test\n',
+  )
+  writeFileSync(join(root, 'apps/web/.env'), 'VITE_API_URL=https://api.example.test\nWEB_PORT=15281\n')
+
+  const valid = await check(['api', 'web'])
+  assert.equal(formatResults(valid).failed, 0, formatResults(valid).text)
+
+  writeFileSync(join(root, 'apps/web/.env'), 'VITE_API_URL=https://other-api.example.test\nWEB_PORT=15281\n')
+  const mismatched = await check(['api', 'web'])
+  assert.equal(formatResults(mismatched).failed, 2)
+  assert.match(formatResults(mismatched).text, /VITE_API_URL origin/)
+
+  writeFileSync(
+    join(root, 'apps/api/.env'),
+    'API_PORT=15280\nDATABASE_URL=pglite://.local/db/dev\nBETTER_AUTH_SECRET=' + 'e'.repeat(64) + '\nBETTER_AUTH_URL=http://localhost\nAPP_ORIGIN=http://localhost:15281\n',
+  )
+  writeFileSync(join(root, 'apps/web/.env'), 'VITE_API_URL=http://localhost:15280\nWEB_PORT=15281\n')
+  const missingLoopbackPort = await check(['api'])
+  assert.equal(formatResults(missingLoopbackPort).failed, 1)
+  assert.match(formatResults(missingLoopbackPort).text, /explicit port/)
 })

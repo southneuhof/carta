@@ -1,5 +1,5 @@
 import { assertE2eStorageTarget } from './e2e-target'
-import { deleteObject, listObjects } from '../src/storage/s3'
+import { deleteObject, listObjects } from '../src/storage'
 
 async function clearPrefix(prefix: string) {
   for (;;) {

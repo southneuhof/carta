@@ -31,5 +31,6 @@ Carta deploys to one Vercel project on a single origin using [vercel.json](../..
 |---|---|
 | Build fails looking for `dist` or ignores `.vercel/output` | Vercel dashboard overrides `framework`, `buildCommand`, or `outputDirectory`. Clear overrides in Project Settings so [vercel.json](../../../../vercel.json) applies. |
 | `Embedded PGlite is not allowed in production` | `DATABASE_URL` starts with `pglite://`. Replace with a PostgreSQL URL. |
+| `Local file storage is not allowed in production` | `S3_ENDPOINT` starts with `local://`. Set `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY`, and `S3_SECRET_KEY` to an S3-compatible bucket. |
 | Auth returns 403 or invalid origin on a custom domain | Set `BETTER_AUTH_URL=https://<domain>` and `APP_ORIGIN=https://<domain>` in Vercel env and redeploy. |
 | Browser file upload fails with CORS error | Configure bucket CORS to allow `PUT` and `GET` from the deployed origin with `Content-Type`. |

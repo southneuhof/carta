@@ -7,7 +7,7 @@ const EMPTY_SHA256 = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b78
 const encoder = new TextEncoder()
 const hmac = { name: 'HMAC', hash: 'SHA-256' }
 
-interface Storage {
+export interface S3StorageConfig {
   endpoint: URL
   bucket: string
   accessKey: string
@@ -15,14 +15,15 @@ interface Storage {
   signingKey?: { date: string; key: ReturnType<typeof deriveSigningKey> }
 }
 
-interface ListObjectsResult {
+export interface ListObjectsResult {
   Contents?: { Key?: string; LastModified?: Date; Size?: number }[]
   CommonPrefixes?: { Prefix?: string }[]
   NextContinuationToken?: string
   IsTruncated?: boolean
 }
 
-let storage: Storage | undefined
+let storage: S3StorageConfig | undefined
+let storageCacheKey: string | undefined
 
 function requiredEnv(name: 'S3_ENDPOINT' | 'S3_BUCKET' | 'S3_ACCESS_KEY' | 'S3_SECRET_KEY') {
   const value = process.env[name]?.trim()
@@ -30,11 +31,17 @@ function requiredEnv(name: 'S3_ENDPOINT' | 'S3_BUCKET' | 'S3_ACCESS_KEY' | 'S3_S
   return value
 }
 
-function getStorage(): Storage {
-  if (storage) return storage
-  const endpoint = new URL(requiredEnv('S3_ENDPOINT'))
+function getStorage(): S3StorageConfig {
+  const endpointRaw = requiredEnv('S3_ENDPOINT')
+  const bucket = requiredEnv('S3_BUCKET')
+  const accessKey = requiredEnv('S3_ACCESS_KEY')
+  const secretKey = requiredEnv('S3_SECRET_KEY')
+  const cacheKey = `${endpointRaw}\0${bucket}\0${accessKey}\0${secretKey}`
+  if (storage && storageCacheKey === cacheKey) return storage
+  const endpoint = new URL(endpointRaw)
   if (!['http:', 'https:'].includes(endpoint.protocol)) throw new Error('S3_ENDPOINT must use http or https.')
-  return (storage = { endpoint, bucket: requiredEnv('S3_BUCKET'), accessKey: requiredEnv('S3_ACCESS_KEY'), secretKey: requiredEnv('S3_SECRET_KEY') })
+  storageCacheKey = cacheKey
+  return (storage = { endpoint, bucket, accessKey, secretKey })
 }
 
 const encode = (value: string) =>
@@ -105,7 +112,7 @@ async function signRequest(
 async function request(
   method: Parameters<typeof signRequest>[0],
   options: Parameters<typeof signRequest>[1],
-  config?: Storage,
+  config?: S3StorageConfig,
   signal = AbortSignal.timeout(15_000),
 ) {
   const { url, headers } = await signRequest(method, options, config)
@@ -117,7 +124,7 @@ async function request(
   return response
 }
 
-export async function headBucket(config: Storage, signal: AbortSignal): Promise<void> {
+export async function headBucket(config: S3StorageConfig, signal: AbortSignal): Promise<void> {
   await request('HEAD', {}, config, signal)
 }
 
@@ -155,19 +162,19 @@ function parseListObjects(xml: string): ListObjectsResult {
   }
 }
 
-export async function createPresignedUpload({ key, contentType }: { key: string; contentType: string }) {
-  return { url: (await signRequest('PUT', { key, contentType, presign: true })).url, expiresIn: PRESIGNED_URL_EXPIRES_IN }
+export async function createPresignedUpload({ key, contentType }: { key: string; contentType: string }, config?: S3StorageConfig) {
+  return { url: (await signRequest('PUT', { key, contentType, presign: true }, config)).url, expiresIn: PRESIGNED_URL_EXPIRES_IN }
 }
 
-export async function createPresignedDownload(key: string) {
-  return { url: (await signRequest('GET', { key, presign: true })).url, expiresIn: PRESIGNED_URL_EXPIRES_IN }
+export async function createPresignedDownload(key: string, config?: S3StorageConfig) {
+  return { url: (await signRequest('GET', { key, presign: true }, config)).url, expiresIn: PRESIGNED_URL_EXPIRES_IN }
 }
 
-export async function listObjects(prefix: string, continuationToken?: string): Promise<ListObjectsResult> {
+export async function listObjects(prefix: string, continuationToken?: string, config?: S3StorageConfig): Promise<ListObjectsResult> {
   const query = { 'list-type': '2', prefix, delimiter: '/', ...(continuationToken ? { 'continuation-token': continuationToken } : {}) }
-  return parseListObjects(await (await request('GET', { query })).text())
+  return parseListObjects(await (await request('GET', { query }, config)).text())
 }
 
-export async function deleteObject(key: string) {
-  await (await request('DELETE', { key })).body?.cancel()
+export async function deleteObject(key: string, config?: S3StorageConfig) {
+  await (await request('DELETE', { key }, config)).body?.cancel()
 }

@@ -30,6 +30,7 @@ Carta deploys to one Cloudflare Worker with Workers Static Assets on a single or
 |---|---|
 | `Error 1102: Worker exceeded resource limits` during login or sign-up | Workers Free caps active CPU at 10 ms per request, which scrypt password hashing can exceed. Upgrade to Workers Paid (\$5/month, up to 30s to 5m CPU) for password-auth workloads under load. |
 | `Embedded PGlite is not allowed in production` | `DATABASE_URL` starts with `pglite://`. Replace with a PostgreSQL URL or bind `HYPERDRIVE`. |
+| `Local file storage is not allowed in production` | `S3_ENDPOINT` starts with `local://`. Set `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY`, and `S3_SECRET_KEY` to an S3-compatible bucket. |
 | `Cannot perform I/O on behalf of a different request` | Request-scoped database connections must run through [cloudflare.ts](../../../../apps/api/src/cloudflare.ts) (`runWithRequestDb`). Confirm `main` in [wrangler.jsonc](../../../../wrangler.jsonc) points to `.cloudflare/output/worker/cloudflare.mjs`. |
 | Auth returns 403 or invalid origin on a custom domain | Set `BETTER_AUTH_URL=https://<domain>` and `APP_ORIGIN=https://<domain>` on the Worker and redeploy. |
 | Browser file upload fails with CORS error | Neon Object Storage allows browser presigned `PUT` by default; for R2 or other S3 providers, configure bucket CORS for the deployed origin with `PUT`, `GET`, and `Content-Type`. |

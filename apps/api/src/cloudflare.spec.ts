@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import worker, { createCloudflareWorker } from './cloudflare'
 import { getDatabaseTarget, getDb, hasRequestDb } from './db'
 import { resolveAuthOrigins } from './routes/auth/auth'
+import { getStorageTarget } from './storage'
 import { storedAsset } from './storage/assets'
 
 describe('cloudflare worker', () => {
@@ -125,5 +126,37 @@ describe('cloudflare worker', () => {
     expect(await response.json()).toEqual({
       url: 'https://app.example.workers.dev/_api/files/object?key=uploads%2Ffile.txt',
     })
+  })
+
+  it('refuses local:// storage in production and production bundle mode', async () => {
+    const previousNodeEnv = process.env.NODE_ENV
+    const previousBundle = process.env.CARTA_PRODUCTION_BUNDLE
+    const previousEndpoint = process.env.S3_ENDPOINT
+    const previousBucket = process.env.S3_BUCKET
+    try {
+      process.env.S3_ENDPOINT = 'local://.local/storage'
+      process.env.S3_BUCKET = 'carta-dev'
+
+      process.env.NODE_ENV = 'production'
+      delete process.env.CARTA_PRODUCTION_BUNDLE
+      expect(() => getStorageTarget()).toThrow(
+        'Local file storage is not allowed in production. Configure S3_ENDPOINT, S3_BUCKET, S3_ACCESS_KEY, and S3_SECRET_KEY.',
+      )
+
+      delete process.env.NODE_ENV
+      process.env.CARTA_PRODUCTION_BUNDLE = '1'
+      expect(() => getStorageTarget()).toThrow(
+        'Local file storage is not allowed in production. Configure S3_ENDPOINT, S3_BUCKET, S3_ACCESS_KEY, and S3_SECRET_KEY.',
+      )
+    } finally {
+      if (previousNodeEnv === undefined) delete process.env.NODE_ENV
+      else process.env.NODE_ENV = previousNodeEnv
+      if (previousBundle === undefined) delete process.env.CARTA_PRODUCTION_BUNDLE
+      else process.env.CARTA_PRODUCTION_BUNDLE = previousBundle
+      if (previousEndpoint === undefined) delete process.env.S3_ENDPOINT
+      else process.env.S3_ENDPOINT = previousEndpoint
+      if (previousBucket === undefined) delete process.env.S3_BUCKET
+      else process.env.S3_BUCKET = previousBucket
+    }
   })
 })

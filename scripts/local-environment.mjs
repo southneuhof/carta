@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { randomBytes } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { accessSync, constants, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -8,6 +8,7 @@ import { parseArgs, parseEnv } from 'node:util'
 import { acquirePgliteLock, assertDatabaseAllowed, parseDatabaseTarget } from '../apps/api/src/db-target.ts'
 import { assertTestTarget, checkE2eTarget } from '../apps/api/scripts/test-target.mjs'
 import { headBucket } from '../apps/api/src/storage/s3.ts'
+import { assertStorageAllowed, parseStorageTarget } from '../apps/api/src/storage/target.ts'
 import { checkAppUrls, requiredPort } from './app-ports.mts'
 
 const PROBE_TIMEOUT_MS = 2000
@@ -69,12 +70,21 @@ function checkApplication(need, apiRoot, webRoot, root) {
   catch (e) { return [fail(need, `${need} configuration`, 'pnpm setup:local'), fail(need, `${need} configuration detail`, redactSecrets(e.message))] }
   if (isApi && ['API_PORT', 'DATABASE_URL', 'BETTER_AUTH_URL', 'APP_ORIGIN'].some((k) => !cfg[k]?.trim())) return [fail(need, 'required API values', 'edit apps/api/.env')]
   let dbTarget
+  let storageTarget
   if (isApi) {
     try {
       dbTarget = parseDatabaseTarget(cfg.DATABASE_URL, root)
       assertDatabaseAllowed(dbTarget)
     } catch (e) {
       return [fail(need, 'API database target', redactSecrets(e.message))]
+    }
+    if (cfg.S3_ENDPOINT?.trim() && cfg.S3_BUCKET?.trim() && cfg.S3_ENDPOINT.trim().startsWith('local://')) {
+      try {
+        storageTarget = parseStorageTarget({ endpoint: cfg.S3_ENDPOINT, bucket: cfg.S3_BUCKET }, root)
+        assertStorageAllowed(storageTarget)
+      } catch (e) {
+        return [fail(need, 'API storage target', redactSecrets(e.message))]
+      }
     }
   }
   try {
@@ -86,6 +96,7 @@ function checkApplication(need, apiRoot, webRoot, root) {
     }, apiPath, webPath)
     const results = [pass(need, isApi ? 'dependencies and configuration' : 'web configuration')]
     if (dbTarget?.kind === 'pglite') results.push(pass(need, `embedded PGlite target ${dbTarget.directory}`))
+    if (storageTarget?.kind === 'local') results.push(pass(need, `local storage target ${storageTarget.bucketDirectory}`))
     return results
   } catch (e) { return [fail(need, 'port and URL rules', redactSecrets(e.message))] }
 }
@@ -140,9 +151,32 @@ async function checkDatabase(need, { target, configuration }, probes) {
   return results
 }
 
-async function checkStorage({ bucket, configuration }, probes) {
+async function checkStorage({ bucket, configuration }, probes, root) {
   const { S3_ENDPOINT, S3_ACCESS_KEY, S3_SECRET_KEY } = configuration
-  if (!S3_ENDPOINT?.trim() || !S3_ACCESS_KEY?.trim() || !S3_SECRET_KEY?.trim()) return [fail('storage', 'e2e storage variables', 'configure S3_ENDPOINT, S3_ACCESS_KEY and S3_SECRET_KEY in apps/api/.env')]
+  if (!S3_ENDPOINT?.trim()) return [fail('storage', 'e2e storage variables', 'configure S3_ENDPOINT in apps/api/.env')]
+  if (S3_ENDPOINT.trim().startsWith('local://')) {
+    let storageTarget
+    try {
+      storageTarget = parseStorageTarget({ endpoint: S3_ENDPOINT, bucket }, root)
+      assertStorageAllowed(storageTarget)
+    } catch (e) {
+      return [fail('storage', 'e2e storage target', redactSecrets(e.message))]
+    }
+    try {
+      mkdirSync(storageTarget.bucketDirectory, { recursive: true })
+      accessSync(storageTarget.bucketDirectory, constants.W_OK)
+    } catch (e) {
+      return [
+        pass('storage', `e2e storage target ${bucket}`),
+        fail('storage', `local storage directory ${storageTarget.bucketDirectory}`, redactSecrets(e.message)),
+      ]
+    }
+    return [
+      pass('storage', `e2e storage target ${bucket}`),
+      pass('storage', `local storage directory ${storageTarget.bucketDirectory}`),
+    ]
+  }
+  if (!S3_ACCESS_KEY?.trim() || !S3_SECRET_KEY?.trim()) return [fail('storage', 'e2e storage variables', 'configure S3_ENDPOINT, S3_ACCESS_KEY and S3_SECRET_KEY in apps/api/.env')]
   const endpoint = URL.parse(S3_ENDPOINT)
   if (!endpoint || !['http:', 'https:'].includes(endpoint.protocol)) return [fail('storage', 'e2e storage endpoint', 'set S3_ENDPOINT to an http(s) URL in apps/api/.env')]
   const results = [pass('storage', `e2e storage target ${bucket}`)]
@@ -161,10 +195,11 @@ export async function preflight(needs, { root = rootDir, env = process.env, prob
     if (need === 'api' || need === 'web') { results.push(...checkApplication(need, apiRoot, resolve(root, 'apps/web'), root)); continue }
     let checked
     try { checked = need === 'test' ? checkTestTarget({ apiRoot, env, root }) : (e2e ??= checkE2eTarget({ apiRoot, env, baseDir: root })) } catch (e) {
-      results.push(need === 'storage' ? fail(need, 'e2e storage target', 'declare S3_BUCKET in apps/api/.env.e2e') : fail(need, need === 'test' ? 'test target' : 'e2e target', redactSecrets(e.message)))
+      const check = need === 'storage' ? 'e2e storage target' : need === 'test' ? 'test target' : 'e2e target'
+      results.push(fail(need, check, redactSecrets(e.message)))
       continue
     }
-    results.push(...(need === 'storage' ? await checkStorage(checked, probes) : await checkDatabase(need, checked, probes)))
+    results.push(...(need === 'storage' ? await checkStorage(checked, probes, root) : await checkDatabase(need, checked, probes)))
   }
   return { needs, results }
 }
@@ -202,13 +237,26 @@ if (resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) {
         for (const f of created) console.log(`CREATED setup ${f}`)
         for (const f of kept) console.log(`KEPT setup ${f} :: edit it directly, setup never overwrites`)
         let usesPglite = false
+        let usesLocalStorage = false
         try {
           const apiEnv = parseEnv(readFileSync(resolve(rootDir, 'apps/api/.env'), 'utf8'))
-          usesPglite = Boolean(apiEnv.DATABASE_URL && parseDatabaseTarget(apiEnv.DATABASE_URL, rootDir).kind === 'pglite')
+          try {
+            usesPglite = Boolean(apiEnv.DATABASE_URL && parseDatabaseTarget(apiEnv.DATABASE_URL, rootDir).kind === 'pglite')
+          } catch {}
+          try {
+            usesLocalStorage = Boolean(
+              apiEnv.S3_ENDPOINT && apiEnv.S3_BUCKET && parseStorageTarget({ endpoint: apiEnv.S3_ENDPOINT, bucket: apiEnv.S3_BUCKET }, rootDir).kind === 'local',
+            )
+          } catch {}
         } catch {}
-        console.log(usesPglite
-          ? 'setup configured local .env files with embedded PGlite (no PostgreSQL install required). Chromium and S3 are not checked until you run pnpm module:preflight -- --needs api,web,test,browser,storage.'
-          : 'setup does NOT claim PostgreSQL, Chromium, or S3 are ready. Run pnpm module:preflight -- --needs api,web,test,browser,storage.')
+        const setupSummary = usesPglite && usesLocalStorage
+          ? 'setup configured local .env files with embedded PGlite and local file storage, and Chromium is not checked until you run pnpm module:preflight -- --needs api,web,test,browser,storage.'
+          : usesPglite
+            ? 'setup configured local .env files with embedded PGlite, and Chromium and S3 are not checked until you run pnpm module:preflight -- --needs api,web,test,browser,storage.'
+            : usesLocalStorage
+              ? 'setup configured local .env files with local file storage, and PostgreSQL and Chromium are not checked until you run pnpm module:preflight -- --needs api,web,test,browser,storage.'
+              : 'setup does not check PostgreSQL, Chromium, or S3 until you run pnpm module:preflight -- --needs api,web,test,browser,storage.'
+        console.log(setupSummary)
       }
       const { needs, help } = parseNeeds(opts)
       if (help) console.log(helpText)

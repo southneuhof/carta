@@ -3,7 +3,7 @@ import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test, afterEach } from 'node:test'
-import { assertTestTarget } from '../apps/api/scripts/test-target.mjs'
+import { assertTestTarget, checkE2eTarget } from '../apps/api/scripts/test-target.mjs'
 
 const roots = []
 const valid = { DATABASE_URL: 'postgresql://test:local@localhost:5432/carta_api_test', CARTA_DATABASE_PURPOSE: 'test', CARTA_TEST_DATABASE_NAME: 'carta_api_test' }
@@ -80,4 +80,47 @@ test('invalid PGlite targets are rejected', () => {
     const env = { DATABASE_URL: url, CARTA_DATABASE_PURPOSE: 'test', CARTA_TEST_DATABASE_NAME: 'test' }
     assert.throws(() => assertTestTarget({ cwd: setup(env, 'pglite://.local/db/dev'), env }), /PGlite|database/)
   }
+})
+
+function setupE2e(e2eValues, devValues) {
+  const apiRoot = mkdtempSync(join(tmpdir(), 'carta-e2e-target-'))
+  roots.push(apiRoot)
+  writeFileSync(join(apiRoot, '.env'), Object.entries(devValues).map(([k, v]) => `${k}=${v}`).join('\n'))
+  writeFileSync(join(apiRoot, '.env.e2e'), Object.entries(e2eValues).map(([k, v]) => `${k}=${v}`).join('\n'))
+  return apiRoot
+}
+
+test('E2E local storage targets accept distinct buckets and reject dev collisions including normalized paths', () => {
+  const devBase = { DATABASE_URL: 'pglite://.local/db/dev', S3_ENDPOINT: 'local://.local/storage', S3_BUCKET: 'carta-dev' }
+  const e2eBase = { DATABASE_URL: 'pglite://.local/db/e2e', CARTA_DATABASE_PURPOSE: 'e2e', CARTA_E2E_DATABASE_NAME: 'e2e', S3_BUCKET: 'carta-e2e' }
+
+  const distinctRoot = setupE2e(e2eBase, devBase)
+  const result = checkE2eTarget({ apiRoot: distinctRoot, env: {}, baseDir: distinctRoot })
+  assert.equal(result.bucket, 'carta-e2e')
+
+  const sameBucketRoot = setupE2e({ ...e2eBase, S3_BUCKET: 'carta-dev' }, devBase)
+  assert.throws(() => checkE2eTarget({ apiRoot: sameBucketRoot, env: {}, baseDir: sameBucketRoot }), /development/)
+
+  const normalizedPathRoot = setupE2e({ ...e2eBase, S3_ENDPOINT: 'local://./.local/storage', S3_BUCKET: 'carta-dev' }, devBase)
+  assert.throws(() => checkE2eTarget({ apiRoot: normalizedPathRoot, env: {}, baseDir: normalizedPathRoot }), /development/)
+})
+
+test('checkE2eTarget skips HTTP S3 collision validation when credentials are incomplete and enforces it when complete', () => {
+  const e2eBase = { DATABASE_URL: 'pglite://.local/db/e2e', CARTA_DATABASE_PURPOSE: 'e2e', CARTA_E2E_DATABASE_NAME: 'e2e', S3_BUCKET: 'carta-e2e' }
+  const incompleteRoot = setupE2e(e2eBase, {
+    DATABASE_URL: 'pglite://.local/db/dev',
+    S3_ENDPOINT: 'http://localhost:9000',
+    S3_BUCKET: 'carta-dev',
+  })
+  const result = checkE2eTarget({ apiRoot: incompleteRoot, env: {}, baseDir: incompleteRoot })
+  assert.equal(result.bucket, 'carta-e2e')
+
+  const collidingS3Root = setupE2e({ ...e2eBase, S3_BUCKET: 'carta-dev' }, {
+    DATABASE_URL: 'pglite://.local/db/dev',
+    S3_ENDPOINT: 'http://localhost:9000',
+    S3_BUCKET: 'carta-dev',
+    S3_ACCESS_KEY: 'key',
+    S3_SECRET_KEY: 'secret',
+  })
+  assert.throws(() => checkE2eTarget({ apiRoot: collidingS3Root, env: {}, baseDir: collidingS3Root }), /development/)
 })

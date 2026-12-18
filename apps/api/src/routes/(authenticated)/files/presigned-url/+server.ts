@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { defineRoute } from '@southneuhof/sprindle'
 import { z } from 'zod/v4'
-import { createPresignedUpload } from '../../../../storage/s3'
+import { createPresignedUpload } from '../../../../storage'
 import { storedAsset, storedAssetSchema } from '../../../../storage/assets'
 
 const MAX_UPLOAD_SIZE = 25 * 1024 * 1024

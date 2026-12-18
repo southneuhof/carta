@@ -31,22 +31,25 @@ Drizzle schemas, migrations, and queries do not change.
 pnpm module:preflight -- --needs api,web,test,browser,storage
 ```
 
-Omit `storage` if your app does not use S3 uploads.
+Omit `storage` if your app does not use file uploads.
 
 Keep ports aligned across `apps/api/.env` and `apps/web/.env`:
 
 - `API_PORT` and `BETTER_AUTH_URL` in `apps/api/.env` must match `VITE_API_URL` in `apps/web/.env`.
 - `APP_ORIGIN` in `apps/api/.env` must match the origin served by `WEB_PORT` in `apps/web/.env`.
 - `apps/api/.env.test` and `apps/api/.env.e2e` must point to separate databases from development.
+- `apps/api/.env.e2e` must point to a separate storage bucket from development.
 
-## S3 or MinIO file uploads
+## Switch from local storage to S3
 
-Browsers upload files directly to object storage using short-lived `PUT` URLs signed by the API.
+`pnpm setup:local` configures local file storage with `S3_ENDPOINT=local://.local/storage` under `.local/storage/`. `apps/api/.env` uses `S3_BUCKET=carta-dev` and `apps/api/.env.e2e` uses `S3_BUCKET=carta-e2e`, so file uploads work locally without an external bucket. Production builds and `NODE_ENV=production` refuse `local://` endpoints.
+
+Before deploying, switch to an S3-compatible service such as AWS S3, Cloudflare R2, or Neon Object Storage. With S3-compatible storage, browsers upload files directly to the bucket with short-lived `PUT` URLs signed by the API.
 
 Set these variables in `apps/api/.env`:
 
 ```sh
-S3_ENDPOINT=http://localhost:9000
+S3_ENDPOINT=https://your-s3-endpoint
 S3_BUCKET=your-bucket
 S3_ACCESS_KEY=your-access-key
 S3_SECRET_KEY=your-secret-key
@@ -57,7 +60,7 @@ Check two requirements:
 1. `S3_ENDPOINT` must be reachable from the user's browser.
 2. Bucket CORS must allow `PUT` requests from `APP_ORIGIN` with the `Content-Type` header.
 
-Verify the bucket with `pnpm module:preflight -- --needs storage`.
+Verify the storage target with `pnpm module:preflight -- --needs storage`.
 
 ## Verification gates and browser proof
 

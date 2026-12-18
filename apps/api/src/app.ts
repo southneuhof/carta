@@ -43,26 +43,32 @@ const auditStamp: DataWriteHook = async ({ c, entity, identity, operation }) => 
 }
 
 export function createApp(routes: FileRouteManifest) {
+  const hono = new Hono()
+    .onError(onError)
+    .notFound(sprindleNotFound)
+    .use('*', requestContext())
+    .use('*', async (c, next) => {
+      if (hasAssetRequestUrl()) {
+        await next()
+        return
+      }
+      await runWithAssetRequestUrl(c.req.url, next)
+    })
+    .use('*', cors({
+      origin: (origin) => origin,
+      allowHeaders: ['Content-Type', 'Authorization'],
+      allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+      exposeHeaders: ['Set-Cookie', 'Content-Disposition'],
+      credentials: true,
+      maxAge: 86400,
+    }))
+
+  if (process.env.CARTA_PRODUCTION_BUNDLE !== '1') {
+    hono.on(['GET', 'PUT'], '/_local-storage/object', async (c) => (await import('./storage/local')).handleLocalStorageRequest(c))
+  }
+
   return installSprindle(
-    new Hono()
-      .onError(onError)
-      .notFound(sprindleNotFound)
-      .use('*', requestContext())
-      .use('*', async (c, next) => {
-        if (hasAssetRequestUrl()) {
-          await next()
-          return
-        }
-        await runWithAssetRequestUrl(c.req.url, next)
-      })
-      .use('*', cors({
-        origin: (origin) => origin,
-        allowHeaders: ['Content-Type', 'Authorization'],
-        allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-        exposeHeaders: ['Set-Cookie', 'Content-Disposition'],
-        credentials: true,
-        maxAge: 86400,
-      })),
+    hono,
     routes,
     { adapter: pgAdapter(getDb), context: { manifest: routes }, logger: consoleLogger, dataWrite: auditStamp },
   )
