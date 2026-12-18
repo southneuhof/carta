@@ -24,11 +24,10 @@ If your agent cannot browse the web, paste this full prompt instead:
 Set up a new Carta app named my-app in this folder. Handle as much of the setup automatically as you can, explain progress in plain language, and do not assume I have developer tools installed:
 1. Detect my operating system and check whether Git, Node.js 24 or newer, and pnpm are installed.
 2. Install any missing or outdated tools automatically using the standard method for my OS (such as winget on Windows, Homebrew or official installers on macOS, or the system package manager on Linux, plus npm install -g pnpm once Node.js is ready). Only ask me to step in when an action requires my input (such as a system password, an OS install prompt, or restarting the terminal), then verify the installed versions before continuing.
-3. Run npx --yes create-carta-app@latest my-app and read my-app/AGENTS.md.
-4. Inside my-app, run pnpm setup:local to create local configuration, local databases under .local/db/, and local file storage under .local/storage/ with the default starter administrator account (no separate database or object-storage server is needed).
-5. Run pnpm module:preflight -- --needs api,web,test,storage, migrate and seed the development database, and start the dev server (pnpm dev) in the background so it stays running.
-6. Print the running local sign-in URL and the starter administrator email and password (CARTA_ADMIN_EMAIL and CARTA_ADMIN_PASSWORD from apps/api/.env) in chat, and tell me I can change them later. Do not print other secrets.
-7. Remind me to open the my-app folder directly in my agent before asking for new features.
+3. Run npx --yes create-carta-app@latest my-app and read my-app/AGENTS.md. This installs dependencies, creates local .env files with embedded PGlite under .local/db/ and local file storage under .local/storage/, migrates the development database, and seeds the default starter administrator account.
+4. Inside my-app, run pnpm module:preflight -- --needs api,web,test,storage and start the dev server (pnpm dev) in the background so it stays running.
+5. Print the running local sign-in URL and the starter administrator email and password (CARTA_ADMIN_EMAIL and CARTA_ADMIN_PASSWORD from apps/api/.env) in chat, and tell me I can change them later. Do not print other secrets.
+6. Remind me to open the my-app folder directly in my agent before asking for new features.
 ```
 
 To run setup commands manually in a terminal, see [Commands and workspace](/docs/reference/commands/).

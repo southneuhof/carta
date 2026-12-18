@@ -15,15 +15,19 @@ Install Node.js 24 or newer and Git. Use the pnpm version in
 local file storage by default, so local development does not require external
 PostgreSQL or S3 services.
 
-Create a project with the Carta history.
+Create a project with the Carta history and start it immediately.
 
 ```sh
 npx --yes create-carta-app@latest my-app
 cd my-app
+pnpm dev
 ```
 
-Pass `--remote <private-repo-url>` to configure the project remote. In an
-existing checkout, run `pnpm install` from the workspace root.
+`create-carta-app` installs dependencies, creates local `.env` files with embedded
+PGlite and local file storage, runs migrations, and seeds the starter
+administrator account. Pass `--remote <private-repo-url>` to configure the
+project remote. In an existing checkout, run `pnpm install` from the workspace
+root and configure local services below.
 
 ### Configure local services
 

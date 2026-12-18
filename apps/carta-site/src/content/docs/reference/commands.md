@@ -32,14 +32,10 @@ To scaffold and boot a project manually in a terminal:
 ```sh
 npx --yes create-carta-app@latest my-app
 cd my-app
-pnpm setup:local
-pnpm module:preflight -- --needs api,web,test
-pnpm --filter @southneuhof/api db:migrate
-pnpm --filter @southneuhof/api db:seed
 pnpm dev
 ```
 
-Pass `--remote <private-repo-url>` to `create-carta-app` to point `origin` at your repository.
+`create-carta-app` installs dependencies, runs `pnpm setup:local`, migrates the local PGlite database, and seeds the starter administrator account. Pass `--remote <private-repo-url>` to `create-carta-app` to point `origin` at your repository.
 
 ## Package commands
 
@@ -64,6 +60,7 @@ Pass `--remote <private-repo-url>` to `create-carta-app` to point `origin` at yo
 | `plans/` | Your project | Module plans at `plans/<module>/design.md` |
 | `.agents/skills/` | Skills | Playbooks for planning, API, web, forms, verification, and audits |
 | `.local/db/` | Local machine | Default local PGlite database directories |
+| `.local/storage/` | Local machine | Default local file storage directories |
 | `apps/api` | Your project | Hono, Sprindle, Drizzle, and Better Auth backend |
 | `apps/web` | Your project | Vue 3, Vite, Pinia, Vue Router, and Loom frontend |
 | `packages/sprindle` | Carta subtree | Backend file routing, scopes, entities, and OpenAPI compiler |
