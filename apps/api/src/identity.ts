@@ -1,6 +1,6 @@
 import { and, eq, sql } from 'drizzle-orm'
 import { forbidden, unauthorized, type RequestArgs } from '@southneuhof/sprindle'
-import { getDb } from './db'
+import { getDb, hasRequestDb } from './db'
 import { permissions } from './routes/(authenticated)/permissions/schema'
 import { roleAssignments, rolePermissions, roles } from './routes/(authenticated)/roles/schema'
 import { users, type UserStatusCode } from './routes/(authenticated)/users/schema'
@@ -71,6 +71,7 @@ async function loadIdentity(userId: string): Promise<OrgIdentity | null> {
 }
 
 export function resolveIdentity(userId: string): Promise<OrgIdentity | null> {
+  if (hasRequestDb()) return loadIdentity(userId)
   const now = Date.now()
   const cached = identityCache.get(userId)
   if (cached && cached.expiresAt > now) return cached.value

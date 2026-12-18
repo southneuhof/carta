@@ -1,6 +1,6 @@
 ---
 name: carta-deploy
-description: Deploy a Carta app to a hosting provider (currently Vercel), provision or connect PostgreSQL and S3-compatible storage, run production migrations, and verify the live deployment.
+description: Deploy a Carta app to a hosting provider (Vercel or Cloudflare Workers), provision or connect PostgreSQL and S3-compatible storage, run production migrations, and verify the live deployment.
 ---
 
 # Deploy Carta
@@ -14,6 +14,7 @@ Read the provider file before running any provider commands.
 | Provider | Support | Reference |
 |---|---|---|
 | Vercel | Single same-origin project (`apps/web` static CDN + `apps/api` mounted at `/_api` on Node.js 24 Fluid Compute) | [providers/vercel.md](providers/vercel.md) |
+| Cloudflare Workers | Single same-origin Worker (`apps/web` Workers Static Assets + `apps/api` mounted at `/_api` with per-request PostgreSQL or Hyperdrive) | [providers/cloudflare.md](providers/cloudflare.md) |
 
 ## Shared environment contract
 
@@ -33,7 +34,7 @@ Read the provider file before running any provider commands.
 
 Ask the user once whether they already have PostgreSQL and an S3-compatible bucket or want you to provision them.
 
-- **Neon (PostgreSQL + Object Storage, default single-provider option).** Neon provides both serverless PostgreSQL and S3-compatible Neon Object Storage (5 GB free per project, path-style `us-east-1` compatible with [s3.ts](../../../apps/api/src/storage/s3.ts), default CORS enabled, copy-on-write branching with the database). Provision Postgres via the provider integration or `neon` CLI, create a bucket, create scoped storage credentials with `neon credentials create --scope storage:read --scope storage:write --name <name>`, and map the endpoint, bucket, `token_id` (`S3_ACCESS_KEY`), and `s3_secret_access_key` (`S3_SECRET_KEY`). Note Neon's 5 GB/month free egress is shared between Postgres and Object Storage; for heavy media egress, pair Neon Postgres with Cloudflare R2 (10 GB free, zero egress).
+- **Neon (PostgreSQL + Object Storage, default single-provider option, no credit card required).** Neon provides both serverless PostgreSQL and S3-compatible Neon Object Storage (5 GB free per project, path-style `us-east-1` compatible with [s3.ts](../../../apps/api/src/storage/s3.ts), default CORS enabled, copy-on-write branching with the database). Provision Postgres via the provider integration or `neon` CLI, create a bucket, create scoped storage credentials with `neon credentials create --scope storage:read --scope storage:write --name <name>`, and map the endpoint, bucket, `token_id` (`S3_ACCESS_KEY`), and `s3_secret_access_key` (`S3_SECRET_KEY`). Note Neon's 5 GB/month free egress is shared between Postgres and Object Storage; for heavy media egress, pair Neon Postgres with Cloudflare R2 (10 GB free, zero egress, requires payment method on file).
 - **Existing PostgreSQL.** Reject any `DATABASE_URL` starting with `pglite://`.
 - **Other S3-compatible buckets.** Skip until needed if the app does not use file or asset uploads. For Cloudflare R2, automate bucket creation (`npx wrangler r2 bucket create <name>`) and CORS (`npx wrangler r2 bucket cors set <name> --file <cors.json>`), then guide the user through the one-time Cloudflare Dashboard R2 S3 API token step to collect `S3_ACCESS_KEY` and `S3_SECRET_KEY` without echoing secrets into logs or files.
 

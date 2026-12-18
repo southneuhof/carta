@@ -11,6 +11,8 @@ node_modules
 .pnpm-store
 .turbo
 .vercel
+.cloudflare
+.wrangler
 .svelte-kit
 .DS_Store
 dist

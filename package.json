@@ -12,6 +12,7 @@
     "dev:api": "turbo run dev --filter=@southneuhof/api",
     "build": "turbo run build --output-logs=errors-only --filter=!@southneuhof/carta-site",
     "build:vercel": "node scripts/build-vercel.mjs",
+    "build:cloudflare": "node scripts/build-cloudflare.mjs",
     "test": "pnpm run test:surface-architecture && turbo run test --output-logs=errors-only --filter=!@southneuhof/carta-site",
     "catalog:generate": "node scripts/generate-framework-catalog.mjs",
     "catalog:check": "node scripts/generate-framework-catalog.mjs --check",

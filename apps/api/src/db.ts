@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from 'node:async_hooks'
 import { mkdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname } from 'node:path'
@@ -22,11 +23,57 @@ export type Db = PgAsyncDatabase<DbQueryResultHKT> & { $client: Pool | PGlite }
 export type Tx = PgAsyncTransaction<DbQueryResultHKT, EmptyRelations>
 export type DbOrTx = Db | Tx
 
+interface RequestDbContext {
+  connectionString?: string
+  pool?: Pool
+  db?: Db
+}
+
+const requestDbStorage = new AsyncLocalStorage<RequestDbContext>()
+
 let pool: Pool | undefined
 let pglite: PGlite | undefined
 let releasePgliteLock: (() => void) | undefined
 let currentTarget: DatabaseTarget | undefined
 let db: Db | undefined
+
+function createPostgresDb(connectionString: string): { pool: Pool; db: Db } {
+  const clientPool = new Pool({
+    connectionString,
+    max: 5,
+    connectionTimeoutMillis: 5_000,
+    idleTimeoutMillis: 10_000,
+    query_timeout: 15_000,
+    allowExitOnIdle: true,
+  })
+  clientPool.on('error', (error) => { console.error(error) })
+  const pgDb = drizzle({ client: clientPool })
+  pgDb.transaction = async (run, config) => {
+    const client = await clientPool.connect()
+    let callbackFailed = false
+    let callbackError: unknown
+    let releaseError: Error | undefined
+    try {
+      return await drizzle({ client }).transaction(async (tx) => {
+        try {
+          return await run(tx)
+        } catch (error) {
+          callbackFailed = true
+          callbackError = error
+          throw error
+        }
+      }, config)
+    } catch (error) {
+      if (!callbackFailed || error !== callbackError) {
+        releaseError = error instanceof Error ? error : new Error('Database transaction failed.', { cause: error })
+      }
+      throw error
+    } finally {
+      client.release(releaseError)
+    }
+  }
+  return { pool: clientPool, db: pgDb as unknown as Db }
+}
 
 function loadTarget(): DatabaseTarget {
   const connectionString = process.env.DATABASE_URL
@@ -36,11 +83,55 @@ function loadTarget(): DatabaseTarget {
   return target
 }
 
+export function hasRequestDb(): boolean {
+  return requestDbStorage.getStore() !== undefined
+}
+
+export async function runWithRequestDb<T>(
+  connectionString: string | undefined,
+  callback: () => T | Promise<T>,
+  options?: { waitUntil?: (promise: Promise<unknown>) => void },
+): Promise<T> {
+  const context: RequestDbContext = { connectionString }
+  return requestDbStorage.run(context, async () => {
+    try {
+      return await callback()
+    } finally {
+      if (context.pool) {
+        const closing = context.pool.end().catch((error) => { console.error(error) })
+        if (options?.waitUntil) options.waitUntil(closing)
+        else await closing
+      }
+    }
+  })
+}
+
 export function getDatabaseTarget(): DatabaseTarget {
+  const store = requestDbStorage.getStore()
+  if (store?.connectionString) {
+    const target = parseDatabaseTarget(store.connectionString)
+    assertDatabaseAllowed(target)
+    return target
+  }
   return currentTarget ?? loadTarget()
 }
 
 export function getDb(): Db {
+  const store = requestDbStorage.getStore()
+  if (store !== undefined) {
+    if (store.db) return store.db
+    if (!store.connectionString) throw new Error('DATABASE_URL is required.')
+    const target = parseDatabaseTarget(store.connectionString)
+    assertDatabaseAllowed(target)
+    if (target.kind === 'pglite') {
+      throw new Error('Embedded PGlite is not allowed in production. Set DATABASE_URL to a PostgreSQL URL.')
+    }
+    const created = createPostgresDb(target.connectionString)
+    store.pool = created.pool
+    store.db = created.db
+    return created.db
+  }
+
   if (!db) {
     const target = loadTarget()
     if (target.kind === 'pglite') {
@@ -60,42 +151,9 @@ export function getDb(): Db {
         throw error
       }
     } else {
-      const clientPool = new Pool({
-        connectionString: target.connectionString,
-        max: 5,
-        connectionTimeoutMillis: 5_000,
-        idleTimeoutMillis: 10_000,
-        query_timeout: 15_000,
-        allowExitOnIdle: true,
-      })
-      clientPool.on('error', (error) => { console.error(error) })
-      const pgDb = drizzle({ client: clientPool })
-      pgDb.transaction = async (run, config) => {
-        const client = await clientPool.connect()
-        let callbackFailed = false
-        let callbackError: unknown
-        let releaseError: Error | undefined
-        try {
-          return await drizzle({ client }).transaction(async (tx) => {
-            try {
-              return await run(tx)
-            } catch (error) {
-              callbackFailed = true
-              callbackError = error
-              throw error
-            }
-          }, config)
-        } catch (error) {
-          if (!callbackFailed || error !== callbackError) {
-            releaseError = error instanceof Error ? error : new Error('Database transaction failed.', { cause: error })
-          }
-          throw error
-        } finally {
-          client.release(releaseError)
-        }
-      }
-      pool = clientPool
-      db = pgDb as unknown as Db
+      const created = createPostgresDb(target.connectionString)
+      pool = created.pool
+      db = created.db
       currentTarget = target
     }
   }

@@ -2,7 +2,8 @@ import { drizzleAdapter } from '@better-auth/drizzle-adapter'
 import { betterAuth } from 'better-auth/minimal'
 import { and, eq } from 'drizzle-orm'
 import { z } from 'zod/v4'
-import { getDb, type Db } from '../../db'
+import { getDb, hasRequestDb, type Db } from '../../db'
+import { getAssetRequestOrigin } from '../../storage/assets'
 import { users } from '../(authenticated)/users/schema'
 import { accounts, sessions, verifications } from './schema'
 
@@ -14,19 +15,23 @@ function requiredEnv(name: 'BETTER_AUTH_SECRET') {
   return value
 }
 
-function normalizeVercelOrigin(value: string | undefined): string | undefined {
+function normalizeOrigin(value: string | undefined): string | undefined {
   const trimmed = value?.trim()
   if (!trimmed) return undefined
   const candidate = /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
   return new URL(candidate).origin
 }
 
-export function resolveAuthOrigins(env: NodeJS.ProcessEnv = process.env): { baseURL: string; trustedOrigins: string[] } {
+export function resolveAuthOrigins(
+  env: NodeJS.ProcessEnv = process.env,
+  fallbackOrigin?: string,
+): { baseURL: string; trustedOrigins: string[] } {
   const explicitBaseUrl = env.BETTER_AUTH_URL?.trim()
   const vercelBaseUrl = env.VERCEL_ENV === 'preview'
-    ? normalizeVercelOrigin(env.VERCEL_BRANCH_URL) ?? normalizeVercelOrigin(env.VERCEL_URL)
-    : normalizeVercelOrigin(env.VERCEL_PROJECT_PRODUCTION_URL) ?? normalizeVercelOrigin(env.VERCEL_URL)
-  const baseURL = explicitBaseUrl || vercelBaseUrl
+    ? normalizeOrigin(env.VERCEL_BRANCH_URL) ?? normalizeOrigin(env.VERCEL_URL)
+    : normalizeOrigin(env.VERCEL_PROJECT_PRODUCTION_URL) ?? normalizeOrigin(env.VERCEL_URL)
+  const normalizedFallback = normalizeOrigin(fallbackOrigin)
+  const baseURL = explicitBaseUrl || vercelBaseUrl || normalizedFallback
   if (!baseURL) throw new Error('BETTER_AUTH_URL is required.')
 
   const appOrigins = (env.APP_ORIGIN ?? '')
@@ -34,18 +39,21 @@ export function resolveAuthOrigins(env: NodeJS.ProcessEnv = process.env): { base
     .map((entry) => entry.trim())
     .filter(Boolean)
   const vercelOrigins = [env.VERCEL_URL, env.VERCEL_BRANCH_URL, env.VERCEL_PROJECT_PRODUCTION_URL]
-    .map(normalizeVercelOrigin)
+    .map(normalizeOrigin)
     .filter((origin): origin is string => Boolean(origin))
 
   return {
     baseURL,
-    trustedOrigins: [...new Set([...appOrigins, ...vercelOrigins])],
+    trustedOrigins: [...new Set([...appOrigins, ...vercelOrigins, ...(normalizedFallback ? [normalizedFallback] : [])])],
   }
 }
 
 function createAuth(db: Db, allowSignUp: boolean) {
   const adapter = drizzleAdapter(db, { provider: 'pg', schema, usePlural: true })
-  const { baseURL, trustedOrigins } = resolveAuthOrigins()
+  const { baseURL, trustedOrigins } = resolveAuthOrigins(
+    process.env,
+    hasRequestDb() ? getAssetRequestOrigin() : undefined,
+  )
   return betterAuth({
     secret: requiredEnv('BETTER_AUTH_SECRET'),
     baseURL,

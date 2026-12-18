@@ -40,6 +40,11 @@ export function hasAssetRequestUrl(): boolean {
   return requestUrlStorage.getStore() !== undefined
 }
 
+export function getAssetRequestOrigin(): string | undefined {
+  const store = requestUrlStorage.getStore()
+  return store ? new URL(store.url).origin : undefined
+}
+
 export function runWithAssetRequestUrl<T>(
   url: string,
   callback: () => T | Promise<T>,

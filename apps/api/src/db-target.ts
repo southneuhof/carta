@@ -6,7 +6,7 @@ export type DatabaseTarget =
   | { kind: 'postgres'; connectionString: string; hostname: string; port: string; database: string; key: string }
   | { kind: 'pglite'; connectionString: string; directory: string; database: string; key: string }
 
-const workspaceRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
+const workspaceRoot = import.meta.url ? resolve(dirname(fileURLToPath(import.meta.url)), '../../..') : '/'
 const targetOverrides = new Set(['host', 'hostaddr', 'port', 'database', 'dbname', 'service'])
 
 export function parseDatabaseTarget(value: string, baseDir: string = workspaceRoot): DatabaseTarget {
