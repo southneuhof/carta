@@ -1,8 +1,8 @@
 import { eq } from 'drizzle-orm'
-import { hashPassword } from 'better-auth/crypto'
+import { generateRandomString, hashPassword, makeSignature } from 'better-auth/crypto'
 import { closeDb, getDb } from '../db'
 import { getAuth } from '../routes/auth/auth'
-import { accounts } from '../routes/auth/schema'
+import { accounts, sessions } from '../routes/auth/schema'
 import { permissions } from '../routes/(authenticated)/permissions/schema'
 import { roleAssignments, rolePermissions, roles } from '../routes/(authenticated)/roles/schema'
 import { users } from '../routes/(authenticated)/users/schema'
@@ -34,8 +34,17 @@ export async function createSystemSession(permissionCodes: readonly string[], la
   }
   await db.insert(roleAssignments).values({ userId, roleId })
 
-  const signedIn = await getAuth().api.signInEmail({ body: { email, password: PASSWORD }, returnHeaders: true })
-  return { userId, roleId, email, cookie: signedIn.headers.get('set-cookie')?.split(';')[0] ?? '' }
+  const token = generateRandomString(32, 'a-z', 'A-Z', '0-9')
+  await db.insert(sessions).values({
+    id: testId(`${label}-session`),
+    token,
+    userId,
+    expiresAt: new Date(Date.now() + 86_400_000),
+  })
+  const authContext = await getAuth().$context
+  const signature = await makeSignature(token, authContext.secret)
+  const cookie = `${authContext.authCookies.sessionToken.name}=${encodeURIComponent(`${token}.${signature}`)}`
+  return { userId, roleId, email, cookie }
 }
 
 export async function cleanupSessions() {

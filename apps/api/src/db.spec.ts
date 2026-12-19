@@ -1,13 +1,38 @@
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { sql } from 'drizzle-orm'
 import { Client, Pool, type PoolClient } from 'pg'
 import { afterAll, expect, it, vi } from 'vitest'
 import { closeDb, getDb, hasActiveTransaction, runInTransaction } from './db'
 
+const loadModule = createRequire(import.meta.url)
 let sharedPgliteRoot: string | undefined
+
+async function ensurePgliteTemplate(): Promise<string> {
+  const pkgPath = resolve(import.meta.dirname, '../node_modules/@electric-sql/pglite/package.json')
+  const { version } = JSON.parse(readFileSync(pkgPath, 'utf8')) as { version: string }
+  const templateDir = resolve(import.meta.dirname, '../node_modules/.cache', `pglite-template-${version}`)
+  if (existsSync(join(templateDir, 'PG_VERSION'))) return templateDir
+  mkdirSync(dirname(templateDir), { recursive: true })
+  const staging = `${templateDir}.${process.pid}.${Date.now()}.tmp`
+  const { PGlite } = loadModule('@electric-sql/pglite') as typeof import('@electric-sql/pglite')
+  const client = new PGlite(staging)
+  try {
+    await client.waitReady
+    await client.close()
+    try {
+      renameSync(staging, templateDir)
+    } catch (error) {
+      if (!existsSync(join(templateDir, 'PG_VERSION'))) throw error
+    }
+  } finally {
+    rmSync(staging, { recursive: true, force: true })
+  }
+  return templateDir
+}
 
 afterAll(async () => {
   await closeDb()
@@ -20,7 +45,11 @@ afterAll(async () => {
 async function withTempPglite(run: (dbDir: string) => Promise<void>) {
   const prevUrl = process.env.DATABASE_URL
   const prevNodeEnv = process.env.NODE_ENV
-  sharedPgliteRoot ??= mkdtempSync(join(tmpdir(), 'carta-pglite-'))
+  if (!sharedPgliteRoot) {
+    const templateDir = await ensurePgliteTemplate()
+    sharedPgliteRoot = mkdtempSync(join(tmpdir(), 'carta-pglite-'))
+    cpSync(templateDir, join(sharedPgliteRoot, 'db'), { recursive: true })
+  }
   const dbDir = join(sharedPgliteRoot, 'db')
   await closeDb()
   try {

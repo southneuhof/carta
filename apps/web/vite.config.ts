@@ -129,7 +129,10 @@ export default defineConfig(async ({ command, mode }) => {
     test: {
       ...domEnvironment,
       css: false,
-      experimental: { fsModuleCache: true },
+      experimental: {
+        fsModuleCache: true,
+        fsModuleCachePath: fileURLToPath(new URL('./node_modules/.cache/vitest', import.meta.url)),
+      },
       env: { VITE_API_URL: 'https://api.test' },
       exclude: configDefaults.exclude,
       isolate: false,
