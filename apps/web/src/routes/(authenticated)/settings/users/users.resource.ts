@@ -1,14 +1,14 @@
 import { defineResource } from '@southneuhof/loom'
 import { appDisplayPresets, appInputPresets, appLabels } from '@/configs/fields'
 import { api, collectionQueryFields } from '@/framework/api'
-import { roleRoutes, userRoutes } from '@/framework/routeAccess'
+import { userRoutes } from '@/framework/routeAccess'
 import { z } from 'zod/v4'
 import { createUserFormSchema, userUpdateFormSchema } from './users.schema'
 
 const recordSchema = api.recordSchema(userRoutes.detail.path)
 const loadDetail = api.record(userRoutes.detail.path)
 const querySchema = z.object({ ...collectionQueryFields, sort: z.enum(['name', 'email']).optional() })
-const loadRoleOptions = api.collection(roleRoutes.list.path)
+const loadRoleOptions = api.collection('/roles/options')
 
 export const users = defineResource({
   key: 'users',
@@ -25,7 +25,7 @@ export const users = defineResource({
       input: {
         renderer: 'checkbox-group',
         props: {
-          source: { key: 'roles', operation: 'active-options', scope: { pageSize: 200 }, load: async (context) => (await loadRoleOptions(context)).data.filter((role) => role.active) },
+          source: { key: 'roles', operation: 'active-options', scope: { pageSize: 200 }, load: async (context) => (await loadRoleOptions(context)).data },
           pick: 'id',
           view: 'name',
         },

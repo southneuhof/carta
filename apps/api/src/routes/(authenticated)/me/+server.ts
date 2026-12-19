@@ -1,7 +1,9 @@
-import { defineRoute } from '@southneuhof/sprindle'
+import { forScope } from '@southneuhof/sprindle'
 import { z } from 'zod/v4'
-import { requireOrgIdentity } from '../../../identity'
 import { userStatusCodeSchema } from '../users/schema'
+import type { Scope } from './$types'
+
+const { defineRoute } = forScope<Scope>()
 
 export const GET = defineRoute({
   response: z.object({
@@ -12,8 +14,8 @@ export const GET = defineRoute({
       permissions: z.array(z.string()),
     }),
   }),
-  action: async (args) => {
-    const identity = await requireOrgIdentity(args)
-    return { data: { ...identity, permissions: [...identity.permissions] } }
+  action: async ({ identity }) => {
+    const actor = await identity()
+    return { data: { ...actor, permissions: [...actor.permissions] } }
   },
 })

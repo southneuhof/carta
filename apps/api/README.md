@@ -69,9 +69,10 @@ curl -X PUT '<paste-data.uploadUrl-here>' \
   --upload-file ./sample.txt
 ```
 
-The response includes `data.downloadUrl`, a stable authenticated API URL for
+The response includes `data.asset.url`, a stable authenticated API URL for
 displaying the object. The API creates a short-lived `GET` signature when the
-browser opens that URL. The API does not store file metadata.
+browser opens that URL and tracks upload ownership and attachment state in
+`stored_files`.
 
 List objects under the application prefix:
 

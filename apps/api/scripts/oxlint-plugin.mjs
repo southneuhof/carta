@@ -4,6 +4,8 @@ function propertyName(node) {
   if (node.type === 'Property' && !node.computed) return node.key.name ?? node.key.value
 }
 
+const isIdentityGuard = (name) => typeof name === 'string' && /^require[A-Z]/.test(name)
+
 function routeBindings() {
   const bindings = new Map()
   function called(node) {
@@ -13,7 +15,7 @@ function routeBindings() {
     for (const specifier of specifiers) {
       if (specifier.type !== 'ImportSpecifier') continue
       const name = specifier.imported.name ?? specifier.imported.value
-      const applies = name === 'requirePermission' ? source.value.endsWith('/identity') : source.value === '@southneuhof/sprindle'
+      const applies = isIdentityGuard(name) ? source.value.endsWith('/identity') : source.value === '@southneuhof/sprindle'
       if (applies) bindings.set(specifier.local.name, name)
     }
   }
@@ -61,7 +63,7 @@ export const routeAuthorization = {
         const [options] = node.arguments
         const properties = options?.type === 'ObjectExpression' ? options.properties : []
         const authorize = properties.find(property => propertyName(property) === 'authorize')
-        const permission = properties.some(property => property.type === 'SpreadElement' && called(property.argument) === 'requirePermission')
+        const permission = properties.some(property => property.type === 'SpreadElement' && isIdentityGuard(called(property.argument)))
         if (!authorize) {
           if (permission || (factory === 'defineRoute' && path.includes('/routes/(authenticated)/'))) return
           context.report({ node, messageId: 'missingAuthorize' })

@@ -38,13 +38,7 @@ export type OrgIdentity = {
 }
 
 type SessionLike = { user?: { id?: unknown } }
-type IdentityArgs = Pick<RequestArgs, 'c' | 'identity'>
-
-declare module 'hono' {
-  interface ContextVariableMap {
-    orgIdentity?: Promise<OrgIdentity | null>
-  }
-}
+type IdentityArgs = Pick<RequestArgs, 'identity'>
 
 const identityCache = new Map<string, { expiresAt: number; value: Promise<OrgIdentity | null> }>()
 
@@ -88,19 +82,19 @@ export function resolveIdentity(userId: string): Promise<OrgIdentity | null> {
   return value
 }
 
-async function loadOrgIdentity(args: IdentityArgs) {
-  const session = await args.identity() as SessionLike | null
-  const id = session?.user?.id
+function isOrgIdentity(value: unknown): value is OrgIdentity {
+  return typeof value === 'object' && value !== null && 'userId' in value && 'permissions' in value
+}
+
+async function loadOrgIdentity(args: IdentityArgs): Promise<OrgIdentity | null> {
+  const current = await args.identity()
+  if (isOrgIdentity(current)) return current
+  const id = (current as SessionLike | null)?.user?.id
   return typeof id === 'string' && id ? resolveIdentity(id) : null
 }
 
 export async function requireOrgIdentity(args: IdentityArgs): Promise<OrgIdentity> {
-  let pending = args.c.get('orgIdentity')
-  if (!pending) {
-    pending = loadOrgIdentity(args)
-    args.c.set('orgIdentity', pending)
-  }
-  const identity = await pending
+  const identity = await loadOrgIdentity(args)
   if (!identity) throw unauthorized()
   return identity
 }
@@ -111,6 +105,26 @@ export function requirePermission(code: PermissionCode) {
     async authorize(args: IdentityArgs) {
       const identity = await requireOrgIdentity(args)
       if (!identity.permissions.has(code)) throw forbidden(`Missing permission "${code}".`)
+    },
+  }
+}
+
+export function requireAnyPermission(...codes: [PermissionCode, ...PermissionCode[]]) {
+  return {
+    meta: { permission: codes[0] },
+    async authorize(args: IdentityArgs) {
+      const identity = await requireOrgIdentity(args)
+      if (!codes.some((code) => identity.permissions.has(code))) {
+        throw forbidden(`Missing permission (${codes.join(' or ')}).`)
+      }
+    },
+  }
+}
+
+export function requireLookup() {
+  return {
+    async authorize(args: IdentityArgs) {
+      await requireOrgIdentity(args)
     },
   }
 }

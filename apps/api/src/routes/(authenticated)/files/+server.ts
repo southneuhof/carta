@@ -1,7 +1,14 @@
-import { defineRoute, listMetaSchema, listQuery } from '@southneuhof/sprindle'
+import { forScope, listMetaSchema, listQuery } from '@southneuhof/sprindle'
+import { inArray } from 'drizzle-orm'
 import { z } from 'zod/v4'
+import { getDb } from '../../../db'
 import { listObjects } from '../../../storage'
 import { storedAsset, storedAssetSchema, type StoredAsset } from '../../../storage/assets'
+import { canReadStoredFile } from './ownership'
+import { storedFiles } from './schema'
+import type { Scope } from './$types'
+
+const { defineRoute } = forScope<Scope>()
 
 const folderSchema = z.object({
   id: z.string(),
@@ -22,9 +29,10 @@ function fileName(key: string, prefix: string) {
 export const GET = defineRoute({
   query: querySchema,
   response: z.object({ data: z.array(z.union([folderSchema, storedAssetSchema])), meta: listMetaSchema }),
-  action: async ({ query: { prefix, page, pageSize, search, sort, order } }) => {
+  action: async ({ identity, query: { prefix, page, pageSize, search, sort, order } }) => {
+    const actor = await identity()
     const folders: z.output<typeof folderSchema>[] = []
-    const files: StoredAsset[] = []
+    const candidates: { key: string; size?: number; updatedAt?: Date }[] = []
     let continuationToken: string | undefined
     do {
       const result = await listObjects(prefix, continuationToken)
@@ -32,10 +40,23 @@ export const GET = defineRoute({
         if (Prefix) folders.push({ id: Prefix, parentId: prefix, kind: 'folder', name: fileName(Prefix, prefix) })
       }
       for (const item of result.Contents ?? []) {
-        if (item.Key && item.Key !== prefix) files.push(storedAsset(item.Key, { size: item.Size, updatedAt: item.LastModified }))
+        if (item.Key && item.Key !== prefix) candidates.push({ key: item.Key, size: item.Size, updatedAt: item.LastModified })
       }
       continuationToken = result.NextContinuationToken
     } while (continuationToken)
+
+    const files: StoredAsset[] = []
+    if (candidates.length) {
+      const records = await getDb().select().from(storedFiles).where(inArray(storedFiles.key, candidates.map((item) => item.key)))
+      const byKey = new Map(records.map((record) => [record.key, record]))
+      for (const item of candidates) {
+        const record = byKey.get(item.key)
+        if (!record) continue
+        if (await canReadStoredFile(record, actor)) {
+          files.push(storedAsset(item.key, { size: item.size, updatedAt: item.updatedAt }))
+        }
+      }
+    }
 
     const term = search?.toLowerCase()
     const data = [...folders, ...files].filter(({ name }) => !term || name.toLowerCase().includes(term))

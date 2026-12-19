@@ -1,6 +1,7 @@
 import { afterAll, expect, it } from 'vitest'
 import { and, eq, inArray } from 'drizzle-orm'
-import { app } from '../../../app'
+import { defineRoute } from '@southneuhof/sprindle'
+import { app, createApp } from '../../../app'
 import { getDb } from '../../../db'
 import { closeTestDb, createSystemSession, testId } from '../../../testing/session'
 import { permissions } from '../permissions/schema'
@@ -116,5 +117,75 @@ it('blocks deleting a role with active assignments and deletes once deactivated'
   } finally {
     await db.delete(roleAssignments).where(eq(roleAssignments.roleId, roleId))
     await db.delete(roles).where(eq(roles.id, roleId))
+  }
+})
+
+it('maps PostgreSQL unique and foreign key violations to HTTP 409 conflicts', async () => {
+  const db = getDb()
+  const actor = await createSystemSession(['create-roles'], 'role-conflict')
+  const roleCode = testId('dup-role')
+  const permId = testId('fk-perm')
+  const createRole = () => app.request('/roles/create', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: actor.cookie },
+    body: JSON.stringify({ roleCode, name: 'Duplicate Role' }),
+  })
+  const fkApp = createApp([{
+    httpPath: '/remove-permission',
+    sourcePath: 'remove-permission/+server.ts',
+    scopes: [],
+    handlers: {
+      DELETE: defineRoute({
+        authorize: [],
+        action: async () => {
+          await getDb().delete(permissions).where(eq(permissions.id, permId))
+          return { ok: true }
+        },
+      }),
+    },
+  }])
+  try {
+    expect((await createRole()).status).toBe(201)
+    const duplicate = await createRole()
+    expect(duplicate.status).toBe(409)
+    expect(await duplicate.json()).toMatchObject({ error: 'conflict' })
+
+    await db.insert(permissions).values({ id: permId, permissionCode: permId, name: 'FK Perm' })
+    await db.insert(rolePermissions).values({ roleId: actor.roleId, permissionId: permId })
+    const referenced = await fkApp.request('/remove-permission', { method: 'DELETE' })
+    expect(referenced.status).toBe(409)
+    expect(await referenced.json()).toMatchObject({ error: 'in_use' })
+  } finally {
+    await db.delete(rolePermissions).where(eq(rolePermissions.permissionId, permId))
+    await db.delete(permissions).where(eq(permissions.id, permId))
+    await db.delete(roles).where(eq(roles.roleCode, roleCode))
+  }
+})
+
+it('serves active role options to authenticated users without list-roles and supports update-roles detail hydration', async () => {
+  const db = getDb()
+  const lookupUser = await createSystemSession([], 'role-lookup')
+  const editor = await createSystemSession(['update-roles'], 'role-editor')
+  const activeId = testId('opt-active')
+  const inactiveId = testId('opt-inactive')
+  try {
+    await db.insert(roles).values([
+      { id: activeId, roleCode: activeId, name: `Active ${activeId}`, active: true },
+      { id: inactiveId, roleCode: inactiveId, name: `Inactive ${inactiveId}`, active: false },
+    ])
+
+    const options = await app.request(`/roles/options?search=${activeId}`, { headers: { Cookie: lookupUser.cookie } })
+    expect(options.status).toBe(200)
+    expect(await options.json()).toMatchObject({
+      data: [{ id: activeId, roleCode: activeId, name: `Active ${activeId}` }],
+      meta: { total: 1 },
+    })
+    const inactiveOptions = await app.request(`/roles/options?search=${inactiveId}`, { headers: { Cookie: lookupUser.cookie } })
+    expect(await inactiveOptions.json()).toMatchObject({ data: [], meta: { total: 0 } })
+
+    expect((await app.request(`/roles/detail/${activeId}`, { headers: { Cookie: editor.cookie } })).status).toBe(200)
+    expect((await app.request(`/roles/detail/${activeId}`, { headers: { Cookie: lookupUser.cookie } })).status).toBe(403)
+  } finally {
+    await db.delete(roles).where(inArray(roles.id, [activeId, inactiveId]))
   }
 })

@@ -3,7 +3,7 @@ import type { PgTable } from 'drizzle-orm/pg-core'
 import { Hono, type Context } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { cors } from 'hono/cors'
-import { isZodError, validationError, zodErrorIssues, type DataWriteHook } from '@southneuhof/sprindle'
+import { HttpError, isZodError, validationError, zodErrorIssues, type DataWriteHook } from '@southneuhof/sprindle'
 import { consoleLogger, installSprindle, requestContext, sprindleNotFound, sprindleOnError, type FileRouteManifest } from '@southneuhof/sprindle/hono'
 import { pgAdapter } from '@southneuhof/sprindle/pg'
 import { manifest } from '../.sprindle/routes.js'
@@ -13,24 +13,39 @@ import { hasAssetRequestUrl, runWithAssetRequestUrl } from './storage/assets'
 
 export { runWithAssetRequestUrl, storedAsset } from './storage/assets'
 
-function findUniqueViolation(error: unknown): { constraint?: string } | undefined {
+function findPgError(error: unknown): { code: '23505' | '23503' | '23001'; constraint?: string } | undefined {
   for (let current: unknown = error; current instanceof Error; current = current.cause) {
-    if ((current as { code?: unknown }).code === '23505') return current as { constraint?: string }
+    const candidate = current as { code?: unknown; constraint?: unknown }
+    if (candidate.code === '23505' || candidate.code === '23503' || candidate.code === '23001') {
+      return {
+        code: candidate.code,
+        constraint: typeof candidate.constraint === 'string' ? candidate.constraint : undefined,
+      }
+    }
   }
   return undefined
 }
 
 async function onError(error: Error, c: Context) {
-  const violation = findUniqueViolation(error)
-  if (violation) {
-    const column = (violation.constraint ?? '').replace(/_(?:unique|key)$/, '').split('_').pop()
-    return sprindleOnError(validationError(column ? `${column} must be unique.` : 'The value already exists.'), c)
+  const pgError = findPgError(error)
+  if (pgError?.code === '23505') {
+    const column = (pgError.constraint ?? '').replace(/_(?:unique|key)$/, '').split('_').pop()
+    return sprindleOnError(new HttpError(409, 'conflict', {
+      message: column ? `${column} must be unique.` : 'The value already exists.',
+      cause: error,
+    }), c)
+  }
+  if (pgError?.code === '23503' || pgError?.code === '23001') {
+    return sprindleOnError(new HttpError(409, 'in_use', {
+      message: 'The record is referenced by another record.',
+      cause: error,
+    }), c)
   }
   return sprindleOnError(isZodError(error) ? validationError(zodErrorIssues(error)) : error, c)
 }
 
-const auditStamp: DataWriteHook = async ({ c, entity, identity, operation }) => {
-  const { userId } = await requireOrgIdentity({ c, identity })
+const auditStamp: DataWriteHook = async ({ entity, identity, operation }) => {
+  const { userId } = await requireOrgIdentity({ identity })
   const columns = getTableColumns(entity.table as PgTable)
   const timestamp = new Date().toISOString()
   const values: Record<string, unknown> = {}

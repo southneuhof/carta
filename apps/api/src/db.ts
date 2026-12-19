@@ -5,7 +5,7 @@ import { dirname } from 'node:path'
 import type { PGlite } from '@electric-sql/pglite'
 import type { EmptyRelations } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/node-postgres'
-import type { PgQueryResultHKT } from 'drizzle-orm/pg-core'
+import type { PgQueryResultHKT, PgTransactionConfig } from 'drizzle-orm/pg-core'
 import type { PgAsyncDatabase, PgAsyncTransaction } from 'drizzle-orm/pg-core/async'
 import { Pool } from 'pg'
 import { acquirePgliteLock, assertDatabaseAllowed, parseDatabaseTarget, type DatabaseTarget } from './db-target'
@@ -31,6 +31,7 @@ interface RequestDbContext {
 }
 
 const requestDbStorage = new AsyncLocalStorage<RequestDbContext>()
+const txStorage = new AsyncLocalStorage<Tx>()
 
 let pool: Pool | undefined
 let pglite: PGlite | undefined
@@ -122,7 +123,13 @@ export function getDatabaseTarget(): DatabaseTarget {
   return currentTarget ?? loadTarget()
 }
 
+export function hasActiveTransaction(): boolean {
+  return txStorage.getStore() !== undefined
+}
+
 export function getDb(): Db {
+  const activeTx = txStorage.getStore()
+  if (activeTx) return activeTx as unknown as Db
   const store = requestDbStorage.getStore()
   if (store !== undefined) {
     if (store.db) return store.db
@@ -162,6 +169,21 @@ export function getDb(): Db {
     }
   }
   return db
+}
+
+export function runInTransaction<T>(
+  run: (tx: Tx) => Promise<T>,
+  config?: PgTransactionConfig,
+): Promise<T> {
+  const active = txStorage.getStore()
+  if (active) return active.transaction((nested) => txStorage.run(nested, () => run(nested)))
+  return getDb().transaction((tx) => txStorage.run(tx, () => run(tx)), config)
+}
+
+export function transactional(config?: PgTransactionConfig) {
+  return {
+    around: (_args: unknown, next: () => Promise<Response>) => runInTransaction(() => next(), config),
+  }
 }
 
 export async function closeDb() {

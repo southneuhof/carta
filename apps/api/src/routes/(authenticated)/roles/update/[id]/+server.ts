@@ -3,5 +3,5 @@ import { invalidateIdentityCache, requirePermission } from '../../../../../ident
 
 export const PATCH = update({
   ...requirePermission('update-roles'),
-  after: ({ response }) => { if (response.ok) invalidateIdentityCache() },
+  after: () => { invalidateIdentityCache() },
 })

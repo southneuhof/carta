@@ -13,6 +13,9 @@ tester.run('route-authorization', routeAuthorization, {
   valid: [
     { filename, code: `${sprindle('list as makeList')}\nmakeList({ authorize: [] })` },
     { filename, code: `${sprindle('list')}\n${permission}\nlist({ ...requirePermission('list-example') })` },
+    { filename, code: `${sprindle('detail')}\nimport { requireAnyPermission } from '../../identity'\ndetail({ ...requireAnyPermission('detail-example', 'update-example') })` },
+    { filename, code: `${sprindle('list')}\nimport { requireLookup } from '../../identity'\nlist({ ...requireLookup() })` },
+    { filename, code: `${sprindle('list')}\nimport { requireProjectPermission } from '../../identity'\nlist({ ...requireProjectPermission('list-reports') })` },
     { filename: 'src/routes/(authenticated)/me/+server.ts', code: `${sprindle('defineRoute')}\ndefineRoute({ action: () => ({ ok: true }) })` },
   ],
   invalid: [

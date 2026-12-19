@@ -119,4 +119,14 @@ describe('user routes', () => {
       await getDb().delete(users).where(inArray(users.id, rows.map((row) => row.id)))
     }
   })
+
+  it('allows edit-form hydration with update-users without detail-users while denying unprivileged users', async () => {
+    const editor = await createSystemSession(['update-users'], 'user-editor')
+    const unprivileged = await createSystemSession([], 'user-unpriv')
+
+    const allowed = await app.request(`/users/detail/${editor.userId}`, { headers: { Cookie: editor.cookie } })
+    expect(allowed.status).toBe(200)
+    expect(await allowed.json()).toMatchObject({ data: { id: editor.userId } })
+    expect((await app.request(`/users/detail/${editor.userId}`, { headers: { Cookie: unprivileged.cookie } })).status).toBe(403)
+  })
 })

@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { sql } from 'drizzle-orm'
 import { Client, Pool, type PoolClient } from 'pg'
 import { expect, it, vi } from 'vitest'
-import { closeDb, getDb } from './db'
+import { closeDb, getDb, hasActiveTransaction, runInTransaction } from './db'
 
 async function withTempPglite(run: (dbDir: string) => Promise<void>) {
   const prevUrl = process.env.DATABASE_URL
@@ -105,5 +105,37 @@ it('refuses a PGlite directory held by a live process and recovers from a stale 
 
     await closeDb()
     expect(existsSync(lockPath)).toBe(false)
+  })
+})
+
+it('binds getDb to the active transaction and supports nested savepoints', async () => {
+  await withTempPglite(async (dbDir) => {
+    process.env.DATABASE_URL = `pglite://${dbDir}`
+    process.env.NODE_ENV = 'test'
+
+    await getDb().execute(sql`create table tx_als_check (id text primary key)`)
+    expect(hasActiveTransaction()).toBe(false)
+
+    await expect(runInTransaction(async () => {
+      expect(hasActiveTransaction()).toBe(true)
+      await getDb().execute(sql`insert into tx_als_check (id) values ('aborted')`)
+      throw new Error('rollback-outer')
+    })).rejects.toThrow('rollback-outer')
+    expect(hasActiveTransaction()).toBe(false)
+    expect((await getDb().execute(sql`select id from tx_als_check`)).rows).toEqual([])
+
+    await runInTransaction(async () => {
+      await getDb().execute(sql`insert into tx_als_check (id) values ('outer')`)
+      await expect(runInTransaction(async () => {
+        await getDb().execute(sql`insert into tx_als_check (id) values ('inner-aborted')`)
+        throw new Error('rollback-inner')
+      })).rejects.toThrow('rollback-inner')
+      await getDb().execute(sql`insert into tx_als_check (id) values ('after-savepoint')`)
+    })
+
+    expect((await getDb().execute(sql`select id from tx_als_check order by id`)).rows).toEqual([
+      { id: 'after-savepoint' },
+      { id: 'outer' },
+    ])
   })
 })

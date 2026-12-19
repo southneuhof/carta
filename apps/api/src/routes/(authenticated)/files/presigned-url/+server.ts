@@ -1,8 +1,13 @@
 import { randomUUID } from 'node:crypto'
-import { defineRoute } from '@southneuhof/sprindle'
+import { forScope } from '@southneuhof/sprindle'
 import { z } from 'zod/v4'
+import { getDb } from '../../../../db'
 import { createPresignedUpload } from '../../../../storage'
 import { storedAsset, storedAssetSchema } from '../../../../storage/assets'
+import { storedFiles } from '../schema'
+import type { Scope } from './$types'
+
+const { defineRoute } = forScope<Scope>()
 
 const MAX_UPLOAD_SIZE = 25 * 1024 * 1024
 
@@ -28,9 +33,17 @@ export const POST = defineRoute({
       expiresIn: z.number().int().positive(),
     }),
   }),
-  action: async ({ input }) => {
+  action: async ({ identity, input }) => {
+    const { userId } = await identity()
     const key = objectKey(input.filename)
     const signed = await createPresignedUpload({ key, contentType: input.contentType })
+    await getDb().insert(storedFiles).values({
+      key,
+      uploadedByUserId: userId,
+      status: 'pending',
+      mimeType: input.contentType,
+      size: input.size,
+    })
 
     const asset = storedAsset(key, { size: input.size, metadata: { contentType: input.contentType } })
     return {

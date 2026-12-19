@@ -1,3 +1,10 @@
-import { authenticated, defineScope } from '@southneuhof/sprindle'
+import { authenticated, forScope } from '@southneuhof/sprindle'
+import { requireOrgIdentity } from '../../identity'
+import type { ParentScope } from './$types'
 
-export default defineScope({ authorize: authenticated() })
+const { defineScope } = forScope<ParentScope>()
+
+export default defineScope({
+  identity: (args) => requireOrgIdentity(args),
+  authorize: authenticated(),
+})

@@ -1,4 +1,4 @@
 import { detail } from '@southneuhof/sprindle'
-import { requirePermission } from '../../../../../identity'
+import { requireAnyPermission } from '../../../../../identity'
 
-export const GET = detail({ ...requirePermission('detail-roles') })
+export const GET = detail({ ...requireAnyPermission('detail-roles', 'update-roles') })
