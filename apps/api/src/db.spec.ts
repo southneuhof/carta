@@ -4,14 +4,24 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { sql } from 'drizzle-orm'
 import { Client, Pool, type PoolClient } from 'pg'
-import { expect, it, vi } from 'vitest'
+import { afterAll, expect, it, vi } from 'vitest'
 import { closeDb, getDb, hasActiveTransaction, runInTransaction } from './db'
+
+let sharedPgliteRoot: string | undefined
+
+afterAll(async () => {
+  await closeDb()
+  if (sharedPgliteRoot) {
+    rmSync(sharedPgliteRoot, { recursive: true, force: true })
+    sharedPgliteRoot = undefined
+  }
+})
 
 async function withTempPglite(run: (dbDir: string) => Promise<void>) {
   const prevUrl = process.env.DATABASE_URL
   const prevNodeEnv = process.env.NODE_ENV
-  const root = mkdtempSync(join(tmpdir(), 'carta-pglite-'))
-  const dbDir = join(root, 'db')
+  sharedPgliteRoot ??= mkdtempSync(join(tmpdir(), 'carta-pglite-'))
+  const dbDir = join(sharedPgliteRoot, 'db')
   await closeDb()
   try {
     await run(dbDir)
@@ -21,7 +31,6 @@ async function withTempPglite(run: (dbDir: string) => Promise<void>) {
     else process.env.DATABASE_URL = prevUrl
     if (prevNodeEnv === undefined) delete process.env.NODE_ENV
     else process.env.NODE_ENV = prevNodeEnv
-    rmSync(root, { recursive: true, force: true })
   }
 }
 
@@ -109,11 +118,9 @@ it('refuses a PGlite directory held by a live process and recovers from a stale 
 })
 
 it('binds getDb to the active transaction and supports nested savepoints', async () => {
-  await withTempPglite(async (dbDir) => {
-    process.env.DATABASE_URL = `pglite://${dbDir}`
-    process.env.NODE_ENV = 'test'
-
-    await getDb().execute(sql`create table tx_als_check (id text primary key)`)
+  await getDb().execute(sql`drop table if exists tx_als_check`)
+  await getDb().execute(sql`create table tx_als_check (id text primary key)`)
+  try {
     expect(hasActiveTransaction()).toBe(false)
 
     await expect(runInTransaction(async () => {
@@ -137,5 +144,8 @@ it('binds getDb to the active transaction and supports nested savepoints', async
       { id: 'after-savepoint' },
       { id: 'outer' },
     ])
-  })
+  } finally {
+    await getDb().execute(sql`drop table if exists tx_als_check`)
+    await closeDb()
+  }
 })

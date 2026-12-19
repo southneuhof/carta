@@ -21,15 +21,6 @@ const remixIconWoff2: Plugin = {
   },
 }
 
-const domSpecs = [
-  'components/**/*.spec.ts',
-  'framework/adapters/{bundle,data/normalize}.spec.ts',
-  'framework/identity.spec.ts',
-  'router/__tests__/{guards,nested-navigation}.spec.ts',
-  'routes/**/*.spec.ts',
-]
-
-const isolatedDomSpecs = ['routes/(public)/auth/login/index.route.spec.ts', 'router/__tests__/guards.spec.ts']
 const domEnvironment = {
   environment: 'jsdom',
   setupFiles: [fileURLToPath(new URL('./src/test/setup.ts', import.meta.url))],
@@ -136,39 +127,17 @@ export default defineConfig(async ({ command, mode }) => {
           jsxFragment: 'Fragment',
         },
     test: {
+      ...domEnvironment,
       css: false,
       experimental: { fsModuleCache: true },
       env: { VITE_API_URL: 'https://api.test' },
+      exclude: configDefaults.exclude,
       isolate: false,
-      maxWorkers: 2,
+      fileParallelism: false,
       pool: 'threads',
       testTimeout: 30000,
       hookTimeout: 30000,
       teardownTimeout: 10000,
-      projects: [
-        {
-          extends: true,
-          test: { name: 'node', exclude: [...configDefaults.exclude, ...domSpecs] },
-        },
-        {
-          extends: true,
-          test: {
-            ...domEnvironment,
-            name: 'dom',
-            include: domSpecs,
-            exclude: [...configDefaults.exclude, ...isolatedDomSpecs],
-          },
-        },
-        {
-          extends: true,
-          test: {
-            ...domEnvironment,
-            name: 'dom-isolated',
-            include: isolatedDomSpecs,
-            isolate: true,
-          },
-        },
-      ],
     },
   }
 })

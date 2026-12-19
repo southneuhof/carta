@@ -1,4 +1,4 @@
-import { fileURLToPath } from 'node:url'
+import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { navigation, type NavigationModule } from '@/manifest'
 import { readRoutes, scan } from './routes'
@@ -12,7 +12,7 @@ const page = '<template><div>page</div></template>\n'
 
 describe('native file routing', () => {
   it('marks the public login and authenticated settings routes correctly', async () => {
-    const router = await readRoutes(fileURLToPath(new URL('../../..', import.meta.url)), navigation)
+    const router = await readRoutes(resolve(import.meta.dirname, '../../..'), navigation)
     expect(router.resolve('/settings/users')).toMatchObject({ name: 'settings-users', meta: { requiresAuth: true } })
     expect(router.resolve('/auth/login')).toMatchObject({ name: 'auth-login', meta: {} })
   })

@@ -26,8 +26,13 @@
       "dependsOn": ["^build", "@southneuhof/api#contract:build"],
       "cache": false
     },
+    "@southneuhof/api#test": {
+      "dependsOn": ["contract:build"],
+      "passThroughEnv": ["BETTER_AUTH_SECRET", "BETTER_AUTH_URL", "DATABASE_URL"],
+      "outputs": []
+    },
     "@southneuhof/framework-web#test": {
-      "dependsOn": ["build", "^build", "@southneuhof/api#contract:build"],
+      "dependsOn": ["@southneuhof/api#contract:build"],
       "cache": false
     },
     "build": {
@@ -35,7 +40,6 @@
       "outputs": ["dist/**", ".sprindle/**"]
     },
     "test": {
-      "dependsOn": ["build", "^build"],
       "passThroughEnv": ["BETTER_AUTH_SECRET", "BETTER_AUTH_URL", "DATABASE_URL"],
       "outputs": []
     },

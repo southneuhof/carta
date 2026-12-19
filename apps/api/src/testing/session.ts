@@ -11,6 +11,8 @@ export type TestSession = { userId: string; roleId: string; email: string; cooki
 
 const fixtures: Array<{ userId: string; roleId: string }> = []
 const PASSWORD = 'test-password'
+let cachedPasswordHash: Promise<string> | undefined
+const getPasswordHash = () => (cachedPasswordHash ??= hashPassword(PASSWORD))
 
 export const testId = (prefix: string) => `${prefix}-${crypto.randomUUID()}`
 
@@ -22,7 +24,7 @@ export async function createSystemSession(permissionCodes: readonly string[], la
 
   fixtures.push({ userId, roleId })
   await db.insert(users).values({ id: userId, name: `${label} Test User`, email })
-  await db.insert(accounts).values({ id: testId(`${label}-account`), accountId: userId, providerId: 'credential', userId, password: await hashPassword(PASSWORD) })
+  await db.insert(accounts).values({ id: testId(`${label}-account`), accountId: userId, providerId: 'credential', userId, password: await getPasswordHash() })
   await db.insert(roles).values({ id: roleId, roleCode: testId(`${label}-role-code`), name: `${label} Test Role` })
   for (const code of permissionCodes) {
     await db.insert(permissions).values({ id: testId('permission'), permissionCode: code, name: code }).onConflictDoNothing()
