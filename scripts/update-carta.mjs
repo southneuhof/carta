@@ -2,9 +2,11 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { pathToFileURL } from 'node:url'
 
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+function resolveProjectRoot(cwd = process.cwd(), run = runCommandDefault) {
+  return run('git', ['rev-parse', '--show-toplevel'], { cwd })
+}
 export const DEFAULT_REPOSITORY = 'https://github.com/southneuhof/carta.git'
 export const DEFAULT_BRANCH = 'main'
 export const METADATA_FILE = '.carta.json'
@@ -364,24 +366,25 @@ function abortUpdate(cwd, run) {
   console.log(`Aborted Carta update and restored ${state.startHead.slice(0, 7)}. Backup branch retained: ${state.backupBranch}`)
 }
 
-export async function runUpdate(rawArgs, { cwd = repoRoot, run = runCommandDefault, exportRef = exportCartaRef } = {}) {
+export async function runUpdate(rawArgs, { cwd, run = runCommandDefault, exportRef = exportCartaRef } = {}) {
   const options = parseArgs(rawArgs)
   if (options.help) {
     console.log(HELP)
     return { status: 'help' }
   }
 
-  const pendingFile = statePath(cwd, run)
+  const projectRoot = cwd ?? resolveProjectRoot(process.cwd(), run)
+  const pendingFile = statePath(projectRoot, run)
 
   if (options.abort) {
-    abortUpdate(cwd, run)
+    abortUpdate(projectRoot, run)
     return { status: 'aborted' }
   }
 
   if (options.continueUpdate) {
     if (!existsSync(pendingFile)) throw new Error('No Carta update is currently in progress.')
     const state = JSON.parse(readFileSync(pendingFile, 'utf8'))
-    finalizeUpdate(state, { cwd, run, skipChecks: options.skipChecks || state.skipChecks })
+    finalizeUpdate(state, { cwd: projectRoot, run, skipChecks: options.skipChecks || state.skipChecks })
     return { status: 'updated', from: state.from, to: state.to, backupBranch: state.backupBranch }
   }
 
@@ -389,7 +392,7 @@ export async function runUpdate(rawArgs, { cwd = repoRoot, run = runCommandDefau
     throw new Error('A Carta update is already in progress. Run "pnpm carta:update --continue" or "pnpm carta:update --abort".')
   }
 
-  const metadata = readMetadata(cwd)
+  const metadata = readMetadata(projectRoot)
   const repository = metadata?.repository ?? DEFAULT_REPOSITORY
   const branch = metadata?.branch ?? DEFAULT_BRANCH
   const from = options.from ?? metadata?.commit
@@ -399,14 +402,14 @@ export async function runUpdate(rawArgs, { cwd = repoRoot, run = runCommandDefau
   if (!isCommitSha(from)) throw new Error(`Invalid base commit SHA: ${from}`)
 
   const targetRef = options.to ?? branch
-  const to = resolveRemoteRef(repository, targetRef, cwd, run)
+  const to = resolveRemoteRef(repository, targetRef, projectRoot, run)
 
   if (from === to) {
     console.log(`Carta is already up to date at ${to.slice(0, 7)}.`)
     return { status: 'up-to-date', from, to }
   }
 
-  if (!options.check && run('git', ['status', '--short'], { cwd })) {
+  if (!options.check && run('git', ['status', '--short'], { cwd: projectRoot })) {
     throw new Error('Working tree must be clean before running pnpm carta:update. Commit or stash your changes first.')
   }
 
@@ -414,21 +417,21 @@ export async function runUpdate(rawArgs, { cwd = repoRoot, run = runCommandDefau
   try {
     const baseDir = join(scratch, 'base')
     const targetDir = join(scratch, 'target')
-    await exportRef(repository, from, baseDir, cwd, run)
-    await exportRef(repository, to, targetDir, cwd, run)
+    await exportRef(repository, from, baseDir, projectRoot, run)
+    await exportRef(repository, to, targetDir, projectRoot, run)
 
     const keepPredicate = options.only ? (relPath) => matchesScopes(relPath, options.only) : null
     pruneDirectory(baseDir, baseDir, keepPredicate)
     pruneDirectory(targetDir, targetDir, keepPredicate)
 
-    const baseTree = treeFromDirectory(baseDir, scratch, 'base', cwd, run)
-    const targetTree = treeFromDirectory(targetDir, scratch, 'target', cwd, run)
-    const diffLines = run('git', ['diff', '--name-status', baseTree, targetTree], { cwd })
+    const baseTree = treeFromDirectory(baseDir, scratch, 'base', projectRoot, run)
+    const targetTree = treeFromDirectory(targetDir, scratch, 'target', projectRoot, run)
+    const diffLines = run('git', ['diff', '--name-status', baseTree, targetTree], { cwd: projectRoot })
       .split('\n')
       .filter(Boolean)
 
     if (options.check) {
-      const commits = await fetchChangelog(repository, from, to, cwd, run)
+      const commits = await fetchChangelog(repository, from, to, projectRoot, run)
       console.log(`Carta update available: ${from.slice(0, 7)} -> ${to.slice(0, 7)} (${targetRef})`)
       if (commits.length > 0) {
         console.log('\nCommits:')
@@ -454,13 +457,13 @@ export async function runUpdate(rawArgs, { cwd = repoRoot, run = runCommandDefau
       return { status: 'checked', from, to, commits, files: diffLines }
     }
 
-    const startHead = run('git', ['rev-parse', 'HEAD'], { cwd })
+    const startHead = run('git', ['rev-parse', 'HEAD'], { cwd: projectRoot })
     let backupBranch = backupBranchName()
     let suffix = 1
-    while (run('git', ['branch', '--list', backupBranch], { cwd })) {
+    while (run('git', ['branch', '--list', backupBranch], { cwd: projectRoot })) {
       backupBranch = `${backupBranchName()}-${suffix++}`
     }
-    run('git', ['branch', backupBranch, startHead], { cwd })
+    run('git', ['branch', backupBranch, startHead], { cwd: projectRoot })
 
     const state = {
       from,
@@ -476,13 +479,13 @@ export async function runUpdate(rawArgs, { cwd = repoRoot, run = runCommandDefau
     writeJsonAtomic(pendingFile, state)
 
     if (baseTree !== targetTree) {
-      const baseCommit = run('git', ['commit-tree', baseTree, '-m', `Carta base ${from.slice(0, 7)}`], { cwd })
-      const targetCommit = run('git', ['commit-tree', targetTree, '-p', baseCommit, '-m', `Carta target ${to.slice(0, 7)}`], { cwd })
+      const baseCommit = run('git', ['commit-tree', baseTree, '-m', `Carta base ${from.slice(0, 7)}`], { cwd: projectRoot })
+      const targetCommit = run('git', ['commit-tree', targetTree, '-p', baseCommit, '-m', `Carta target ${to.slice(0, 7)}`], { cwd: projectRoot })
 
       try {
-        run('git', ['cherry-pick', '--no-commit', targetCommit], { cwd, inherit: true })
+        run('git', ['cherry-pick', '--no-commit', targetCommit], { cwd: projectRoot, inherit: true })
       } catch {
-        const conflicts = unmergedFiles(cwd, run)
+        const conflicts = unmergedFiles(projectRoot, run)
         if (conflicts.length > 0) {
           console.error(`\nCarta update from ${from.slice(0, 7)} to ${to.slice(0, 7)} paused with merge conflicts:`)
           for (const file of conflicts) console.error(`  - ${file}`)
@@ -491,12 +494,12 @@ export async function runUpdate(rawArgs, { cwd = repoRoot, run = runCommandDefau
           console.error('Or abort and restore your starting commit:\n  pnpm carta:update --abort')
           return { status: 'conflicts', from, to, conflicts, backupBranch }
         }
-        abortUpdate(cwd, run)
+        abortUpdate(projectRoot, run)
         throw new Error('Failed to apply Carta update.')
       }
     }
 
-    finalizeUpdate(state, { cwd, run, skipChecks: options.skipChecks })
+    finalizeUpdate(state, { cwd: projectRoot, run, skipChecks: options.skipChecks })
     return { status: 'updated', from, to, backupBranch }
   } finally {
     rmSync(scratch, { recursive: true, force: true })
