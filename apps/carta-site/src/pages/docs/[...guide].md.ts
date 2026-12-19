@@ -10,7 +10,7 @@ export const getStaticPaths = (async () => {
       props: { kind: 'doc' as const, entry },
     })),
     {
-      params: { guide: 'demos/index.html' },
+      params: { guide: docMarkdownSlug('demos') },
       props: { kind: 'demos' as const },
     },
   ]
