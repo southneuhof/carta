@@ -15,7 +15,7 @@ Install Node.js 24 or newer and Git. Use the pnpm version in
 local file storage by default, so local development does not require external
 PostgreSQL or S3 services.
 
-Create a project with the Carta history and start it immediately.
+Create a project and start it immediately.
 
 ```sh
 npx --yes create-carta-app@latest my-app

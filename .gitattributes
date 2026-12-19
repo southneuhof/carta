@@ -1,0 +1,3 @@
+.gitattributes export-ignore
+.github/workflows/carta-*.yml export-ignore
+scripts/carta-*.mjs export-ignore

@@ -6,7 +6,7 @@ on:
       - main
     paths:
       - '.agents/skills/**'
-      - '.github/workflows/sync-skills.yml'
+      - '.github/workflows/carta-sync-skills.yml'
   workflow_dispatch:
 
 concurrency:

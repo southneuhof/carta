@@ -11,7 +11,7 @@ on:
       - 'pnpm-lock.yaml'
       - 'package.json'
       - 'tsconfig.base.json'
-      - '.github/workflows/sync-package-branches.yml'
+      - '.github/workflows/carta-sync-packages.yml'
   workflow_dispatch:
 
 concurrency:
@@ -63,4 +63,4 @@ jobs:
           git config --global url."https://x-access-token:${GH_PACKAGES_TOKEN}@github.com/".insteadOf "https://github.com/"
 
       - name: Push package branches
-        run: pnpm packages:push
+        run: node scripts/carta-push-packages.mjs push

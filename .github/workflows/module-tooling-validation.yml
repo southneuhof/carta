@@ -3,6 +3,8 @@ name: Module Tooling Validation
 on:
   pull_request:
     paths:
+      - '.gitattributes'
+      - '.github/workflows/**'
       - '.agents/skills/**'
       - 'scripts/**'
       - 'package.json'
@@ -20,6 +22,8 @@ on:
       - '.github/workflows/module-tooling-validation.yml'
   push:
     paths:
+      - '.gitattributes'
+      - '.github/workflows/**'
       - '.agents/skills/**'
       - 'scripts/**'
       - 'package.json'
