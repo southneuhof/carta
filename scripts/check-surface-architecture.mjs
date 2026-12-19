@@ -13,7 +13,6 @@ const boundaries = {
   'apps/web': webForbidden,
   'packages/loom': ['@southneuhof/sprindle', ...apps],
   'packages/sprindle': ['@southneuhof/loom', ...apps],
-  'packages/spool': ['@southneuhof/loom', '@southneuhof/sprindle', ...apps],
 }
 const packagePaths = { 'apps/api': '@southneuhof/api', 'packages/loom': '@southneuhof/loom', 'packages/sprindle': '@southneuhof/sprindle' }
 const tsRequirements = {
@@ -21,7 +20,6 @@ const tsRequirements = {
   'packages/loom/tsconfig.json': ['strict', 'strictTemplates', 'checkUnknownProps', 'checkUnknownSlots'],
   'apps/api/tsconfig.json': ['strict'],
   'packages/sprindle/tsconfig.json': ['strict'],
-  'packages/spool/tsconfig.json': ['strict', 'noUncheckedIndexedAccess', 'exactOptionalPropertyTypes'],
 }
 const skipped = new Set(['node_modules', 'dist', 'coverage'])
 const isWithin = (p, base) => p === base || p.startsWith(`${base}/`)

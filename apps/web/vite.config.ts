@@ -85,7 +85,7 @@ export default defineConfig(async ({ command, mode }) => {
             { test: /\/(?:packages\/loom|node_modules\/@southneuhof\/loom-m3-vue)\/src\/index\.ts$/, sideEffects: false },
             { test: /\/packages\/loom\/src\/(?!components\/inputs\/RichTextInput\.vue$)[^?]+\.vue$/, sideEffects: false },
             { test: /\/packages\/loom\/src\/(?:runtime|plugin|renderers\/form)\.ts$/, sideEffects: false },
-            { test: /\/packages\/spool\/src\/vue\.ts$/, sideEffects: false },
+            { test: /\/@southneuhof\/spool\/dist\/vue\/index\.js$/, sideEffects: false },
             { test: /\/exceljs\/dist\/exceljs\.bare\.min\.js$/, sideEffects: false },
           ],
         },
@@ -96,7 +96,7 @@ export default defineConfig(async ({ command, mode }) => {
               {
                 name: 'app-core',
                 tags: ['$initial'],
-                test: /\/(?:node_modules\/|packages\/(?:loom|spool)\/src\/|apps\/web\/src\/(?!main\.ts$|App\.vue(?:\?|$)|router\/index\.ts$|framework\/authenticated\.ts$|routes\/\(authenticated\)\/authenticated\.layout\.vue(?:\?|$)))/,
+                test: /\/(?:node_modules\/|packages\/loom\/src\/|apps\/web\/src\/(?!main\.ts$|App\.vue(?:\?|$)|router\/index\.ts$|framework\/authenticated\.ts$|routes\/\(authenticated\)\/authenticated\.layout\.vue(?:\?|$)))/,
               },
               {
                 name: 'authenticated',

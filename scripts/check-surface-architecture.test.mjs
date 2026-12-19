@@ -19,7 +19,6 @@ function fixture(t) {
   write('apps/api/tsconfig.json', { compilerOptions: { strict: true } })
   write('packages/loom/tsconfig.json', { compilerOptions: { strict: true }, vueCompilerOptions: vue })
   write('packages/sprindle/tsconfig.json', { compilerOptions: { strict: true } })
-  write('packages/spool/tsconfig.json', { compilerOptions: { strict: true, noUncheckedIndexedAccess: true, exactOptionalPropertyTypes: true } })
   return { root, write }
 }
 
@@ -64,14 +63,10 @@ test('reports cross-framework and app imports in portable packages', (t) => {
   for (const [name, imports] of Object.entries({
     loom: ['@southneuhof/sprindle/pg', 'apps/web/src/main'],
     sprindle: ['../../loom/src/index', '../../../apps/api/src/app'],
-    spool: ['@southneuhof/loom', '@southneuhof/sprindle', 'apps/example/main'],
   })) write(`packages/${name}/src/index.cjs`, imports.map((p) => `require('${p}')`).join('\n'))
   assert.deepEqual(checkWorkspace(root), [
     'packages/loom/src/index.cjs:1: packages/loom must not import @southneuhof/sprindle/pg',
     'packages/loom/src/index.cjs:2: packages/loom must not import apps/web/src/main',
-    'packages/spool/src/index.cjs:1: packages/spool must not import @southneuhof/loom',
-    'packages/spool/src/index.cjs:2: packages/spool must not import @southneuhof/sprindle',
-    'packages/spool/src/index.cjs:3: packages/spool must not import apps/example/main',
     'packages/sprindle/src/index.cjs:1: packages/sprindle must not import ../../loom/src/index',
     'packages/sprindle/src/index.cjs:2: packages/sprindle must not import ../../../apps/api/src/app',
   ])

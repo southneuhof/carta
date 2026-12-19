@@ -6,7 +6,6 @@ import { fileURLToPath } from 'node:url'
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const defaultBranch = 'main'
 const packages = [
-  { dir: 'packages/spool', remote: 'https://github.com/southneuhof/spool.git', remoteName: 'pkg-spool', branch: 'carta' },
   { dir: 'packages/loom', remote: 'https://github.com/southneuhof/loom.git', remoteName: 'pkg-loom' },
   { dir: 'packages/sprindle', remote: 'https://github.com/southneuhof/sprindle.git', remoteName: 'pkg-sprindle' },
 ]
