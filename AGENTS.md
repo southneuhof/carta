@@ -10,7 +10,7 @@
 - Follow the [Carta HTTP wire protocol](docs/architecture/carta-wire-protocol.md). Generate web types from OpenAPI 3.1.
 - Implement the current contract. Add compatibility aliases or wrappers only when explicitly requested.
 - Change framework packages only when the user request explicitly includes them. Keep unsupported behavior local.
-- Follow the [upstream update procedure](docs/framework-sync.md#update-carta-packages-in-a-project) for package pulls, local work protection, conflict resolution, and required checks.
+- Follow the [upstream update procedure](docs/framework-sync.md#update-carta-in-a-project) for Carta updates, local work protection, conflict resolution, and required checks.
 - Use [$carta-framework-audit](.agents/skills/carta-framework-audit/SKILL.md) for Sprindle and Loom framework audits.
 - Before implementing or reviewing a module (including from `plans/*/design.md`), read [$carta-build-module](.agents/skills/carta-build-module/SKILL.md). Use [$carta-design](.agents/skills/carta-design/SKILL.md) for initial designs, material contract revisions, `CONTEXT.md` terms, or ADRs.
 - Before changing `apps/api`, read [$carta-api](.agents/skills/carta-api/SKILL.md).

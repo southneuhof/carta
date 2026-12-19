@@ -45,7 +45,9 @@ test('git archive omits Carta maintainer files, secrets, mocks, and removed work
   assert.ok(entries.includes('apps/web/package.json'))
   assert.ok(entries.includes('packages/loom/package.json'))
   assert.ok(entries.includes('packages/sprindle/package.json'))
+  assert.ok(entries.includes('scripts/update-carta.mjs'))
   assert.ok(entries.includes('pnpm-lock.yaml'))
+  assert.ok(!entries.includes('scripts/package-repos.mjs'))
 
   const workflowsDir = join(out, '.github/workflows')
   const workflows = readdirSync(workflowsDir)

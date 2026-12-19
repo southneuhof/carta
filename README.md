@@ -92,4 +92,4 @@ focused checks, browser configuration, and test database recovery.
 - Use [web architecture](docs/architecture/web-application-architecture.md) for OpenAPI clients and resources.
 - Use [file routing](docs/architecture/file-routing.md) for navigation and access.
 - Use [DESIGN.md](DESIGN.md) for visual rules and [web surfaces](.agents/skills/carta-web/SKILL.md) for component APIs.
-- Follow [framework sync](docs/framework-sync.md#update-carta-packages-in-a-project) for upstream updates.
+- Follow [framework sync](docs/framework-sync.md#update-carta-in-a-project) for upstream updates.

@@ -1,0 +1,329 @@
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { test } from 'node:test'
+import { METADATA_FILE, parseArgs, runUpdate } from './update-carta.mjs'
+
+function git(args, cwd) {
+  return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim()
+}
+
+function writeFiles(root, files) {
+  for (const [rel, content] of Object.entries(files)) {
+    const full = join(root, rel)
+    mkdirSync(dirname(full), { recursive: true })
+    writeFileSync(full, content)
+  }
+}
+
+function initGit(dir) {
+  mkdirSync(dir, { recursive: true })
+  git(['init', '-b', 'main'], dir)
+  git(['config', 'user.name', 'Test'], dir)
+  git(['config', 'user.email', 'test@example.com'], dir)
+}
+
+function createFixture(t) {
+  const root = mkdtempSync(join(tmpdir(), 'carta-update-test-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+
+  const upstream = join(root, 'upstream-carta')
+  const project = join(root, 'user-project')
+  initGit(upstream)
+  initGit(project)
+
+  writeFiles(upstream, {
+    '.gitattributes': '.gitattributes export-ignore\n.github/workflows/carta-*.yml export-ignore\nscripts/carta-*.mjs export-ignore\n',
+    '.github/workflows/carta-sync-packages.yml': 'name: Maintainer Only\n',
+    '.github/workflows/web-validation.yml': 'name: Web Validation v1\n',
+    'scripts/carta-push-packages.mjs': 'console.log("maintainer")\n',
+    'scripts/verify-ui.mjs': 'export const verifyVersion = 1\n',
+    '.agents/skills/carta-web/SKILL.md': '# carta-web v1\n',
+    'packages/loom/index.ts': 'export const loom = 1\n\nexport const a = 1\nexport const b = 2\nexport const c = 3\n\nexport const tone = "default"\n',
+    'packages/spool/index.ts': 'export const legacySpool = true\n',
+    'apps/web/vite.config.ts': 'export const build = "v1"\n',
+    'apps/api/drizzle/0001_init.sql': '-- starter migration\n',
+    'README.md': '# Carta upstream README v1\n',
+    'CONTEXT.md': '# Carta glossary v1\n',
+    'plans/README.md': '# Carta plans v1\n',
+    'pnpm-lock.yaml': 'lockfileVersion: 9.0\n# upstream v1\n',
+    'package.json': JSON.stringify({ name: 'carta', scripts: { 'carta:update': 'node scripts/update-carta.mjs' } }, null, 2) + '\n',
+  })
+  git(['add', '-A'], upstream)
+  git(['commit', '-m', 'carta v1'], upstream)
+  const sha1 = git(['rev-parse', 'HEAD'], upstream)
+
+  const archiveFile = join(root, 'v1.tar')
+  git(['archive', '--format=tar', '--output', archiveFile, sha1], upstream)
+  execFileSync('tar', ['-xf', archiveFile, '-C', project])
+  writeFiles(project, {
+    [METADATA_FILE]: JSON.stringify({ repository: upstream, branch: 'main', commit: sha1 }, null, 2) + '\n',
+    'README.md': '# My Custom Product\n',
+    'CONTEXT.md': '# My Custom Domain\n',
+    'plans/billing.md': '# Billing module plan\n',
+    'apps/api/drizzle/0002_billing.sql': '-- user billing table\n',
+    'apps/web/src/routes/billing.vue': '<template>Billing</template>\n',
+    'pnpm-lock.yaml': 'lockfileVersion: 9.0\n# user custom lockfile\n',
+  })
+  git(['add', '-A'], project)
+  git(['commit', '-m', 'Initial commit from Carta'], project)
+
+  writeFiles(project, {
+    'packages/loom/index.ts': 'export const loom = 1\n\nexport const a = 1\nexport const b = 2\nexport const c = 3\n\nexport const tone = "brand"\n',
+  })
+  git(['add', '-A'], project)
+  git(['commit', '-m', 'local-patch: customize loom tone'], project)
+
+  rmSync(join(upstream, 'packages/spool'), { recursive: true, force: true })
+  writeFiles(upstream, {
+    '.github/workflows/carta-sync-packages.yml': 'name: Maintainer Only v2\n',
+    '.github/workflows/web-validation.yml': 'name: Web Validation v2\n',
+    'scripts/verify-ui.mjs': 'export const verifyVersion = 2\n',
+    '.agents/skills/carta-web/SKILL.md': '# carta-web v2\n',
+    'packages/loom/index.ts': 'export const loom = 2\n\nexport const a = 1\nexport const b = 2\nexport const c = 3\n\nexport const tone = "default"\n',
+    'apps/web/vite.config.ts': 'export const build = "v2"\n',
+    'apps/api/src/cloudflare.ts': 'export const worker = true\n',
+    'apps/api/drizzle/0001_init.sql': '-- changed upstream migration\n',
+    'README.md': '# Carta upstream README v2\n',
+    'CONTEXT.md': '# Carta glossary v2\n',
+    'plans/README.md': '# Carta plans v2\n',
+    'pnpm-lock.yaml': 'lockfileVersion: 9.0\n# upstream v2\n',
+  })
+  git(['add', '-A'], upstream)
+  git(['commit', '-m', 'carta v2: upgrade loom, skills, scripts, and add cloudflare adapter'], upstream)
+  const sha2 = git(['rev-parse', 'HEAD'], upstream)
+
+  const pnpmCalls = []
+  const run = (command, args, opts = {}) => {
+    if (command === 'pnpm') {
+      pnpmCalls.push(args)
+      if (args[0] === 'install') {
+        writeFileSync(join(project, 'pnpm-lock.yaml'), 'lockfileVersion: 9.0\n# regenerated by pnpm install\n')
+      }
+      return ''
+    }
+    const output = execFileSync(command, args, {
+      cwd: opts.cwd,
+      env: opts.env,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    })
+    return typeof output === 'string' ? output.trim() : ''
+  }
+
+  return { root, upstream, project, sha1, sha2, pnpmCalls, run }
+}
+
+test('parseArgs validates flags and rejects conflicting combinations', () => {
+  assert.deepEqual(parseArgs(['--check', '--only=packages,skills']), {
+    check: true,
+    continueUpdate: false,
+    abort: false,
+    skipChecks: false,
+    only: ['packages', 'skills'],
+    to: null,
+    from: null,
+    help: false,
+  })
+  assert.throws(() => parseArgs(['--only', 'bogus']), /Unknown scope/)
+  assert.throws(() => parseArgs(['--continue', '--abort']), /cannot be used together/)
+  assert.throws(() => parseArgs(['--continue', '--only', 'packages']), /cannot be combined/)
+})
+
+test('check previews commits and files without mutating the project tree', async (t) => {
+  const { project, sha1, sha2, run } = createFixture(t)
+  const headBefore = git(['rev-parse', 'HEAD'], project)
+
+  const result = await runUpdate(['--check'], { cwd: project, run })
+
+  assert.equal(result.status, 'checked')
+  assert.equal(result.from, sha1)
+  assert.equal(result.to, sha2)
+  assert.equal(result.commits.length, 1)
+  assert.match(result.commits[0], /carta v2/)
+  assert.equal(git(['rev-parse', 'HEAD'], project), headBefore)
+  assert.equal(git(['status', '--short'], project), '')
+  assert.ok(!result.files.some((line) => line.includes('README.md') || line.includes('pnpm-lock.yaml')))
+  assert.ok(!result.files.some((line) => line.includes('carta-sync-packages.yml')))
+})
+
+test('3-way merges packages, skills, scripts, workflows, and apps while preserving user files and customizations', async (t) => {
+  const { project, sha2, pnpmCalls, run } = createFixture(t)
+
+  const result = await runUpdate([], { cwd: project, run })
+
+  assert.equal(result.status, 'updated')
+  assert.equal(result.to, sha2)
+  assert.equal(git(['status', '--short'], project), '')
+  assert.ok(git(['branch', '--list', result.backupBranch], project).includes(result.backupBranch))
+
+  assert.equal(
+    readFileSync(join(project, 'packages/loom/index.ts'), 'utf8'),
+    'export const loom = 2\n\nexport const a = 1\nexport const b = 2\nexport const c = 3\n\nexport const tone = "brand"\n',
+  )
+  assert.equal(existsSync(join(project, 'packages/spool/index.ts')), false)
+  assert.equal(readFileSync(join(project, '.agents/skills/carta-web/SKILL.md'), 'utf8'), '# carta-web v2\n')
+  assert.equal(readFileSync(join(project, 'scripts/verify-ui.mjs'), 'utf8'), 'export const verifyVersion = 2\n')
+  assert.equal(readFileSync(join(project, '.github/workflows/web-validation.yml'), 'utf8'), 'name: Web Validation v2\n')
+  assert.equal(readFileSync(join(project, 'apps/web/vite.config.ts'), 'utf8'), 'export const build = "v2"\n')
+  assert.equal(readFileSync(join(project, 'apps/api/src/cloudflare.ts'), 'utf8'), 'export const worker = true\n')
+
+  assert.equal(existsSync(join(project, '.github/workflows/carta-sync-packages.yml')), false)
+  assert.equal(existsSync(join(project, 'scripts/carta-push-packages.mjs')), false)
+  assert.equal(readFileSync(join(project, 'README.md'), 'utf8'), '# My Custom Product\n')
+  assert.equal(readFileSync(join(project, 'CONTEXT.md'), 'utf8'), '# My Custom Domain\n')
+  assert.equal(readFileSync(join(project, 'plans/billing.md'), 'utf8'), '# Billing module plan\n')
+  assert.equal(readFileSync(join(project, 'apps/web/src/routes/billing.vue'), 'utf8'), '<template>Billing</template>\n')
+  assert.equal(readFileSync(join(project, 'apps/api/drizzle/0001_init.sql'), 'utf8'), '-- starter migration\n')
+  assert.equal(readFileSync(join(project, 'pnpm-lock.yaml'), 'utf8'), 'lockfileVersion: 9.0\n# regenerated by pnpm install\n')
+
+  const metadata = JSON.parse(readFileSync(join(project, METADATA_FILE), 'utf8'))
+  assert.equal(metadata.commit, sha2)
+  assert.deepEqual(pnpmCalls, [['install'], ['type-check'], ['test']])
+
+  const second = await runUpdate([], { cwd: project, run })
+  assert.equal(second.status, 'up-to-date')
+})
+
+test('supports --only scoped updates without advancing .carta.json', async (t) => {
+  const { project, sha1, run } = createFixture(t)
+
+  const result = await runUpdate(['--only', 'skills,scripts', '--skip-checks'], { cwd: project, run })
+
+  assert.equal(result.status, 'updated')
+  assert.equal(readFileSync(join(project, '.agents/skills/carta-web/SKILL.md'), 'utf8'), '# carta-web v2\n')
+  assert.equal(readFileSync(join(project, 'scripts/verify-ui.mjs'), 'utf8'), 'export const verifyVersion = 2\n')
+  assert.equal(readFileSync(join(project, 'apps/web/vite.config.ts'), 'utf8'), 'export const build = "v1"\n')
+  assert.equal(
+    readFileSync(join(project, 'packages/loom/index.ts'), 'utf8'),
+    'export const loom = 1\n\nexport const a = 1\nexport const b = 2\nexport const c = 3\n\nexport const tone = "brand"\n',
+  )
+
+  const metadata = JSON.parse(readFileSync(join(project, METADATA_FILE), 'utf8'))
+  assert.equal(metadata.commit, sha1)
+})
+
+test('pauses on merge conflicts and completes cleanly via --continue', async (t) => {
+  const { project, sha2, run } = createFixture(t)
+
+  writeFiles(project, {
+    'packages/loom/index.ts': 'export const loom = 999\n\nexport const a = 1\nexport const b = 2\nexport const c = 3\n\nexport const tone = "brand"\n',
+  })
+  git(['add', '-A'], project)
+  git(['commit', '-m', 'local-patch: colliding edit on loom line 1'], project)
+
+  const paused = await runUpdate([], { cwd: project, run })
+  assert.equal(paused.status, 'conflicts')
+  assert.deepEqual(paused.conflicts, ['packages/loom/index.ts'])
+
+  await assert.rejects(() => runUpdate(['--continue'], { cwd: project, run }), /Resolve merge conflicts/)
+
+  writeFiles(project, {
+    'packages/loom/index.ts': 'export const loom = 2\nexport const tone = "brand"\n',
+  })
+  git(['add', 'packages/loom/index.ts'], project)
+
+  const resumed = await runUpdate(['--continue'], { cwd: project, run })
+  assert.equal(resumed.status, 'updated')
+  assert.equal(git(['status', '--short'], project), '')
+  assert.equal(JSON.parse(readFileSync(join(project, METADATA_FILE), 'utf8')).commit, sha2)
+})
+
+test('restores the starting commit and preserves ignored env files on --abort', async (t) => {
+  const { project, sha1, run } = createFixture(t)
+
+  writeFiles(project, {
+    '.gitignore': '.env\n',
+    'packages/loom/index.ts': 'export const loom = 999\nexport const tone = "brand"\n',
+  })
+  git(['add', '-A'], project)
+  git(['commit', '-m', 'local-patch: colliding edit'], project)
+  writeFileSync(join(project, '.env'), 'SECRET=keep-me\n')
+  const headBefore = git(['rev-parse', 'HEAD'], project)
+
+  const paused = await runUpdate([], { cwd: project, run })
+  assert.equal(paused.status, 'conflicts')
+
+  const aborted = await runUpdate(['--abort'], { cwd: project, run })
+  assert.equal(aborted.status, 'aborted')
+  assert.equal(git(['rev-parse', 'HEAD'], project), headBefore)
+  assert.equal(git(['status', '--short'], project), '')
+  assert.equal(readFileSync(join(project, '.env'), 'utf8'), 'SECRET=keep-me\n')
+  assert.equal(existsSync(join(project, 'apps/api/src/cloudflare.ts')), false)
+  assert.equal(JSON.parse(readFileSync(join(project, METADATA_FILE), 'utf8')).commit, sha1)
+})
+
+test('preserves update state when type-check fails so --continue succeeds after caller fixes', async (t) => {
+  const { project, sha2, run } = createFixture(t)
+  let failTypeCheck = true
+  const flakyRun = (command, args, opts) => {
+    if (command === 'pnpm' && args[0] === 'type-check' && failTypeCheck) {
+      throw new Error('type-check failed on caller route')
+    }
+    return run(command, args, opts)
+  }
+
+  await assert.rejects(() => runUpdate([], { cwd: project, run: flakyRun }), /type-check failed/)
+
+  failTypeCheck = false
+  writeFileSync(join(project, 'apps/web/src/routes/billing.vue'), '<template>Billing adapted</template>\n')
+
+  const resumed = await runUpdate(['--continue'], { cwd: project, run: flakyRun })
+  assert.equal(resumed.status, 'updated')
+  assert.equal(git(['status', '--short'], project), '')
+  assert.equal(JSON.parse(readFileSync(join(project, METADATA_FILE), 'utf8')).commit, sha2)
+})
+
+test('bootstraps .carta.json via --from when updating a repo created without metadata', async (t) => {
+  const { project, upstream, sha1, sha2, run } = createFixture(t)
+  rmSync(join(project, METADATA_FILE))
+  git(['add', '-A'], project)
+  git(['commit', '-m', 'remove metadata to simulate legacy repo'], project)
+
+  await assert.rejects(() => runUpdate([], { cwd: project, run }), /Missing \.carta\.json/)
+
+  const result = await runUpdate(['--from', sha1, '--to', sha2, '--skip-checks'], {
+    cwd: project,
+    run: (command, args, opts) => {
+      if (command === 'git' && args[0] === 'ls-remote') return ''
+      return run(command, args, opts)
+    },
+    exportRef: async (_repo, sha, dest, cwd, exec) => {
+      const archive = join(dirname(dest), `${sha}.tar`)
+      mkdirSync(dest, { recursive: true })
+      exec('git', ['archive', '--format=tar', '--output', archive, sha], { cwd: upstream })
+      exec('tar', ['-xf', archive, '-C', dest], { cwd })
+    },
+  })
+
+  assert.equal(result.status, 'updated')
+  assert.equal(JSON.parse(readFileSync(join(project, METADATA_FILE), 'utf8')).commit, sha2)
+})
+
+test('handles already-applied upstream edits cleanly and advances .carta.json', async (t) => {
+  const { project, upstream, sha1, run } = createFixture(t)
+  writeFiles(upstream, { 'scripts/verify-ui.mjs': 'export const verifyVersion = 3\n' })
+  git(['add', '-A'], upstream)
+  git(['commit', '-m', 'carta v3: single script bump'], upstream)
+  const sha3 = git(['rev-parse', 'HEAD'], upstream)
+
+  const first = await runUpdate(['--to', sha3, '--skip-checks'], { cwd: project, run })
+  assert.equal(first.status, 'updated')
+
+  writeFiles(upstream, { 'scripts/verify-ui.mjs': 'export const verifyVersion = 4\n' })
+  git(['add', '-A'], upstream)
+  git(['commit', '-m', 'carta v4: manual match'], upstream)
+  const sha4 = git(['rev-parse', 'HEAD'], upstream)
+
+  writeFiles(project, { 'scripts/verify-ui.mjs': 'export const verifyVersion = 4\n' })
+  git(['add', '-A'], project)
+  git(['commit', '-m', 'manual apply of v4'], project)
+
+  const second = await runUpdate(['--to', sha4, '--skip-checks'], { cwd: project, run })
+  assert.equal(second.status, 'updated')
+  assert.equal(JSON.parse(readFileSync(join(project, METADATA_FILE), 'utf8')).commit, sha4)
+  assert.equal(git(['status', '--short'], project), '')
+  assert.notEqual(sha1, sha4)
+})
