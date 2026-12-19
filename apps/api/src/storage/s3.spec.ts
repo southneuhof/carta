@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { createPresignedDownload, createPresignedUpload, deleteObject, headBucket, listObjects } from './s3'
+import { createPresignedDownload, createPresignedUpload, deleteObject, headBucket, listObjects } from './index'
 
 const key = 'a//space +!%/雪.txt'
 const objectUrl = 'https://storage.test:8443/s3/bucket/a//space%20%2B%21%25/%E9%9B%AA.txt'
@@ -45,7 +45,7 @@ it('signs direct DELETE and HEAD requests with SigV4', async () => {
     .mockResolvedValueOnce(new Response(null, { status: 200 }))
   vi.stubGlobal('fetch', fetchS3)
   await deleteObject(key)
-  await headBucket({ endpoint: new URL('https://storage.test:8443/s3'), bucket: 'bucket', accessKey: 'example', secretKey: 'secret' }, AbortSignal.timeout(1000))
+  await headBucket(AbortSignal.timeout(1000))
   const empty = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
   const [delReq, headReq] = fetchS3.mock.calls.map(([url, init]) => new Request(url, init))
   expect(delReq!.url).toBe(objectUrl)

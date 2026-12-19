@@ -1,6 +1,7 @@
 import { getTableColumns } from 'drizzle-orm'
 import type { PgTable } from 'drizzle-orm/pg-core'
 import { Hono, type Context } from 'hono'
+import { bodyLimit } from 'hono/body-limit'
 import { cors } from 'hono/cors'
 import { isZodError, validationError, zodErrorIssues, type DataWriteHook } from '@southneuhof/sprindle'
 import { consoleLogger, installSprindle, requestContext, sprindleNotFound, sprindleOnError, type FileRouteManifest } from '@southneuhof/sprindle/hono'
@@ -64,7 +65,12 @@ export function createApp(routes: FileRouteManifest) {
     }))
 
   if (process.env.CARTA_PRODUCTION_BUNDLE !== '1') {
-    hono.on(['GET', 'PUT'], '/_local-storage/object', async (c) => (await import('./storage/local')).handleLocalStorageRequest(c))
+    hono.on(
+      ['GET', 'PUT'],
+      '/_local-storage/object',
+      bodyLimit({ maxSize: 25 * 1024 * 1024, onError: (c) => c.json({ error: 'payload_too_large' }, 413) }),
+      async (c) => (await import('./storage/local')).handleLocalStorageRequest(c),
+    )
   }
 
   return installSprindle(

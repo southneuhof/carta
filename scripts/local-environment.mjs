@@ -1,14 +1,13 @@
 #!/usr/bin/env node
 import { randomBytes } from 'node:crypto'
-import { accessSync, constants, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs, parseEnv } from 'node:util'
 import { acquirePgliteLock, assertDatabaseAllowed, parseDatabaseTarget } from '../apps/api/src/db-target.ts'
 import { assertTestTarget, checkE2eTarget } from '../apps/api/scripts/test-target.mjs'
-import { headBucket } from '../apps/api/src/storage/s3.ts'
-import { assertStorageAllowed, parseStorageTarget } from '../apps/api/src/storage/target.ts'
+import { assertStorageAllowed, headBucket, parseStorageTarget } from '../apps/api/src/storage/index.ts'
 import { checkAppUrls, requiredPort } from './app-ports.mts'
 
 const PROBE_TIMEOUT_MS = 2000
@@ -153,38 +152,37 @@ async function checkDatabase(need, { target, configuration }, probes) {
 
 async function checkStorage({ bucket, configuration }, probes, root) {
   const { S3_ENDPOINT, S3_ACCESS_KEY, S3_SECRET_KEY } = configuration
-  if (!S3_ENDPOINT?.trim()) return [fail('storage', 'e2e storage variables', 'configure S3_ENDPOINT in apps/api/.env')]
-  if (S3_ENDPOINT.trim().startsWith('local://')) {
-    let storageTarget
-    try {
-      storageTarget = parseStorageTarget({ endpoint: S3_ENDPOINT, bucket }, root)
-      assertStorageAllowed(storageTarget)
-    } catch (e) {
-      return [fail('storage', 'e2e storage target', redactSecrets(e.message))]
-    }
-    try {
-      mkdirSync(storageTarget.bucketDirectory, { recursive: true })
-      accessSync(storageTarget.bucketDirectory, constants.W_OK)
-    } catch (e) {
-      return [
-        pass('storage', `e2e storage target ${bucket}`),
-        fail('storage', `local storage directory ${storageTarget.bucketDirectory}`, redactSecrets(e.message)),
-      ]
-    }
-    return [
-      pass('storage', `e2e storage target ${bucket}`),
-      pass('storage', `local storage directory ${storageTarget.bucketDirectory}`),
-    ]
+  let storageTarget
+  try {
+    storageTarget = parseStorageTarget(
+      { endpoint: S3_ENDPOINT, bucket, accessKey: S3_ACCESS_KEY, secretKey: S3_SECRET_KEY },
+      root,
+    )
+    assertStorageAllowed(storageTarget)
+  } catch (e) {
+    return [fail('storage', 'e2e storage target', redactSecrets(e.message))]
   }
-  if (!S3_ACCESS_KEY?.trim() || !S3_SECRET_KEY?.trim()) return [fail('storage', 'e2e storage variables', 'configure S3_ENDPOINT, S3_ACCESS_KEY and S3_SECRET_KEY in apps/api/.env')]
-  const endpoint = URL.parse(S3_ENDPOINT)
-  if (!endpoint || !['http:', 'https:'].includes(endpoint.protocol)) return [fail('storage', 'e2e storage endpoint', 'set S3_ENDPOINT to an http(s) URL in apps/api/.env')]
+
   const results = [pass('storage', `e2e storage target ${bucket}`)]
   try {
-    if (probes.headBucket) await probes.headBucket({ bucket, endpoint: S3_ENDPOINT })
-    else await headBucket({ bucket, endpoint, accessKey: S3_ACCESS_KEY.trim(), secretKey: S3_SECRET_KEY.trim() }, AbortSignal.timeout(PROBE_TIMEOUT_MS))
-    results.push(pass('storage', `e2e bucket ${bucket}`))
-  } catch { results.push(fail('storage', `e2e bucket ${bucket}`, `create the ${bucket} bucket in the S3 service`)) }
+    if (storageTarget.kind === 's3' && probes.headBucket) {
+      await probes.headBucket({ bucket, endpoint: S3_ENDPOINT })
+    } else {
+      await headBucket(AbortSignal.timeout(PROBE_TIMEOUT_MS), storageTarget)
+    }
+    const label = storageTarget.kind === 'local'
+      ? `local storage directory ${storageTarget.bucketDirectory}`
+      : `e2e bucket ${bucket}`
+    results.push(pass('storage', label))
+  } catch (e) {
+    const label = storageTarget.kind === 'local'
+      ? `local storage directory ${storageTarget.bucketDirectory}`
+      : `e2e bucket ${bucket}`
+    const correction = storageTarget.kind === 'local'
+      ? redactSecrets(e instanceof Error ? e.message : String(e))
+      : `create the ${bucket} bucket in the S3 service`
+    results.push(fail('storage', label, correction))
+  }
   return results
 }
 

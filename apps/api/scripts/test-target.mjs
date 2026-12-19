@@ -4,7 +4,7 @@ import { basename, dirname, resolve } from 'node:path'
 import { parseEnv } from 'node:util'
 import { fileURLToPath } from 'node:url'
 import { parseDatabaseTarget } from '../src/db-target.ts'
-import { parseStorageTarget } from '../src/storage/target.ts'
+import { parseStorageTarget } from '../src/storage/index.ts'
 
 function resolveBaseDir(rootDir, baseDir) {
   if (baseDir) return baseDir
@@ -72,41 +72,23 @@ export function checkE2eTarget({ apiRoot = process.cwd(), env = process.env, bas
   })
   const configuration = { ...development, ...overrides }
   const effectiveBaseDir = resolveBaseDir(apiRoot, baseDir)
-  const devEndpoint = development.S3_ENDPOINT?.trim()
-  const e2eEndpoint = configuration.S3_ENDPOINT?.trim()
-  const devBucket = development.S3_BUCKET?.trim()
-  const e2eBucket = configuration.S3_BUCKET?.trim()
-  const bothLocal = Boolean(devEndpoint?.startsWith('local://') && e2eEndpoint?.startsWith('local://') && devBucket && e2eBucket)
-  const bothS3 = Boolean(
-    devEndpoint && e2eEndpoint && devBucket && e2eBucket
-    && !devEndpoint.startsWith('local://') && !e2eEndpoint.startsWith('local://')
-    && development.S3_ACCESS_KEY?.trim() && development.S3_SECRET_KEY?.trim()
-    && configuration.S3_ACCESS_KEY?.trim() && configuration.S3_SECRET_KEY?.trim(),
-  )
-  if (bothLocal || bothS3) {
-    const devStorage = parseStorageTarget(
-      {
-        endpoint: devEndpoint,
-        bucket: devBucket,
-        accessKey: development.S3_ACCESS_KEY,
-        secretKey: development.S3_SECRET_KEY,
-      },
-      effectiveBaseDir,
-    )
-    const e2eStorage = parseStorageTarget(
-      {
-        endpoint: e2eEndpoint,
-        bucket: e2eBucket,
-        accessKey: configuration.S3_ACCESS_KEY,
-        secretKey: configuration.S3_SECRET_KEY,
-      },
-      effectiveBaseDir,
-    )
-    if (devStorage.key === e2eStorage.key) {
-      throw new Error('The e2e storage target must be distinct from the development storage target in .env.')
-    }
+  const devStorage = tryParseStorageTarget(development, effectiveBaseDir)
+  const e2eStorage = tryParseStorageTarget(configuration, effectiveBaseDir)
+  if (devStorage && e2eStorage && devStorage.key === e2eStorage.key) {
+    throw new Error('The e2e storage target must be distinct from the development storage target in .env.')
   }
   return { target, bucket: overrides.S3_BUCKET, configuration }
+}
+
+function tryParseStorageTarget(cfg, baseDir) {
+  const endpoint = cfg.S3_ENDPOINT?.trim()
+  const bucket = cfg.S3_BUCKET?.trim()
+  if (!endpoint || !bucket) return undefined
+  if (!endpoint.startsWith('local://') && (!cfg.S3_ACCESS_KEY?.trim() || !cfg.S3_SECRET_KEY?.trim())) return undefined
+  return parseStorageTarget(
+    { endpoint, bucket, accessKey: cfg.S3_ACCESS_KEY, secretKey: cfg.S3_SECRET_KEY },
+    baseDir,
+  )
 }
 
 if (process.argv[1] && existsSync(process.argv[1]) && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {

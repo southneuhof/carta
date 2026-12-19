@@ -1,7 +1,7 @@
 import { serve } from '@hono/node-server'
 import { app } from './app'
 import { closeDb, getDatabaseTarget, getDb } from './db'
-import { getStorageTarget } from './storage/target'
+import { getStorageTarget } from './storage'
 
 const port = Number(process.env.API_PORT)
 if (!port) throw new Error('API_PORT is not set.')

@@ -1,42 +1,28 @@
 import { app } from './app'
 import { runWithRequestDb } from './db'
-import { createMountedFetch, normalizeBasePath } from './mount'
-
-export interface CloudflareHyperdriveBinding {
-  connectionString: string
-}
-
-export interface CloudflareAssetsBinding {
-  fetch(request: Request): Response | Promise<Response>
-}
+import { API_BASE_PATH, createMountedFetch } from './mount'
 
 export interface CloudflareEnv {
-  ASSETS?: CloudflareAssetsBinding
-  HYPERDRIVE?: CloudflareHyperdriveBinding
+  ASSETS?: { fetch(request: Request): Response | Promise<Response> }
+  HYPERDRIVE?: { connectionString: string }
   DATABASE_URL?: string
-  CARTA_API_BASE_PATH?: string
-}
-
-export interface CloudflareExecutionContext {
-  waitUntil(promise: Promise<unknown>): void
 }
 
 export function createCloudflareWorker(
   fetchHandler: (request: Request) => Response | Promise<Response> = app.fetch,
 ) {
+  const mountedFetch = createMountedFetch(fetchHandler)
   return {
     async fetch(
       request: Request,
       env: CloudflareEnv = {},
-      ctx?: CloudflareExecutionContext,
+      ctx?: { waitUntil(promise: Promise<unknown>): void },
     ): Promise<Response> {
-      const basePath = normalizeBasePath(env.CARTA_API_BASE_PATH ?? process.env.CARTA_API_BASE_PATH ?? '/_api')
       const pathname = new URL(request.url).pathname
-      if (basePath && pathname !== basePath && !pathname.startsWith(`${basePath}/`)) {
+      if (pathname !== API_BASE_PATH && !pathname.startsWith(`${API_BASE_PATH}/`)) {
         return env.ASSETS ? env.ASSETS.fetch(request) : new Response('Not Found', { status: 404 })
       }
       const connectionString = env.HYPERDRIVE?.connectionString ?? env.DATABASE_URL ?? process.env.DATABASE_URL
-      const mountedFetch = createMountedFetch(fetchHandler, { basePath })
       return runWithRequestDb(
         connectionString,
         () => mountedFetch(request),

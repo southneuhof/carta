@@ -72,7 +72,7 @@ export default defineConfig(async ({ command, mode }) => {
           defineModel: true,
         },
       }),
-      !isTest && vitePrecompress(),
+      !isTest && process.env.VITE_PRECOMPRESS !== '0' && vitePrecompress(),
     ],
     build: {
       modulePreload: {

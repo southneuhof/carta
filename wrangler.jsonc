@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
   "name": "carta-app",
-  "main": ".cloudflare/output/worker/cloudflare.mjs",
+  "main": "apps/api/dist/cloudflare.mjs",
   "compatibility_date": "2026-12-03",
   "compatibility_flags": [
     "nodejs_compat"
@@ -11,7 +11,7 @@
     "command": "pnpm run build:cloudflare"
   },
   "assets": {
-    "directory": ".cloudflare/output/static",
+    "directory": "apps/web/dist",
     "not_found_handling": "single-page-application",
     "binding": "ASSETS",
     "run_worker_first": [

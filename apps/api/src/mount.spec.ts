@@ -6,7 +6,7 @@ describe('createMountedFetch', () => {
   it('rewrites pathParam into the internal path while preserving other query parameters', async () => {
     const mounted = createMountedFetch(
       (request) => Response.json({ url: request.url }),
-      { basePath: '/_api', pathParam: '__carta_path' },
+      { pathParam: '__carta_path' },
     )
 
     const response = await mounted(new Request('http://internal.local/_api?__carta_path=users/list&page=2&search=ada'))
@@ -20,10 +20,10 @@ describe('createMountedFetch', () => {
     })
   })
 
-  it('strips direct basePath prefixes when pathParam is absent', async () => {
+  it('strips direct /_api prefixes when pathParam is absent', async () => {
     const mounted = createMountedFetch(
       (request) => Response.json({ url: request.url }),
-      { basePath: '/_api/', pathParam: '__carta_path' },
+      { pathParam: '__carta_path' },
     )
 
     const nested = await mounted(new Request('https://app.example.com/_api/me?expand=roles'))
@@ -37,7 +37,7 @@ describe('createMountedFetch', () => {
     })
   })
 
-  it('honors forwarded headers and exposes mounted basePath to storedAsset projections', async () => {
+  it('honors forwarded headers and exposes /_api to storedAsset projections', async () => {
     const mounted = createMountedFetch(
       async (request) => {
         const innerAsset = hasAssetRequestUrl()
@@ -45,7 +45,7 @@ describe('createMountedFetch', () => {
           : await runWithAssetRequestUrl(request.url, () => storedAsset('uploads/report.txt'))
         return Response.json({ url: request.url, assetUrl: innerAsset.url })
       },
-      { basePath: '/_api', pathParam: '__carta_path' },
+      { pathParam: '__carta_path' },
     )
 
     const response = await mounted(new Request('http://127.0.0.1:3000/_api?__carta_path=files&prefix=uploads%2F', {
@@ -69,7 +69,7 @@ describe('createMountedFetch', () => {
         contentType: request.headers.get('content-type'),
         body: await request.json(),
       }),
-      { basePath: '/_api', pathParam: '__carta_path' },
+      { pathParam: '__carta_path' },
     )
 
     const response = await mounted(new Request('https://app.example.com/_api?__carta_path=api/auth/sign-in/email', {
@@ -87,14 +87,5 @@ describe('createMountedFetch', () => {
       contentType: 'application/json',
       body: { email: 'user@example.com' },
     })
-  })
-
-  it('rejects invalid basePath values while accepting normalized paths', () => {
-    const noop = () => new Response('ok')
-    expect(() => createMountedFetch(noop, { basePath: '/_api' })).not.toThrow()
-    expect(() => createMountedFetch(noop, { basePath: '/' })).not.toThrow()
-    for (const invalid of ['api', '/_api?a=1', '/_api#hash', '//_api', '/_api/../secret']) {
-      expect(() => createMountedFetch(noop, { basePath: invalid })).toThrow()
-    }
   })
 })

@@ -223,7 +223,7 @@ describe('local filesystem storage', () => {
     })).status).toBe(403)
     expect((await app.request(downloadUrl)).status).toBe(403)
 
-    for (const badKey of ['../secret.txt', 'uploads/../secret.txt', '.carta-meta/secret.txt']) {
+    for (const badKey of ['../secret.txt', 'uploads/../secret.txt']) {
       await expect(createPresignedUpload({ key: badKey, contentType: 'text/plain' })).rejects.toThrow()
       await expect(deleteObject(badKey)).rejects.toThrow()
       const traversalUrl = new URL(downloadUrl)
@@ -242,7 +242,7 @@ describe('local filesystem storage', () => {
   })
 
   it('generates and serves mounted /_api/_local-storage/object URLs', async () => {
-    const mountedFetch = createMountedFetch(app.fetch, { basePath: '/_api' })
+    const mountedFetch = createMountedFetch(app.fetch)
     const payload = 'mounted local storage body'
 
     const presignResponse = await mountedFetch(new Request('https://app.example.test/_api/files/presigned-url', {

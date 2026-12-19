@@ -20,7 +20,6 @@ test('assembleVercelOutput writes Build Output API v3 layout and excludes precom
   writeFixture(workspaceRoot, 'apps/web/dist/assets/app.js.gz', 'gz-bytes')
   writeFixture(workspaceRoot, 'apps/web/dist/assets/app.js.br', 'br-bytes')
   writeFixture(workspaceRoot, 'apps/api/dist/vercel.mjs', 'export default () => {}')
-  writeFixture(workspaceRoot, 'apps/api/dist/chunks/shared-abc.mjs', 'export const ok = true')
 
   const outputDir = join(workspaceRoot, '.vercel', 'output')
   writeFixture(workspaceRoot, '.vercel/output/stale.txt', 'old')
@@ -33,7 +32,6 @@ test('assembleVercelOutput writes Build Output API v3 layout and excludes precom
   assert.equal(existsSync(join(outputDir, 'static/assets/app.js.gz')), false)
   assert.equal(existsSync(join(outputDir, 'static/assets/app.js.br')), false)
   assert.equal(readFileSync(join(outputDir, 'functions/_api.func/vercel.mjs'), 'utf8'), 'export default () => {}')
-  assert.equal(readFileSync(join(outputDir, 'functions/_api.func/chunks/shared-abc.mjs'), 'utf8'), 'export const ok = true')
 
   const vcConfig = JSON.parse(readFileSync(join(outputDir, 'functions/_api.func/.vc-config.json'), 'utf8'))
   assert.deepEqual(vcConfig, {
@@ -55,7 +53,7 @@ test('assembleVercelOutput writes Build Output API v3 layout and excludes precom
   })
 })
 
-test('assembleVercelOutput rejects missing build artifacts and invalid apiBasePath values', (t) => {
+test('assembleVercelOutput rejects missing build artifacts', (t) => {
   const workspaceRoot = mkdtempSync(join(tmpdir(), 'carta-vercel-missing-'))
   t.after(() => rmSync(workspaceRoot, { recursive: true, force: true }))
 
@@ -64,9 +62,4 @@ test('assembleVercelOutput rejects missing build artifacts and invalid apiBasePa
 
   writeFixture(workspaceRoot, 'apps/web/dist/index.html', '<html></html>')
   assert.throws(() => assembleVercelOutput({ workspaceRoot, outputDir }), /Missing API Vercel bundle/)
-
-  writeFixture(workspaceRoot, 'apps/api/dist/vercel.mjs', 'export default () => {}')
-  for (const invalid of ['/', '/_api/', 'api', '/_api?x=1', '/_api#hash', '//_api', '/_api/../secret']) {
-    assert.throws(() => assembleVercelOutput({ workspaceRoot, outputDir, apiBasePath: invalid }))
-  }
 })

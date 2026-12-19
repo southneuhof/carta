@@ -1,12 +1,18 @@
 import { rm } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
-import { build, type BuildOptions } from 'esbuild'
+import { build } from 'esbuild'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 await rm(new URL('../dist', import.meta.url), { recursive: true, force: true })
 
-const sharedOptions: BuildOptions = {
+await build({
   absWorkingDir: root,
+  entryPoints: {
+    application: 'src/app.ts',
+    server: 'src/server.ts',
+    vercel: 'src/vercel.ts',
+    cloudflare: 'src/cloudflare.ts',
+  },
   outdir: 'dist',
   bundle: true,
   format: 'esm',
@@ -19,17 +25,4 @@ const sharedOptions: BuildOptions = {
   treeShaking: true,
   sourcemap: process.env.SOURCEMAP === '1',
   outExtension: { '.js': '.mjs' },
-}
-
-await build({
-  ...sharedOptions,
-  entryPoints: { application: 'src/app.ts', server: 'src/server.ts', vercel: 'src/vercel.ts' },
-  splitting: true,
-  chunkNames: 'chunks/[name]-[hash]',
-})
-
-await build({
-  ...sharedOptions,
-  entryPoints: { cloudflare: 'src/cloudflare.ts' },
-  splitting: false,
 })

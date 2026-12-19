@@ -25,6 +25,7 @@ export type DbOrTx = Db | Tx
 
 interface RequestDbContext {
   connectionString?: string
+  target?: DatabaseTarget
   pool?: Pool
   db?: Db
 }
@@ -106,13 +107,18 @@ export async function runWithRequestDb<T>(
   })
 }
 
+function resolveRequestTarget(store: RequestDbContext): DatabaseTarget {
+  if (store.target) return store.target
+  if (!store.connectionString) throw new Error('DATABASE_URL is required.')
+  const target = parseDatabaseTarget(store.connectionString)
+  assertDatabaseAllowed(target)
+  store.target = target
+  return target
+}
+
 export function getDatabaseTarget(): DatabaseTarget {
   const store = requestDbStorage.getStore()
-  if (store?.connectionString) {
-    const target = parseDatabaseTarget(store.connectionString)
-    assertDatabaseAllowed(target)
-    return target
-  }
+  if (store?.connectionString) return resolveRequestTarget(store)
   return currentTarget ?? loadTarget()
 }
 
@@ -120,9 +126,7 @@ export function getDb(): Db {
   const store = requestDbStorage.getStore()
   if (store !== undefined) {
     if (store.db) return store.db
-    if (!store.connectionString) throw new Error('DATABASE_URL is required.')
-    const target = parseDatabaseTarget(store.connectionString)
-    assertDatabaseAllowed(target)
+    const target = resolveRequestTarget(store)
     if (target.kind === 'pglite') {
       throw new Error('Embedded PGlite is not allowed in production. Set DATABASE_URL to a PostgreSQL URL.')
     }
