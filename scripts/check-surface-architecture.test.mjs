@@ -71,3 +71,14 @@ test('reports cross-framework and app imports in portable packages', (t) => {
     'packages/sprindle/src/index.cjs:2: packages/sprindle must not import ../../../apps/api/src/app',
   ])
 })
+
+test('reports runtime import cycles in Loom and ignores type-only cycles', (t) => {
+  const { root, write } = fixture(t)
+  write('packages/loom/src/a.ts', "import { b } from './b'\nexport const a = () => b\n")
+  write('packages/loom/src/b.ts', "import { a } from './a'\nexport const b = () => a\n")
+  write('packages/loom/src/t1.ts', "import type { T2 } from './t2'\nexport type T1 = T2\n")
+  write('packages/loom/src/t2.ts', "import type { T1 } from './t1'\nexport type T2 = T1\n")
+  assert.deepEqual(checkWorkspace(root), [
+    'packages/loom/src/b.ts:1: runtime import cycle: a.ts -> b.ts -> a.ts',
+  ])
+})

@@ -1,6 +1,6 @@
 {
   "$schema": "https://turbo.build/schema.json",
-  "globalPassThroughEnv": ["PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN", "CARTA_OPENAPI_SOURCE"],
+  "globalPassThroughEnv": ["PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN", "CARTA_OPENAPI_SOURCE", "NODE_COMPILE_CACHE"],
   "futureFlags": {
     "githubActionsRemoteBaseRefFallback": true
   },

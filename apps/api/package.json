@@ -14,7 +14,7 @@
     "type-check": "pnpm run contract:build && tsc -p tsconfig.json --noEmit --singleThreaded --incremental --tsBuildInfoFile node_modules/.cache/tsc-api.tsbuildinfo",
     "lint": "oxlint src scripts",
     "test:prepare": "([ \"${CARTA_SKIP_ROUTES_BUILD:-}\" = 1 ] || node scripts/ensure-contract.mjs) && node --env-file-if-exists=.env --env-file=.env.test scripts/migrate.mjs --test",
-    "test": "pnpm run test:prepare && node --env-file-if-exists=.env --env-file=.env.test ./node_modules/vitest/vitest.mjs run",
+    "test": "([ \"${CARTA_SKIP_ROUTES_BUILD:-}\" = 1 ] || node scripts/ensure-contract.mjs) && node --env-file-if-exists=.env --env-file=.env.test scripts/migrate.mjs --test && node --env-file-if-exists=.env --env-file=.env.test ./node_modules/vitest/vitest.mjs run",
     "test:focused": "pnpm run test:prepare && sh -c 'if [ \"$1\" = \"--\" ]; then shift; fi; exec node --env-file-if-exists=.env --env-file=.env.test ./node_modules/vitest/vitest.mjs run \"$@\"' --",
     "lint:focused": "sh -c 'if [ \"$1\" = \"--\" ]; then shift; fi; exec oxlint --quiet \"$@\"' --",
     "test:lint-rules": "node ./node_modules/vitest/vitest.mjs run scripts/oxlint-plugin.spec.mjs",
