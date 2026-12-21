@@ -1,6 +1,7 @@
 # Agent rules
 
 - Use ASD-STE100 Simplified Technical English. Write no comments in code implementations.
+- Match the user's technical depth. Ask product questions and choose safe defaults unless the user specifies technical preferences.
 - Prefer existing code and keep changes minimal and in scope. Every new file or abstraction must justify itself. Preserve unrelated work.
 - Validate data only at external boundaries (HTTP/RPC payloads, Zod user input, browser storage, and dynamic runtime permissions). Trust TypeScript for typed configs and component props.
 - Use standard TypeScript interfaces and generics. Do not add custom conditional-type error-brand wrappers.

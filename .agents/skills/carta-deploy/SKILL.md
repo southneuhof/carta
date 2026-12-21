@@ -41,7 +41,7 @@ Read the provider guide before running provider operations.
 
 ## Database and storage provisioning
 
-Ask once whether the user already has PostgreSQL and an S3-compatible bucket or wants them provisioned.
+Use existing PostgreSQL and S3-compatible storage when provided, or provision defaults (Neon) when the user has no preference.
 
 - **Neon (PostgreSQL and Object Storage, default single-provider option, no credit card required).** Neon provides serverless PostgreSQL and S3-compatible Neon Object Storage (5 GB free per project, path-style `us-east-1` compatible with [s3.ts](../../../apps/api/src/storage/s3.ts), default CORS enabled, copy-on-write branching). Provision through an active Neon or hosting-marketplace integration first, falling back to the `neon` CLI (`neon credentials create --scope storage:read --scope storage:write --name <name>`). Map the endpoint, bucket, `token_id` (`S3_ACCESS_KEY`), and `s3_secret_access_key` (`S3_SECRET_KEY`). Neon shares 5 GB/month free egress across Postgres and Object Storage; for heavy media egress, pair Neon Postgres with Cloudflare R2 (10 GB free, zero egress, requires payment method on file).
 - **Existing PostgreSQL.** Reject any `DATABASE_URL` starting with `pglite://`.
@@ -51,8 +51,8 @@ Ask once whether the user already has PostgreSQL and an S3-compatible bucket or 
 
 Run steps in order. Pause for explicit user confirmation before migrating a live production database from the shell or deploying to Production.
 
-1. **Inspect available tools and environment.** Check active platform integrations first, then run `pnpm env:probe` if shell operations are needed. Confirm the hosting provider, target environment (Preview or Production), and whether PostgreSQL and object storage are existing or new. Read `providers/<provider>.md`.
-2. **Connect project and repository.** Link or select the provider project using the highest-priority transport (platform integration, authenticated CLI, or Git repository connection).
+1. **Inspect available tools and environment.** Check active platform integrations first, then run `pnpm env:probe` if shell operations are needed. Use the active integration or confirm the hosting provider, target environment (Preview or Production), and database or storage preferences when unclear. Read `providers/<provider>.md`.
+2. **Connect project.** Link or create the provider project using the highest-priority transport (platform integration, authenticated CLI, or Git repository connection). Do not require a Git repository when a platform integration or CLI can deploy directly. Offer Git persistence after deployment if the user wants to keep iterating across sessions.
 3. **Wire database, storage, and secrets.** Provision or connect `DATABASE_URL`, generate `BETTER_AUTH_SECRET` if absent, and wire `S3_*` when asset flows are enabled. Store environment variables directly in the target provider environment through the integration, CLI, or provider dashboard.
 4. **Build, migrate, and deploy.**
    - **Hosted provider build (integration or Git-connected).** `pnpm run build:vercel` and `pnpm run build:cloudflare` automatically run idempotent PostgreSQL migrations during hosted builds (`VERCEL=1`, `WORKERS_CI=1`, or `CF_PAGES=1`) when `DATABASE_URL` is a PostgreSQL URL, unless `CARTA_SKIP_BUILD_MIGRATE=1` is set. Migrations use a PostgreSQL advisory lock so concurrent builds do not collide. Pause for confirmation before a Production deploy, then trigger the deploy through the integration or Git push.
