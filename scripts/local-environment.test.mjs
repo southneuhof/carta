@@ -5,7 +5,7 @@ import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { formatResults, preflight, redactSecrets, setupLocal } from './local-environment.mjs'
+import { formatResults, preflight, probeEnvironment, redactSecrets, setupLocal } from './local-environment.mjs'
 
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), 'carta-local-env-'))
@@ -21,6 +21,65 @@ function fixture(t) {
   const { created } = setupLocal({ root, createSecret: () => secret })
   return { root, created, secret, read: (p) => readFileSync(join(root, p), 'utf8'), check: (needs, probes) => preflight(needs, { root, env: {}, probes }) }
 }
+
+test('the environment probe reports capabilities without file contents or CLI output', async (t) => {
+  const { root, secret } = fixture(t)
+  const chromium = join(root, 'chromium')
+  const wrangler = join(root, 'node_modules/.bin/wrangler')
+  const nodeMajor = Number(process.versions.node.split('.')[0])
+  const setNodeMinimum = (minimum) => writeFileSync(join(root, 'package.json'), JSON.stringify({
+    engines: { node: `>=${minimum}` },
+    packageManager: 'pnpm@12.1.0',
+  }))
+  const probe = () => probeEnvironment({
+    root,
+    env: {},
+    probes: {
+      chromiumExecutable: () => chromium,
+      runCommand: async (name, args) => {
+        const response = {
+          'gh auth status': { status: 0, stderr: secret },
+          'vercel whoami': { status: 1, stderr: secret },
+          [`${wrangler} whoami`]: { status: 0, stdout: `Not authenticated. ${secret}` },
+          'pnpm --version': { status: 0, stdout: '12.0.0\n' },
+          'git --version': { status: 0 },
+          'git rev-parse --is-inside-work-tree': { status: 0, stdout: 'true\n' },
+          'git remote': { status: 0, stdout: 'origin\nupstream\n' },
+        }[[name, ...args].join(' ')]
+        return { installed: !!response, status: null, stdout: '', stderr: '', ...response }
+      },
+    },
+  })
+
+  setNodeMinimum(nodeMajor + 1)
+  const partial = await probe()
+  assert.equal(partial.node.satisfies, false)
+  assert.equal(partial.dependenciesInstalled, false)
+  assert.equal(partial.playwrightChromium.available, false)
+  assert.deepEqual(partial.clis.wrangler, { installed: false, authenticated: false })
+  assert.deepEqual(partial.localEnv, { apiEnv: true, webEnv: true, testEnv: true, e2eEnv: true })
+
+  setNodeMinimum(nodeMajor)
+  mkdirSync(join(root, 'apps/web/node_modules'))
+  mkdirSync(join(root, 'node_modules/.bin'), { recursive: true })
+  writeFileSync(wrangler, '')
+  writeFileSync(chromium, '')
+  rmSync(join(root, 'apps/api/.env.e2e'))
+  const report = await probe()
+  assert.deepEqual(report.node, { version: process.versions.node, required: `>=${nodeMajor}`, satisfies: true })
+  assert.deepEqual(report.pnpm, { available: true, version: '12.0.0', required: 'pnpm@12.1.0' })
+  assert.deepEqual(report.git, { available: true, insideWorkTree: true, hasOriginRemote: true })
+  assert.equal(report.dependenciesInstalled, true)
+  assert.deepEqual(report.playwrightChromium, { available: true, executablePath: chromium })
+  assert.deepEqual(report.localEnv, { apiEnv: true, webEnv: true, testEnv: true, e2eEnv: false })
+  assert.deepEqual(report.clis, {
+    gh: { installed: true, authenticated: true },
+    vercel: { installed: true, authenticated: false },
+    wrangler: { installed: true, authenticated: false },
+    neon: { installed: false, authenticated: false },
+  })
+  assert.ok(!JSON.stringify(report).includes(secret))
+})
 
 test('setup copies templates once, replaces only the API secret, and never overwrites custom files', (t) => {
   const { root, created, secret, read } = fixture(t)

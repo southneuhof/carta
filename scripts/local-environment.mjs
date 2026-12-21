@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { spawn } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -11,6 +12,13 @@ import { assertStorageAllowed, headBucket, parseStorageTarget } from '../apps/ap
 import { checkAppUrls, requiredPort } from './app-ports.mts'
 
 const PROBE_TIMEOUT_MS = 2000
+const COMMAND_TIMEOUT_MS = 3000
+const AUTH_COMMANDS = {
+  gh: ['auth', 'status'],
+  vercel: ['whoami'],
+  wrangler: ['whoami'],
+  neon: ['me'],
+}
 const VALID_NEEDS = ['api', 'web', 'test', 'browser', 'storage']
 const SECRETS = new Set(['BETTER_AUTH_SECRET', 'S3_ACCESS_KEY', 'S3_SECRET_KEY', 'CARTA_ADMIN_PASSWORD', 'DATABASE_URL'])
 const PLACEHOLDER = 'replace-with-at-least-32-random-characters'
@@ -19,7 +27,93 @@ const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const idOf = (t) => (!t ? 'unknown target' : t.kind === 'pglite' ? `pglite:${t.directory}` : `${t.hostname}:${t.port}/${t.database}`)
 const fail = (purpose, check, correction) => ({ status: 'FAIL', purpose, check, correction })
 const pass = (purpose, check) => ({ status: 'PASS', purpose, check, correction: '-' })
-const helpText = `Usage: node scripts/local-environment.mjs <setup|preflight> [--needs ${VALID_NEEDS.join(',')}]\nsetup copies missing local .env files from templates without overwriting.\npreflight checks local configuration and services (default: api,web).`
+const helpText = `Usage: node scripts/local-environment.mjs <setup|preflight|probe> [--needs ${VALID_NEEDS.join(',')}]\nsetup copies missing local .env files from templates without overwriting.\npreflight checks local configuration and services (default: api,web).\nprobe reports environment capabilities as JSON.`
+
+function runProbeCommand(command, args, { cwd, env }) {
+  return new Promise((done) => {
+    const child = spawn(command, args, {
+      cwd,
+      env,
+      stdio: ['ignore', 'pipe', 'pipe'],
+      signal: AbortSignal.timeout(COMMAND_TIMEOUT_MS),
+      killSignal: 'SIGKILL',
+    })
+    let stdout = ''
+    let stderr = ''
+    child.stdout.setEncoding('utf8').on('data', (chunk) => { stdout += chunk })
+    child.stderr.setEncoding('utf8').on('data', (chunk) => { stderr += chunk })
+    child.once('error', ({ code }) => {
+      child.stdout.destroy()
+      child.stderr.destroy()
+      done({ installed: code !== 'ENOENT', status: null, stdout, stderr })
+    })
+    child.once('close', (status) => done({ installed: true, status, stdout, stderr }))
+  })
+}
+
+async function findChromiumExecutable(root, probe) {
+  try {
+    const executablePath = probe
+      ? await probe()
+      : createRequire(resolve(root, 'apps/web/package.json'))('@playwright/test').chromium.executablePath()
+    return executablePath && existsSync(executablePath) ? executablePath : null
+  } catch {
+    return null
+  }
+}
+
+export async function probeEnvironment({ root = rootDir, env = process.env, probes = {} } = {}) {
+  const pkg = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'))
+  const required = pkg.engines?.node ?? null
+  const minimum = required?.match(/^>=\s*(\d+)$/)
+  const version = process.versions.node
+  const run = probes.runCommand ?? runProbeCommand
+  const command = (name, args) => run(name, args, { cwd: root, env: { ...env, CI: '1' } })
+  const exists = (path) => existsSync(resolve(root, path))
+  const localWrangler = resolve(root, 'node_modules/.bin/wrangler')
+
+  const cliChecks = Object.entries(AUTH_COMMANDS).map(async ([name, args]) => {
+    let result = await command(name, args)
+    if (name === 'wrangler' && !result.installed && existsSync(localWrangler)) {
+      result = await command(localWrangler, args)
+    }
+    const authenticated = result.status === 0
+      && (name !== 'wrangler' || !/not authenticated/i.test(`${result.stdout}\n${result.stderr}`))
+    return [name, { installed: result.installed, authenticated }]
+  })
+  const [pnpm, git, workTree, origin, executablePath, clis] = await Promise.all([
+    command('pnpm', ['--version']),
+    command('git', ['--version']),
+    command('git', ['rev-parse', '--is-inside-work-tree']),
+    command('git', ['remote']),
+    findChromiumExecutable(root, probes.chromiumExecutable),
+    Promise.all(cliChecks),
+  ])
+  const pnpmVersion = pnpm.stdout.trim()
+
+  return {
+    node: { version, required, satisfies: required === null || (minimum !== null && Number(version.split('.')[0]) >= Number(minimum[1])) },
+    pnpm: {
+      available: pnpm.installed,
+      version: pnpm.status === 0 && /^\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(pnpmVersion) ? pnpmVersion : null,
+      required: pkg.packageManager ?? null,
+    },
+    git: {
+      available: git.installed,
+      insideWorkTree: workTree.status === 0 && workTree.stdout.trim() === 'true',
+      hasOriginRemote: origin.status === 0 && origin.stdout.split(/\r?\n/).includes('origin'),
+    },
+    dependenciesInstalled: exists('apps/api/node_modules') && exists('apps/web/node_modules'),
+    playwrightChromium: { available: executablePath !== null, executablePath },
+    localEnv: {
+      apiEnv: exists('apps/api/.env'),
+      webEnv: exists('apps/web/.env'),
+      testEnv: exists('apps/api/.env.test'),
+      e2eEnv: exists('apps/api/.env.e2e'),
+    },
+    clis: Object.fromEntries(clis),
+  }
+}
 
 export function redactSecrets(text) {
   return String(text).split('\n').map((line) => {
@@ -124,14 +218,13 @@ async function queryPgliteDb({ directory, database }) {
   }
 }
 
-async function checkDatabase(need, { target, configuration }, probes) {
+async function checkDatabase(need, { target, configuration }, probes, root) {
   const isBrowser = need === 'browser', purpose = isBrowser ? 'e2e' : 'test', results = [pass(need, `${purpose} target ${idOf(target)}`)]
   if (isBrowser) {
-    try {
-      const exe = await (probes.chromiumExecutable ?? (() => createRequire(resolve(rootDir, 'apps/web/package.json'))('@playwright/test').chromium.executablePath()))()
-      if (!exe || !existsSync(exe)) throw new Error('Missing Chromium')
-      results.push(pass(need, 'chromium executable present'))
-    } catch { return [...results, fail(need, 'chromium executable', 'pnpm exec playwright install chromium')] }
+    if (!await findChromiumExecutable(root, probes.chromiumExecutable)) {
+      return [...results, fail(need, 'chromium executable', 'pnpm exec playwright install chromium')]
+    }
+    results.push(pass(need, 'chromium executable present'))
   }
   const isPglite = target.kind === 'pglite'
   const probe = (isBrowser ? probes.queryE2eDatabase : probes.queryDatabase) ?? (isPglite ? queryPgliteDb : queryCurrentDb)
@@ -197,7 +290,7 @@ export async function preflight(needs, { root = rootDir, env = process.env, prob
       results.push(fail(need, check, redactSecrets(e.message)))
       continue
     }
-    results.push(...(need === 'storage' ? await checkStorage(checked, probes, root) : await checkDatabase(need, checked, probes)))
+    results.push(...(need === 'storage' ? await checkStorage(checked, probes, root) : await checkDatabase(need, checked, probes, root)))
   }
   return { needs, results }
 }
@@ -227,7 +320,8 @@ if (resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) {
   const [op, ...opts] = process.argv.slice(2).filter((arg) => arg !== '--')
   try {
     if (!op || op === '--help' || op === '-h') console.log(helpText)
-    else if (op !== 'setup' && op !== 'preflight') throw new Error(`Unknown operation: ${op}. Use setup, preflight, or --help.`)
+    else if (op === 'probe') console.log(JSON.stringify(await probeEnvironment(), null, 2))
+    else if (op !== 'setup' && op !== 'preflight') throw new Error(`Unknown operation: ${op}. Use setup, preflight, probe, or --help.`)
     else {
       if (op === 'setup') {
         if (opts.length) throw new Error('setup takes no options. Use preflight --needs ... for checks.')

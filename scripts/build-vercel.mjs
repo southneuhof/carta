@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { maybeRunBuildMigrations } from './build-migrate.mjs'
 
 const defaultWorkspaceRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const API_BASE_PATH = '/_api'
@@ -80,6 +81,7 @@ export function buildVercel({
       stdio: 'inherit',
       env: { ...process.env, VITE_API_URL: API_BASE_PATH, VITE_PRECOMPRESS: '0' },
     })
+    maybeRunBuildMigrations({ workspaceRoot, env: process.env })
   }
   return assembleVercelOutput({ workspaceRoot, outputDir })
 }

@@ -40,7 +40,17 @@ export async function runMigrations({ test = false, e2e = false, connectionStrin
   }
   const pool = new Pool({ connectionString: target.connectionString })
   try {
-    await migrate(drizzle({ client: pool }), { migrationsFolder })
+    const client = await pool.connect()
+    try {
+      await client.query('SELECT pg_advisory_lock(728194650)')
+      try {
+        await migrate(drizzle({ client }), { migrationsFolder })
+      } finally {
+        await client.query('SELECT pg_advisory_unlock(728194650)')
+      }
+    } finally {
+      client.release()
+    }
   } finally {
     await pool.end()
   }
