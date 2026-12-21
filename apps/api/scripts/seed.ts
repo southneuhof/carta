@@ -1,50 +1,14 @@
 import { pathToFileURL } from 'node:url'
-import { eq, notInArray, sql } from 'drizzle-orm'
+import { eq } from 'drizzle-orm'
 import { closeDb, getDb } from '../src/db'
-import { invalidateIdentityCache, permissionCatalog } from '../src/identity'
 import { getSignUpAuth } from '../src/routes/auth/auth'
-import { permissions } from '../src/routes/(authenticated)/permissions/schema'
-import { roleAssignments, rolePermissions, roles } from '../src/routes/(authenticated)/roles/schema'
+import { seedAuthorization } from '../src/routes/auth/bootstrap'
+import { roleAssignments } from '../src/routes/(authenticated)/roles/schema'
 import { users } from '../src/routes/(authenticated)/users/schema'
 import { assertConnectedE2eTarget } from './e2e-target'
 
 const seedEmail = process.env.CARTA_ADMIN_EMAIL ?? 'admin@example.com'
 const seedPassword = process.env.CARTA_ADMIN_PASSWORD ?? 'demo-password'
-
-async function seedAuthorization() {
-  const db = getDb()
-  const grants = await db
-    .insert(permissions)
-    .values(permissionCatalog.map(([code, name, description]) => ({
-      id: `permission-${code}`,
-      permissionCode: code,
-      name,
-      description,
-      active: true,
-    })))
-    .onConflictDoUpdate({
-      target: permissions.permissionCode,
-      set: { name: sql`excluded.name`, description: sql`excluded.description`, active: true },
-    })
-    .returning({ permissionId: permissions.id })
-  await db.update(permissions).set({ active: false })
-    .where(notInArray(permissions.permissionCode, permissionCatalog.map(([code]) => code)))
-
-  const [role] = await db
-    .insert(roles)
-    .values({ roleCode: 'administrator', name: 'Administrator', description: 'Full system administration.', active: true })
-    .onConflictDoUpdate({
-      target: roles.roleCode,
-      set: { name: sql`excluded.name`, description: sql`excluded.description`, active: true },
-    })
-    .returning({ id: roles.id })
-  await db.update(rolePermissions).set({ active: false }).where(eq(rolePermissions.roleId, role.id))
-  await db.insert(rolePermissions)
-    .values(grants.map(({ permissionId }) => ({ roleId: role.id, permissionId, active: true })))
-    .onConflictDoUpdate({ target: [rolePermissions.roleId, rolePermissions.permissionId], set: { active: true } })
-  invalidateIdentityCache()
-  return role.id
-}
 
 async function seedAdministrator(roleId: string) {
   const db = getDb()

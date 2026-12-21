@@ -77,7 +77,7 @@ function createAuth(db: Db, allowSignUp: boolean) {
       }
       return database
     },
-    emailAndPassword: { enabled: true, disableSignUp: !allowSignUp },
+    emailAndPassword: { enabled: true, disableSignUp: !allowSignUp, maxPasswordLength: 200 },
     databaseHooks: {
       session: {
         create: {

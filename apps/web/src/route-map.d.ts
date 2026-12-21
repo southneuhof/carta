@@ -129,6 +129,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    'auth-setup': RouteRecordInfo<
+      'auth-setup',
+      '/auth/setup',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     'not-found': RouteRecordInfo<
       'not-found',
       '/:path(.*)',
@@ -293,6 +300,7 @@ declare module 'vue-router/auto-routes' {
     'src/routes/(public)/public.layout.vue': {
       routes:
         | 'auth-login'
+        | 'auth-setup'
       views:
         | 'default'
       pathParamNames:
@@ -301,6 +309,14 @@ declare module 'vue-router/auto-routes' {
     'src/routes/(public)/auth/login/index.route.vue': {
       routes:
         | 'auth-login'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/routes/(public)/auth/setup/index.route.vue': {
+      routes:
+        | 'auth-setup'
       views:
         | never
       pathParamNames:

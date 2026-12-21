@@ -1,4 +1,5 @@
 import { loadIdentity } from '@/framework/identity'
+import { loadSetupStatus } from '@/framework/setup'
 import { savePostLoginRedirect } from '@/utils/post-login-redirect'
 import { getDefaultAuthenticatedRouteLocation } from './navigation'
 import { createResourceRouteAccess, type AccessAdapter, type ResourceRouteRequirement, type ResourceRuntime } from '@southneuhof/loom'
@@ -19,7 +20,9 @@ export function createResourceAccessGuard({ adapters: { access } }: ResourceRunt
 
 export function createAuthGuard(): NavigationGuard {
   return async (to) => {
-    const needsIdentity = to.path === '/' || to.name === 'auth-login' || Boolean(to.meta.requiresAuth)
+    const isSetup = to.name === 'auth-setup'
+    const isLoginEntry = to.path === '/' || to.name === 'auth-login'
+    const needsIdentity = isSetup || isLoginEntry || Boolean(to.meta.requiresAuth)
     if (!needsIdentity) return true
 
     let authenticated = false
@@ -29,20 +32,12 @@ export function createAuthGuard(): NavigationGuard {
       return true
     }
 
-    if (to.path === '/') {
-      if (!authenticated) return { name: 'auth-login' }
-      return getDefaultAuthenticatedRouteLocation() ?? true
-    }
+    if (authenticated) return isSetup || isLoginEntry ? (getDefaultAuthenticatedRouteLocation() ?? true) : true
 
-    if (authenticated && to.name === 'auth-login') {
-      return getDefaultAuthenticatedRouteLocation() ?? true
-    }
-
-    if (to.meta.requiresAuth && !authenticated) {
-      savePostLoginRedirect(to.fullPath)
-      return { name: 'auth-login' }
-    }
-
-    return true
+    const needsSetup = await loadSetupStatus()
+    if (isSetup) return needsSetup || { name: 'auth-login' }
+    if (to.meta.requiresAuth) savePostLoginRedirect(to.fullPath)
+    if (needsSetup) return { name: 'auth-setup' }
+    return to.path === '/' || to.meta.requiresAuth ? { name: 'auth-login' } : true
   }
 }
