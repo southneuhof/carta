@@ -149,25 +149,6 @@ test('check previews commits and files without mutating the project tree', async
   assert.ok(!result.files.some((line) => line.includes('carta-sync-packages.yml')))
 })
 
-test('a docs-only update installs the Claude and Gemini entry pointers', async (t) => {
-  const { upstream, project, run } = createFixture(t)
-  const pointers = {
-    'CLAUDE.md': '@AGENTS.md\n',
-    'GEMINI.md': 'Read AGENTS.md for repository instructions.\n',
-  }
-  writeFiles(upstream, pointers)
-  git(['add', 'CLAUDE.md', 'GEMINI.md'], upstream)
-  git(['commit', '-m', 'add agent entry pointers'], upstream)
-
-  const result = await runUpdate(['--only', 'docs', '--skip-checks'], { cwd: project, run })
-
-  assert.equal(result.status, 'updated')
-  for (const [path, content] of Object.entries(pointers)) {
-    assert.equal(readFileSync(join(project, path), 'utf8'), content)
-  }
-  assert.equal(readFileSync(join(project, 'scripts/verify-ui.mjs'), 'utf8'), 'export const verifyVersion = 1\n')
-})
-
 test('3-way merges packages, skills, scripts, workflows, and apps while preserving user files and customizations', async (t) => {
   const { project, sha2, pnpmCalls, run } = createFixture(t)
 

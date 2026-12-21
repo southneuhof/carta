@@ -1,13 +1,13 @@
 # Agent rules
 
 - Use ASD-STE100 Simplified Technical English. Write no comments in code implementations.
-- Match the user's technical depth. Ask product questions and choose safe defaults unless the user specifies technical preferences.
-- Prefer existing code and keep changes minimal and in scope. Every new file or abstraction must justify itself. Preserve unrelated work.
+- Match the user's technical depth and choose safe defaults unless specified.
+- Prefer existing code and Carta workspace scripts over ad-hoc scripts. Keep changes minimal and in scope. Every new file or abstraction must justify itself. Preserve unrelated work.
 - Validate data only at external boundaries (HTTP/RPC payloads, Zod user input, browser storage, and dynamic runtime permissions). Trust TypeScript for typed configs and component props.
 - Use standard TypeScript interfaces and generics. Do not add custom conditional-type error-brand wrappers.
 - Keep code flat and smaller when simplifying. Delete dead logic, collapse branches, and use dependency features instead of forwarding wrappers.
 - Justify every test with observable behavior. Tautological tests are banned. Never cast typed APIs with `as any` or `as never` solely to assert throws on type-invalid input.
-- Before verifying changes, running browser or visual checks, or writing and reviewing tests, read [$carta-verify](.agents/skills/carta-verify/SKILL.md) and use Carta's workspace scripts rather than ad-hoc scripts.
+- Before verifying changes, running browser checks, or writing or reviewing tests, read [$carta-verify](.agents/skills/carta-verify/SKILL.md).
 - Follow the [Carta HTTP wire protocol](docs/architecture/carta-wire-protocol.md). Generate web types from OpenAPI 3.1.
 - Implement the current contract. Add compatibility aliases or wrappers only when explicitly requested.
 - Change framework packages only when the user request explicitly includes them. Keep unsupported behavior local.

@@ -26,7 +26,7 @@ export const SCOPES = {
   skills: ['.agents/skills/'],
   scripts: ['scripts/'],
   apps: ['apps/'],
-  docs: ['docs/', 'AGENTS.md', 'CLAUDE.md', 'GEMINI.md', 'DESIGN.md'],
+  docs: ['docs/', 'AGENTS.md', 'DESIGN.md'],
   workflows: ['.github/workflows/'],
   config: [
     'package.json',
