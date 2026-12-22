@@ -9,7 +9,7 @@ export function getDefaultAuthenticatedRouteLocation(): RouteLocationRaw | null 
 export function resolvePostLoginRoute(router: Router, redirect: string | null): RouteLocationRaw | null {
   if (redirect) {
     const resolved = router.resolve(redirect)
-    if (resolved.matched.length && resolved.name !== 'auth-login' && resolved.path !== '/') return redirect
+    if (resolved.matched.length && resolved.name !== 'auth-login' && resolved.name !== 'not-found' && resolved.path !== '/') return redirect
   }
   return getDefaultAuthenticatedRouteLocation()
 }

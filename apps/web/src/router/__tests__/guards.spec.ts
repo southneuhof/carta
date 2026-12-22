@@ -17,7 +17,8 @@ function testRouter() {
       { path: '/', component: page },
       { path: '/auth/login', name: 'auth-login', component: page },
       { path: '/auth/setup', name: 'auth-setup', component: page },
-      { path: '/dashboard', name: 'dashboard', component: page },
+      { path: '/settings/users', name: 'settings-users', component: page, meta: { requiresAuth: true } },
+      { path: '/settings/roles', name: 'settings-roles', component: page, meta: { requiresAuth: true } },
       { path: '/settings/users/create', name: 'settings-users-create', component: page, meta: { requiresAuth: true } },
       { path: '/settings/users/:userId/edit', name: 'settings-users-edit', component: page, meta: { requiresAuth: true } },
       { path: '/settings/roles/:roleId/detail', name: 'settings-roles-detail', component: async () => page, meta: { requiresAuth: true } },
@@ -43,13 +44,13 @@ describe('session navigation', () => {
     await router.push('/settings/users/7/edit?tab=roles')
     expect(router.currentRoute.value.name).toBe('auth-login')
     expect(consumePostLoginRedirect()).toBe('/settings/users/7/edit?tab=roles')
-    await signInWith()
+    await signInWith('list-roles')
     await router.push('/')
-    expect(router.currentRoute.value.name).toBe('dashboard')
+    expect(router.currentRoute.value.name).toBe('settings-roles')
     await router.push('/auth/login')
-    expect(router.currentRoute.value.name).toBe('dashboard')
+    expect(router.currentRoute.value.name).toBe('settings-roles')
     await router.push('/auth/setup')
-    expect(router.currentRoute.value.name).toBe('dashboard')
+    expect(router.currentRoute.value.name).toBe('settings-roles')
   })
 
   it('redirects a protected URL when a pending session returns 401', async () => {
@@ -62,6 +63,13 @@ describe('session navigation', () => {
     await Promise.all([session, navigation])
     expect(router.currentRoute.value.name).toBe('auth-login')
     expect(consumePostLoginRedirect()).toBe('/settings/users/create')
+  })
+
+  it.each(['/', '/auth/setup'])('opens login instead of an inaccessible entry page at %s', async (path) => {
+    const router = testRouter()
+    await signInWith()
+    await router.push(path)
+    expect(router.currentRoute.value.name).toBe('auth-login')
   })
 
   it('preserves a direct URL on an identity service failure', async () => {
@@ -121,7 +129,7 @@ describe('resource route access', () => {
     router.beforeResolve(createResourceAccessGuard(runtime, [{ routeAccess }]))
     await signInWith('list-users')
     await router.push(path)
-    expect(router.currentRoute.value.name).toBe('dashboard')
+    expect(router.currentRoute.value.name).toBe('settings-users')
     await signInWith(grant)
     await router.push(path)
     expect(router.currentRoute.value.path).toBe(path)

@@ -3,7 +3,7 @@ import { activeNavigationEntry, visibleNavigation } from '..'
 
 describe('navigation entrypoints', () => {
   it('matches entrypoint subtrees at segment boundaries', () => {
-    const paths: Record<string, string> = { dashboard: '/dashboard', 'settings-users': '/settings/users', 'settings-roles': '/settings/roles' }
+    const paths: Record<string, string> = { 'settings-users': '/settings/users', 'settings-roles': '/settings/roles', 'settings-permissions': '/settings/permissions' }
     const resolve = (to: { name: string }) => ({ path: paths[to.name] ?? '/' })
     const modules = visibleNavigation(() => true)
 
@@ -12,10 +12,10 @@ describe('navigation entrypoints', () => {
     expect(activeNavigationEntry('/settings/users-archived', resolve, modules)).toBeUndefined()
   })
 
-  it('keeps public routes visible and shows only granted settings routes', () => {
+  it('shows only granted settings routes', () => {
     const routeNames = (can: (permission: string | null) => boolean) => visibleNavigation(can).flatMap((module) => module.routes.map((entry) => entry.name))
 
-    expect(routeNames(() => false)).toEqual(['dashboard'])
-    expect(routeNames((permission) => permission === 'list-users')).toEqual(['dashboard', 'settings-users'])
+    expect(routeNames(() => false)).toEqual([])
+    expect(routeNames((permission) => permission === 'list-users')).toEqual(['settings-users'])
   })
 })

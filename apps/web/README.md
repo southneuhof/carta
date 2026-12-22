@@ -1,6 +1,6 @@
 # Carta Web
 
-Carta template admin: dashboard plus settings users/roles/permissions.
+Carta template admin includes Settings for Users, Roles, and Permissions.
 Run `pnpm setup:local` from the repository root, then edit `apps/web/.env`.
 Check readiness with `pnpm module:preflight -- --needs web,browser`.
 Change `WEB_PORT` and `VITE_API_URL` only in `apps/web/.env`; the sample values

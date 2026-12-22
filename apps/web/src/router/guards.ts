@@ -32,7 +32,10 @@ export function createAuthGuard(): NavigationGuard {
       return true
     }
 
-    if (authenticated) return isSetup || isLoginEntry ? (getDefaultAuthenticatedRouteLocation() ?? true) : true
+    if (authenticated) {
+      if (!isSetup && !isLoginEntry) return true
+      return getDefaultAuthenticatedRouteLocation() ?? (to.name === 'auth-login' ? true : { name: 'auth-login' })
+    }
 
     const needsSetup = await loadSetupStatus()
     if (isSetup) return needsSetup || { name: 'auth-login' }

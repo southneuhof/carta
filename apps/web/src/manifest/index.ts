@@ -23,7 +23,6 @@ function settingsLink<N extends NavigationDirect['to']>({ route, permission }: {
 }
 
 export const navigation = [
-  { kind: 'standalone', name: 'dashboard', title: 'Dashboard', icon: 'home', description: 'Dashboard', routes: [{ to: { name: 'dashboard' }, permission: null, title: 'Dashboard', icon: 'home' }] },
   {
     kind: 'module',
     name: 'settings',

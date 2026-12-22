@@ -41,6 +41,7 @@ async function login() {
       return
     }
     await router.push(destination)
+    if (router.currentRoute.value.name === 'auth-login') errorMessage = NO_DESTINATION_MESSAGE
   } catch (error) {
     if (signedIn) errorMessage = PERMISSION_ERROR_MESSAGE
     else if (error instanceof ApiError && error.status && error.status >= 400 && error.status < 500 && !error.postWrite) errorMessage = INVALID_CREDENTIALS_MESSAGE

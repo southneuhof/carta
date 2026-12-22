@@ -1,10 +1,11 @@
 import { test, expect, requiredE2eValue } from './fixtures'
 
-test('session lifecycle: login, dashboard, reload, logout', async ({ authenticatedPage: page }) => {
-  await page.goto('/dashboard')
-  await expect(page.getByText('Dashboard', { exact: true }).first()).toBeVisible()
+test('session lifecycle: login, users, reload, logout', async ({ authenticatedPage: page }) => {
+  await page.goto('/')
+  await expect(page).toHaveURL(/\/settings\/users$/)
+  await expect(page.getByRole('heading', { name: 'Users', exact: true })).toBeVisible()
   await page.reload()
-  await expect(page.getByText('Dashboard', { exact: true }).first()).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Users', exact: true })).toBeVisible()
   const apiUrl = requiredE2eValue('E2E_API_URL')
   const me = await page.request.get(`${apiUrl}/me`)
   expect(me.ok()).toBe(true)
@@ -17,7 +18,7 @@ test('session lifecycle: login, dashboard, reload, logout', async ({ authenticat
   const after = await page.request.get(`${apiUrl}/me`)
   expect(after.status()).toBe(401)
   expect(adminCookies.length).toBeGreaterThan(0)
-  await page.goto('/dashboard')
+  await page.goto('/settings/users')
   await expect(page).toHaveURL(/\/auth\/login/)
 })
 

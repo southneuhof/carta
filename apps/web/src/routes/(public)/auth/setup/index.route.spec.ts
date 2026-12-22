@@ -25,7 +25,6 @@ async function submit(failure?: 'conflict' | 'identity') {
     routes: [
       { path: '/auth/setup', name: 'auth-setup', component },
       { path: '/auth/login', name: 'auth-login', component },
-      { path: '/dashboard', name: 'dashboard', component },
       { path: '/settings/users', name: 'settings-users', component },
     ],
   })
@@ -50,7 +49,7 @@ async function submit(failure?: 'conflict' | 'identity') {
       case '/me':
         if (!signedIn) return new Response(null, { status: 401 })
         if (failure === 'identity') return Response.json({ error: 'private error details' }, { status: 503 })
-        return profile('first-admin', ['view-users'])
+        return profile('first-admin', ['list-users'])
       case '/api/auth/sign-out':
         signedIn = false
         return Response.json({ success: true })
@@ -74,7 +73,7 @@ async function submit(failure?: 'conflict' | 'identity') {
 }
 
 it.each([
-  ['', '/dashboard'],
+  ['', '/settings/users'],
   ['/settings/users?tab=active', '/settings/users?tab=active'],
 ])('creates a session and opens %s or the default page after setup', async (redirect, expected) => {
   if (redirect) savePostLoginRedirect(redirect)

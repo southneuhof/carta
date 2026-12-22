@@ -396,6 +396,11 @@ async function attachApiStubs(context, webOrigin, state, errors) {
         body: JSON.stringify(body),
       })
 
+    if (method === 'GET' && path === '/api/setup/status') {
+      await json(200, { needsSetup: false })
+      return
+    }
+
     if (method === 'GET' && path === '/me') {
       if (!state.signedIn) {
         await json(401, { error: 'UNAUTHORIZED', message: 'Unauthorized' })
@@ -451,19 +456,13 @@ async function attachApiStubs(context, webOrigin, state, errors) {
       return
     }
 
-    if (method === 'GET' && path === '/roles/list') {
+    if (method === 'GET' && path === '/roles/options') {
       await json(200, {
         data: [
           {
             id: 'role-1',
             roleCode: 'admin',
             name: 'Administrator',
-            description: 'Full system access',
-            active: true,
-            createdByUserId: null,
-            updatedByUserId: null,
-            createdAt: '2026-01-01T00:00:00.000Z',
-            updatedAt: '2026-01-01T00:00:00.000Z',
           },
         ],
         meta: { page: 1, pageSize: 200, total: 1 },
@@ -480,7 +479,7 @@ async function runJourney(browser, serverControl, webOrigin, kind) {
   const requests = []
   const errors = []
   const state = { signedIn: kind === 'cold_users' }
-  const workChecks = { passed: 0, total: kind === 'full_session' ? 4 : 1 }
+  const workChecks = { passed: 0, total: kind === 'full_session' ? 3 : 1 }
 
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } })
   await attachApiStubs(context, webOrigin, state, errors)
@@ -517,16 +516,6 @@ async function runJourney(browser, serverControl, webOrigin, kind) {
       await page.getByRole('textbox').first().fill('alice@example.com')
       await page.locator('input[type="password"]').fill('password123')
       await page.getByRole('button', { name: 'Login', exact: true }).click()
-      await page.waitForURL((url) => url.pathname === '/dashboard', { timeout: 10000 })
-      await page.waitForLoadState('networkidle')
-      await page.getByText('Dashboard').first().waitFor({ state: 'visible', timeout: 10000 })
-      workChecks.passed += 1
-
-      const usersLink = page.getByRole('link', { name: 'Users', exact: true })
-      if (!(await usersLink.isVisible())) {
-        await page.getByRole('button', { name: 'Settings' }).first().click()
-      }
-      await usersLink.click()
       await page.waitForURL((url) => url.pathname === '/settings/users', { timeout: 10000 })
       await page.waitForLoadState('networkidle')
       await page.locator('.is-table-cell-value').getByText('Alice Admin', { exact: true }).waitFor({ state: 'visible', timeout: 10000 })
@@ -587,13 +576,13 @@ function aggregateRuns(runs) {
 }
 
 async function measureDeployChurn(browser, serverControl, webOrigin, sessionAssets) {
-  const targetFile = join(webRoot, 'src/routes/(authenticated)/dashboard/index.route.vue')
+  const targetFile = join(webRoot, 'src/routes/(authenticated)/settings/users/index.route.vue')
   const original = readFileSync(targetFile, 'utf8')
   const beforePaths = new Set(sessionAssets.map((a) => a.path))
 
   try {
-    const mutated = original.replace('Dashboard', 'Dashboard ')
-    if (mutated === original) throw new Error('Could not mutate dashboard route for churn measurement.')
+    const mutated = original.replace('title="Users"', 'title="Users list"')
+    if (mutated === original) throw new Error('Could not mutate users route for churn measurement.')
     writeFileSync(targetFile, mutated, 'utf8')
     buildWeb()
     serverControl.clearCache()
@@ -637,7 +626,7 @@ function printReport(report) {
   console.log(`Cold users:  ${formatKiB(cu.wireBytes.median)} wire (${cu.requests.median} req, opt ${formatKiB(cu.optimizableWireBytes.median)}, errors ${cu.errors}, work ${cu.workChecksPassed}/${cu.workChecksTotal})`)
   console.log(`Dist total:  ${dist.fileCount} files | ${formatKiB(dist.br11Bytes)} br11 | ${formatKiB(dist.gzipBytes)} gz | ${formatKiB(dist.rawBytes)} raw | precompressed br ${dist.precompressedBrPct}% gz ${dist.precompressedGzPct}%`)
   if (report.churn) {
-    console.log(`Deploy churn (1-line dashboard edit): ${formatKiB(report.churn.redownloadWireBytes)} (${report.churn.changedCount} changed session files: ${report.churn.changed.map((c) => c.path).join(', ')})`)
+    console.log(`Deploy churn (1-line users route edit): ${formatKiB(report.churn.redownloadWireBytes)} (${report.churn.changedCount} changed session files: ${report.churn.changed.map((c) => c.path).join(', ')})`)
   }
   console.log('Top 12 full_session assets by wire bytes:')
   for (const asset of fs.assets.slice(0, 12)) {
