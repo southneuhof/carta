@@ -57,13 +57,13 @@ async function login() {
 </script>
 
 <template>
-  <Card variant="filled" class="bg-surface-container flex flex-col gap-16 p-8">
+  <Card variant="filled" class="bg-surface-container-lowest flex flex-col gap-16 p-8">
     <div class="flex flex-row items-center gap-8"><Logo class="w-16" /></div>
     <div class="flex flex-col gap-4">
       <div class="text-lg">Welcome to</div>
       <div class="text-4xl font-bold">Carta</div>
     </div>
-    <form class="flex flex-col items-center gap-4" @submit.prevent="login">
+    <form class="flex flex-col items-center gap-5" @submit.prevent="login">
       <TextInput class="w-full" :model-value="formData.email" @update:model-value="(value) => (formData.email = String(value))" label="Email" required />
       <PasswordInput class="w-full" :model-value="formData.password" @update:model-value="(value) => (formData.password = String(value))" label="Password" required />
       <div v-if="!loading" class="flex w-full flex-row items-center gap-2">

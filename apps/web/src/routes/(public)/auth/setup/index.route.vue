@@ -59,10 +59,10 @@ async function createAdministrator() {
 </script>
 
 <template>
-  <Card variant="filled" class="bg-surface-container flex flex-col gap-8 p-8">
+  <Card variant="filled" class="bg-surface-container-lowest flex flex-col gap-8 p-8">
     <Logo class="w-16" />
     <h1 class="text-3xl font-bold">Create administrator</h1>
-    <form class="flex flex-col items-center gap-4" @submit.prevent="createAdministrator">
+    <form class="flex flex-col items-center gap-5" @submit.prevent="createAdministrator">
       <TextInput :model-value="name" @update:model-value="name = $event ?? ''" class="w-full" label="Name" autocomplete="name" required :disabled="loading" />
       <TextInput :model-value="email" @update:model-value="email = $event ?? ''" class="w-full" label="Email" type="email" autocomplete="email" required :disabled="loading" />
       <PasswordInput :model-value="password" @update:model-value="password = $event ?? ''" class="w-full" label="Password" autocomplete="new-password" required :disabled="loading" />
