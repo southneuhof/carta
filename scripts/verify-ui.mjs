@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import { createConnection } from 'node:net'
 import { dirname, relative, resolve } from 'node:path'
 import { setImmediate as immediate, setTimeout as delay } from 'node:timers/promises'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -13,7 +14,7 @@ const sizes = { desktop: { width: 1440, height: 900 }, mobile: { width: 375, hei
 const themes = ['light', 'dark']
 const options = Object.fromEntries([
   ...'config routes script out web-url api-url login timeout concurrency viewports'.split(' ').map((n) => [n, { type: 'string' }]),
-  ...['start-servers', 'preview', 'skip-captures', 'help'].map((n) => [n, { type: 'boolean' }]),
+  ...['start-servers', 'preview', 'dev', 'skip-captures', 'help'].map((n) => [n, { type: 'boolean' }]),
 ])
 const msg = (e) => (e instanceof Error ? e.message : String(e))
 const asList = (v) => (typeof v === 'string' ? [v] : v)
@@ -23,6 +24,7 @@ const portOf = (u) => Number(u.port || (u.protocol === 'https:' ? 443 : 80))
 const isLocal = (u) => ['127.0.0.1', 'localhost', '::1'].includes(hostOf(u))
 const isPosInt = (n, max = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(n) && n > 0 && n <= max
 const req = (ok, text) => { if (!ok) throw new Error(text) }
+const portInUse = (url) => `Port ${portOf(url)} is already in use at ${url.origin}. Stop the existing server or omit --start-servers to reuse it.`
 
 export function isExpectedAnonymousMeConsoleError(text, url, anonymousMe401) {
   return anonymousMe401 && /Failed to load resource: .*status of 401\b/.test(text) && URL.parse(url)?.pathname === '/me'
@@ -49,7 +51,7 @@ function findDetailRouteParents(routesDir) {
 export function readConfig(args, cwd = process.cwd()) {
   let values
   try { ({ values } = parseArgs({ args, options })) } catch (error) {
-    throw new Error(`${msg(error)}. Usage: pnpm verify:ui [--config <path>] [--routes name=/path,...] [--script <path>] [--out <dir>] [--login email:password] [--viewports desktop,mobile] [--start-servers] [--preview] [--timeout <ms>] [--concurrency <n>]`)
+    throw new Error(`${msg(error)}. Usage: pnpm verify:ui [--config <path>] [--routes name=/path,...] [--script <path>] [--out <dir>] [--login email:password] [--viewports desktop,mobile] [--start-servers] [--preview] [--dev] [--timeout <ms>] [--concurrency <n>]`)
   }
   if (values.help) return { help: true }
   const cfgPath = values.config && resolve(cwd, values.config)
@@ -62,8 +64,10 @@ export function readConfig(args, cwd = process.cwd()) {
   const explicitStart = values['start-servers'] === true || file.startServers === true
   const start = values['start-servers'] ?? file.startServers ?? !webAddress
   const preview = values.preview ?? file.preview
-  const timeout = Number(values.timeout ?? file.timeout ?? (start && !preview ? 45_000 : 30_000))
-  const concurrency = Number(values.concurrency ?? file.concurrency ?? (start && !preview ? 2 : 4))
+  const dev = values.dev ?? file.dev ?? false
+  req(typeof dev === 'boolean', 'Use a boolean for dev.')
+  const timeout = Number(values.timeout ?? file.timeout ?? (start && dev ? 45_000 : 30_000))
+  const concurrency = Number(values.concurrency ?? file.concurrency ?? (start && dev ? 2 : 4))
   req(isPosInt(timeout, 2_147_483_647) && isPosInt(concurrency), 'Use positive integers for --timeout and --concurrency.')
   const [, email, password] = values.login?.match(/^([^:]+):(.*)$/s) ?? []
   const login = values.login === undefined ? file.login : { email, password }
@@ -102,7 +106,20 @@ export function readConfig(args, cwd = process.cwd()) {
   const outDir = values.out ? resolve(cwd, values.out) : file.outDir ? resolveConfigured(file.outDir) : resolve(cwd, '.local/verification/verify-ui')
   req(!skipCaptures || script, 'Use --skip-captures only with a workflow script.')
   req(routes.length || script, 'Give at least one route or a workflow script.')
-  return { webUrl, apiUrl, routes, script, skipCaptures, timeout, concurrency, viewportSizes, login, outDir, start, explicitStart, preview }
+  return { webUrl, apiUrl, routes, script, skipCaptures, timeout, concurrency, viewportSizes, login, outDir, start, explicitStart, preview, dev }
+}
+
+async function assertPortFree(url, signal) {
+  const socket = createConnection({ host: hostOf(url), port: portOf(url) })
+  try {
+    await once(socket, 'connect', { signal: AbortSignal.any([signal, AbortSignal.timeout(1_000)]) })
+  } catch (error) {
+    if (error.code === 'ECONNREFUSED') return
+    throw error
+  } finally {
+    socket.destroy()
+  }
+  throw new Error(portInUse(url))
 }
 
 function ownServers(outDir, signal) {
@@ -125,7 +142,7 @@ function ownServers(outDir, signal) {
       const res = await fetch(check, { redirect: 'manual', signal: AbortSignal.any([deadline, AbortSignal.timeout(1_000)]) }).catch((e) => e.cause)
       await res?.body?.cancel()
       if (res?.status >= 200 && res.status < 400) {
-        req(task || !explicitStart || !isLocal(url), `Port ${portOf(url)} is already in use at ${url.origin}. Stop the existing server or omit --start-servers to reuse it.`)
+        req(task || !explicitStart || !isLocal(url), portInUse(url))
         return
       }
       if (!task && start && isLocal(url) && res?.code === 'ECONNREFUSED') {
@@ -138,16 +155,27 @@ function ownServers(outDir, signal) {
     throw new Error(`HTTP readiness timed out at ${check}.${task ? ` See ${task.log}.` : ''}`)
   }
   return {
-    start: ({ apiUrl, webUrl, start, explicitStart, preview, routes }) => Promise.all([
-      (start && isLocal(apiUrl) || routes.some((r) => r.credentials)) && waitReady(apiUrl, new URL('/health', apiUrl), start, explicitStart, async () => {
-        const contract = launch('api-contract', process.execPath, ['scripts/ensure-contract.mjs'], apiDir)
-        req(await contract.closed === 0, `api-contract failed (${contract.result}). See ${contract.log}.`)
-        return launch('api', resolve(apiDir, 'node_modules/.bin/tsx'), ['--env-file-if-exists=.env', 'src/server.ts'], apiDir, { API_PORT: String(portOf(apiUrl)), BETTER_AUTH_URL: apiUrl.origin, APP_ORIGIN: webUrl.origin })
-      }),
-      waitReady(webUrl, webUrl, start, explicitStart, () => launch('web', process.execPath, [
-        'node_modules/vite/bin/vite.js', ...(preview ? ['preview'] : []), '--host', hostOf(webUrl), '--port', String(portOf(webUrl)), '--strictPort',
-      ], webDir, { WEB_PORT: String(portOf(webUrl)), VITE_API_URL: apiUrl.origin })),
-    ]),
+    async start({ apiUrl, webUrl, start, explicitStart, preview, dev, routes }) {
+      if (explicitStart) await Promise.all([apiUrl, webUrl].filter(isLocal).map((url) => assertPortFree(url, signal)))
+      const vite = 'node_modules/vite/bin/vite.js'
+      const webEnv = { WEB_PORT: String(portOf(webUrl)), VITE_API_URL: apiUrl.origin }
+      await Promise.all([
+        (start && isLocal(apiUrl) || routes.some((r) => r.credentials)) && waitReady(apiUrl, new URL('/health', apiUrl), start, explicitStart, async () => {
+          const contract = launch('api-contract', process.execPath, ['scripts/ensure-contract.mjs'], apiDir)
+          req(await contract.closed === 0, `api-contract failed (${contract.result}). See ${contract.log}.`)
+          return launch('api', resolve(apiDir, 'node_modules/.bin/tsx'), ['--env-file-if-exists=.env', 'src/server.ts'], apiDir, { API_PORT: String(portOf(apiUrl)), BETTER_AUTH_URL: apiUrl.origin, APP_ORIGIN: webUrl.origin })
+        }),
+        waitReady(webUrl, webUrl, start, explicitStart, async () => {
+          if (!dev && !(preview === true && existsSync(resolve(webDir, 'dist/index.html')))) {
+            const build = launch('web-build', process.execPath, [vite, 'build'], webDir, webEnv)
+            req(await build.closed === 0, `web-build failed (${build.result}). See ${build.log}.`)
+          }
+          return launch('web', process.execPath, [
+            vite, ...(dev ? [] : ['preview']), '--host', hostOf(webUrl), '--port', String(portOf(webUrl)), '--strictPort',
+          ], webDir, webEnv)
+        }),
+      ])
+    },
     async close() {
       const alive = () => tasks.filter((t) => t.pid && t.result === undefined)
       for (const sig of ['SIGTERM', 'SIGKILL']) {
@@ -305,7 +333,7 @@ async function captureRoutes(config, helpers, captures, signal) {
     const runItem = async ({ route, result }) => {
       try { await capture(route, result); result.ok = true } catch (e) { Object.assign(result, { ok: false, error: msg(e) }) }
     }
-    if (config.start && !config.preview && queue.length > 1 && !signal.aborted) {
+    if (config.start && config.dev && queue.length > 1 && !signal.aborted) {
       await runItem(queue.shift())
     }
     await Promise.all(Array.from({ length: Math.min(config.concurrency, queue.length) }, async () => {

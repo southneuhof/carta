@@ -5,11 +5,14 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { sql } from 'drizzle-orm'
 import { Client, Pool, type PoolClient } from 'pg'
-import { afterAll, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import { closeDb, getDb, hasActiveTransaction, runInTransaction } from './db'
 
 const loadModule = createRequire(import.meta.url)
 let sharedPgliteRoot: string | undefined
+let pgliteDir: string
+let prevUrl: string | undefined
+let prevNodeEnv: string | undefined
 
 async function ensurePgliteTemplate(): Promise<string> {
   const pkgPath = resolve(import.meta.dirname, '../node_modules/@electric-sql/pglite/package.json')
@@ -34,42 +37,35 @@ async function ensurePgliteTemplate(): Promise<string> {
   return templateDir
 }
 
-afterAll(async () => {
-  await closeDb()
-  if (sharedPgliteRoot) {
-    rmSync(sharedPgliteRoot, { recursive: true, force: true })
-    sharedPgliteRoot = undefined
-  }
+beforeAll(async () => {
+  const templateDir = await ensurePgliteTemplate()
+  sharedPgliteRoot = mkdtempSync(join(tmpdir(), 'carta-pglite-'))
+  pgliteDir = join(sharedPgliteRoot, 'db')
+  cpSync(templateDir, pgliteDir, { recursive: true })
+}, 30_000)
+
+afterAll(() => {
+  if (sharedPgliteRoot) rmSync(sharedPgliteRoot, { recursive: true, force: true })
 })
 
-async function withTempPglite(run: (dbDir: string) => Promise<void>) {
-  const prevUrl = process.env.DATABASE_URL
-  const prevNodeEnv = process.env.NODE_ENV
-  if (!sharedPgliteRoot) {
-    const templateDir = await ensurePgliteTemplate()
-    sharedPgliteRoot = mkdtempSync(join(tmpdir(), 'carta-pglite-'))
-    cpSync(templateDir, join(sharedPgliteRoot, 'db'), { recursive: true })
-  }
-  const dbDir = join(sharedPgliteRoot, 'db')
+beforeEach(async () => {
+  prevUrl = process.env.DATABASE_URL
+  prevNodeEnv = process.env.NODE_ENV
   await closeDb()
-  try {
-    await run(dbDir)
-  } finally {
-    await closeDb()
-    if (prevUrl === undefined) delete process.env.DATABASE_URL
-    else process.env.DATABASE_URL = prevUrl
-    if (prevNodeEnv === undefined) delete process.env.NODE_ENV
-    else process.env.NODE_ENV = prevNodeEnv
-  }
-}
+})
+
+afterEach(async () => {
+  if (prevUrl === undefined) delete process.env.DATABASE_URL
+  else process.env.DATABASE_URL = prevUrl
+  if (prevNodeEnv === undefined) delete process.env.NODE_ENV
+  else process.env.NODE_ENV = prevNodeEnv
+  await closeDb()
+}, 30_000)
 
 it('releases the client after a failed BEGIN and keeps the pool available', async () => {
   const db = getDb()
   const pool = db.$client
-  if (!(pool instanceof Pool)) {
-    await closeDb()
-    return
-  }
+  if (!(pool instanceof Pool)) return
   const checkedOut = new Set<PoolClient>()
   pool.on('acquire', (client) => checkedOut.add(client))
   pool.on('release', (_error, client) => checkedOut.delete(client))
@@ -88,63 +84,56 @@ it('releases the client after a failed BEGIN and keeps the pool available', asyn
   } finally {
     query.mockRestore()
     for (const client of checkedOut) client.release()
-    await closeDb()
   }
 })
 
 it('refuses embedded PGlite when NODE_ENV is production and allows it otherwise', async () => {
-  await withTempPglite(async (dbDir) => {
-    process.env.DATABASE_URL = `pglite://${dbDir}`
-    process.env.NODE_ENV = 'production'
-    expect(() => getDb()).toThrow(/PostgreSQL/i)
+  process.env.DATABASE_URL = `pglite://${pgliteDir}`
+  process.env.NODE_ENV = 'production'
+  expect(() => getDb()).toThrow(/PostgreSQL/i)
 
-    process.env.NODE_ENV = 'test'
-    expect((await getDb().execute(sql`select 1 as value`)).rows).toEqual([{ value: 1 }])
-  })
-})
+  process.env.NODE_ENV = 'test'
+  expect((await getDb().execute(sql`select 1 as value`)).rows).toEqual([{ value: 1 }])
+}, 30_000)
 
 it('persists committed PGlite writes across closeDb and rolls back failed transactions', async () => {
-  await withTempPglite(async (dbDir) => {
-    process.env.DATABASE_URL = `pglite://${dbDir}`
-    process.env.NODE_ENV = 'test'
+  process.env.DATABASE_URL = `pglite://${pgliteDir}`
+  process.env.NODE_ENV = 'test'
 
-    const db = getDb()
-    await db.execute(sql`create table pglite_persist_check (id text primary key)`)
-    await db.execute(sql`insert into pglite_persist_check (id) values ('committed')`)
+  const db = getDb()
+  await db.execute(sql`create table pglite_persist_check (id text primary key)`)
+  await db.execute(sql`insert into pglite_persist_check (id) values ('committed')`)
 
-    await expect(db.transaction(async (tx) => {
-      await tx.execute(sql`insert into pglite_persist_check (id) values ('rolled-back')`)
-      throw new Error('Abort transaction')
-    })).rejects.toThrow('Abort transaction')
+  await expect(db.transaction(async (tx) => {
+    await tx.execute(sql`insert into pglite_persist_check (id) values ('rolled-back')`)
+    throw new Error('Abort transaction')
+  })).rejects.toThrow('Abort transaction')
 
-    await closeDb()
+  await closeDb()
 
-    const reopened = getDb()
-    const rows = (await reopened.execute(sql`select id from pglite_persist_check order by id`)).rows
-    expect(rows).toEqual([{ id: 'committed' }])
-  })
-})
+  const reopened = getDb()
+  const rows = (await reopened.execute(sql`select id from pglite_persist_check order by id`)).rows
+  expect(rows).toEqual([{ id: 'committed' }])
+}, 30_000)
 
 it('refuses a PGlite directory held by a live process and recovers from a stale lockfile', async () => {
-  await withTempPglite(async (dbDir) => {
-    process.env.DATABASE_URL = `pglite://${dbDir}`
-    process.env.NODE_ENV = 'test'
-    const lockPath = `${dbDir}.carta.lock`
+  process.env.DATABASE_URL = `pglite://${pgliteDir}`
+  process.env.NODE_ENV = 'test'
+  const lockPath = `${pgliteDir}.carta.lock`
 
-    writeFileSync(lockPath, `${process.pid}\n`)
-    expect(() => getDb()).toThrow(/in use/i)
+  writeFileSync(lockPath, `${process.pid}\n`)
+  expect(() => getDb()).toThrow(/in use/i)
 
-    const exited = spawnSync(process.execPath, ['-e', ''])
-    expect(exited.pid).toBeGreaterThan(0)
-    writeFileSync(lockPath, `${exited.pid}\n`)
+  const exited = spawnSync(process.execPath, ['-e', ''])
+  expect(exited.pid).toBeGreaterThan(0)
+  writeFileSync(lockPath, `${exited.pid}\n`)
 
-    expect((await getDb().execute(sql`select 1 as value`)).rows).toEqual([{ value: 1 }])
-    expect(readFileSync(lockPath, 'utf8').trim()).toBe(String(process.pid))
+  expect((await getDb().execute(sql`select 1 as value`)).rows).toEqual([{ value: 1 }])
+  expect(readFileSync(lockPath, 'utf8').trim()).toBe(String(process.pid))
 
-    await closeDb()
-    expect(existsSync(lockPath)).toBe(false)
-  })
-})
+  await closeDb()
+  expect(existsSync(lockPath)).toBe(false)
+}, 30_000)
 
 it('binds getDb to the active transaction and supports nested savepoints', async () => {
   await getDb().execute(sql`drop table if exists tx_als_check`)
@@ -175,6 +164,5 @@ it('binds getDb to the active transaction and supports nested savepoints', async
     ])
   } finally {
     await getDb().execute(sql`drop table if exists tx_als_check`)
-    await closeDb()
   }
 })

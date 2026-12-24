@@ -1,8 +1,10 @@
-import { cp, mkdtemp, rm } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { existsSync } from 'node:fs'
+import { cp, mkdir, mkdtemp, readdir, readFile, rename, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, relative, resolve } from 'node:path'
 import { sql } from 'drizzle-orm'
-import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import { runMigrations } from '../../../../scripts/migrate.mjs'
 import { app } from '../../../app'
 import { closeDb, getDb } from '../../../db'
@@ -12,7 +14,7 @@ import { roles } from '../../(authenticated)/roles/schema'
 import { users } from '../../(authenticated)/users/schema'
 import { accounts, sessions } from '../../auth/schema'
 
-let template: string | undefined
+let template: string
 let directory: string | undefined
 const email = 'first-admin@example.com'
 const password = 'a'.repeat(160)
@@ -27,21 +29,43 @@ async function cleanupDatabase() {
   }
 }
 
-beforeAll(async () => {
+async function ensureMigratedTemplate(): Promise<string> {
+  const apiDir = resolve(import.meta.dirname, '../../../..')
+  const migrations = join(apiDir, 'drizzle')
+  const cache = join(apiDir, 'node_modules/.cache')
+  const { version } = JSON.parse(await readFile(join(apiDir, 'node_modules/@electric-sql/pglite/package.json'), 'utf8')) as { version: string }
+  const entries = await readdir(migrations, { recursive: true, withFileTypes: true })
+  const files = entries.filter((entry) => entry.isFile()).map((entry) => join(entry.parentPath, entry.name)).sort()
+  const hash = createHash('sha256').update(version).update('\0')
+  for (const file of files) hash.update(relative(migrations, file)).update('\0').update(await readFile(file)).update('\0')
+  const templateDir = join(cache, `pglite-migrated-${hash.digest('hex')}`)
+  const marker = join(templateDir, 'PG_VERSION')
+  if (existsSync(marker)) return templateDir
+
+  await mkdir(cache, { recursive: true })
+  const staging = await mkdtemp(`${templateDir}-`)
   try {
-    template = await mkdtemp(join(tmpdir(), 'carta-setup-template-'))
-    await runMigrations({ connectionString: `pglite://${template}` })
-  } catch (error) {
-    await cleanupDatabase()
-    throw error
+    await runMigrations({ connectionString: `pglite://${staging}` })
+    try {
+      await rename(staging, templateDir)
+    } catch (error) {
+      if (!existsSync(marker)) throw error
+    }
+  } finally {
+    await rm(staging, { recursive: true, force: true })
   }
+  return templateDir
+}
+
+beforeAll(async () => {
+  template = await ensureMigratedTemplate()
 }, 30_000)
 
 beforeEach(async () => {
   try {
     await closeDb()
     directory = await mkdtemp(join(tmpdir(), 'carta-setup-'))
-    await cp(template!, directory, { recursive: true })
+    await cp(template, directory, { recursive: true })
     vi.stubEnv('DATABASE_URL', `pglite://${directory}`)
   } catch (error) {
     await cleanupDatabase()
@@ -50,10 +74,6 @@ beforeEach(async () => {
 })
 
 afterEach(cleanupDatabase)
-
-afterAll(async () => {
-  if (template) await rm(template, { recursive: true, force: true })
-})
 
 function post(path: string, body: object) {
   return app.request(path, {
@@ -95,7 +115,7 @@ it('sets up the first administrator and blocks a second setup', async () => {
   expect(repeated.status).toBe(409)
   expect(await repeated.json()).toMatchObject({ error: 'conflict' })
   expect(await getDb().select({ id: users.id }).from(users)).toEqual([{ id: user.id }])
-})
+}, 30_000)
 
 it('blocks setup when the only user is inactive and has no role', async () => {
   await getDb().insert(users).values({ name: 'Existing User', email: 'existing@example.com', statusCode: 'non_active' })

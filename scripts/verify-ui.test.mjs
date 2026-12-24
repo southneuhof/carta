@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
-import { isExpectedAnonymousMeConsoleError } from './verify-ui.mjs'
+import { isExpectedAnonymousMeConsoleError, readConfig } from './verify-ui.mjs'
 
 const exec = promisify(execFile)
 
@@ -30,6 +30,16 @@ async function runUi(t, config, serve) {
   }
   return { cwd, webUrl, run }
 }
+
+test('uses slower capture defaults only for an owned dev server', () => {
+  const args = ['--routes', 'home=/']
+  for (const flags of [['--start-servers'], ['--start-servers', '--preview'], ['--dev', '--web-url', 'http://127.0.0.1:45181']]) {
+    const { concurrency, timeout } = readConfig([...args, ...flags])
+    assert.deepEqual({ concurrency, timeout }, { concurrency: 4, timeout: 30_000 }, flags.join(' '))
+  }
+  const { concurrency, timeout } = readConfig([...args, '--dev', '--start-servers'])
+  assert.deepEqual({ concurrency, timeout }, { concurrency: 2, timeout: 45_000 })
+})
 
 test('filters the browser error for anonymous /me HTTP 401 only', () => {
   const error = 'Failed to load resource: the server responded with a status of 401 (Unauthorized)'
@@ -101,13 +111,14 @@ test('detects visible broken images and ignores hidden or zero-sized images', as
 })
 
 test('fails fast when --start-servers targets a local port that is already in use', async (t) => {
-  const { webUrl, run } = await runUi(t, { routes: [{ name: 'plain', path: '/plain' }] }, (_req, res) => {
+  const { cwd, webUrl, run } = await runUi(t, { routes: [{ name: 'plain', path: '/plain' }] }, (_req, res) => {
     res.writeHead(200, { 'Content-Type': 'text/html' }).end('<p>Ready</p>')
   })
   const summary = await run('--start-servers')
   if (!summary) return
   assert.equal(summary.ok, false)
   assert.ok(summary.errors.some((e) => e.includes(`already in use at ${webUrl}`)))
+  assert.deepEqual(readdirSync(join(cwd, 'out')), ['report.json'])
 })
 
 test('fails on visible alert banners and ignores hidden or allowed alerts', async (t) => {
