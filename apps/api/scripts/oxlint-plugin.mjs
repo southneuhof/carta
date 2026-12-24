@@ -81,17 +81,24 @@ export const routePrimitives = {
     type: 'problem',
     schema: [],
     messages: {
+      canonicalCrudFactory: "Use Sprindle's canonical {{factory}} factory with a module +scope.ts (defineScope + defineEntity) instead of defineRoute on canonical CRUD routes.",
       requestJson: 'Declare the JSON schema in the route input.',
       imperativeDefaultSort: 'Declare the default sort in the scope read options.',
       listResponseJson: 'Use list({ enrich }) instead of parsing args.response.json() in a list after hook.',
     },
   },
   create(context) {
-    if (!/(^|\/)src\/routes\//.test(context.getFilename().replaceAll('\\', '/'))) return {}
+    const path = context.getFilename().replaceAll('\\', '/')
+    if (!/(^|\/)src\/routes\//.test(path)) return {}
+    const crud = path.match(/\/(list|create)\/\+server\.ts$/)?.[1]
+      ?? path.match(/\/(detail|update|delete)\/\[[^\]/]+\]\/\+server\.ts$/)?.[1]
     const { called, visitors } = routeBindings()
     return {
       ...visitors,
       CallExpression(node) {
+        if (crud && called(node) === 'defineRoute') {
+          context.report({ node, messageId: 'canonicalCrudFactory', data: { factory: crud === 'delete' ? 'deleteRoute' : crud } })
+        }
         if (member(node.callee) !== 'json') return
         const object = member(node.callee.object)
         if (object === 'req') context.report({ node, messageId: 'requestJson' })

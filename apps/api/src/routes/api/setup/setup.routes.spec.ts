@@ -1,8 +1,8 @@
-import { mkdtemp, rm } from 'node:fs/promises'
+import { cp, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { sql } from 'drizzle-orm'
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import { runMigrations } from '../../../../scripts/migrate.mjs'
 import { app } from '../../../app'
 import { closeDb, getDb } from '../../../db'
@@ -12,25 +12,47 @@ import { roles } from '../../(authenticated)/roles/schema'
 import { users } from '../../(authenticated)/users/schema'
 import { accounts, sessions } from '../../auth/schema'
 
-let directory: string
+let template: string | undefined
+let directory: string | undefined
 const email = 'first-admin@example.com'
 const password = 'a'.repeat(160)
 
-beforeEach(async () => {
-  await closeDb()
-  directory = await mkdtemp(join(tmpdir(), 'carta-setup-'))
-  const connectionString = `pglite://${directory}`
-  vi.stubEnv('DATABASE_URL', connectionString)
-  await runMigrations({ connectionString })
-})
-
-afterEach(async () => {
+async function cleanupDatabase() {
+  vi.unstubAllEnvs()
   try {
     await closeDb()
   } finally {
-    vi.unstubAllEnvs()
-    await rm(directory, { recursive: true, force: true })
+    if (directory) await rm(directory, { recursive: true, force: true })
+    directory = undefined
   }
+}
+
+beforeAll(async () => {
+  try {
+    template = await mkdtemp(join(tmpdir(), 'carta-setup-template-'))
+    await runMigrations({ connectionString: `pglite://${template}` })
+  } catch (error) {
+    await cleanupDatabase()
+    throw error
+  }
+}, 30_000)
+
+beforeEach(async () => {
+  try {
+    await closeDb()
+    directory = await mkdtemp(join(tmpdir(), 'carta-setup-'))
+    await cp(template!, directory, { recursive: true })
+    vi.stubEnv('DATABASE_URL', `pglite://${directory}`)
+  } catch (error) {
+    await cleanupDatabase()
+    throw error
+  }
+})
+
+afterEach(cleanupDatabase)
+
+afterAll(async () => {
+  if (template) await rm(template, { recursive: true, force: true })
 })
 
 function post(path: string, body: object) {

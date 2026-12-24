@@ -84,11 +84,11 @@ async function main() {
   const contractCode = await runTimed('contract:build', () => runExec(process.execPath, ['scripts/ensure-contract.mjs'], { cwd: apiDir }))
   if (contractCode !== 0) { process.exitCode = contractCode; return }
 
-  const [syncCode, routesCode] = await Promise.all([
-    runTimed('api:sync', () => runExec(process.execPath, ['scripts/sync-api-contract.mjs'], { cwd: webDir })),
-    runTimed('routes:generate', () => runExec(process.execPath, ['scripts/generate-route-types.mjs'], { cwd: webDir })),
-  ])
-  if (syncCode !== 0 || routesCode !== 0) process.exitCode = syncCode || routesCode
+  const syncCode = await runTimed('api:sync', () => runExec(process.execPath, ['scripts/sync-api-contract.mjs'], { cwd: webDir }))
+  if (syncCode !== 0) { process.exitCode = syncCode; return }
+
+  const routesCode = await runTimed('routes:generate', () => runExec(process.execPath, ['scripts/generate-route-types.mjs'], { cwd: webDir }))
+  if (routesCode !== 0) process.exitCode = routesCode
 }
 
 if (resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) {
