@@ -8,6 +8,8 @@ const builtins = new Set(['component', 'slot', 'template', 'transition', 'transi
 const rawColor = /(^|\s)((bg|text)-(white|black)|(bg|text|border)-(gray|slate|zinc|neutral|stone)-\d+)(\s|$)/
 const darkVariant = /(^|\s)([^:\s[\]]+:|\[\S+\]:)*dark:\S/
 const reviewSlots = new Set(['header-actions', 'row-actions', 'row-view-action', 'row-edit-action', 'row-delete-action', 'form-actions'])
+const nativeControlExceptions = new Set(['src/components/navigations/CommandPalette.vue', 'src/routes/(public)/auth/login/index.route.vue', 'src/routes/(public)/auth/setup/index.route.vue'])
+const nativeControlReview = 'Review this native control against DESIGN.md#controls-and-values.'
 
 function collectVueFiles(targets) {
   const files = []
@@ -27,7 +29,7 @@ function collectVueFiles(targets) {
   return files
 }
 
-function checkNode(node, isRoute, report) {
+function checkNode(node, isRoute, nativeControlLevel, report) {
   if (!node || typeof node !== 'object') return
   if (node.type === 1) {
     const tag = node.tag
@@ -35,15 +37,21 @@ function checkNode(node, isRoute, report) {
     if (node.tagType === 1 && !builtins.has(tag) && !/^[A-Z][A-Za-z0-9]*$/.test(tag)) {
       report('error', loc, `Component name "${tag}" must be PascalCase.`, 'vue/component-name-in-template-casing')
     }
-    if (tag === 'button' || tag === 'select' || tag === 'textarea') {
-      report('warning', loc, 'Review this native control against DESIGN.md#controls-and-values.', 'vue/no-restricted-syntax')
-    } else if (tag === 'input') {
-      const hidden = node.props?.some((p) => p.type === 6 && p.name === 'type' && p.value?.content === 'hidden')
-      if (!hidden) report('warning', loc, 'Review this native control against DESIGN.md#controls-and-values.', 'vue/no-restricted-syntax')
+    const review = nativeControlLevel === 'warning' ? `${nativeControlReview} ` : ''
+    const hiddenInput = tag === 'input' && node.props?.some((p) => p.type === 6 && p.name === 'type' && p.value?.content === 'hidden')
+    if (tag === 'button') {
+      report('warning', loc, nativeControlReview, 'vue/no-restricted-syntax')
+    } else if ((tag === 'input' && !hiddenInput) || tag === 'select' || tag === 'textarea') {
+      report(
+        nativeControlLevel,
+        loc,
+        `${review}Use Loom inputs (TextInput, SelectInput, TextareaInput, DateInput, FileInput, NumberInput, CheckboxInput) instead of native <${tag}>.`,
+        'vue/no-restricted-syntax'
+      )
     } else if (tag === 'table') {
-      report('warning', loc, 'Review this native control against DESIGN.md#controls-and-values. Use Loom ListView, Table, TreeTable, or TableInput.', 'vue/no-restricted-syntax')
+      report(nativeControlLevel, loc, `${review}Use Loom ListView, Table, TreeTable, or TableInput instead of native <table>.`, 'vue/no-restricted-syntax')
     } else if (tag === 'form') {
-      report('warning', loc, 'Review this native control against DESIGN.md#controls-and-values. Use Loom FormView or Form with defineForm.', 'vue/no-restricted-syntax')
+      report(nativeControlLevel, loc, `${review}Use Loom FormView, DialogForm, or Form with defineForm instead of native <form>.`, 'vue/no-restricted-syntax')
     }
     for (const prop of node.props ?? []) {
       const ploc = prop.loc?.start ?? loc
@@ -60,8 +68,8 @@ function checkNode(node, isRoute, report) {
       }
     }
   }
-  for (const child of node.children ?? []) checkNode(child, isRoute, report)
-  for (const branch of node.branches ?? []) checkNode(branch, isRoute, report)
+  for (const child of node.children ?? []) checkNode(child, isRoute, nativeControlLevel, report)
+  for (const branch of node.branches ?? []) checkNode(branch, isRoute, nativeControlLevel, report)
 }
 
 export function checkTemplates(targets = []) {
@@ -70,6 +78,8 @@ export function checkTemplates(targets = []) {
     const source = readFileSync(file, 'utf8')
     const rel = relative(webRoot, file).replaceAll('\\', '/')
     const isRoute = rel.startsWith('src/routes/')
+    const isModule = isRoute || rel.startsWith('src/components/')
+    const nativeControlLevel = isModule && !nativeControlExceptions.has(rel) ? 'error' : 'warning'
     const { descriptor, errors: parseErrors } = parse(source, { filename: file })
     const issues = []
     for (const err of parseErrors) {
@@ -77,7 +87,7 @@ export function checkTemplates(targets = []) {
       issues.push(`  1:1  error  ${err.message}  vue/parse-error`)
     }
     if (descriptor.template?.ast) {
-      checkNode(descriptor.template.ast, isRoute, (level, loc, message, rule) => {
+      checkNode(descriptor.template.ast, isRoute, nativeControlLevel, (level, loc, message, rule) => {
         if (level === 'error') errors++
         issues.push(`  ${loc.line}:${loc.column}  ${level}  ${message}  ${rule}`)
       })
