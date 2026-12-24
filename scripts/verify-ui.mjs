@@ -159,14 +159,20 @@ function ownServers(outDir, signal) {
       if (explicitStart) await Promise.all([apiUrl, webUrl].filter(isLocal).map((url) => assertPortFree(url, signal)))
       const vite = 'node_modules/vite/bin/vite.js'
       const webEnv = { WEB_PORT: String(portOf(webUrl)), VITE_API_URL: apiUrl.origin }
+      const canStartApi = start && isLocal(apiUrl)
+      const contractReady = Promise.withResolvers()
+      const apiReady = (canStartApi || routes.some((r) => r.credentials)) && waitReady(apiUrl, new URL('/health', apiUrl), start, explicitStart, async () => {
+        const contract = launch('api-contract', process.execPath, ['scripts/ensure-contract.mjs'], apiDir)
+        req(await contract.closed === 0, `api-contract failed (${contract.result}). See ${contract.log}.`)
+        contractReady.resolve()
+        return launch('api', resolve(apiDir, 'node_modules/.bin/tsx'), ['--env-file-if-exists=.env', 'src/server.ts'], apiDir, { API_PORT: String(portOf(apiUrl)), BETTER_AUTH_URL: apiUrl.origin, APP_ORIGIN: webUrl.origin })
+      })
       await Promise.all([
-        (start && isLocal(apiUrl) || routes.some((r) => r.credentials)) && waitReady(apiUrl, new URL('/health', apiUrl), start, explicitStart, async () => {
-          const contract = launch('api-contract', process.execPath, ['scripts/ensure-contract.mjs'], apiDir)
-          req(await contract.closed === 0, `api-contract failed (${contract.result}). See ${contract.log}.`)
-          return launch('api', resolve(apiDir, 'node_modules/.bin/tsx'), ['--env-file-if-exists=.env', 'src/server.ts'], apiDir, { API_PORT: String(portOf(apiUrl)), BETTER_AUTH_URL: apiUrl.origin, APP_ORIGIN: webUrl.origin })
-        }),
+        apiReady,
         waitReady(webUrl, webUrl, start, explicitStart, async () => {
-          if (!dev && !(preview === true && existsSync(resolve(webDir, 'dist/index.html')))) {
+          const buildWeb = !dev && !(preview === true && existsSync(resolve(webDir, 'dist/index.html')))
+          if (canStartApi && (buildWeb || dev)) await Promise.race([apiReady, contractReady.promise])
+          if (buildWeb) {
             const build = launch('web-build', process.execPath, [vite, 'build'], webDir, webEnv)
             req(await build.closed === 0, `web-build failed (${build.result}). See ${build.log}.`)
           }

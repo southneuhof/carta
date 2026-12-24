@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
 import { once } from 'node:events'
-import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
@@ -119,6 +119,53 @@ test('fails fast when --start-servers targets a local port that is already in us
   assert.equal(summary.ok, false)
   assert.ok(summary.errors.some((e) => e.includes(`already in use at ${webUrl}`)))
   assert.deepEqual(readdirSync(join(cwd, 'out')), ['report.json'])
+})
+
+test('completes the API contract before building the web app', async (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), 'verify-ui-'))
+  t.after(() => rmSync(cwd, { recursive: true, force: true }))
+  const write = (path, source) => {
+    const target = join(cwd, path)
+    mkdirSync(dirname(target), { recursive: true })
+    writeFileSync(target, source)
+  }
+  write('scripts/workflow.mjs', `export default async ({ webUrl }) => {
+    const response = await fetch(webUrl)
+    if (await response.text() !== 'OpenAPI ready') throw new Error('Web build did not use the generated contract')
+  }`)
+  const script = join(cwd, 'scripts/verify-ui.mjs')
+  copyFileSync(new URL('./verify-ui.mjs', import.meta.url), script)
+  write('apps/api/scripts/ensure-contract.mjs', `
+    import { writeFileSync } from 'node:fs'
+    import { setTimeout } from 'node:timers/promises'
+    await setTimeout(500)
+    writeFileSync('openapi.json', 'OpenAPI ready')
+  `)
+  write('apps/api/src/server.ts', `
+    const { createServer } = require('node:http')
+    const { existsSync } = require('node:fs')
+    createServer((_, res) => res.writeHead(existsSync('../web/bundle') ? 200 : 503).end()).listen(Number(process.env.API_PORT), '127.0.0.1')
+  `)
+  mkdirSync(join(cwd, 'apps/api/node_modules/.bin'), { recursive: true })
+  symlinkSync(process.execPath, join(cwd, 'apps/api/node_modules/.bin/tsx'))
+  write('apps/web/node_modules/vite/bin/vite.js', `
+    const { createServer } = require('node:http')
+    const { readFileSync, writeFileSync } = require('node:fs')
+    if (process.argv[2] === 'build') writeFileSync('bundle', readFileSync('../api/openapi.json'))
+    else createServer((_, res) => res.end(readFileSync('bundle'))).listen(Number(process.env.WEB_PORT), '127.0.0.1')
+  `)
+  write('apps/web/node_modules/@playwright/test/index.js', 'exports.chromium = { launch: async () => ({ on() {}, close() {} }) }')
+
+  const sockets = [0, 0].map(() => createServer().listen(0, '127.0.0.1'))
+  await Promise.all(sockets.map((server) => once(server, 'listening')))
+  const [apiUrl, webUrl] = sockets.map((server) => `http://127.0.0.1:${server.address().port}`)
+  await Promise.all(sockets.map((server) => new Promise((resolve) => server.close(resolve))))
+  const result = await exec(process.execPath, [script, '--start-servers', '--api-url', apiUrl, '--web-url', webUrl, '--skip-captures', '--script', 'scripts/workflow.mjs', '--out', 'out'], { cwd, timeout: 10_000 }).catch((error) => {
+    if (error.code !== 1 || !error.stdout) throw error
+    return error
+  })
+  const summary = JSON.parse(result.stdout)
+  assert.equal(summary.ok, true, summary.errors.join('\n'))
 })
 
 test('fails on visible alert banners and ignores hidden or allowed alerts', async (t) => {
