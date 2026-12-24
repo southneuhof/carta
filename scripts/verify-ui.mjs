@@ -304,6 +304,7 @@ async function captureRoutes(config, helpers, captures, signal) {
       if (route.selector) await waitVisible(page.locator(route.selector))
       for (const selector of route.click) await page.locator(selector).click()
       if (route.click.length) await settle()
+      await page.evaluate(() => document.fonts?.ready).catch(() => {})
       result.screenshot = `${route.name}-${result.viewport}-${result.theme}.png`
       await page.screenshot({ path: resolve(config.outDir, result.screenshot), fullPage: true })
       await helpers.assertPageClean(page, { allowAlerts: Boolean(route.allowAlerts) })
@@ -323,6 +324,7 @@ async function captureRoutes(config, helpers, captures, signal) {
             await settle(Date.now())
             await page.waitForFunction(() => !document.querySelector('[class*="-enter-active"]'), undefined, { timeout: config.timeout })
             req(!state.errors.length, state.errors.join('\n'))
+            await page.evaluate(() => document.fonts?.ready).catch(() => {})
             detailResult.screenshot = `${detailResult.route}-${detailResult.viewport}-${detailResult.theme}.png`
             await page.screenshot({ path: resolve(config.outDir, detailResult.screenshot), fullPage: true })
             await helpers.assertPageClean(page)

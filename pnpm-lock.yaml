@@ -180,11 +180,11 @@ importers:
         specifier: workspace:*
         version: link:../../packages/loom
       '@southneuhof/loom-m3-core':
-        specifier: 0.1.8
-        version: 0.1.8(tailwind-merge@3.7.1)
+        specifier: 0.1.9
+        version: 0.1.9(tailwind-merge@3.7.1)
       '@southneuhof/loom-m3-vue':
-        specifier: 0.1.8
-        version: 0.1.8(vue@3.5.39(typescript@6.0.2))
+        specifier: 0.1.9
+        version: 0.1.9(vue@3.5.39(typescript@6.0.2))
       '@vueuse/core':
         specifier: ^12.5.0
         version: 12.8.2(typescript@6.0.2)
@@ -274,11 +274,11 @@ importers:
   packages/loom:
     dependencies:
       '@southneuhof/loom-m3-core':
-        specifier: 0.1.8
-        version: 0.1.8(tailwind-merge@3.7.1)
+        specifier: 0.1.9
+        version: 0.1.9(tailwind-merge@3.7.1)
       '@southneuhof/loom-m3-vue':
-        specifier: 0.1.8
-        version: 0.1.8(vue@3.5.39(typescript@6.0.2))
+        specifier: 0.1.9
+        version: 0.1.9(vue@3.5.39(typescript@6.0.2))
       '@southneuhof/spool':
         specifier: ^0.2.0
         version: 0.2.0(vue@3.5.39(typescript@6.0.2))
@@ -1422,16 +1422,16 @@ packages:
   '@sinclair/typebox@0.34.49':
     resolution: {integrity: sha512-brySQQs7Jtn0joV8Xh9ZV/hZb9Ozb0pmazDIASBkYKCjXrXU3mpcFahmK/z4YDhGkQvP9mWJbVyahdtU5wQA+A==}
 
-  '@southneuhof/loom-m3-core@0.1.8':
-    resolution: {integrity: sha512-P9Rsis01ee1LVAfHzRpI1hhVTZlJbF+bd4ryArg1T+rl13grDXIWEUen0rafSItsykAOg2ONyB0TqZJZoo1fQg==}
+  '@southneuhof/loom-m3-core@0.1.9':
+    resolution: {integrity: sha512-+DvA4p1Nc+g5nfl/ARrCuRHBSmcqXv3Vz+m+nOByYFDY4T05DzgDg7DjZMDiSbHzPaWZuQsKhfchdx4tIZNOqQ==}
     peerDependencies:
       tailwind-merge: ^3.7.1
     peerDependenciesMeta:
       tailwind-merge:
         optional: true
 
-  '@southneuhof/loom-m3-vue@0.1.8':
-    resolution: {integrity: sha512-V5FStZ9+c61Rles2+GuEB/UMOyhQiPZBv5c7dAYgFmtlrl8k06L4260gkw5r3zlryZg2/EYnJsE3B12pUykwBQ==}
+  '@southneuhof/loom-m3-vue@0.1.9':
+    resolution: {integrity: sha512-9wsZyamJlMR4jrcVDDmGT0U3GY1LWlyxS7NakxFAVPspbkn49anBjt0m0UpY8zoqhhYLtb/YwSkll8/0RVv4Tg==}
     peerDependencies:
       vue: ^3.5.39
 
@@ -4991,16 +4991,16 @@ snapshots:
   '@sinclair/typebox@0.34.49':
     optional: true
 
-  '@southneuhof/loom-m3-core@0.1.8(tailwind-merge@3.7.1)':
+  '@southneuhof/loom-m3-core@0.1.9(tailwind-merge@3.7.1)':
     dependencies:
       '@kyralabs/m3e-shapes': 1.8.0
       '@ui-sdk/core': 0.1.0-beta.19
     optionalDependencies:
       tailwind-merge: 3.7.1
 
-  '@southneuhof/loom-m3-vue@0.1.8(vue@3.5.39(typescript@6.0.2))':
+  '@southneuhof/loom-m3-vue@0.1.9(vue@3.5.39(typescript@6.0.2))':
     dependencies:
-      '@southneuhof/loom-m3-core': 0.1.8(tailwind-merge@3.7.1)
+      '@southneuhof/loom-m3-core': 0.1.9(tailwind-merge@3.7.1)
       '@ui-sdk/core': 0.1.0-beta.19
       '@ui-sdk/vue': 0.1.0-beta.19(@ui-sdk/core@0.1.0-beta.19)(vue@3.5.39(typescript@6.0.2))
       tailwind-merge: 3.7.1
