@@ -1,5 +1,5 @@
 import { deleteRoute, errorEnvelopeSchema, HttpError, notFound } from '@southneuhof/sprindle'
-import { and, count, eq, type SQL } from 'drizzle-orm'
+import { and, count, eq } from 'drizzle-orm'
 import { z } from 'zod/v4'
 import { getDb, transactional } from '../../../../../db'
 import { invalidateIdentityCache, requirePermission } from '../../../../../identity'
@@ -15,7 +15,7 @@ export const DELETE = deleteRoute({
     }),
   },
   run: async ({ state }) => {
-    const where = and(eq(roles.id, state.id), ...state.where as SQL[])
+    const where = and(eq(roles.id, state.id), ...state.where)
     const db = getDb()
     const [role] = await db.select({ id: roles.id }).from(roles).where(where).limit(1).for('update')
     if (!role) throw notFound()

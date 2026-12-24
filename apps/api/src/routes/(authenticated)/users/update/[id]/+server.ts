@@ -1,5 +1,5 @@
 import { update } from '@southneuhof/sprindle'
-import { and, eq, type SQL } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { getDb, transactional } from '../../../../../db'
 import { invalidateIdentityCache, requirePermission } from '../../../../../identity'
 import { sessions } from '../../../../auth/schema'
@@ -11,7 +11,7 @@ export const PATCH = update<Scope>({
   ...transactional(),
   run: async ({ state }) => {
     const { id, input, values } = state
-    const where = and(eq(users.id, id), ...state.where as SQL[])
+    const where = and(eq(users.id, id), ...state.where)
     const db = getDb()
     const [found] = await db.select({ statusCode: users.statusCode }).from(users).where(where).limit(1).for('update')
     if (!found) return undefined

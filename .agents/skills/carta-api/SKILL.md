@@ -26,7 +26,7 @@ Every resource module owns its own `src/routes/(authenticated)/<module>/schema.t
 - When a `list` and custom export route share joined queries, export the scope's `read` config and reuse `readQuery(read)` with `compilePgList({ query, where: state.where, options: read })` and `paginatePg(getDb, ...)` instead of hand-writing pagination, search, or sort SQL.
 - Define a separate `response` schema whenever a `list`, `detail`, `create`, or `update` route returns joined or computed fields not covered by scope `enrich.schema` (base `schemas.select` strips extra properties).
 - Scope hooks receive `route: { kind, meta, entity? }` and support `around` onion hooks.
-- In resource `run` handlers (`list`, `detail`, `create`, `update`, `deleteRoute`), read parsed values from `state` (`state.query` with `pageSize`, `state.id`, `state.input`, `state.values`, `state.where` as `SQL[]`); in `defineRoute` `action` handlers, read `{ input, query, params, state }` directly. Spread `...state.where` into `and(...)` on reads, writes, and list totals, and apply `state.values` after client input.
+- In resource `run` handlers (`list`, `detail`, `create`, `update`, `deleteRoute`), read parsed values from `state` (`state.query` with `pageSize`, `state.id`, `state.input`, `state.values`, `state.where`); in `defineRoute` `action` handlers, read `{ input, query, params, state }` directly. Use `const { list, detail, create, update, deleteRoute, defineRoute } = forScope<Scope>()` (with `import type { Scope } from './$types'`) when a handler calls `await identity()` so `OrgIdentity` is typed automatically. Spread `...state.where` into `and(...)` on reads, writes, and list totals, and apply `state.values` after client input.
 
 ## Writes, locks, and storage
 

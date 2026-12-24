@@ -15,6 +15,10 @@ const pageMetadata = z.object({
   total: z.int().nonnegative(),
 })
 
+export interface PaginatedCollectionResult<TRecord extends object> extends CollectionResult<TRecord> {
+  meta: z.infer<typeof pageMetadata> & { totalPage: number }
+}
+
 function summarizeZodError(error: z.ZodError, prefix: string): string {
   const first = error.issues[0]
   const path = first?.path.length ? ` at ${first.path.join('.')}` : ''
@@ -22,17 +26,17 @@ function summarizeZodError(error: z.ZodError, prefix: string): string {
   return `${prefix}${path}: ${first?.message ?? 'validation failed'}${extra}.`
 }
 
-export function normalizeCollection<TRecord extends object>(payload: unknown, schema: z.ZodType<TRecord>): CollectionResult<TRecord> {
+export function normalizeCollection<TRecord extends object>(payload: unknown, schema: z.ZodType<TRecord>): PaginatedCollectionResult<TRecord> {
   if (!isRecord(payload) || !Array.isArray(payload.data)) throw new Error('The server returned an invalid collection envelope.')
-  const result: CollectionResult<TRecord> = { data: schema.array().parse(payload.data) }
-  if ('context' in payload) result.context = payload.context
-  if (payload.meta !== undefined) {
-    const parsed = pageMetadata.safeParse(payload.meta)
-    if (!parsed.success) throw new Error('The server returned invalid collection metadata.')
-    const { total, pageSize } = parsed.data
-    result.meta = { ...parsed.data, totalPage: Math.max(1, Math.ceil(total / pageSize)) }
+  const data = schema.array().parse(payload.data)
+  const parsed = payload.meta === undefined ? undefined : pageMetadata.safeParse(payload.meta)
+  if (parsed && !parsed.success) throw new Error('The server returned invalid collection metadata.')
+  const meta = parsed?.data ?? { page: 1, pageSize: Math.max(1, data.length), total: data.length }
+  return {
+    data,
+    meta: { ...meta, totalPage: Math.max(1, Math.ceil(meta.total / meta.pageSize)) },
+    ...('context' in payload ? { context: payload.context } : {}),
   }
-  return result
 }
 
 export function unwrapData(payload: unknown): unknown {

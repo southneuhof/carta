@@ -21,7 +21,7 @@ describe('collection and record responses', () => {
 
   it('keeps unpaged lists and the context of empty pages', async () => {
     vi.stubGlobal('fetch', async () => Response.json({ data: [] }))
-    await expect(load()).resolves.toEqual({ data: [] })
+    await expect(load()).resolves.toEqual({ data: [], meta: { page: 1, pageSize: 1, total: 0, totalPage: 1 } })
     const page = { data: [], context: { team: 'sales' }, meta: { page: 1, pageSize: 10, total: 0 } }
     vi.stubGlobal('fetch', async () => Response.json(page))
     await expect(load()).resolves.toEqual({ ...page, meta: { ...page.meta, totalPage: 1 } })

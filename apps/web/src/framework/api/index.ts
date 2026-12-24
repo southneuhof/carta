@@ -1,10 +1,10 @@
 import createClient, { type ClientPathsWithMethod, type ParamsOption, type MethodResponse } from 'openapi-fetch'
-import type { CollectionLoadContext, CollectionResult, RecordLoadContext, SchemaIssue } from '@southneuhof/loom'
+import type { CollectionLoadContext, RecordLoadContext, SchemaIssue } from '@southneuhof/loom'
 import { z } from 'zod/v4'
 import { operationBodySchemas, operationRecordSchemas } from '../../api/meta'
 import type { paths } from '../../api/schema'
 import { permission } from '../routeAccess'
-import { normalizeCollection, normalizeError, unwrapData, type CartaSubmitError } from '../adapters/data/normalize'
+import { normalizeCollection, normalizeError, unwrapData, type CartaSubmitError, type PaginatedCollectionResult } from '../adapters/data/normalize'
 
 const configuredUrl = import.meta.env.VITE_API_URL ?? ''
 const baseUrl = globalThis.location ? new URL(configuredUrl || '/', globalThis.location.origin).href : configuredUrl
@@ -141,7 +141,7 @@ interface CollectionOptions<P extends CollectionPath> extends LoadOptions<P> {
 }
 
 interface CollectionLoader<TRecord extends object> {
-  (context?: CollectionLoadContext<object>): Promise<CollectionResult<TRecord>>
+  (context?: CollectionLoadContext<object>): Promise<PaginatedCollectionResult<TRecord>>
 }
 
 function splitParameters(path: string, source: Record<string, unknown>, options: { params?: unknown }) {
@@ -158,7 +158,7 @@ function splitParameters(path: string, source: Record<string, unknown>, options:
 function collection<P extends CollectionPath>(path: P, options: CollectionOptions<P> = {}): CollectionLoader<CollectionRow<P>> {
   return async (context) => {
     const params = splitParameters(path, context?.searchParameters ?? {}, options)
-    if (!params) return { data: [] }
+    if (!params) return { data: [], meta: { page: 1, pageSize: 1, total: 0, totalPage: 1 } }
     const rawQuery = context?.query ?? {}
     const parsed = options.querySchema ? await options.querySchema.parseAsync(rawQuery) : rawQuery
     const payload = await responsePayload('GET', path, {
