@@ -63,9 +63,9 @@ async function createAdministrator() {
     <Logo class="w-16" />
     <h1 class="text-3xl font-bold">Create administrator</h1>
     <form class="flex flex-col items-center gap-5" @submit.prevent="createAdministrator">
-      <TextInput :model-value="name" @update:model-value="name = $event ?? ''" class="w-full" label="Name" autocomplete="name" required :disabled="loading" />
-      <TextInput :model-value="email" @update:model-value="email = $event ?? ''" class="w-full" label="Email" type="email" autocomplete="email" required :disabled="loading" />
-      <PasswordInput :model-value="password" @update:model-value="password = $event ?? ''" class="w-full" label="Password" autocomplete="new-password" required :disabled="loading" />
+      <TextInput variant="filled" :model-value="name" @update:model-value="name = $event ?? ''" class="w-full" label="Name" autocomplete="name" required :disabled="loading" />
+      <TextInput variant="filled" :model-value="email" @update:model-value="email = $event ?? ''" class="w-full" label="Email" type="email" autocomplete="email" required :disabled="loading" />
+      <PasswordInput variant="filled" :model-value="password" @update:model-value="password = $event ?? ''" class="w-full" label="Password" autocomplete="new-password" required :disabled="loading" />
       <Button :disabled="loading" type="submit" class="mt-2 w-full">
         <Loader v-if="loading" size="sm" class="size-5" />
         <span :class="{ 'sr-only': loading }">Create administrator</span>
