@@ -18,8 +18,8 @@ export type NavigationModule = {
   description: string
 } & ({ kind: 'module'; pathPrefix?: string; routes: readonly NavigationDirect[] } | { kind: 'standalone'; routes: readonly [NavigationDirect] })
 
-function settingsLink<N extends NavigationDirect['to']>({ route, permission }: { route: N; permission: string }, title: string) {
-  return { to: route, permission, title, icon: 'folder' } as const
+function navLink<N extends NavigationDirect['to']>({ route, permission }: { route: N; permission: string }, title: string, icon: NavigationIcon) {
+  return { to: route, permission, title, icon } as const
 }
 
 export const navigation = [
@@ -29,7 +29,7 @@ export const navigation = [
     title: 'Settings',
     icon: 'settings',
     description: 'Settings',
-    routes: [settingsLink(userRoutes.list.access, 'Users'), settingsLink(roleRoutes.list.access, 'Roles'), settingsLink(permissionRoutes.list.access, 'Permissions')],
+    routes: [navLink(userRoutes.list.access, 'Users', 'group'), navLink(roleRoutes.list.access, 'Roles', 'shield-user'), navLink(permissionRoutes.list.access, 'Permissions', 'key-2')],
   },
 ] as const satisfies readonly NavigationModule[]
 
