@@ -7,15 +7,15 @@ Single source of truth for `apps/web` visual, layout, and copy rules. An explici
 - Use one authenticated shell with one main content region: persistent sidebar and global toolbar on wide screens, and a bottom-right navigation pill at `375px`.
 - On narrow screens, omit the shell header, show the logo and app name at the top of the expanded navigation panel, keep toggle and close controls fixed, and leave bottom clearance for the pill.
 - Public and sign-in pages use their own shell.
+- Keep Carta's theme tokens and brand chrome intact unless the user explicitly asks to rebrand or retheme the app.
 - On direct entry to any child route, derive the active menu item from the permission-filtered navigation manifest and hide empty groups.
 
 ## Page structure
 
-- Use standard `ListView` (including hierarchical tree lists), `DetailView`, and `FormView` layouts for CRUD pages.
+- Default authenticated domain collections and record workflows to `defineResource` with `ListView` (including hierarchical tree lists), `DetailView`, and `FormView`. This includes read-only logs, edit-only configuration tables, and status-transition queues: place KPI or summary strips in `ListView` `#above-body` and workflow actions in `#header-actions` or `#row-actions`.
 - Keep one `DetailView` card with a single section map so label colons align.
-- On non-CRUD pages (dashboards, split queues, custom workspaces), use an unboxed `<header>` with `<h1>` and workspace controls instead of card chrome. Reserve `PageHeader` for CRUD views or drill-down pages needing `backTo`. Omit decorative banners, repeated titles, and slogans.
-- Frame peer sections below `DetailView` in `Card variant="outlined" class="bg-surface-container p-4 gap-4"`. Keep `ListView`'s default outer `Card` around card grids.
-- Never nest two same-tone outlined cards. Step inner cards up to borderless `Card variant="filled" class="bg-surface-container-high p-4 gap-4"` or `bg-surface-container-highest`.
+- Reserve custom unboxed-`<header>` workspaces for layouts that genuinely do not fit resource views (multi-widget analytics dashboards, kanban boards, maps, rapid split triage desks). Even on custom or public pages, compose Carta and M3 building blocks (`Table`, `ListItem`, `Button`, `IconButton`, `Icon`, `FilterPopover`, `RadioGroupInput`, `ConfirmationDialog`, `LoadingState`, `Form`) instead of handrolling pagination, filter pill bars, or raw `<button>`/`<i>` chrome. Reserve `PageHeader` for resource views or drill-down pages needing `backTo`. Omit decorative banners, repeated titles, and slogans.
+- Use semantic M3 surface tokens (`surface-container-*`) so each card or layer steps cleanly away from its parent canvas. Frame peer sections below `DetailView` in an outlined `Card`, keep `ListView`'s default outer `Card` around card grids, and never nest two same-tone outlined cards (step nested inner cards up to borderless filled containers).
 - Inside a list or queue card, use flat `ListItem` rows with `divide-y divide-outline-variant` instead of nested cards.
 - In split workspaces, give the primary work pane clear width dominance, preselect a default record so no blank stub appears, and keep comparison context visible.
 - Show primary work first and display each field once. Keep detail pages and detail tabs read-first; open dialogs for secondary edits or infrequent reference data.

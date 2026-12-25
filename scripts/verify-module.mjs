@@ -11,7 +11,7 @@ const options = {
   'web-test': { type: 'string' }, 'skip-web-unit': { type: 'boolean' },
   concurrency: { type: 'string' }, fast: { type: 'boolean' }, 'fail-fast': { type: 'boolean' }, help: { type: 'boolean' },
 }
-const nativeWarning = /^\s*\d+:\d+\s+warning\s+Review this native control against DESIGN\.md#controls-and-values\b.*vue\/no-restricted-syntax(?:-review)?\s*$/
+const nativeWarning = /^\s*\d+:\d+\s+warning\s+Review this native control against DESIGN\.md#controls-values-and-density\b.*vue\/no-restricted-syntax(?:-review)?\s*$/
 
 function resolveScope(scope) {
   if (['all', 'web', 'api'].includes(scope)) return scope

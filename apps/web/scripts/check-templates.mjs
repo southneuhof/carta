@@ -9,7 +9,7 @@ const rawColor = /(^|\s)((bg|text)-(white|black)|(bg|text|border)-(gray|slate|zi
 const darkVariant = /(^|\s)([^:\s[\]]+:|\[\S+\]:)*dark:\S/
 const reviewSlots = new Set(['header-actions', 'row-actions', 'row-view-action', 'row-edit-action', 'row-delete-action', 'form-actions'])
 const nativeControlExceptions = new Set(['src/components/navigations/CommandPalette.vue', 'src/routes/(public)/auth/login/index.route.vue', 'src/routes/(public)/auth/setup/index.route.vue'])
-const nativeControlReview = 'Review this native control against DESIGN.md#controls-and-values.'
+const nativeControlReview = 'Review this native control against DESIGN.md#controls-values-and-density.'
 
 function collectVueFiles(targets) {
   const files = []
@@ -40,7 +40,9 @@ function checkNode(node, isRoute, nativeControlLevel, report) {
     const review = nativeControlLevel === 'warning' ? `${nativeControlReview} ` : ''
     const hiddenInput = tag === 'input' && node.props?.some((p) => p.type === 6 && p.name === 'type' && p.value?.content === 'hidden')
     if (tag === 'button') {
-      report('warning', loc, nativeControlReview, 'vue/no-restricted-syntax')
+      report('warning', loc, `${nativeControlReview} Prefer M3 Button, IconButton, Chip, or ListItem over raw <button> unless building a custom widget.`, 'vue/no-restricted-syntax')
+    } else if (tag === 'i' && node.props?.some((p) => p.type === 6 && p.name === 'class' && /\bri-[a-z0-9-]+/.test(p.value?.content ?? ''))) {
+      report('warning', loc, `${nativeControlReview} Prefer Loom <Icon name="..." /> over raw <i class="ri-...">.`, 'vue/no-restricted-syntax')
     } else if ((tag === 'input' && !hiddenInput) || tag === 'select' || tag === 'textarea') {
       report(
         nativeControlLevel,
@@ -60,7 +62,7 @@ function checkNode(node, isRoute, nativeControlLevel, report) {
           report('error', ploc, 'Use theme color classes or add a dark variant.', 'vue/no-restricted-syntax')
         }
       } else if (prop.type === 7 && prop.name === 'slot' && prop.arg?.type === 4 && reviewSlots.has(prop.arg.content)) {
-        report('warning', ploc, 'Review this standard-control replacement against DESIGN.md#controls-and-values.', 'vue/no-restricted-syntax')
+        report('warning', ploc, 'Review this standard-control replacement against DESIGN.md#controls-values-and-density.', 'vue/no-restricted-syntax')
       } else if (prop.type === 7 && prop.name === 'for' && !node.props.some((p) => (p.type === 6 && p.name === 'key') || (p.type === 7 && p.name === 'bind' && p.arg?.content === 'key'))) {
         report('error', ploc, "Elements in iteration expect to have 'v-bind:key' directives.", 'vue/require-v-for-key')
       } else if (prop.type === 7 && prop.name === 'if' && node.props.some((p) => p.type === 7 && p.name === 'for')) {
