@@ -2,6 +2,8 @@
 
 Single source of truth for `apps/web` visual, layout, and copy rules. An explicit user requirement can override a rule; record the exception in the module design.
 
+Design each screen around how a real user scans, decides, and acts, not as a raw mirror of database columns. Match controls to the audience and task, make frequent paths effortless, hide or blank values that do not apply in context, keep language and locale consistent, and seed realistic domain data.
+
 ## Shell and navigation
 
 - Use one authenticated shell with one main content region: persistent sidebar and global toolbar on wide screens, and a bottom-right navigation pill at `375px`.
