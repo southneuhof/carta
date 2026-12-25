@@ -9,7 +9,7 @@ Carta API uses Hono, Sprindle, and Drizzle. Use [wire protocol](../../../docs/ar
 
 ## Routes and operations
 
-Every resource module owns its own `src/routes/(authenticated)/<module>/schema.ts` (containing `pgTable` with `...auditFields`, `pgEnum`, Zod schemas, and `defineEntity`), a sibling `+scope.ts` (`defineScope`), and canonical CRUD route files (`list/+server.ts`, `detail/[id]/+server.ts`, `create/+server.ts`, `update/[id]/+server.ts`, `delete/[id]/+server.ts`). Never use `defineRoute` for canonical CRUD paths; `oxlint` `carta(route-primitives)` rejects it.
+Model every managed domain entity as its own Sprindle resource: its own `schema.ts` (containing `pgTable` with `...auditFields`, `pgEnum`, Zod schemas, and `defineEntity`), sibling `+scope.ts` (`defineScope`), and canonical CRUD route files (`list/+server.ts`, `detail/[id]/+server.ts`, `create/+server.ts`, `update/[id]/+server.ts`, `delete/[id]/+server.ts`) for whichever operations the entity supports. This applies to supporting catalogs, lookup tables, seeded configuration tables, read-only logs, and partial-CRUD entities regardless of row count. Do not bypass canonical CRUD routes by collapsing a managed entity into a custom `GET`/`PUT`/`POST` `defineRoute` endpoint; `oxlint` `carta(route-primitives)` rejects `defineRoute` on canonical CRUD paths, and `defineRoute` is for non-CRUD operations only (public endpoints, exports, state transitions, lookups, computed queries).
 
 | Factory | Use | Key options |
 |---|---|---|
